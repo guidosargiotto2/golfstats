@@ -4318,10 +4318,10 @@ function showParCard(go){
  if(noSI)mine=par+PH;
  var anyCard=false;for(var q=a;q<b;q++)if(R.holes[q].card)anyCard=true;
  /* the card is filled in the way a golfer does it with a pen: hole by hole, read the index, cross it if you get a stroke there, write your par below */
- var nine=function(s0,s1,lbl,key){var h='<tr class="pcH"><th>'+T('Hole','Hoyo')+'</th>',p='<tr><th>Par</th>',x='<tr class="pcX"><th>'+T('Index','Hándicap')+'</th>',m='<tr class="pcM"><th>'+T('Your par','Tu par')+'</th>',sc='<tr class="pcS"><th>'+T('Gross score','Score gross')+'</th>',tp=0;
+ var nine=function(s0,s1,lbl,key){var h='<tr class="pcH"><th>'+T('Hole','Hoyo')+'</th>',p='<tr class="pcX pcP"><th>Par</th>',x='<tr class="pcI"><th>'+T('Index','Hándicap')+'</th>',m='<tr class="pcM"><th>'+T('Your par','Tu par')+'</th>',sc='<tr class="pcS"><th>'+T('Gross score','Score gross')+'</th>',tp=0;
    for(var i=s0;i<s1;i++){var hh=R.holes[i];tp+=hh.par;
-     h+='<td>'+(i+1)+'</td>';p+='<td>'+hh.par+'</td>';x+='<td data-x="'+i+'"><span>'+(noSI?'·':(hh.hcp||'·'))+'</span></td>';m+='<td data-m="'+i+'"></td>';sc+='<td><input type="text" inputmode="numeric" maxlength="2" data-sc="'+i+'" value="'+(hh.card||'')+'" placeholder="·" aria-label="'+T('Score, hole ','Score, hoyo ')+(i+1)+'"></td>';}
-   return '<table class="pcT"><tbody>'+h+'<td class="pcTot">'+lbl+'</td></tr>'+p+'<td class="pcTot">'+tp+'</td></tr>'+x+'<td class="pcTot"></td></tr>'+m+'<td class="pcTot" data-t="'+key+'"></td></tr>'+sc+'<td class="pcTot" data-st="'+key+'"></td></tr></tbody></table>';};
+     h+='<td>'+(i+1)+'</td>';p+='<td data-x="'+i+'"><span>'+hh.par+'</span></td>';x+='<td>'+(noSI?'·':(hh.hcp||'·'))+'</td>';   /* read the index, cross the par: the stroke is given on the par */m+='<td data-m="'+i+'"></td>';sc+='<td><input type="text" inputmode="numeric" maxlength="2" data-sc="'+i+'" value="'+(hh.card||'')+'" placeholder="·" aria-label="'+T('Score, hole ','Score, hoyo ')+(i+1)+'"></td>';}
+   return '<table class="pcT"><tbody>'+h+'<td class="pcTot">'+lbl+'</td></tr>'+x+'<td class="pcTot"></td></tr>'+p+'<td class="pcTot">'+tp+'</td></tr>'+m+'<td class="pcTot" data-t="'+key+'"></td></tr>'+sc+'<td class="pcTot" data-st="'+key+'"></td></tr></tbody></table>';};
  var tables=(b-a===18)?nine(0,9,T('OUT','IDA'),'o')+nine(9,18,T('IN','VUELTA'),'i'):nine(a,b,T('TOT','TOT'),'o');
  var ov=document.createElement('div');ov.id='parCard';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
  ov.innerHTML='<div class="pcBox"><div class="pcKick">'+T('Before the first tee','Antes del primer tee')+'</div>'+
@@ -4330,7 +4330,7 @@ function showParCard(go){
                        :T('You give strokes back today: on the crossed holes your par is one less than the card.','Hoy devolvés golpes: en los hoyos tachados tu par es uno menos que el de la tarjeta.'))+'</p>'+
    (noSI?'<p class="pcWarn">'+T('This course has no stroke index yet, so your strokes cannot be placed hole by hole. Your total par still applies.','Esta cancha todavía no tiene hándicap por hoyo, así que tus golpes no se pueden ubicar hoyo por hoyo. Tu par total igual vale.')+'</p>':'')+
    '<div class="pcWrap">'+tables+'</div>'+
-   '<p class="pcOpt"><b>'+T('Optional:','Opcional:')+'</b> '+T('type your gross score on each hole now, the strokes you actually took, straight from your card. The marks show how each one compares with your par. Then log the shots whenever you like; Golfimbul checks every hole adds up.','escribí ahora tu score gross de cada hoyo, los golpes que realmente hiciste, directo de la tarjeta. Las marcas muestran cómo se compara cada uno con tu par. Después cargá los tiros cuando quieras; Golfimbul controla que cada hoyo coincida.')+' <span class="pcSum"></span></p>'+
+   '<p class="pcOpt"><b>'+T('Optional:','Opcional:')+'</b> '+T('type your gross score on each hole now. Then log the shots whenever you like; Golfimbul checks every hole adds up.','escribí ahora tu score gross de cada hoyo. Después cargá los tiros cuando quieras; Golfimbul controla que cada hoyo coincida.')+' <span class="pcSum"></span></p>'+
    '<div class="pcLegend"><span><i style="border:1.6px solid var(--pine);border-radius:50%;box-shadow:0 0 0 1.5px #fffdf7,0 0 0 2.8px var(--pine)"></i>'+T('Eagle or better','Águila o mejor')+'</span><span><i style="border:1.6px solid var(--pine);border-radius:50%"></i>'+T('Birdie','Birdie')+'</span><span><i style="border:1.6px solid var(--line)"></i>'+T('Your par','Tu par')+'</span><span><i style="border:1.6px solid var(--clay)"></i>'+T('Bogey','Bogey')+'</span><span><i style="border:1.6px solid var(--clay);box-shadow:0 0 0 1.5px #fffdf7,0 0 0 2.8px var(--clay)"></i>'+T('Double or worse','Doble o peor')+'</span><span>'+T('— all against your par','— todo contra tu par')+'</span></div>'+
    '<div class="pcActs"><button type="button" class="pcBack">← '+T('Back','Atrás')+'</button><button type="button" class="pcCancel">'+T('Cancel round','Cancelar vuelta')+'</button><button type="button" class="pcGo">'+T('Log the shots, hole '+(a+1),'Cargar los tiros, hoyo '+(a+1))+' →</button></div></div>';
  document.body.appendChild(ov);
@@ -7829,6 +7829,16 @@ window.IMPMAP=(function(){
 <script>/* the guarantee on the Plans page, in the golfer's language */
 (function(){var EN='<b>Our guarantee.</b> Log 8 rounds. If by then Golfimbul has not shown you something about your game that is worth what you pay, tell us and you do not pay. And you can cancel at any time.',ES='<b>Nuestra garantía.</b> Cargá 8 vueltas. Si para entonces Golfimbul no te mostró algo de tu juego que valga lo que pagás, avisanos y no pagás. Y podés cancelar cuando quieras.';function p(){var e=document.getElementById('plGuar');if(e){var t=window.__LANG==='es'?ES:EN;if(e._t!==t){e._t=t;e.innerHTML=t;}}}p();setInterval(p,2000);})();</script>
 <style id="wideUse">
+/* your par card: index plain, par crossed; score marks drawn tight around the number */
+#parCard .pcI td{color:var(--ink-soft);font-weight:600}
+#parCard .pcX.pcP td span{color:var(--ink)}
+#parCard .pcS input{width:28px!important;max-width:28px!important;height:28px!important;padding:0!important;font-size:14px!important;border-radius:6px}
+#parCard .pcS input.scB,#parCard .pcS input.scE{width:26px!important;height:26px!important;border-width:1.4px!important;border-radius:50%!important}
+#parCard .pcS input.scE{box-shadow:0 0 0 1.6px #fffdf7,0 0 0 2.9px var(--pine)!important}
+#parCard .pcS input.scO,#parCard .pcS input.scD{width:24px!important;height:24px!important;border-width:1.4px!important;border-radius:2px!important}
+#parCard .pcS input.scD{box-shadow:0 0 0 1.6px #fffdf7,0 0 0 2.9px var(--clay)!important}
+#parCard .pcS td{vertical-align:middle;padding:6px 1px!important}
+#parCard .pcLegend i{transform:scale(.8)}
 /* round page: against your normal in two columns on wide screens, so the whole picture fits on one screen */
 @media(min-width:1000px){
  #rsheet .rvInline .rvT,#rsheet .rvInline .rvT thead,#rsheet .rvInline .rvT tbody{display:block;width:100%}
