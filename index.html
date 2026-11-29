@@ -4545,7 +4545,7 @@ function renderHoleBar(hi){
    (hstr?'<span class="holescore" title="Hole score">'+hstr+' <small>'+hdt+'</small></span>':'')+'</div>'+
    '<div class="hbR"><span class="sgmini"><span class="ydchip">'+Y2U(h.yd)+' '+PROF.units+'</span> · <span class="'+(sg.tot<0?'sg-neg':'sg-pos')+'">SG '+fmt(sg.tot)+'</span>'+(flags?' · <span style="color:var(--clay)">⚑ '+flags+'</span>':'')+'</span></div>'+
    ((PROF.assumeSetup&&!R._tour)?'':'<div class="holeadj">'+teeSel+pinSeg+'</div>');
- document.querySelectorAll('[data-hatee][data-tk]').forEach(function(b){b.onclick=function(){h.teeOv=b.getAttribute('data-tk');recomputeHoleYd(hi);render();var pf=document.querySelector('[data-hpin="'+hi+':F"]');if(pf)pf.focus();};});   /* markers chosen → cursor on the flag, front first */
+ document.querySelectorAll('[data-hatee][data-tk]').forEach(function(b){b.onclick=function(){h.teeOv=b.getAttribute('data-tk');recomputeHoleYd(hi);render();var pf=document.querySelector('[data-hpin="'+hi+':'+(R.holes[hi].pin||'M')+'"]');if(pf)pf.focus();};});   /* markers chosen → cursor on the flag as it stands (middle unless changed): Enter keeps it */
  document.querySelectorAll('[data-hpin]').forEach(function(b){b.onclick=function(){var a=b.dataset.hpin.split(':');h.pin=a[1];h.pinSet=true;recomputeHoleYd(hi);render();var tc=document.querySelector('input[data-ydtee="'+hi+'"]');if(tc){tc.focus();if(tc.select)tc.select();}};   /* flag confirmed → cursor on the tee cell */
    b.onkeydown=function(e){if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'&&e.key!=='Tab')return;var O=['F','M','B'],k=O.indexOf(b.dataset.hpin.split(':')[1]),n=O[(k+((e.key==='ArrowLeft'||(e.key==='Tab'&&e.shiftKey))?2:1))%3],nb=document.querySelector('[data-hpin="'+hi+':'+n+'"]');if(nb){e.preventDefault();nb.focus();}};});
 }
@@ -4736,7 +4736,7 @@ function focusTee(){setTimeout(function(){try{var hh=R.holes[R.cur];if(hh&&hh.do
 function focusEntry(){setTimeout(function(){try{var fb=document.getElementById('btnHoled');var hh=R.holes[R.cur];var cs=hh?confShots(hh):[],l=cs[cs.length-1];var holed=(PROF.predict&&l&&l.lie==='putt'&&l.dist<=4)||(hh&&hh._sank);if(fb&&holed){fb.focus();return;}var on=document.querySelector('#lgBody tr.entry input.lc.on');var el=on||document.querySelector('#lgBody tr.entry input.lc[data-lie="fw"]')||document.querySelector('#lgBody tr.entry input.lc');if(el){el.focus({preventScroll:false});if(el.select)el.select();}}catch(e){}},0);}
 /* ← → move between category cells in the same row (once the caret is at the edge) */
 function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input.p').forEach(function(el){el.addEventListener('keydown',function(e){
-   if(e.key==='Enter'&&el.dataset.ydtee!=null&&!PROF.assumeSetup&&!R.holes[+el.dataset.ydtee].pinSet){e.preventDefault();var pf=document.querySelector('[data-hpin="'+el.dataset.ydtee+':F"]');if(pf){pf.focus();return;}}
+   if(e.key==='Enter'&&el.dataset.ydtee!=null&&!PROF.assumeSetup&&!R.holes[+el.dataset.ydtee].pinSet){e.preventDefault();var pf=document.querySelector('[data-hpin="'+el.dataset.ydtee+':'+(R.holes[+el.dataset.ydtee].pin||'M')+'"]');if(pf){pf.focus();return;}}   /* Enter, Enter = same markers, middle flag */
    if(e.key==='Enter'){e.preventDefault();
      var isEntry=el.closest('tr').classList.contains('entry');
      if(isEntry){
