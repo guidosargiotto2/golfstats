@@ -3875,11 +3875,40 @@ function cardCourseSel(){var es=window.__LANG==='es',o=cardOpt(),cur=o?o.ck+'|'+
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('cardCourse')){PROF.cardCourse=t.value;saveProf();document.querySelectorAll('.cardCourse').forEach(function(x){if(x!==t)x.value=t.value;});}});
 function cardBag(){var es=window.__LANG==='es',NM={Dr:'Driver',Pt:'Putter',PW:'Pitching W',GW:'Gap W',SW:'Sand W',LW:'Lob W',Hy:es?'Híbrido':'Hybrid'};
  try{return myClubs().map(function(x){var n=NM[x.c]||x.c.replace(/^(\d)i$/,es?'hierro $1':'$1 iron').replace(/^(\d)W$/,es?'madera $1':'$1 wood').replace(/^(\d)H$/,es?'híbrido $1':'$1 hybrid');var l=clubLbl(x.c);return '<b>'+l+'</b>'+(String(l).toLowerCase()===String(n).toLowerCase()?'':' '+n);}).join(' · ');}catch(e){return 'D, 3W, 7, SW, P…';}}
+/* a filled example card: the same card the golfer prints, written in as a real round would be, so they see what goes where */
+var CARD_SAMPLE=null;
+function cardSampleRound(S,N,es,CC,YD){var par=CC?CC.par:[4,5,4,3,4,4,4,3,4,3,4,5,4,3,5,5,4,4],yd=YD||par.map(function(p){return p===3?165:p===5?520:390;});
+ var club=function(d,lie){if(lie==='G')return 'P';if(d>235)return '3W';if(d>205)return '4';if(d>190)return '5';if(d>175)return '6';if(d>160)return '7';if(d>148)return '8';if(d>136)return '9';if(d>118)return 'PW';if(d>95)return 'GW';return 'SW';};
+ var L=es?{L:'I',R:'D',S:'C',LO:'L',SL:'CI',SR:'CD',ok:'✓'}:{L:'L',R:'R',S:'S',LO:'LO',SL:'SL',SR:'SR',ok:'✓'},RD=es?['BI','SD','S','BD','–']:['DL','UR','U','DR','–'],SAND=es?'B':'S';
+ /* a believable round for a mid handicap: mostly bogeys and pars, one birdie, a double with a penalty, a three-putt, a bunker */
+ var plan=[{a:0},{a:1},{a:2,pen:1},{a:0},{a:3},{a:0},{a:4},{a:0},{a:5},{a:1},{a:0},{a:6},{a:0},{a:3},{a:0},{a:1},{a:0},{a:7}];
+ return par.map(function(p,i){var y=yd[i],t=plan[i].a,sh=[],dr=Math.min(y-40,250+(i%3)*8),left=Math.max(25,y-dr);
+   var put=function(ft,k){sh.push({d:'G'+ft,c:'P',x:ft>6?L[k||'S']:'',r:ft>3?RD[(i+sh.length)%5]:'',k:'✓'});};
+   if(p===3){sh.push({d:String(y),c:club(y),x:t===3?L.SR:L.ok,k:t===3?'✕':'✓'});
+     if(t===3){sh.push({d:SAND+'14',c:'SW',x:L.LO,k:'✓'});put(9,'S');put(2);}else{put(t===1?24:18);put(2);}}
+   else{sh.push({d:String(y),c:'D',x:t===2?L.R:(i%4===1?L.L:L.ok),k:t===2?'✕':'✓'});
+     var pos=t===2?'R':(i%4===1?'R':'F');
+     if(p===5){var s2=Math.max(60,left-215);sh.push({d:pos+left,c:'3W',x:L.ok,k:'✓'});sh.push({d:'F'+s2,c:club(s2),x:t===6?L.ok:L.S,k:'✓'});}
+     else sh.push({d:pos+left,c:club(left),x:t===4?L.SL:L.ok,k:t===4?'✕':'✓'});
+     if(t===6){put(6,'S');}                      /* a birdie: one putt */
+     else if(t===5){put(32,'S');put(6,'LO');put(2);}   /* the three-putt */
+     else if(t===4){sh.push({d:'R22',c:'GW',x:L.LO,k:'✓'});put(5);}
+     else if(t===7){put(14,'S');put(3);}
+     else{put(t===1?28:16);put(2);}}
+   var pen=plan[i].pen||0;sh=sh.slice(0,N);return {sh:sh,score:sh.length+pen,pen:pen};});}
 function cardDoc(lv){
  var es=window.__LANG==='es',hi=cardHI(),N=cardRows(hi),S=cardSpec(lv||cardLevelNow()),T=function(a,b){return es?b:a;},O=cardOpt(),CC=O?COURSES[O.ck]:null,YD=O?CC.tees[O.tee].yds:null;
  var two=S.club||S.disp!=='off'||S.read;   /* a second line under each shot */
  /* one shot cell: distance on top (+ a ✓✕ box), below it the boxes this level asks for */
- var cell=function(k){var top=(k===1?'<i class="tee">tee</i>':'')+(S.comp?'<span class="cbx">✓✕</span>':'');
+ var SMP=CARD_SAMPLE?cardSampleRound(S,N,es,CC,YD):null;
+ var cell=function(k,hj){var e=SMP&&SMP[hj]&&SMP[hj].sh[k-1];
+   if(e){var tp='<span class="exv">'+e.d+'</span>'+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'');if(!two)return tp;var bb=[];
+     if(S.club)bb.push('<span class="bx w2 exh">'+e.c+'</span>');
+     if(S.disp==='tee'){if(k===1)bb.push('<span class="bx exh">'+(e.x==='✓'?'':e.x)+'</span>');}
+     else if(S.disp!=='off'){var sx=(e.d.charAt(0)==='G'&&S.disp!=='all')?'':e.x;bb.push('<span class="bx exh">'+(sx||'')+'</span>');}
+     if(S.read&&k>1)bb.push('<span class="bx rd exh">'+(e.r||'')+'</span>');
+     return tp+'<div class="b">'+bb.join('')+'</div>';}
+   var top=(k===1?'<i class="tee">tee</i>':'')+(S.comp?'<span class="cbx">✓✕</span>':'');
    if(!two)return top;var b=[];
    if(S.club)b.push('<span class="bx w2">'+(k===1?T('club','palo'):'')+'</span>');
    if(S.disp==='tee'){if(k===1)b.push('<span class="bx">'+T('L/R','I/D')+'</span>');}
@@ -3889,8 +3918,8 @@ function cardDoc(lv){
  var panel=function(from,tot){var h='<table><tr class="hd"><th class="lb">'+T('Hole','Hoyo')+'</th>';for(var i=from;i<from+9;i++)h+='<th>'+i+'</th>';h+='<th class="tot">'+tot+'</th></tr>';
    if(CC){var sum=function(a){var t=0;for(var q=from-1;q<from+8;q++)t+=(+a[q]||0);return t;};
      [[T('Yards','Yardas'),YD,true],['Par',CC.par,true],[T('Stroke index','Hcp hoyo'),CC.hcp,false]].forEach(function(r){if(!r[1])return;h+='<tr class="ci"><td class="lb">'+r[0]+'</td>';for(var q=from-1;q<from+8;q++)h+='<td>'+(r[1][q]||'')+'</td>';h+='<td class="tot">'+(r[2]?sum(r[1]):'')+'</td></tr>';});}
-   for(var k=1;k<=N;k++){h+='<tr class="sh'+(k===1?' first':'')+(two?' two':'')+'"><td class="lb">'+T('Shot','Tiro')+' '+k+'</td>';for(var j=0;j<9;j++)h+='<td>'+cell(k)+'</td>';h+='<td class="tot"></td></tr>';}
-   [[T('Score','Score'),'sc'],[T('Pen','Pen'),'']].forEach(function(r){h+='<tr class="ft '+r[1]+'"><td class="lb">'+r[0]+'</td>'+new Array(11).join('<td></td>')+'</tr>';});
+   for(var k=1;k<=N;k++){h+='<tr class="sh'+(k===1?' first':'')+(two?' two':'')+'"><td class="lb">'+T('Shot','Tiro')+' '+k+'</td>';for(var j=0;j<9;j++)h+='<td>'+cell(k,from-1+j)+'</td>';h+='<td class="tot"></td></tr>';}
+   [[T('Score','Score'),'sc'],[T('Pen','Pen'),'']].forEach(function(r){var row='';if(SMP){var tt=0;for(var q=from-1;q<from+8;q++){var v=r[1]==='sc'?SMP[q].score:SMP[q].pen;tt+=v;row+='<td><span class="exv">'+(r[1]==='sc'||v?v:'')+'</span></td>';}row+='<td class="tot"><span class="exv">'+(r[1]==='sc'||tt?tt:'')+'</span></td>';}else row=new Array(11).join('<td></td>');h+='<tr class="ft '+r[1]+'"><td class="lb">'+r[0]+'</td>'+row+'</tr>';});
    return h+'</table>';};
  var cellH=two?Math.min(10,(CC?66:76)/N):6.6;
  var css='@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{font-family:"Trebuchet MS",Arial,sans-serif;color:#000;margin:0;padding:9mm}'+   /* no page margin = no browser header/footer (date, title, address) */
@@ -3904,7 +3933,7 @@ function cardDoc(lv){
   'tr.sh td .b{position:absolute;left:0;right:0;bottom:0;height:46%;border-top:1px dashed #bbb;display:flex}'+
   '.bx{flex:1;border-left:.6px dotted #bbb;font-size:5.5px;color:#999;text-align:left;padding:.3mm .6mm}.bx:first-child{border-left:none}.bx.w2{flex:1.2}'+
   'tr.ft td{height:6.2mm}tr.ft.sc td{border-top:1.6px solid #000;background:#fff}tr.ft td.lb{font-weight:bold;color:#000}tr.ft.cp td.lb{font-weight:normal;font-size:7.5px}'+
-  '.legw{display:flex;gap:5mm;border-top:1px solid #bbb;padding-top:4px}.leg{flex:1;font-size:8.5px;color:#444;line-height:1.45}.leg b{color:#000}'+'.exw{width:50mm;flex:none}table.ex{margin:0;width:50mm}table.ex th.lb,table.ex td.lb{width:13mm;font-size:7px;padding:0 1mm}table.ex th{font-size:7px;height:4.5mm;padding:0 1mm}table.ex tr.sh td{height:'+(two?7.5:5.5)+'mm}table.ex tr.ft td{height:5mm}'+'.exv{position:absolute;left:1.2mm;top:.6mm;font-family:"Segoe Print","Comic Sans MS",cursive;font-size:9px;color:#000}tr.ft .exv{position:static;font-size:10px}.exk{color:#000;border-color:#000}.exh{font-family:"Segoe Print","Comic Sans MS",cursive;font-size:7.5px!important;color:#000!important}'+'.exn{font-size:7px;color:#666;margin:1.5mm 0 0;line-height:1.35}';
+  '.legw{display:flex;gap:5mm;border-top:1px solid #bbb;padding-top:4px}.leg{flex:1;font-size:8.5px;color:#444;line-height:1.45}.leg b{color:#000}'+'.exw{width:50mm;flex:none}table.ex{margin:0;width:50mm}table.ex th.lb,table.ex td.lb{width:13mm;font-size:7px;padding:0 1mm}table.ex th{font-size:7px;height:4.5mm;padding:0 1mm}table.ex tr.sh td{height:'+(two?7.5:5.5)+'mm}table.ex tr.ft td{height:5mm}'+'.exv{position:absolute;left:1.2mm;top:.6mm;font-family:"Segoe Print","Comic Sans MS",cursive;font-size:9px;color:#000}tr.ft .exv{position:static;font-size:10px}.exk{color:#000;border-color:#000}.exh{font-family:"Segoe Print","Comic Sans MS",cursive;font-size:7.5px!important;color:#000!important}'+'.exn{font-size:7px;color:#666;margin:1.5mm 0 0;line-height:1.35}'+'.smpTag{position:absolute;top:3mm;left:50%;transform:translateX(-50%);font-family:Arial,sans-serif;font-weight:700;font-size:9px;letter-spacing:.14em;border:1.2px solid #000;border-radius:4px;padding:1px 8px}body{position:relative}tr.ft .exv{position:static}';
  var lines=[];
  lines.push('<b>'+T('Each shot','Cada tiro')+'</b>: '+T('where it was played from + distance to the hole','desde dónde se jugó + distancia al hoyo')+' — <b>T</b> tee · <b>F</b> fairway · <b>R</b> rough · '+T('<b>S</b> sand','<b>B</b> bunker')+' · <b>X</b> '+T('recovery','recuperación')+' · <b>G</b> green ('+T('feet','pies')+'). '+T('Example','Ejemplo')+': <b>F140</b>, '+T('<b>S15</b>','<b>B15</b>')+', <b>G8</b>.');
  if(S.comp)lines.push('<b>✓✕</b>: '+T('did you follow your process on that shot? Process, not result.','¿seguiste tu proceso en ese tiro? Proceso, no resultado.'));
@@ -3926,11 +3955,12 @@ function cardDoc(lv){
  lines.push(T('Shot 1 is the tee: the distance is the hole length. Putts come from the G shots and par from the course, so there is no row for them; Pen is for penalty strokes. Log the round in Golfimbul afterwards, one column per hole.','El tiro 1 es el tee: la distancia es el largo del hoyo. Los putts salen de los tiros G y el par de la cancha, así que no tienen fila; Pen es para golpes de penalidad. Después cargá la vuelta en Golfimbul, una columna por hoyo.'));
  return '<!doctype html><html><head><meta charset="utf-8"><title>'+cardName(S)+'</title><style>'+css+'</style></head><body>'+
   '<div class="top"><h1>Golfimbul</h1><span class="tier">'+S.name[es?1:0]+'<small>'+T('scorecard','tarjeta')+'</small></span><span class="lvl">'+T('Printed','Impresa')+' '+new Date().toLocaleDateString(es?'es-AR':'en-GB',{day:'numeric',month:'short',year:'numeric'})+' · '+N+' '+T('shot rows','filas de tiros')+'</span></div>'+
-  '<div class="f"><span class="w2">'+T('Player','Jugador')+'</span><span class="w2">'+T('Course','Cancha')+(CC?'<em>'+CC.name+'</em>':'')+'</span></div>'+
-  '<div class="f"><span>'+T('Date','Fecha')+'</span><span>Tees'+(CC?'<em>'+teeEN(O.ck,O.tee)+'</em>':'')+'</span><span>'+T('Playing hcp','Hcp de juego')+'</span><span>'+T('Marker','Marcador')+'</span></div>'+
+  (SMP?'<div class="smpTag">'+T('EXAMPLE · how a round is written in','EJEMPLO · cómo se completa una vuelta')+'</div>':'')+
+  '<div class="f"><span class="w2">'+T('Player','Jugador')+(SMP?'<em class="exh" style="font-size:13px">'+T('Alex Example','Juan Ejemplo')+'</em>':'')+'</span><span class="w2">'+T('Course','Cancha')+(CC?'<em>'+CC.name+'</em>':'')+'</span></div>'+
+  '<div class="f"><span>'+T('Date','Fecha')+(SMP?'<em class="exh" style="font-size:13px">'+new Date().toLocaleDateString(es?'es-AR':'en-GB')+'</em>':'')+'</span><span>Tees'+(CC?'<em>'+teeEN(O.ck,O.tee)+'</em>':'')+'</span><span>'+T('Playing hcp','Hcp de juego')+(SMP?'<em class="exh" style="font-size:13px">14</em>':'')+'</span><span>'+T('Marker','Marcador')+(SMP?'<em class="exh" style="font-size:13px">'+T('Sam','Pedro')+'</em>':'')+'</span></div>'+
   panel(1,T('Out','Ida'))+panel(10,T('In','Vuelta'))+'<div class="legw"><div class="leg">'+lines.join('<br>')+'</div><div class="exw">'+example+'</div></div></body></html>';}
 /* file name when saved as PDF: Golfimbul - <tier> - Scorecard (browsers use the page title) */
-function cardName(S){var es=window.__LANG==='es';return 'Golfimbul - '+S.name[es?1:0]+' - '+(es?'Tarjeta':'Scorecard');}
+function cardName(S){var es=window.__LANG==='es';return 'Golfimbul - '+S.name[es?1:0]+' - '+(es?'Tarjeta':'Scorecard')+(CARD_SAMPLE?(es?' (ejemplo)':' (example)'):'');}
 function printCard(lv){var S0=cardSpec(lv||cardLevelNow()),nm=cardName(S0),old=document.title;document.title=nm;setTimeout(function(){document.title=old;},90000);window.addEventListener('afterprint',function ap(){document.title=old;window.removeEventListener('afterprint',ap);});
  var html=cardDoc(lv),fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
  var d=fr.contentWindow.document;d.open();d.write(html);d.close();
@@ -3951,7 +3981,8 @@ function downloadCard(lv,btn){var S0=cardSpec(lv||cardLevelNow()),nm=cardName(S0
        var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'}),W=210,H=cv.height*W/cv.width,y=0;
        if(H>297){var k=297/H;pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',(210-W*k)/2,0,W*k,297);}else pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H);
        pdf.save(nm+'.pdf');fr.remove();done();}).catch(function(){fr.remove();done();printCard(lv);});},350);});}
-window.CARD={doc:cardDoc,print:printCard,download:downloadCard};
+window.CARD={doc:cardDoc,docSample:function(lv){CARD_SAMPLE=true;try{return cardDoc(lv);}finally{CARD_SAMPLE=null;}},print:printCard,download:downloadCard,sample:function(lv,btn){CARD_SAMPLE=true;try{downloadCard(lv,btn);}finally{setTimeout(function(){CARD_SAMPLE=null;},4000);}}};
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-cardsample]');if(!b)return;e.preventDefault();var sl=document.getElementById('pf_cardlvl');window.CARD.sample(sl&&b.closest('#view-profile')?sl.value:cardLevelNow(),b);});
 function cardLvlSel(){var es=window.__LANG==='es',cur=cardLevelNow(),O=['ess','ply','plus','ana'];
  return '<label style="margin:0">'+(es?'Tarjeta para el nivel':'Card for the level')+'<select id="pf_cardlvl">'+O.map(function(k){return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+LOGLVL.L[k].n[es?1:0]+'</option>';}).join('')+'<option value="custom"'+(cur==='custom'?' selected':'')+'>'+(es?'Mi configuración (personalizado)':'My settings (custom)')+'</option></select></label>';}
 function loadProf(){try{return Object.assign({},PROF_DEF,JSON.parse(localStorage.getItem(PROFK))||{})}catch(e){return Object.assign({},PROF_DEF)}}
@@ -5036,7 +5067,7 @@ ${PROF.gender==='m'?`  <label class="chkrow" style="flex-direction:row;align-ite
     ${cardLvlSel()}
     ${cardCourseSel()}
     <div class="hisub" id="pf_cardinfo" style="margin:0">${cardInfoHTML()}</div>
-    <button type="button" class="pf_btn" id="pf_printcard" style="margin-top:2px">${window.__LANG==='es'?'Descargar mi tarjeta (PDF)':'Download my scorecard (PDF)'}</button>
+    <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="pf_btn" id="pf_printcard" style="margin-top:2px">${window.__LANG==='es'?'Descargar mi tarjeta (PDF)':'Download my scorecard (PDF)'}</button><button type="button" class="pf_btn frgrey" data-cardsample="1" style="margin-top:2px">${window.__LANG==='es'?'Ver un ejemplo completo':'See a filled example'}</button></span>
   </div>
   <div class="hiblock">
     <div class="hirow"><span>${window.__LANG==='es'?'Predicción':'Prediction'}</span><em class="estchip">${window.__LANG==='es'?'apagada: +3 min':'off: +3 min'}</em></div>
@@ -5565,7 +5596,7 @@ function scanWire(){var b=document.getElementById('scanOpen'),f=document.getElem
    }).catch(function(){end(es?'No funcionó. Revisá tu conexión y probá de nuevo.':'It did not work. Check your connection and try again.','warn');});};}
 window.SCANCARD={build:scanBuild,load:scanLoad,ctx:scanCtx};
 function scorecardCardHTML(){var es=window.__LANG==='es',lv='custom',nm=es?'Personalizado':'Custom',n=8;try{lv=LOGLVL.current()||'custom';if(LOGLVL.L[lv])nm=LOGLVL.L[lv].n[es?1:0];n=cardRows(playerHI());}catch(e){}
- return '<div class="demoCard practiceCard scCardPrint"><div><b>'+(es?'Tu tarjeta para la cancha':'Your scorecard for the course')+'</b> '+(es?'Nivel <b class="scTier">'+nm+'</b> · '+n+' filas de tiros por hoyo. Descargala e imprimila antes de jugar, y anotá en la cancha sin el teléfono. Si cambiás de nivel, descargá una nueva: la tarjeta trae su nivel arriba.':'Level <b class="scTier">'+nm+'</b> · '+n+' shot rows per hole. Download it and print it before you play, then note on the course, phone in the bag. If you change level, download a new one: the card shows its level at the top.')+'<div class="scCC">'+cardCourseSel()+'</div></div><button type="button" id="scPrintOpen">'+(es?'Descargar PDF':'Download PDF')+'</button></div>';}
+ return '<div class="demoCard practiceCard scCardPrint"><div><b>'+(es?'Tu tarjeta para la cancha':'Your scorecard for the course')+'</b> '+(es?'Nivel <b class="scTier">'+nm+'</b> · '+n+' filas de tiros por hoyo. Descargala e imprimila antes de jugar, y anotá en la cancha sin el teléfono. Si cambiás de nivel, descargá una nueva: la tarjeta trae su nivel arriba.':'Level <b class="scTier">'+nm+'</b> · '+n+' shot rows per hole. Download it and print it before you play, then note on the course, phone in the bag. If you change level, download a new one: the card shows its level at the top.')+'<div class="scCC">'+cardCourseSel()+'</div></div><span style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><button type="button" id="scPrintOpen">'+(es?'Descargar PDF':'Download PDF')+'</button><button type="button" class="scSample" data-cardsample="1">'+(es?'Ver un ejemplo':'See an example')+'</button></span></div>';}
 function practiceCardHTML(){var es=window.__LANG==='es';
  return '<div class="demoCard practiceCard"><div><b>'+(es?'Practicá un hoyo':'Practice a hole')+'</b> '+(es?'Cargá un hoyo de ejemplo en los cuatro niveles de detalle y mirá cómo sube la precisión de tus datos. Nada se guarda.':'Log a sample hole at the four detail levels and watch the accuracy of your data grow. Nothing is saved.')+'</div><button type="button" id="practiceOpen">'+(es?'Practicar':'Practice')+'</button></div>';}
 function demoCardHTML(){if(!demoAvailable())return '';var es=window.__LANG==='es';
@@ -7848,6 +7879,7 @@ window.IMPMAP=(function(){
 <script>/* the guarantee on the Plans page, in the golfer's language */
 (function(){var EN='<b>Our guarantee.</b> Log 8 rounds. If by then Golfimbul has not shown you something about your game that is worth what you pay, tell us and you do not pay. And you can cancel at any time.',ES='<b>Nuestra garantía.</b> Cargá 8 vueltas. Si para entonces Golfimbul no te mostró algo de tu juego que valga lo que pagás, avisanos y no pagás. Y podés cancelar cuando quieras.';function p(){var e=document.getElementById('plGuar');if(e){var t=window.__LANG==='es'?ES:EN;if(e._t!==t){e._t=t;e.innerHTML=t;}}}p();setInterval(p,2000);})();</script>
 <style id="wideUse">
+.scSample{border:1px solid var(--line)!important;background:#fff!important;color:var(--pine)!important;font-size:12px!important;padding:7px 12px!important}
 /* your par card: index plain, par crossed; score marks drawn tight around the number */
 #parCard .pcI td{color:var(--ink-soft);font-weight:600}
 #parCard .pcX.pcP td span{color:var(--ink)}
