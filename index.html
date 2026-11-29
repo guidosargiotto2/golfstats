@@ -4553,7 +4553,7 @@ function renderHoleBar(hi){
    '<div class="hbL"><span class="hn">'+t('Hole')+' '+(hi+1)+'</span>'+
    '<span class="parchip">'+t('Par')+' '+h.par+'</span>'+
    ((PROF.netPar&&netParOf(hi)!==h.par)?'<span class="netchip" title="Net par — '+(netParOf(hi)-h.par>0?'+':'')+(netParOf(hi)-h.par)+' stroke">'+t('Net')+' '+netParOf(hi)+'</span>':'')+
-   '<span class="sichip" title="Stroke index / hole handicap">SI '+(h.hcp||'—')+'</span>'+(DEMO_ON?'':limitChip())+
+   '<span class="sichip" title="Stroke index / hole handicap">SI '+(h.hcp||'—')+'</span>'+
    (h.card?(function(){var lg=confShots(h).reduce(function(n,x){return n+1+(x.pen||0);},0),ok=(h.done||h._sank)&&lg===h.card;return '<span class="cardchip'+(ok?' ok':'')+'" title="'+(window.__LANG==='es'?'Score de tu tarjeta':'Score from your card')+'">'+(window.__LANG==='es'?'Tarjeta ':'Card ')+h.card+'</span>';})():'')+
    (hstr?'<span class="holescore" title="Hole score">'+hstr+' <small>'+hdt+'</small></span>':'')+'</div>'+
    '<div class="hbR"><span class="sgmini"><span class="ydchip">'+Y2U(h.yd)+' '+PROF.units+'</span> · <span class="'+(sg.tot<0?'sg-neg':'sg-pos')+'">SG '+fmt(sg.tot)+'</span>'+(flags?' · <span style="color:var(--clay)">⚑ '+flags+'</span>':'')+'</span></div>'+
