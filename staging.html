@@ -1233,6 +1233,19 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
  body.lgPlaying #holeView .actbtns .finish{order:-1}
  body.lgPlaying .lgscope input.lc{padding:9px 2px;font-size:15px}
  body.lgPlaying #demoBar,body.lgPlaying #hwSlot{display:none}
+ /* the hole panel on a phone held sideways: one tidy line of chips, the long limit sentence left out (it is on the scorecard), markers and flag as small pills */
+ body.lgPlaying #holeView .holebar .hbL{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px}
+ body.lgPlaying #holeView .holebar .hn{font-size:16px!important;white-space:nowrap;margin-right:2px}
+ body.lgPlaying #holeView .holebar .parchip,body.lgPlaying #holeView .holebar .netchip,body.lgPlaying #holeView .holebar .sichip,body.lgPlaying #holeView .holebar .cardchip{font-size:10.5px!important;padding:2px 7px!important;white-space:nowrap;line-height:1.4}
+ body.lgPlaying #holeView .holebar .limchip{display:none}
+ body.lgPlaying #holeView .holebar .holescore{font-size:15px!important;white-space:nowrap}
+ body.lgPlaying #holeView .holebar .hbR{margin-top:3px;font-size:11px}
+ body.lgPlaying #holeView .holeadj{display:flex;flex-direction:column;gap:5px;margin-top:5px;padding-top:5px}
+ body.lgPlaying #holeView .holeadj .ha{display:flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:.06em;white-space:nowrap}
+ body.lgPlaying #holeView .holeadj .teechips{display:flex;gap:3px;flex-wrap:nowrap}
+ body.lgPlaying #holeView .holeadj .teechip{font-size:10.5px!important;padding:3px 7px!important;min-width:0}
+ body.lgPlaying #holeView .holeadj .hpin{font-size:10px!important;padding:4px 6px!important;white-space:nowrap}
+ body.lgPlaying #holeView .holeadj .haseg{flex-wrap:nowrap}
 }
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in the app.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
