@@ -5139,7 +5139,8 @@ function lgPause(){if(R.phase==='play'){var act=R.holes.slice(R.hStart,R.hEnd),a
 /* read-only scorecard for imported rounds (hl = [[par,pen,"t372f150p20p3"],...]) — never touches the round in progress */
 /* scorecard for score-only rounds (club portal imports): par, score per hole with birdie circles / bogey boxes, running status, Tiger 5 flags we can know (double, bogey on par 5) */
 /* after each round: did it give you what you play for? (the "why" from the setup questions) */
-function whyAskHTML(){var w=((PROF.about||{}).why||'').trim();if(!w)return '';var es=window.__LANG==='es',v=R.whyMet||'';
+function whyAskHTML(){var esc=function(x){return String(x||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};   /* its own: this script has no shared esc */
+ var w=((PROF.about||{}).why||'').trim();if(!w)return '';var es=window.__LANG==='es',v=R.whyMet||'';
  var B=[['yes',es?'Sí':'Yes'],['some',es?'En parte':'Partly'],['no','No']];
  return '<div class="whyAsk"><span class="whyL">'+(es?'Por qué jugás':'Why you play')+'</span><q>'+esc(w)+'</q><div class="whyQ">'+(es?'¿Esta vuelta te lo dio?':'Did this round give you that?')+'</div><div class="whyB">'+B.map(function(b){return '<button type="button" data-why="'+b[0]+'" class="'+(v===b[0]?'on':'')+'">'+b[1]+'</button>';}).join('')+'</div></div>';}
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.whyAsk [data-why]');if(!b)return;var k=b.getAttribute('data-why');R.whyMet=(R.whyMet===k?'':k);save();b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-why')===R.whyMet);});});
