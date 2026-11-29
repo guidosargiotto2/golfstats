@@ -4237,8 +4237,13 @@ function reviewParts(rec,all){
  var f=function(v,d){if(v==null||isNaN(v))return '·';var r=d?(+v).toFixed(d):String(Math.round(v*10)/10);return r;};
  var sg=function(v,d,signed){var t=f(v,d);return (signed&&v>0?'+':'')+t;};
  var rows=[],better=[],worse=[],enough=prev.length>=8;
- M.forEach(function(m){var k=m[0],today=rec[k];if(today==null||isNaN(today))return;if(m[4]&&!(rec.ph))return;
-   if(k==='mtot'&&rec.t5part)return;var hv=(k==='mtot'?prev.filter(function(x){return !x.t5part;}):prev).map(function(x){return x[k];}).filter(function(v){return v!=null&&!isNaN(v);});var row={m:m,today:+today};
+ /* against your par = score to par minus the playing handicap; older rounds that never stored it are worked out the same way */
+ var phOf=function(x){if(x.ph!=null&&x.ph!==''&&!isNaN(+x.ph))return Math.round(+x.ph);   /* stored playing handicap, or worked out from the index of the time with the tee's rating and slope */
+   var hi=(x.hi!=null&&!isNaN(+x.hi))?+x.hi:null;if(hi==null){try{var h=window.SGE&&window.SGE.hi();if(h!=null&&h!==''&&!isNaN(+h))hi=+h;}catch(e){}}
+   if(hi==null||!x.cr||!x.slope||x.par==null)return null;return Math.round(hi*(+x.slope)/113+(+x.cr)-(+x.par));};
+ var vOf=function(x,k){var v=x[k];if(k==='stpNet'&&(v==null||isNaN(v))&&x.stp!=null){var p=phOf(x);if(p!=null)v=(+x.stp)-p;}return v;};
+ M.forEach(function(m){var k=m[0],today=vOf(rec,k);if(today==null||isNaN(today))return;if(m[4]&&phOf(rec)==null)return;
+   if(k==='mtot'&&rec.t5part)return;var hv=(k==='mtot'?prev.filter(function(x){return !x.t5part;}):prev).map(function(x){return vOf(x,k);}).filter(function(v){return v!=null&&!isNaN(v);});var row={m:m,today:+today};
    if(enough&&hv.length>=8){
      /* the same limits as the control charts: the current stage, i.e. the rounds since this number last changed */
      var CNT={putts:1,p3:1,db:1,pen:1,fw:1,gir:1,mtot:1},done0=false;
@@ -4249,6 +4254,7 @@ function reviewParts(rec,all){
      if(out){var good=(out==='down')===(m[2]===1);row.v=good?'sigB':'sigW';(good?better:worse).push(m[1].toLowerCase());}
      else{var z=row.sd>0?(row.today-row.avg)/row.sd:0;if(m[2]===1)z=-z;row.z=z;   /* positive = better than your average */
        row.v=z>2?'b3':z>1?'b2':z>0.25?'b1':z>=-0.25?'avg':z>=-1?'w1':z>=-2?'w2':'w3';   /* within a quarter of a sigma = on your average */}}
+   if(enough&&row.avg==null)return;   /* a number with too little history of its own has no strip: leave the row out rather than show it empty */
    rows.push(row);});
  var list=function(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+T(' and ',' y ')+a[a.length-1];};
  var head,lead;
@@ -7816,6 +7822,18 @@ window.IMPMAP=(function(){
 <script>/* the guarantee on the Plans page, in the golfer's language */
 (function(){var EN='<b>Our guarantee.</b> Log 8 rounds. If by then Golfimbul has not shown you something about your game that is worth what you pay, tell us and you do not pay. And you can cancel at any time.',ES='<b>Nuestra garantía.</b> Cargá 8 vueltas. Si para entonces Golfimbul no te mostró algo de tu juego que valga lo que pagás, avisanos y no pagás. Y podés cancelar cuando quieras.';function p(){var e=document.getElementById('plGuar');if(e){var t=window.__LANG==='es'?ES:EN;if(e._t!==t){e._t=t;e.innerHTML=t;}}}p();setInterval(p,2000);})();</script>
 <style id="wideUse">
+/* round page: against your normal in two columns on wide screens, so the whole picture fits on one screen */
+@media(min-width:1000px){
+ #rsheet .rvInline .rvT,#rsheet .rvInline .rvT thead,#rsheet .rvInline .rvT tbody{display:block;width:100%}
+ #rsheet .rvInline .rvT thead tr{display:flex;justify-content:center}#rsheet .rvInline .rvT thead th{display:none}#rsheet .rvInline .rvT thead th.rvSh{display:block;border:0!important}
+ #rsheet .rvInline .rvT tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;border-top:1.5px solid var(--pine)}
+ #rsheet .rvInline .rvT tbody tr{display:grid;grid-template-columns:118px minmax(0,1fr) 92px;align-items:center;column-gap:10px;border-bottom:1px solid var(--line)}
+ #rsheet .rvInline .rvT tbody td{display:block!important;border:0!important;padding:4px 0!important}
+ #rsheet .rvInline .rvT tbody td:first-child{font-size:14px!important;line-height:1.25}
+ #rsheet .rvInline .rvT tbody td:last-child{text-align:right}
+ #rsheet .rvInline .rvV{font-size:12px!important;padding:2px 9px!important}
+ #rsheet .rvInline .rvSt{font-size:15px!important}#rsheet .rvInline .rvSa{font-size:12px!important}#rsheet .rvInline .rvSl,#rsheet .rvInline .rvSf{font-size:10.5px!important}
+}
 .swBox{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .swH{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--pine)}
 .swL{display:flex;flex-direction:column;gap:5px}.swL small{font-family:var(--cond);font-size:12px;color:var(--ink-soft);text-transform:none;letter-spacing:0;font-weight:400}
