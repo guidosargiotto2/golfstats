@@ -4738,6 +4738,9 @@ function lgToast(html){var el=document.getElementById('lgToast');if(!el)return;e
 /* fresh hole → land the cursor on the tee-shot cell first (Tab cycles tee, Enter moves to the predicted shot) */
 function focusTee(){setTimeout(function(){try{var hh=R.holes[R.cur];if(hh&&hh.done){var nb=document.getElementById('btnHoled');if(nb){nb.focus();return;}}var cs=hh?confShots(hh):[];if(hh&&!hh.done&&cs.length===1&&cs[0].lie==='tee'){var te=document.querySelector('input[data-ydtee="'+R.cur+'"]');if(te){te.focus();if(te.select)te.select();return;}}}catch(e){}focusEntry();},0);}
 function focusEntry(){setTimeout(function(){try{var fb=document.getElementById('btnHoled');var hh=R.holes[R.cur];var cs=hh?confShots(hh):[],l=cs[cs.length-1];var holed=(PROF.predict&&l&&l.lie==='putt'&&l.dist<=4)||(hh&&hh._sank);if(fb&&holed){fb.focus();return;}var on=document.querySelector('#lgBody tr.entry input.lc.on');var el=on||document.querySelector('#lgBody tr.entry input.lc[data-lie="fw"]')||document.querySelector('#lgBody tr.entry input.lc');if(el){el.focus({preventScroll:false});if(el.select)el.select();}}catch(e){}},0);}
+/* on the predicted row, moving to another category takes the number already typed with it (the shot only moves to another lie); nothing is confirmed until Enter */
+function entryMove(from,to){var tr=from.closest('tr'),v=(from.value||'').trim();tr._moving=true;if(from.dataset.stage==='editing'&&v!=='')tr._carry=v;
+ from.value='';from.classList.remove('on');to.focus();tr._moving=false;}
 /* ← → move between category cells in the same row (once the caret is at the edge) */
 function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input.p').forEach(function(el){el.addEventListener('keydown',function(e){
    if(e.key==='Enter'&&el.dataset.ydtee!=null&&!PROF.assumeSetup&&!R.holes[+el.dataset.ydtee].pinSet){e.preventDefault();var pf=document.querySelector('[data-hpin="'+el.dataset.ydtee+':'+(R.holes[+el.dataset.ydtee].pin||'M')+'"]');if(pf){pf.focus();return;}}   /* Enter, Enter = same markers, middle flag */
@@ -4757,6 +4760,7 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
    if(e.key==='Delete'){var trr=el.closest('tr');
      if(trr.classList.contains('entry')){e.preventDefault();finishHole(false);return;}
      if(el.dataset.s!=null&&(el.dataset.stage!=='editing'||(el.value||'')==='')){var hh=+el.dataset.h,ss=+el.dataset.s;if(ss>0){e.preventDefault();delShot(hh,ss);return;}}}
+   if(e.key==='Backspace'&&el.dataset.entry!=null&&(el.value||'')===''){e.preventDefault();finishHole(false);return;}   /* the predicted row is not a shot yet: removing it means the shot above was the last one */
    if(e.key==='Backspace'&&el.dataset.s!=null){var hb=+el.dataset.h,sb=+el.dataset.s;
      var empty=(el.value||'')==='';   /* delete the shot only once the cell is already empty: clear the distance, then Backspace again */
      if(empty&&sb>0){e.preventDefault();delShot(hb,sb);return;}}
@@ -4766,10 +4770,12 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
        hole.teeOv=tks[idx];recomputeHoleYd(thi);render();
        var ne=document.querySelector('input[data-ydtee="'+thi+'"]');if(ne){ne.focus();if(ne.select)ne.select();}}
      return;}
+   if(e.key==='Tab'&&el.dataset.entry!=null){var ecs=Array.prototype.slice.call(el.closest('tr').querySelectorAll('input.lc[data-entry]')).filter(function(c){return c.dataset.lie!=='tee';});   /* a second shot is never from the tee */if(ecs.length>1){e.preventDefault();
+     var ei=ecs.indexOf(el),ej=e.shiftKey?(ei<=0?ecs.length-1:ei-1):(ei+1)%ecs.length;entryMove(el,ecs[ej]);}return;}
    if(e.key==='Tab'&&el.dataset.s!=null){e.preventDefault();
      var hh=+el.dataset.h,ss=+el.dataset.s,sh=R.holes[hh].shots[ss];if(!sh){render();return;}var lies=['fw','rough','sand','rec','putt'];
      var ci=lies.indexOf(sh.lie);if(ci<0)ci=0;var cj=e.shiftKey?(ci<=0?lies.length-1:ci-1):(ci+1)%lies.length;var nl=lies[cj];
-     var shown=sh.lie==='putt'?sh.dist:Y2U(sh.dist);sh.lie=nl;sh.dist=(nl==='putt')?shown:U2Y(shown);sh.conf=true;render();
+     var tv=parseInt((el.value||'').trim(),10),shown=(tv>0)?tv:(sh.lie==='putt'?sh.dist:Y2U(sh.dist));sh.lie=nl;   /* the number in the cell as typed, not the one saved before */sh.dist=(nl==='putt')?shown:U2Y(shown);sh.conf=true;render();
      var nx=document.querySelector('#lgBody input.lc[data-h="'+hh+'"][data-s="'+ss+'"][data-lie="'+nl+'"]');if(nx){nx.focus();if(nx.select)nx.select();}return;}
    if(e.key==='Tab'){var row=el.closest('tr');var cells=Array.prototype.slice.call(row.querySelectorAll('input.lc, input.p')).filter(function(c){return c.dataset.lie!=='tee'&&!c.disabled;});
      if(!cells.length)return;e.preventDefault();var ci=cells.indexOf(el),cj;
@@ -4786,7 +4792,7 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
    var move=armed||(e.key==='ArrowLeft'?atStart:atEnd);
    if(!move)return;
    var arr=Array.prototype.slice.call(el.closest('tr').querySelectorAll('input.lc')),i=arr.indexOf(el),j=e.key==='ArrowRight'?i+1:i-1;
-   if(j>=0&&j<arr.length){e.preventDefault();arr[j].focus();if(arr[j].select)arr[j].select();}
+   if(j>=0&&j<arr.length){e.preventDefault();if(el.dataset.entry!=null&&arr[j].dataset.entry!=null){entryMove(el,arr[j]);return;}arr[j].focus();if(arr[j].select)arr[j].select();}
    else if(j>=arr.length){var xs=rowExtras(el.closest('tr'));if(xs.length){e.preventDefault();xs[0].focus();}}});});}
 /* ===== keyboard for the extra cells (club, dispersion, yards offline, compliance) =====
    Enter / Tab = next extra cell (then the next row, then Next hole) · Shift+Tab = back · ← → = move along the row
@@ -4861,7 +4867,8 @@ function wire(){
    el.addEventListener('focus',function(){var h=+el.dataset.entry,lie=el.dataset.lie,idx=confShots(R.holes[h]).length;
      var cells=el.closest('tr').querySelectorAll('input.lc[data-entry]');
      var cur='';cells.forEach(function(c){if(c.value.trim()!=='')cur=c.value.trim();});
-     var pr=predictNext(h),disp;
+     var pr=predictNext(h),disp,trc=el.closest('tr');
+     if(trc._carry!=null){disp=trc._carry;delete trc._carry;cells.forEach(function(c){if(c!==el){c.value='';c.classList.remove('on');}});el.value=disp;el.classList.add('on');el.dataset.stage='editing';var LL=String(disp).length;try{el.setSelectionRange(LL,LL);}catch(_){}return;}   /* the number typed in the other category, as it was */
      if(pr&&pr.dist!==''&&pr.lie===lie){disp=(lie==='putt'?pr.dist:Y2U(pr.dist));}   /* predicted lie → context-aware leave */
      else{var hd=R._tour?null:histDist(h,idx,lie);   /* practice hole: Tab carries the predicted value to the new lie */
        if(hd!=null){disp=(lie==='putt'?hd:Y2U(hd));}
@@ -4869,7 +4876,7 @@ function wire(){
        else{disp='';}}
      cells.forEach(function(c){if(c!==el){c.value='';c.classList.remove('on');}});el.value=disp;el.classList.add('on');el.dataset.stage='armed';if(el.select)el.select();});
    el.addEventListener('input',function(){el.dataset.stage='editing';});
-   el.addEventListener('change',function(){if(entryBusy)return;var h=+el.dataset.entry,lie=el.dataset.lie,v=el.value.trim();if(v==='')return;
+   el.addEventListener('change',function(){if(entryBusy)return;var trm=el.closest('tr');if(trm&&trm._moving)return;var h=+el.dataset.entry,lie=el.dataset.lie,v=el.value.trim();if(v==='')return;
      var raw=Math.max(1,parseInt(v,10)||1),dist=(lie==='putt')?raw:U2Y(raw);
      R.holes[h].shots.push({lie:lie,dist:dist,pen:0,conf:true});render();focusEntry();});
  });
