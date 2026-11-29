@@ -63,6 +63,20 @@ module.exports = async (req, res) => {
     await L.init();
     const sql = L.db();
 
+    /* ---- someone without an account asks for one (Golfimbul is in an early demo): saved for the founder, never shown to anyone else ---- */
+    if (b.action === 'requestAccess') {
+      await sql`create table if not exists gs_access_requests (id text primary key, name text not null, email text not null, note text, lang text, status text not null default 'new', created timestamptz default now())`;
+      const name = String(b.name || '').trim().slice(0, 80), email = String(b.email || '').trim().toLowerCase().slice(0, 120), note = String(b.note || '').trim().slice(0, 500);
+      if (String(b.website || '')) return res.status(200).json({ ok: true });                  // a field people never see: only robots fill it
+      if (name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return res.status(400).json({ error: 'bad-request' });
+      const recent = await sql`select count(*)::int as n from gs_access_requests where created > now() - interval '1 day'`;
+      if (recent[0].n >= 60) return res.status(429).json({ error: 'busy' });                  // a flood guard, far above real use
+      const dup = await sql`select id from gs_access_requests where email = ${email} and status = 'new'`;
+      if (dup.length) { await sql`update gs_access_requests set name = ${name}, note = ${note} where id = ${dup[0].id}`; return res.status(200).json({ ok: true, again: true }); }
+      await sql`insert into gs_access_requests (id, name, email, note, lang) values (${'a' + L.crypto.randomBytes(6).toString('hex')}, ${name}, ${email}, ${note}, ${b.lang === 'es' ? 'es' : 'en'})`;
+      return res.status(200).json({ ok: true });
+    }
+
     /* ---- change password ---- */
     if (b.action === 'setpass') {
       const me = L.auth(req);

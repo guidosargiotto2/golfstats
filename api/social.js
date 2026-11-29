@@ -244,6 +244,12 @@ module.exports = async (req, res) => {
       await sql`insert into gs_audit (at, admin, target, what) values (${Date.now()}, ${me}, ${target}, 'open-account')`;
       return ok({ token: L.signFor(target, mins), name: pr.length ? pr[0].display : (L.FIRST[target] || target), username: target, until });
     }
+    if (action === 'accessList' || action === 'accessMark') {   // the founder's list of people asking for an account
+      if (me !== L.ADMIN || L.isImp(req)) return bad(403, 'admin');
+      await sql`create table if not exists gs_access_requests (id text primary key, name text not null, email text not null, note text, lang text, status text not null default 'new', created timestamptz default now())`;
+      if (action === 'accessMark') { const st = ['new', 'done', 'no'].includes(b.status) ? b.status : 'done'; await sql`update gs_access_requests set status = ${st} where id = ${String(b.id || '')}`; return ok(); }
+      return ok({ requests: await sql`select id, name, email, note, lang, status, created from gs_access_requests order by (status = 'new') desc, created desc limit 200` });
+    }
     if (action === 'members') {
       if (me !== L.ADMIN) return bad(403, 'admin');
       const rows = await sql`select p.username, p.display, p.plan, m.code, u.created from gs_profiles p left join gs_team_members m on m.username = p.username left join gs_users u on u.username = p.username order by p.display`;
