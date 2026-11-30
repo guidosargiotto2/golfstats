@@ -1939,7 +1939,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
   </div>
 
   <section id="kpi"><h2><span class="n">◍</span> <span data-i18n="Stats per round">Stats per round</span></h2>
-    <div class="kpis" id="kpis"></div></section>
+    <div class="kpis" id="kpis"></div><div id="hcpParts"></div></section>
 
   <section>
     <h2><span class="n">01</span> <span data-i18n="Tiger's 5">Tiger's 5</span></h2>
@@ -2637,6 +2637,28 @@ function filterRounds(rows,range){
  if(range==='month'){const m=String(now.getMonth()+1).padStart(2,'0');return rows.filter(r=>r.date.startsWith(y+'-'+m));}
  return rows;
 }
+/* ===== your handicap, part by part: what your index would be if every part of your game played like this one =====
+   Strokes gained here are against the baseline of the engine (better than scratch). The app's own model says a golfer of index H averages a
+   differential of about 1.06·H + 3, and the baseline sits about 5 index points better than scratch, so SG ≈ −1.06·(H + 5).
+   Each part's share of the strokes lost is the engine's weight for that part times how many shots the golfer plays in it. */
+function hcpPartsHTML(rows){var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
+ var R0=(rows||[]).filter(function(r){return (r.holesPlayed||18)>=18;}).map(function(r){return window.SGVIEW?window.SGVIEW(r,'scratch'):r;}).filter(function(r){return ['ott','app','atg','putt'].every(function(k){return r[k]!=null&&!isNaN(+r[k]);});});
+ if(R0.length<8)return '<div class="hpP hpNo"><b>'+T('Your handicap, part by part','Tu hándicap, parte por parte')+'</b><span>'+T('Appears with 8 rounds logged with shots in this range. You have '+R0.length+'.','Aparece con 8 vueltas cargadas con tiros en este rango. Tenés '+R0.length+'.')+'</span></div>';
+ var K=['ott','app','atg','putt'],N={ott:T('Off the tee','Desde el tee'),app:T('Approach','Approach'),atg:T('Around the green','Alrededor del green'),putt:T('Putting','Putt')};
+ var avg={},n={ott:0,app:0,atg:0,putt:0},cn=0;K.forEach(function(k){avg[k]=R0.reduce(function(a,r){return a+(+r[k]);},0)/R0.length;});
+ R0.forEach(function(r){try{var w=rawSG(r);if(w&&w.n){K.forEach(function(k){n[k]+=w.n[k]||0;});cn++;}}catch(e){}});
+ if(!cn)n={ott:14,app:24,atg:8,putt:31};
+ var W={ott:1.85,app:1.45,atg:1.15,putt:0.45},den=K.reduce(function(a,k){return a+W[k]*n[k];},0)||1,share={};K.forEach(function(k){share[k]=W[k]*n[k]/den;});
+ var hOf=function(sg,sh){return (-sg/sh)/1.06-5;},tot=K.reduce(function(a,k){return a+avg[k];},0),H={};K.forEach(function(k){H[k]=hOf(avg[k],share[k]);});var Ht=hOf(tot,1);
+ var fmt=function(h){var v=Math.round(h*10)/10;return v<0?'+'+Math.abs(v).toFixed(1):v.toFixed(1);};
+ var lo=Math.min(-4,Math.floor(Math.min.apply(null,K.map(function(k){return H[k];}).concat([Ht]))-1)),hi=Math.max(10,Math.ceil(Math.max.apply(null,K.map(function(k){return H[k];}).concat([Ht]))+2)),X=function(h){return 100*(h-lo)/(hi-lo);};
+ var order=K.slice().sort(function(a,b){return H[a]-H[b];}),best=order[0],worst=order[3];
+ var real=null;try{real=playerHI();}catch(e){}
+ var row=function(lbl,h,cls){return '<div class="hpR'+(cls?' '+cls:'')+'"><span class="hpL">'+lbl+'</span><span class="hpBar"><i class="hp0" style="left:'+X(0).toFixed(1)+'%"></i><i class="hpDot" style="left:'+X(h).toFixed(1)+'%"></i></span><b class="hpV">'+fmt(h)+'</b></div>';};
+ return '<div class="hpP"><div class="hpHd"><b>'+T('Your handicap, part by part','Tu hándicap, parte por parte')+'</b><span>'+T('What your index would be if your whole game played like each part. Last ','Qué índice tendrías si todo tu juego fuera como cada parte. Últimas ')+R0.length+T(' rounds in this range.',' vueltas en este rango.')+'</span></div>'+
+  K.map(function(k){return row(N[k],H[k],k===best?'hpBest':k===worst?'hpWorst':'');}).join('')+
+  row(T('All of it','Todo junto'),Ht,'hpTot')+
+  '<p class="hpN">'+T('Your strongest part plays like a ','Tu parte más fuerte juega como un ')+'<b>'+fmt(H[best])+'</b> ('+N[best].toLowerCase()+'); '+T('your weakest like a ','la más débil como un ')+'<b>'+fmt(H[worst])+'</b> ('+N[worst].toLowerCase()+').'+(real!=null&&!isNaN(+real)?T(' Your index is ',' Tu índice es ')+fmt(+real)+'.':'')+' '+T('An estimate from strokes gained, not an official handicap.','Una estimación a partir de strokes gained, no un hándicap oficial.')+'</p></div>';}
 /* how many more rounds until the control charts can speak: limits appear at 5 rounds logged with shots, and settle at 12 */
 function xmrProg(){var k=document.getElementById('kpiRange');if(!k||!k.parentNode)return;var host=document.getElementById('xmrProgHost');if(!host){host=document.createElement('div');host.id='xmrProgHost';k.parentNode.insertBefore(host,k);}
  var all=[];try{all=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(r){return (r.holesPlayed||18)>=18;});}catch(e){}
@@ -2648,7 +2670,7 @@ function xmrProg(){var k=document.getElementById('kpiRange');if(!k||!k.parentNod
                 :'<b>Your control charts are speaking.</b> '+need+' more round'+(need===1?'':'s')+' until the limits are firm (at '+B+').');
    h='<div class="xprog"><div class="xpDots">'+dots+'</div><div class="xpTxt"><span class="xpN">'+n+' / '+goal+'</span> '+t+'</div></div>';}
  if(host._h!==h){host._h=h;host.innerHTML=h;}}
-function renderKpis(){try{xmrProg();}catch(e){}
+function renderKpis(){try{xmrProg();}catch(e){}try{var hp=document.getElementById('hcpParts');if(hp)hp.innerHTML=hcpPartsHTML(R);}catch(e){}
  const el=document.getElementById('kpis'); if(!el)return;
  const rows=R;
  if(!rows.length){el.innerHTML=`<div class="kpi"><div class="lbl">${LX("No rounds in range","Sin vueltas en el rango")}</div><div class="val">—</div></div>`;return;}
@@ -7928,6 +7950,17 @@ window.IMPMAP=(function(){
 })();
 </script>
 <style id="wideUse">
+.hpP{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:14px 16px;margin:14px 0 4px}
+.hpHd b,.hpNo b{display:block;font-family:var(--serif);font-size:17px;font-weight:600;color:var(--pine)}.hpHd span,.hpNo span{display:block;font-size:13px;color:var(--ink-soft);margin:2px 0 8px}
+.hpR{display:grid;grid-template-columns:150px minmax(0,1fr) 58px;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--line-soft,#eee9da)}
+.hpL{font-size:14px;color:var(--ink)}.hpV{font-family:var(--serif);font-size:19px;text-align:right;color:var(--pine)}
+.hpBar{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#dcebdf,#f3eee0 45%,#f4ddd4)}
+.hp0{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink-soft);opacity:.45}
+.hpDot{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--pine);border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.hpBest .hpDot{background:var(--fairway,#1f7a4d)}.hpWorst .hpDot{background:var(--clay,#c2502e)}.hpWorst .hpV{color:var(--clay,#c2502e)}.hpBest .hpV{color:var(--fairway,#1f7a4d)}
+.hpTot{border-top:1.5px solid var(--pine)}.hpTot .hpL{font-weight:700}.hpTot .hpDot{background:#fff;border:3px solid var(--pine)}
+.hpN{font-size:13.5px;line-height:1.5;color:var(--ink-soft);margin:10px 0 0}.hpN b{color:var(--pine)}
+@media(max-width:560px){.hpR{grid-template-columns:110px minmax(0,1fr) 48px;gap:8px}}
 #rsheet .rsShare{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
 #rsheet .rsShL{font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
 #rsheet .rsA.rsWa{border-color:#25d366;color:#128c4a}#rsheet .rsA.rsWa:hover{background:#25d366;color:#fff}
