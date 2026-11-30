@@ -234,14 +234,23 @@ module.exports = async (req, res) => {
       if (b.plan === 'lite' || b.plan === 'plus' || b.plan === 'pro') await sql`update gs_teams set plan = ${b.plan} where code = ${String(b.code || '').toUpperCase()}`;
       return ok();
     }
+    if (action === 'draftGet' || action === 'draftSet' || action === 'draftClear') {   // the player's own round in progress
+      if (action === 'draftGet') { const r = await sql`select data, upd from gs_drafts where username = ${me}`; return ok({ draft: r.length ? r[0].data : null, upd: r.length ? Number(r[0].upd) : 0 }); }
+      if (action === 'draftClear') { await sql`delete from gs_drafts where username = ${me}`; return ok({}); }
+      const d = b.data, upd = Number(b.upd) || Date.now();
+      if (!d || typeof d !== 'object' || !Array.isArray(d.holes)) return bad(400, 'bad-draft');
+      const js = JSON.stringify(d); if (js.length > 400000) return bad(413, 'too-big');
+      await sql`insert into gs_drafts (username, data, upd) values (${me}, ${js}::jsonb, ${upd}) on conflict (username) do update set data = excluded.data, upd = excluded.upd where gs_drafts.upd <= excluded.upd`;
+      return ok({ upd });
+    }
     if (action === 'impersonate' || action === 'impLog') {   // the founder opens a golfer's account to help them set it up: two hours, recorded every time
       if (me !== L.ADMIN || L.isImp(req)) return bad(403, 'admin');
       if (action === 'impLog') return ok({ log: await sql`select at, admin, target, what from gs_audit order by at desc limit 40` });
       if (!L.validUser(target) || target === L.ADMIN) return bad(400, 'bad-user');
       if (!(await L.alive(sql, target))) return bad(404, 'no-account');
       const pr = await sql`select display from gs_profiles where username = ${target}`;
-      const mins = 120, until = Date.now() + mins * 6e4;
-      await sql`insert into gs_audit (at, admin, target, what) values (${Date.now()}, ${me}, ${target}, 'open-account')`;
+      const mins = b.extend ? 60 : 120, until = Date.now() + mins * 6e4;
+      await sql`insert into gs_audit (at, admin, target, what) values (${Date.now()}, ${me}, ${target}, ${b.extend ? 'extend-1h' : 'open-account'})`;
       return ok({ token: L.signFor(target, mins), name: pr.length ? pr[0].display : (L.FIRST[target] || target), username: target, until });
     }
     if (action === 'accessList' || action === 'accessMark') {   // the founder's list of people asking for an account
