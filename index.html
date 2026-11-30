@@ -4845,7 +4845,7 @@ function lgToast(html){var el=document.getElementById('lgToast');if(!el)return;e
 function focusTee(){setTimeout(function(){try{var hh=R.holes[R.cur];if(hh&&hh.done){var nb=document.getElementById('btnHoled');if(nb){nb.focus();return;}}var cs=hh?confShots(hh):[];if(hh&&!hh.done&&cs.length===1&&cs[0].lie==='tee'){var te=document.querySelector('input[data-ydtee="'+R.cur+'"]');if(te){te.focus();if(te.select)te.select();return;}}}catch(e){}focusEntry();},0);}
 function focusEntry(){setTimeout(function(){try{var fb=document.getElementById('btnHoled');var hh=R.holes[R.cur];var cs=hh?confShots(hh):[],l=cs[cs.length-1];var holed=(PROF.predict&&l&&l.lie==='putt'&&l.dist<=4)||(hh&&hh._sank);if(fb&&holed){fb.focus();return;}var on=document.querySelector('#lgBody tr.entry input.lc.on');var el=on||document.querySelector('#lgBody tr.entry input.lc[data-lie="fw"]')||document.querySelector('#lgBody tr.entry input.lc');if(el){el.focus({preventScroll:false});if(el.select)el.select();}}catch(e){}},0);}
 /* on the predicted row, moving to another category takes the number already typed with it (the shot only moves to another lie); nothing is confirmed until Enter */
-function entryMove(from,to){var tr=from.closest('tr'),v=(from.value||'').trim();tr._moving=true;if(from.dataset.stage==='editing'&&v!=='')tr._carry=v;
+function entryMove(from,to){var tr=from.closest('tr'),v=(from.value||'').trim();tr._moving=true;if(from.dataset.stage==='editing'&&v!=='')tr._carry=v;else if(v!==''){tr._prev=v;tr._prevLie=from.dataset.lie;}   /* the predicted value goes along, so the next category is never empty */
  from.value='';from.classList.remove('on');to.focus();tr._moving=false;}
 /* ← → move between category cells in the same row (once the caret is at the edge) */
 function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input.p').forEach(function(el){el.addEventListener('keydown',function(e){
@@ -4979,7 +4979,9 @@ function wire(){
      else{var hd=R._tour?null:histDist(h,idx,lie);   /* practice hole: Tab carries the predicted value to the new lie */
        if(hd!=null){disp=(lie==='putt'?hd:Y2U(hd));}
        else if(cur!==''){disp=cur;}
+       else if(trc._prev!=null){var pv=+trc._prev,wasP=trc._prevLie==='putt',isP=lie==='putt';disp=(wasP===isP||!isFinite(pv))?trc._prev:String(isP?Math.round(pv*3):Math.max(1,Math.round(pv/3)));}   /* feet ↔ yards when crossing onto or off the green */
        else{disp='';}}
+     delete trc._prev;delete trc._prevLie;
      cells.forEach(function(c){if(c!==el){c.value='';c.classList.remove('on');}});el.value=disp;el.classList.add('on');el.dataset.stage='armed';if(el.select)el.select();});
    el.addEventListener('input',function(){el.dataset.stage='editing';});
    el.addEventListener('change',function(){if(entryBusy)return;var trm=el.closest('tr');if(trm&&trm._moving)return;var h=+el.dataset.entry,lie=el.dataset.lie,v=el.value.trim();if(v==='')return;
