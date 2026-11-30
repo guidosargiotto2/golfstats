@@ -4408,7 +4408,7 @@ function predictNext(hi){
 function delShot(hb,sb){var h=R.holes[hb];if(sb==null||sb<=0||sb>=h.shots.length)return;
  var cur=h.shots[sb],priorPutt=(cur.lie==='putt'&&sb>0&&h.shots[sb-1]&&h.shots[sb-1].lie==='putt');
  h.shots.splice(sb,1);h.done=false;scMode=false;h._sank=!!priorPutt;render();focusEntry();}
-function gotoHole(i){R.cur=Math.max(R.hStart,Math.min(R.hEnd-1,i));var h=R.holes[R.cur];if(!h.done&&confShots(h).length===0)h.shots=[{lie:'tee',dist:h.yd,pen:0,conf:true}];h._sank=false;teeArmed=confShots(h).length>1;render();focusTee();}
+function gotoHole(i){R.cur=Math.max(R.hStart,Math.min(R.hEnd-1,i));var h=R.holes[R.cur];if(!h.done&&confShots(h).length===0)h.shots=[{lie:'tee',dist:h.yd,pen:0,conf:true}];h._sank=false;teeArmed=confShots(h).length>1||!!h._armed||(!!h.pinSet&&!R._tour);render();if(teeArmed&&!h.done)focusEntry();else focusTee();}   /* back on a hole whose tee was already confirmed: the predicted row is there again */
 /* the app's own question box (instead of the browser's): a title, an optional line, buttons; the main one has the focus, Esc = the main one */
 function lgAsk(title,line,btns){var old=document.getElementById('lgAsk');if(old)old.remove();var m=document.createElement('div');m.id='lgAsk';
  m.innerHTML='<div class="laBox" role="dialog" aria-modal="true"><h3>'+title+'</h3>'+(line?'<p>'+line+'</p>':'')+'<div class="laB">'+btns.map(function(b,i){return '<button type="button" data-la="'+i+'"'+(b.main?' class="main"':'')+'>'+b.t+'</button>';}).join('')+'</div></div>';
@@ -5004,7 +5004,7 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
        if(v!==''){var lie=el.dataset.lie,raw=Math.max(1,parseInt(v,10)||1),dist=(lie==='putt')?raw:U2Y(raw);entryBusy=true;R.holes[h].shots.push({lie:lie,dist:dist,pen:0,conf:true});render();focusEntry();setTimeout(function(){entryBusy=false;},0);return;}
        var pr=predictNext(h);if(pr&&pr.lie!==''&&pr.dist!==''){entryBusy=true;R.holes[h].shots.push({lie:pr.lie,dist:pr.dist,pen:0,conf:true});render();focusEntry();setTimeout(function(){entryBusy=false;},0);}return;}
      /* Enter on the tee cell → commit the length, reveal the prediction, jump to it */
-     if(el.dataset.ydtee!=null){var thi=+el.dataset.ydtee,raw=Math.max(20,parseInt(el.value||'0',10)||0),v=U2Y(raw),hole=R.holes[thi];hole.yd=v;if(hole.shots[0]&&hole.shots[0].lie==='tee')hole.shots[0].dist=v;teeArmed=true;render();focusEntry();return;}
+     if(el.dataset.ydtee!=null){var thi=+el.dataset.ydtee,raw=Math.max(20,parseInt(el.value||'0',10)||0),v=U2Y(raw),hole=R.holes[thi];hole.yd=v;if(hole.shots[0]&&hole.shots[0].lie==='tee')hole.shots[0].dist=v;teeArmed=true;hole._armed=true;save();render();focusEntry();return;}
      /* Enter on another confirmed shot → commit the edit and jump to the predicted next shot */
      el.blur();focusEntry();return;}
    if(e.key==='Escape'){e.preventDefault();el.blur();finishHole(false);return;}
