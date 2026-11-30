@@ -7953,10 +7953,10 @@ window.IMPMAP=(function(){
  /* one Digigolf card → a Golfimbul score-per-hole round (same shape as the rounds imported for Enrique) */
  function toRound(row,c,ck,tee,rd,many){var C=(window.COURSES||{})[ck]||{},tt=(C.tees||{})[tee]||{},hp=c.par,hs=(rd||c).sc,par=0,tot=0,bir=0,pars=0,bog=0,dbl=0,bp5=0;
    for(var i=0;i<18;i++){var d=hs[i]-hp[i];par+=hp[i];tot+=hs[i];if(d<=-1)bir++;else if(d===0)pars++;else if(d===1)bog++;else dbl++;if(hp[i]===5&&d>=1)bp5++;}
-   return {course:C.name||row.club,date:iso(row.date),score:tot,par:par,stp:tot-par,bir:bir,pars:pars,bog:bog,dbl:dbl,db:dbl,bp5:bp5,p3:null,f150:null,fx:null,mtot:dbl+bp5,t5part:true,putts:null,fw:null,gir:null,pen:null,holesPlayed:18,
+   return {player:String(c.player||'').slice(0,80),course:C.name||row.club,date:iso(row.date),score:tot,par:par,stp:tot-par,bir:bir,pars:pars,bog:bog,dbl:dbl,db:dbl,bp5:bp5,p3:null,f150:null,fx:null,mtot:dbl+bp5,t5part:true,putts:null,fw:null,gir:null,pen:null,holesPlayed:18,
      ph:c.hcp,tee:tee,cr:tt.cr||null,slope:tt.slope||null,hp:hp,hs:hs,name:title(row.name)+(many&&rd?' · R'+rd.n:''),src:'digigolf'};}
  var TEAM=/FOUR ?BALL|FBC|LAGUNEADA|SCRAMBLE|PROBANDO|PARCIALES|HASTA \d+(\.\d)?$/i;   /* team formats and test events: not an individual score */
- function flags(row,c,medHcp){var f=[];if(!c||c.err)f.push(T('card not read','tarjeta no leída'));else{if(!c.sc||c.sc.length!==18||!c.par||c.par.length!==18)f.push(T('no 18-hole card','sin tarjeta de 18 hoyos'));
+ function flags(row,c,medHcp){var f=[];if(!c||c.err)f.push(T('card not read','tarjeta no leída'));else{if(!c.sc||c.sc.length!==18||!c.par||c.par.length!==18)f.push(T('no 18-hole card','sin tarjeta de 18 hoyos'));if(/\b[A-ZÑ]-[A-ZÑ]/.test(String(c.player||''))||/\bFBC\b|four ?ball|laguneada|scramble|parejas|foursome|greensome/i.test(String(row.name||'')))f.push(T('pair card (four-ball): not their own score','tarjeta de pareja (four-ball): no es su score'));
    else{var sum=c.sc.reduce(function(a,b){return a+b;},0);if(c.tot!=null&&sum!==c.tot)f.push(T('holes do not add up','los hoyos no suman'));}
    if(TEAM.test(row.name||''))f.push(T('team format or test event','formato por equipos o torneo de prueba'));
    if(c.sc&&c.sc.every(function(v){return v===c.sc[0];}))f.push(T('every hole the same score','el mismo score en todos los hoyos'));

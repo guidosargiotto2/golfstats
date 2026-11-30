@@ -29,10 +29,11 @@ async function card(href) {
   if (!r.ok) throw new Error('digigolf-' + r.status);
   const t = strip(await r.text()).replace(/\s+/g, ' ');
   const hcp = (t.match(/HCP:\s*(-?\d+)/i) || [])[1];
+  const player = ((t.match(/Digigolf\)\s*(.{3,80}?)\s*HCP:/i) || [])[1] || '').trim();   // a pair's card reads like 'SURNAME A-SURNAME B'
   const par = t.match(/Par ((?:\d+ ){18})(\d+)/), re = /Ronda (\d+) ((?:\d+ ){18})(\d+)(?: (-?\d+))?/g, rds = [];
   let m; while ((m = re.exec(t))) rds.push({ n: +m[1], sc: m[2].trim().split(' ').map(Number), tot: +m[3] });   // multi-day events: one card, several rounds
   rds.sort((x, y) => x.n - y.n);
-  return { hcp: hcp != null ? +hcp : null, par: par ? par[1].trim().split(' ').map(Number) : null, rds, sc: rds[0] ? rds[0].sc : null, tot: rds[0] ? rds[0].tot : null };
+  return { player, hcp: hcp != null ? +hcp : null, par: par ? par[1].trim().split(' ').map(Number) : null, rds, sc: rds[0] ? rds[0].sc : null, tot: rds[0] ? rds[0].tot : null };
 }
 
 module.exports = { search, card };
