@@ -1253,6 +1253,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .errAdm pre{white-space:pre-wrap;font-size:11.5px;background:var(--cream);border-radius:8px;padding:8px;max-height:220px;overflow:auto}.errAdm .errMeta{font-size:11.5px;color:var(--ink-soft);margin:0 0 6px}
 .lgscope .setupgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.lgscope .setupgrid label{min-width:0}.lgscope .setupgrid select,.lgscope .setupgrid input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
 #payBox .pbGo.pbSt{background:#635bff}#payBox .pbFoot a{color:inherit}.payAdm .payH{font-family:var(--serif);color:var(--pine);font-size:17px;margin:16px 0 6px}
+.lgscope input.lcMax{outline:2px solid #c2502e!important;background:#fbefe9!important}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -4428,6 +4429,11 @@ function shotLen(h,si){var s=h.shots[si],n=h.shots[si+1];if(!s||s.conf===false)r
  if(s.lie==='putt'&&n.lie==='putt'){var f=(+s.dist||0)-(+n.dist||0);return (f<0?'<span class="shdBad">'+Math.round(f):Math.round(f))+'<small> ft</small>'+(f<0?'</span>':'');}
  var y=ydOf(s)-ydOf(n);if(y<0)return '<span class="shdBad" title="'+(window.__LANG==='es'?'El tiro siguiente está más lejos de la bandera: revisá las distancias':'The next shot is farther from the flag: check the distances')+'">'+Y2U(Math.round(y))+'</span>';
  return Y2U(Math.round(y))+'<small> '+distUnit('fw')+'</small>';}
+/* no distance cell takes an impossible number: 600 at most (yards or meters), 200 feet on the green */
+document.addEventListener('input',function(e){var el=e.target;if(!el||!el.matches||!el.matches('#lgBody input.lc, input[data-ydtee]'))return;
+ var v=String(el.value||''),d=v.replace(/[^0-9]/g,'');if(d!==v)el.value=d;var n=parseInt(d,10);if(isNaN(n))return;
+ var putt=el.dataset.lie==='putt',max=putt?200:600;if(n>max){el.value=String(max);el.classList.add('lcMax');setTimeout(function(){el.classList.remove('lcMax');},900);
+   try{lgToast(window.__LANG==='es'?(putt?'En el green, como máximo 200 pies.':'Como máximo '+max+' '+distUnit('fw')+'.'):(putt?'On the green, 200 feet at most.':'At most '+max+' '+distUnit('fw')+'.'));}catch(_){}}},true);
 function lgWarnRow(msg){var tb=document.getElementById('lgBody');if(!tb)return;var o=tb.querySelector('tr.lgWarnRow');if(o)o.remove();
  var tr=document.createElement('tr');tr.className='lgWarnRow';var ncol=0;try{document.querySelectorAll('#lgTable thead th').forEach(function(th){if(getComputedStyle(th).display!=='none')ncol++;});}catch(e){}tr.innerHTML='<td colspan="'+(ncol||13)+'"><span>⚠</span> '+msg+'</td>';   /* span only the columns on screen, or the table loses its widths */tb.appendChild(tr);}
 function lgCancelAsk(go){var e=window.__LANG==='es';lgAsk(e?'¿Cancelar la vuelta?':'Cancel the round?',e?'Se descarta todo lo cargado.':'Everything entered is discarded.',[{t:e?'Seguir cargando':'Keep logging',main:true},{t:e?'Cancelar la vuelta':'Cancel round',fn:go}]);}
