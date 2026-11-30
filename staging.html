@@ -316,11 +316,12 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 .lgscope .lgtablewrap table{table-layout:fixed;width:100%;}
 .lgscope .lgtablewrap thead th:nth-child(1){width:34px;}
 .lgscope .lgtablewrap thead th:nth-child(8){width:62px;}
-.lgscope .lgtablewrap thead th:nth-child(9){width:64px;}
-.lgscope .lgtablewrap thead th:nth-child(10){width:66px;}
-.lgscope .lgtablewrap thead th:nth-child(11){width:104px;}
-.lgscope .lgtablewrap thead th:nth-child(12){width:60px;}
-.lgscope .lgtablewrap thead th:nth-child(13){width:58px;}
+.lgscope .lgtablewrap thead th:nth-child(9){width:62px;}
+.lgscope .lgtablewrap thead th:nth-child(10){width:64px;}
+.lgscope .lgtablewrap thead th:nth-child(11){width:66px;}
+.lgscope .lgtablewrap thead th:nth-child(12){width:104px;}
+.lgscope .lgtablewrap thead th:nth-child(13){width:60px;}
+.lgscope .lgtablewrap thead th:nth-child(14){width:58px;}
 .lgscope .lgtablewrap td input{max-width:100%;box-sizing:border-box;}
 .lgscope .lgtablewrap thead th{position:sticky;top:0;z-index:6;background:var(--pine);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.08);font-size:13px;padding:9px 4px;}
 /* bigger type on desktop; phones keep their own sizes below */
@@ -528,7 +529,7 @@ table.rt tbody tr:hover{background:var(--line-soft);}
  #view-log .wrap{padding:0 8px 56px;}
  /* drop the # and per-shot SG columns on phones (shot no. is obvious; round SG is in the hole bar) */
  .lgscope #lgBody tr.shot td.sidx, .lgscope .lgtablewrap thead th:first-child{display:none;}
- .lgscope #lgBody td.sgc, .lgscope .lgtablewrap thead th:nth-child(9){display:none;}
+ .lgscope #lgBody td.sgc, .lgscope .lgtablewrap thead th:nth-child(10),.lgscope #lgBody td.shd,.lgscope .lgtablewrap thead th:nth-child(9){display:none;}
  .lgscope .lgtablewrap thead th{font-size:9px;padding:6px 2px;letter-spacing:.02em;}
  .lgscope td.liec{padding:2px 2px;}
  .lgscope input.lc{min-width:44px;padding:11px 2px;font-size:15px;}
@@ -1018,13 +1019,13 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .lgscope td.dispc{text-align:center;white-space:nowrap;}
 .lgscope input.dispyd{width:40px;margin-left:4px;border:1px solid var(--line);border-radius:7px;background:#fff;font-family:var(--cond);font-weight:700;font-size:12.5px;color:var(--ink);padding:5px 2px;text-align:center;-moz-appearance:textfield;}
 .lgscope input.dispyd::-webkit-outer-spin-button,.lgscope input.dispyd::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
-.lgscope table.nodisp thead th:nth-child(11),.lgscope table.nodisp td.dispc{display:none;}
+.lgscope table.nodisp thead th:nth-child(12),.lgscope table.nodisp td.dispc{display:none;}
 .lgscope select.dispsel{width:50px;border:1px dashed var(--line);border-radius:7px;background:transparent;font-family:var(--cond);font-weight:700;font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 9px;-webkit-appearance:none;appearance:none;overflow:hidden;white-space:nowrap;text-overflow:clip;cursor:pointer;}
 .lgscope select.dispsel.ok{border:1.5px solid #2e7d4f;background:#e3f1e6;color:#1f7a4d;}
 .lgscope select.dispsel.miss{border:1.5px solid var(--pine);background:#fff;color:var(--pine);}
 .lgscope select.readsel{width:50px;margin-left:4px;border:1px dashed var(--line);border-radius:7px;background:transparent;font-family:var(--cond);font-weight:700;font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 9px;-webkit-appearance:none;appearance:none;overflow:hidden;white-space:nowrap;text-overflow:clip;cursor:pointer;}
 .lgscope select.readsel.set{border:1.5px solid var(--pine);background:#fff;color:var(--pine);}
-.lgscope table.nocomp thead th:nth-child(12),.lgscope table.nocomp td.compc{display:none;}
+.lgscope table.nocomp thead th:nth-child(13),.lgscope table.nocomp td.compc{display:none;}
 .lgscope button.compbtn{width:34px;height:30px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--ink-soft);font-size:16px;font-weight:800;line-height:1;cursor:pointer;padding:0;transition:transform .12s,background .15s,border-color .15s;}
 .lgscope button.compbtn:active{transform:scale(.88);}
 .lgscope button.compbtn.y{background:#e3f1e6;border:1.5px solid #2e7d4f;color:#1f7a4d;}
@@ -1052,7 +1053,7 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .lgscope .pglink .pgS{display:block;font-family:var(--cond);font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
 .lgscope .pglink .pgGo{font-family:var(--cond);font-weight:700;font-size:18px;color:var(--fairway);transition:transform .15s;}
 .lgscope .pglink:hover .pgGo{transform:translateX(3px);}
-.lgscope table.noclub thead th:nth-child(10),.lgscope table.noclub td.clubc,.lgscope table.noclub tr.totalrow td.t5c{display:none;}
+.lgscope table.noclub thead th:nth-child(11),.lgscope table.noclub td.clubc,.lgscope table.noclub tr.totalrow td.t5c{display:none;}
 .lgscope .t5inl{font-size:11px;letter-spacing:.04em;margin-left:6px;}
 .lgscope .rvBox{border:1px solid var(--line);border-left:3px solid var(--fairway);border-radius:12px;padding:12px 14px;margin:6px 0 14px;font-family:var(--cond);background:#fbfdf8;}
 .lgscope .rvBox b{font-family:var(--serif);font-size:16.5px;color:var(--pine);}
@@ -1175,14 +1176,14 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 
 /* logger table: even column lines, and three zones — where the shot was played from · penalty & SG · club, dispersion, compliance */
 .lgscope .lgtablewrap thead th{border-right:1px solid rgba(255,255,255,.13)!important;border-left:0!important}
-.lgscope .lgtablewrap thead th:nth-child(7),.lgscope .lgtablewrap thead th:nth-child(9){border-right:2px solid rgba(216,196,140,.55)!important}
-.lgscope .lgtablewrap thead th:nth-child(8),.lgscope .lgtablewrap thead th:nth-child(9){background:#24493a!important}
-.lgscope .lgtablewrap thead th:nth-child(n+10){background:#1b3f31!important}
+.lgscope .lgtablewrap thead th:nth-child(7),.lgscope .lgtablewrap thead th:nth-child(10){border-right:2px solid rgba(216,196,140,.55)!important}
+.lgscope .lgtablewrap thead th:nth-child(8),.lgscope .lgtablewrap thead th:nth-child(9),.lgscope .lgtablewrap thead th:nth-child(10){background:#24493a!important}
+.lgscope .lgtablewrap thead th:nth-child(n+11){background:#1b3f31!important}
 .lgscope .lgtablewrap thead th:last-child{border-right:0!important}
 .lgscope #lgBody tr.shot td{border-right:1px solid rgba(15,58,44,.06)}
-.lgscope #lgBody tr.shot td:nth-child(7),.lgscope #lgBody tr.shot td:nth-child(9){border-right:2px solid rgba(184,154,82,.35)}
-.lgscope #lgBody tr.shot td:nth-child(8),.lgscope #lgBody tr.shot td:nth-child(9){background-image:linear-gradient(rgba(184,154,82,.09),rgba(184,154,82,.09))}
-.lgscope #lgBody tr.shot td:nth-child(n+10):not(:last-child){background-image:linear-gradient(rgba(31,122,77,.055),rgba(31,122,77,.055))}
+.lgscope #lgBody tr.shot td:nth-child(7),.lgscope #lgBody tr.shot td:nth-child(10){border-right:2px solid rgba(184,154,82,.35)}
+.lgscope #lgBody tr.shot td:nth-child(8),.lgscope #lgBody tr.shot td:nth-child(9),.lgscope #lgBody tr.shot td:nth-child(10){background-image:linear-gradient(rgba(184,154,82,.09),rgba(184,154,82,.09))}
+.lgscope #lgBody tr.shot td:nth-child(n+11):not(:last-child){background-image:linear-gradient(rgba(31,122,77,.055),rgba(31,122,77,.055))}
 .lgscope #lgBody tr.shot td:last-child{border-right:0}
 .lgscope th.ghFt{cursor:help;text-decoration:underline dotted rgba(255,255,255,.45);text-underline-offset:4px}
 #impBar.impSoon{background:#a8452c!important}#impBar .impExt{background:#fff!important;color:#8f3418!important}
@@ -1192,6 +1193,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 #rsheet .rsCTA .rsGo{display:inline-block;background:var(--sand,#d8c48c);color:var(--pine,#0f3a2c);font-weight:700;letter-spacing:.04em;text-decoration:none;padding:12px 20px;border-radius:12px;transition:transform .15s}#rsheet .rsCTA .rsGo:hover{transform:translateY(-2px)}
 #rsheet .rsCTA small{display:block;margin-top:12px;color:#a9c2b3}#rsheet .rsCTA:after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:2px solid rgba(216,196,140,.35)}
 #rsheet .rsBrand{font-family:var(--serif);font-weight:600;text-decoration:none}html.rsPublic #rsheet{z-index:100001}
+.lgscope td.shd{font-family:var(--cond);font-weight:700;font-size:14px;color:var(--ink-soft);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:default;user-select:none}.lgscope td.shd small{font-weight:400;font-size:.75em;opacity:.8}.lgscope td.shd .shdNa{opacity:.5}.lgscope td.shd .shdBad{color:#c2502e}.lgscope th.shdH{cursor:help}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -1882,7 +1884,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
    <div class="holebar" id="holebar"></div>
    <div class="holenav" id="holenav"></div>
    <div class="warn" id="warn"></div>
-   <div class="lgtablewrap"><table id="lgTable"><thead><tr><th class="lh">#</th><th data-i18n="Tee">Tee</th><th data-i18n="Fairway">Fairway</th><th data-i18n="Rough">Rough</th><th data-i18n="Sand">Sand</th><th data-i18n="Recovery">Recovery</th><th data-i18n="Green·ft" class="ghFt" title="Putts are in feet: 3 ft = 1 yard (1 m ≈ 3.3 ft)">Green·ft</th><th data-i18n="Pen">Pen</th><th>SG</th><th data-i18n="Club" title="Club used — predicted from your bag and past rounds">Club</th><th data-i18n="Disp." title="Dispersion — where the shot finished against your target. On putts, also the read: slope and break">Disp.</th><th data-i18n="Compl." title="Compliance — did you follow your process on this shot?">Compl.</th><th></th></tr></thead>
+   <div class="lgtablewrap"><table id="lgTable"><thead><tr><th class="lh">#</th><th data-i18n="Tee">Tee</th><th data-i18n="Fairway">Fairway</th><th data-i18n="Rough">Rough</th><th data-i18n="Sand">Sand</th><th data-i18n="Recovery">Recovery</th><th data-i18n="Green·ft" class="ghFt" title="Putts are in feet: 3 ft = 1 yard (1 m ≈ 3.3 ft)">Green·ft</th><th data-i18n="Pen">Pen</th><th class="shdH" data-i18n="Shot" title="How far the shot went: this distance to the flag minus the next one (feet on the green). Worked out for you — if it looks wrong, check the distances.">Shot</th><th>SG</th><th data-i18n="Club" title="Club used — predicted from your bag and past rounds">Club</th><th data-i18n="Disp." title="Dispersion — where the shot finished against your target. On putts, also the read: slope and break">Disp.</th><th data-i18n="Compl." title="Compliance — did you follow your process on this shot?">Compl.</th><th></th></tr></thead>
    <tbody id="lgBody"></tbody></table></div>
    <div class="holeacts" id="holeacts"></div>
    </div>
@@ -4068,7 +4070,7 @@ var I18N_ES={"Club":"Palo","Tournament round":"Vuelta de torneo","Counts for my 
  "18 holes":"18 hoyos","Front 9 (1–9)":"Primeros 9 (1–9)","Back 9 (10–18)":"Segundos 9 (10–18)",
  "Start round →":"Empezar vuelta →","Cancel round":"Cancelar vuelta","Save round":"Guardar vuelta","Start a round":"Empezá una vuelta","Round in progress":"Vuelta en curso","Edit round":"Editar vuelta","Editing round":"Editando vuelta",
  "★ default":"★ predeterminada","☆ set default":"☆ fijar predeterminada",
- "Fairway":"Fairway","Rough":"Rough","Sand":"Bunker","Recovery":"Recuperación","Green·ft":"Green·ft","Pen":"Pen","Par":"Par",
+ "Fairway":"Fairway","Rough":"Rough","Sand":"Bunker","Recovery":"Recuperación","Green·ft":"Green·ft","Shot":"Tiro","Pen":"Pen","Par":"Par",
  "Prev":"Anterior","Next":"Siguiente","Next hole →":"Siguiente hoyo →","+ Add a shot":"+ Agregar tiro","Holed it":"Embocado",
  "Hole":"Hoyo","Markers":"Marcas","Marker position":"Posición de las marcas","Pin":"Pin","Front −10":"Adelante −10","Mid":"Medio","Back +10":"Atrás +10","Front":"Adelante","Back":"Atrás","Flag at the front: takes 10 yards off the hole. Change the distance if it is further forward.":"Bandera adelante: le resta 10 yardas al hoyo. Cambiá la distancia si está más adelante.","Flag at the back: adds 10 yards to the hole. Change the distance if it is further back.":"Bandera atrás: le suma 10 yardas al hoyo. Cambiá la distancia si está más atrás.","Flag in the middle: the distance stays as on the card.":"Bandera al medio: la distancia queda como en la tarjeta.",
  "HOLE":"HOYO","PAR":"PAR","SCORE":"SCORE","STATUS":"ESTADO","SG":"SG","TIGER'S 5":"TIGER'S 5","OUT":"IDA","IN":"VUELTA","TOT":"TOT","HOLE TOTAL":"TOTAL HOYO","T5":"T5",
@@ -4359,6 +4361,13 @@ function lgAsk(title,line,btns){var old=document.getElementById('lgAsk');if(old)
  m.querySelectorAll('[data-la]').forEach(function(el){el.onclick=function(){var b=btns[+el.getAttribute('data-la')];close();if(b&&b.fn)b.fn();};});
  var mf=m.querySelector('button.main')||m.querySelector('button');if(mf)setTimeout(function(){mf.focus();},20);}
 /* a warning inside the table, under the shots: no box to close, gone at the next change */
+/* how far a shot went: this distance to the flag minus the next one; putts and the green in feet, the rest in yards (or meters) */
+function shotLen(h,si){var s=h.shots[si],n=h.shots[si+1];if(!s||s.conf===false)return '';var ydOf=function(x){return x.lie==='putt'?(+x.dist||0)/3:(+x.dist||0);};
+ if(!n||n.conf===false){if(h.done&&si===confShots(h).length-1)return s.lie==='putt'?Math.round(+s.dist)+'<small> ft</small>':Y2U(Math.round(ydOf(s)))+'<small> '+distUnit('fw')+'</small>';return '<span class="shdNa">·</span>';}
+ if(s.pen){return '<span class="shdNa" title="'+(window.__LANG==='es'?'Con penalidad: la distancia no dice cuánto voló':'With a penalty: the distance does not tell how far it flew')+'">—</span>';}
+ if(s.lie==='putt'&&n.lie==='putt'){var f=(+s.dist||0)-(+n.dist||0);return (f<0?'<span class="shdBad">'+Math.round(f):Math.round(f))+'<small> ft</small>'+(f<0?'</span>':'');}
+ var y=ydOf(s)-ydOf(n);if(y<0)return '<span class="shdBad" title="'+(window.__LANG==='es'?'El tiro siguiente está más lejos de la bandera: revisá las distancias':'The next shot is farther from the flag: check the distances')+'">'+Y2U(Math.round(y))+'</span>';
+ return Y2U(Math.round(y))+'<small> '+distUnit('fw')+'</small>';}
 function lgWarnRow(msg){var tb=document.getElementById('lgBody');if(!tb)return;var o=tb.querySelector('tr.lgWarnRow');if(o)o.remove();
  var tr=document.createElement('tr');tr.className='lgWarnRow';var ncol=0;try{document.querySelectorAll('#lgTable thead th').forEach(function(th){if(getComputedStyle(th).display!=='none')ncol++;});}catch(e){}tr.innerHTML='<td colspan="'+(ncol||13)+'"><span>⚠</span> '+msg+'</td>';   /* span only the columns on screen, or the table loses its widths */tb.appendChild(tr);}
 function lgCancelAsk(go){var e=window.__LANG==='es';lgAsk(e?'¿Cancelar la vuelta?':'Cancel the round?',e?'Se descarta todo lo cargado.':'Everything entered is discarded.',[{t:e?'Seguir cargando':'Keep logging',main:true},{t:e?'Cancelar la vuelta':'Cancel round',fn:go}]);}
@@ -4848,6 +4857,7 @@ function renderShots(hi){
    }).join('');
    html+='<tr class="shot conf'+(locked?' teerow':'')+'"><td class="sidx">'+(si+1)+'</td>'+cells+
      '<td><input class="p" type="number" inputmode="numeric" min="0" data-h="'+hi+'" data-s="'+si+'" value="'+(s.pen||'')+'" placeholder="0"></td>'+
+     '<td class="shd" title="'+(window.__LANG==='es'?'Cuánto recorrió el tiro (calculado)':'How far the shot went (worked out)')+'">'+shotLen(h,si)+'</td>'+
      '<td class="sgc '+(sgv==null?'':(sgv<0?'sg-neg':'sg-pos'))+'">'+(sgv==null?'·':fmt(sgv))+'</td>'+
      '<td class="clubc">'+(CLB?clubSel(hi,si,s):'')+'</td>'+
      '<td class="dispc">'+(PROF.trackDisp?dispSel(hi,si,s):'')+(PROF.trackRead?readSel(hi,si,s):'')+'</td>'+
@@ -4865,12 +4875,12 @@ function renderShots(hi){
      var cells=LIECOLS.map(function(lc){var on=pr.lie===lc;var val=on?(lc==='putt'?pr.dist:Y2U(pr.dist)):'';
        return '<td class="liec"><input class="lc'+(on?' on':'')+'" type="text" inputmode="numeric" data-entry="'+hi+'" data-lie="'+lc+'" value="'+val+'" placeholder="·"></td>';}).join('');
      html+='<tr class="shot entry'+(isPred?' pred':'')+'"><td class="sidx">'+(confShots(h).length+1)+'</td>'+cells+
-       '<td></td><td class="sgc"></td><td class="clubc"><span class="clubpred">'+(!CLB||PROF.predict===false?'':isPred?(predictClub(hi,confShots(h).length,pr)||'·'):'·')+'</span></td><td class="dispc"></td><td class="compc"></td><td class="rm"><button data-entryfin="1" title="Holed it — no more shots on this hole (or press Delete). Stays here so you can review.">×</button></td></tr>';
+       '<td></td><td class="shd"></td><td class="sgc"></td><td class="clubc"><span class="clubpred">'+(!CLB||PROF.predict===false?'':isPred?(predictClub(hi,confShots(h).length,pr)||'·'):'·')+'</span></td><td class="dispc"></td><td class="compc"></td><td class="rm"><button data-entryfin="1" title="Holed it — no more shots on this hole (or press Delete). Stays here so you can review.">×</button></td></tr>';
    }
  }
  if(nshot>=1){var sgTot=holeSGlive(h).tot,penTot=confShots(h).reduce(function(a,s){return a+(s.pen||0);},0);
    html+='<tr class="totalrow"><td class="sidx"></td><td colspan="6" class="totlbl">'+t('Hole total')+(CLB?'':' <span class="t5inl" title="'+(t5n?t5tags.join(', '):'no Tiger’s-5 mistakes')+'">· T5 '+(t5n?'<span class="t5bad">'+t5ac.join(' ')+'</span>':'<span class="t5ok">0</span>')+'</span>')+'</td>'+
-     '<td class="totpen">'+(penTot||0)+'</td>'+
+     '<td class="totpen">'+(penTot||0)+'</td><td class="shd"></td>'+
      '<td class="sgc '+(sgTot<0?'sg-neg':'sg-pos')+'">'+fmt(sgTot)+'</td>'+
      '<td class="t5c" title="'+(t5n?t5tags.join(', '):'no Tiger’s-5 mistakes')+'">T5 '+(t5n?'<span class="t5bad">'+t5ac.join(' ')+'</span>':'<span class="t5ok">0</span>')+'</td>'+
      '<td class="dispc"></td>'+'<td class="compc" id="compTot">'+compTot(h)+'</td>'+
