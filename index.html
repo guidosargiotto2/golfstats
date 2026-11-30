@@ -2026,11 +2026,11 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
     <button data-r="month" data-i18n="This month">This month</button>
   </div>
 
-  <section id="kpi"><h2><span class="n">◍</span> <span data-i18n="Stats per round">Stats per round</span></h2>
+  <section id="kpi"><h2><span class="n sn">01</span> <span data-i18n="Stats per round">Stats per round</span></h2>
     <div class="kpis" id="kpis"></div><div id="hcpParts"></div></section>
 
   <section>
-    <h2><span class="n">01</span> <span data-i18n="Tiger's 5">Tiger's 5</span></h2>
+    <h2><span class="n sn">02</span> <span data-i18n="Tiger's 5">Tiger's 5</span></h2>
     <h3 style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:6px 0 6px;" data-i18n="Per round">Per round</h3>
     <div class="card"><div class="chartbox" style="height:260px"><canvas id="mistChart" role="img" aria-label="Mistakes per round"></canvas></div>
       <div id="mistRec" style="margin-top:14px;padding:12px 15px;background:rgba(216,196,140,.16);border-left:3px solid var(--sand-deep);border-radius:0 10px 10px 0;font-size:14px;line-height:1.5;color:var(--ink)"></div></div>
@@ -2041,7 +2041,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
   </section>
 
   <section id="sgdist">
-    <h2><span class="n">02</span> <span data-i18n="Strokes gained">Strokes gained</span></h2>
+    <h2><span class="n sn">03</span> <span data-i18n="Strokes gained">Strokes gained</span></h2>
     <h3 style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:6px 0 2px;" data-i18n="Average per round by phase">Average per round by phase</h3>
     <p class="lead" style="margin:2px 0 10px" data-i18n="Bars left of zero cost you shots.">Bars left of zero cost you shots.</p>
     <div class="card"><div class="chartbox" style="height:275px"><canvas id="sgBar" role="img" aria-label="Average strokes gained by category, with total and each category's share"></canvas></div></div>
@@ -2070,14 +2070,14 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
   </section>
 
   <section>
-    <h2><span class="n">03</span> <span data-i18n="Traditional stats">Traditional stats</span></h2>
+    <h2><span class="n sn">04</span> <span data-i18n="Traditional stats">Traditional stats</span></h2>
     <div class="controls" id="ctrl_tr"></div>
     <div class="chtype"><span id="mlbl_tr">XmR</span> <span data-i18n="chart">chart</span></div>
     <div class="card" id="panel_tr"></div>
   </section>
 
   <section>
-    <h2><span class="n">04</span> <span data-i18n="Short game & scoring process">Short game &amp; scoring process</span></h2>
+    <h2><span class="n sn">05</span> <span data-i18n="Short game & scoring process">Short game &amp; scoring process</span></h2>
     <p class="lead" data-i18n="Scrambling, putts per GIR and greenside proximity — each on control-chart footing, so you see a real shift, not a hot or cold round. Built from your shot-by-shot rounds.">Scrambling, putts per GIR and greenside proximity — each on control-chart footing, so you see a real shift, not a hot or cold round. Built from your shot-by-shot rounds.</p>
     <div class="controls" id="ctrl_sh"></div>
     <div class="chtype"><span id="mlbl_sh">XmR</span> <span data-i18n="chart">chart</span></div>
@@ -2085,25 +2085,25 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
   </section>
 
   <section id="sec_par">
-    <h2><span class="n">⇢</span> <span data-i18n="Your par line">Your par line</span></h2>
+    <h2><span class="n sn">06</span> <span data-i18n="Your par line">Your par line</span></h2>
     <p class="lead" data-i18n="Every hole is a small production line: the tee shot, the approach, the first putt, the second. A clean par needs every step to work on the same hole. This shows how often each step works, and which one breaks the line most.">Every hole is a small production line: the tee shot, the approach, the first putt, the second. A clean par needs every step to work on the same hole. This shows how often each step works, and which one breaks the line most.</p>
     <div class="card" id="panel_par"></div>
   </section>
 
   <section id="sec_dp">
-    <h2><span class="n">⌖</span> <span data-i18n="Dispersion & process">Dispersion &amp; process</span></h2>
+    <h2><span class="n sn">07</span> <span data-i18n="Dispersion & process">Dispersion &amp; process</span></h2>
     <p class="lead" data-i18n="Where your shots finish and whether you did what you had decided to do. Built only from what you mark on each shot when you log a round.">Where your shots finish and whether you did what you had decided to do. Built only from what you mark on each shot when you log a round.</p>
     <div class="card" id="panel_dp"></div>
   </section>
 
   <section>
-    <h2><span class="n">◎</span> <span data-i18n="What drives your score">What drives your score</span></h2>
+    <h2><span class="n sn">08</span> <span data-i18n="What drives your score">What drives your score</span></h2>
     <div id="driversHead" style="margin:0 0 16px;padding:14px 16px;background:rgba(216,196,140,.16);border-left:3px solid var(--sand-deep);border-radius:0 10px 10px 0;font-size:15px;line-height:1.55;color:var(--ink)"></div>
     <div class="card"><div class="chartbox" style="height:420px"><canvas id="driversChart" role="img" aria-label="Correlation of each stat with score to par"></canvas></div></div>
   </section>
 
   <section>
-    <h2><span class="n">05</span> <span data-i18n="Scoring trend">Scoring trend</span></h2>
+    <h2><span class="n sn">09</span> <span data-i18n="Scoring trend">Scoring trend</span></h2>
     <p class="lead" style="font-size:16.5px;max-width:none;line-height:1.6">Everything above adds up to this — your score to par, round by round, on control-chart footing. Below zero is the goal; lower is better, so a point below the lower limit is a breakthrough round and one above the upper limit is a blow-up. Whenever a signal fires the limits recalculate, so each stable stretch is judged against its own baseline.</p>
     <div class="controls" id="ctrl_sc" style="display:none"></div>
     <div class="card" id="panel_sc"></div>
@@ -5873,7 +5873,7 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
    if(v==='plans'&&window.PLANS)window.PLANS.render('');
    if(v==='bag'&&window.BAGVIEW)window.BAGVIEW.render();
    if(v==='profile'&&window.BAGVIEW)window.BAGVIEW.entry();
-   if(v==='stats'){try{renderAll();renderTabs();}catch(e){}}
+   if(v==='stats'){try{renderAll();renderTabs();}catch(e){}setTimeout(function(){var n=0;document.querySelectorAll('#view-stats .n.sn').forEach(function(x){var sec=x.closest('section')||x.parentNode;if(sec&&sec.offsetParent!==null){n++;x.textContent=(n<10?'0':'')+n;}});},60);}   /* sections numbered in the order they show, skipping hidden ones */
    if(window.applyI18n)window.applyI18n();
    window.scrollTo(0,0);
  }
