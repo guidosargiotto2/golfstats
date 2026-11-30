@@ -4880,7 +4880,7 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
        hole.teeOv=tks[idx];recomputeHoleYd(thi);render();
        var ne=document.querySelector('input[data-ydtee="'+thi+'"]');if(ne){ne.focus();if(ne.select)ne.select();}}
      return;}
-   if(e.key==='Tab'&&el.dataset.entry!=null){var ecs=Array.prototype.slice.call(el.closest('tr').querySelectorAll('input.lc[data-entry]')).filter(function(c){return c.dataset.lie!=='tee';});   /* a second shot is never from the tee */if(ecs.length>1){e.preventDefault();
+   if(e.key==='Tab'&&el.dataset.entry!=null){var ecs=Array.prototype.slice.call(el.closest('tr').querySelectorAll('input.lc[data-entry]')).filter(function(c){if(c.dataset.lie==='tee')return false;var hh=R.holes[+c.dataset.entry];if(c.dataset.lie==='putt'&&hh&&hh.par===5&&confShots(hh).length===1)return false;return true;});   /* a second shot is never from the tee; on a par 5 it is never from the green (click it if it really happened) */if(ecs.length>1){e.preventDefault();
      var ei=ecs.indexOf(el),ej=e.shiftKey?(ei<=0?ecs.length-1:ei-1):(ei+1)%ecs.length;entryMove(el,ecs[ej]);}return;}
    if(e.key==='Tab'&&el.dataset.s!=null){e.preventDefault();
      var hh=+el.dataset.h,ss=+el.dataset.s,sh=R.holes[hh].shots[ss];if(!sh){render();return;}var lies=['fw','rough','sand','rec','putt'];
