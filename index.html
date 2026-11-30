@@ -1205,6 +1205,27 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .lnSvg .lnS{font-family:var(--cond);font-size:14px;font-weight:700;fill:#0f3a2c}.lnSvg .lnB{font-family:var(--cond);font-size:12.5px;fill:#5c6357}.lnSvg .lnG{font-family:var(--cond);font-size:22px;font-weight:700}.lnSvg .lnT{font-family:var(--cond);font-size:11.5px;font-weight:700}
 .lnBtn{border:1px solid var(--pine);background:var(--pine);color:#fff;border-radius:12px;padding:10px 16px;font-family:var(--cond);font-weight:700;font-size:14px;letter-spacing:.03em;cursor:pointer;transition:transform .15s}.lnBtn:hover{transform:translateY(-2px)}
 @media (max-width:640px){.lnSec{grid-template-columns:1fr;padding:18px 16px}.lnN{text-align:left;font-size:34px}.lnHero h2{font-size:26px}}
+#payBox{position:fixed;inset:0;z-index:100002;background:rgba(15,30,22,.45);display:flex;align-items:center;justify-content:center;padding:16px;animation:laIn .15s ease}
+#payBox .pbIn{position:relative;width:100%;max-width:440px;background:#fffdf7;border-radius:18px;padding:24px 22px 18px;box-shadow:0 30px 70px -25px rgba(0,0,0,.5)}
+#payBox .pbX{position:absolute;top:10px;right:12px;border:0;background:none;font-size:18px;color:#5c6357;cursor:pointer}
+#payBox .pbK{font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sand-deep,#b89a52)}
+#payBox h3{font-family:var(--serif);font-weight:600;font-size:24px;color:var(--pine);margin:4px 0 14px}
+#payBox .pbOpt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px;cursor:pointer;transition:border-color .15s,background .15s}
+#payBox .pbOpt:has(input:checked){border-color:var(--pine);background:rgba(31,122,77,.05)}#payBox .pbOpt input{margin-top:4px}
+#payBox .pbOpt b{font-size:19px;color:var(--pine)}#payBox .pbOpt em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--sand,#d8c48c);color:var(--pine);border-radius:999px;padding:2px 8px;margin-left:4px}
+#payBox .pbOpt small{display:block;color:var(--ink-soft);font-size:13px;margin-top:2px}
+#payBox .pbEm{display:flex;flex-direction:column;gap:5px;font-family:var(--cond);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:12px 0 10px}
+#payBox .pbEm input{font:16px var(--sans);padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-transform:none;letter-spacing:0}
+#payBox .pbOk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--ink);line-height:1.45}#payBox .pbOk input{margin-top:3px}
+#payBox .pbMsg{min-height:18px;color:#a8452c;font-size:13.5px;margin:8px 0 4px}
+#payBox .pbGo{width:100%;border:0;border-radius:12px;padding:13px 16px;background:#009ee3;color:#fff;font:700 15px var(--cond);letter-spacing:.03em;cursor:pointer;transition:transform .15s,filter .15s}#payBox .pbGo:hover{transform:translateY(-1px);filter:brightness(1.05)}#payBox .pbGo:disabled{opacity:.6}
+#payBox .pbFoot{display:block;text-align:center;color:var(--ink-soft);font-size:12px;margin-top:10px}
+.paySub{border:1px solid var(--line);border-left:3px solid var(--fairway);background:#fbfdf8;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14.5px;color:var(--ink)}
+.paySub .payCancel{margin-left:8px;border:1px solid var(--line);background:#fff;color:#a8452c;border-radius:9px;padding:5px 10px;font:700 12.5px var(--cond);cursor:pointer}
+.payToast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:100003;background:var(--pine);color:#fff;border-radius:12px;padding:12px 18px;font:600 15px var(--cond);box-shadow:0 14px 34px -14px rgba(0,0,0,.5);transition:opacity .5s}.payToast.out{opacity:0}
+.payAdm .payState{border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px}.payAdm .payState.on{background:#e3f1e6;color:#1f5f3c}.payAdm .payState.off{background:#fbefe9;color:#8f3418}
+.payAdm .payPr{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:0 0 8px}.payAdm .payPr label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-soft)}.payAdm .payPr input{width:150px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:15px}
+.payAdm .payT{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.payAdm .payT th,.payAdm .payT td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.payAdm code{font-size:12.5px;background:var(--cream);padding:2px 6px;border-radius:6px}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -6524,6 +6545,7 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
  function adminHTML(){
    if(!ME.admin)return '';
    return sec(T('Import club history (Digigolf)','Importar historial del club (Digigolf)'),'<div id="dgImp"></div>',T('Find a player on their club\'s Digigolf page, read every scorecard, check them, and save them to their Golfimbul account. Only when the player asked for it.','Buscá al jugador en la página Digigolf de su club, leé cada tarjeta, revisalas y guardalas en su cuenta de Golfimbul. Solo si el jugador lo pidió.'))+
+     sec(T('Online payments','Pagos online'),'<div id="payAdmin"></div>',T('Mercado Pago subscriptions: prices, status, and who is paying.','Suscripciones de Mercado Pago: precios, estado y quién paga.'))+
      sec(T('Courses','Canchas'),'<div id="impStat" class="frsub" style="margin:0 0 10px"></div><div id="crAdmin"></div>',T('Every course players can choose, and the courses they have asked for. Check the scorecard, enter it once, and it appears for everyone.','Todas las canchas que los jugadores pueden elegir, y las que pidieron. Revisá la tarjeta, cargala una vez y aparece para todos.'))+sec(T('Review requests','Pedidos de revisión'),'<div id="rvAdmin"><button class="pf_btn" id="rvLoad">'+T('Show requests','Ver pedidos')+'</button></div>',T('Players in the last days of their free Pro month (day 21 on) who logged 5+ rounds. After the call, record your recommendation — it sets their plan.','Jugadores en los últimos días de su mes gratis en Pro (desde el día 21) que cargaron 5+ vueltas. Después de la llamada, registrá tu recomendación — define su plan.'))+sec(T('Account requests','Pedidos de cuenta'),'<div id="frAcc"><button class="pf_btn" id="frAccLoad">'+T('Show requests','Ver pedidos')+'</button></div>',T('People without an account who asked for one from the sign-in screen. Write to them, create the account or an invite code, then mark it done.','Personas sin cuenta que pidieron una desde la pantalla de ingreso. Escribiles, creá la cuenta o un código de invitación, y marcalo como hecho.'))+sec(T('Members & plans','Miembros y planes'),'<div id="frMembers"><button class="pf_btn" id="frMemLoad">'+T('Show members','Ver miembros')+'</button></div>',T('Set each player\'s plan by hand until payments are connected.','Asigná el plan de cada jugador a mano hasta conectar los pagos.'))+sec(T('Invite code','Código de invitación'),'<div class="frline"><input id="frInv" value="'+esc(ME.invite||'')+'" placeholder="'+T('e.g. CGC2026','ej. CGC2026')+'"><button class="pf_btn" id="frInvSet">'+T('Save','Guardar')+'</button></div>',
      T('New players need this code to create an account. Leave it empty to close sign-ups.','Los jugadores nuevos necesitan este código para crear su cuenta. Dejalo vacío para cerrar los registros.'));
  }
@@ -6636,7 +6658,7 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
    var rl=el.querySelector('#rvLoad');if(rl)rl.onclick=function(){api('reviewList').then(function(j){var box=el.querySelector('#rvAdmin');if(!box)return;var L=(j&&j.reviews)||[];
      box.innerHTML=L.length?L.map(function(r){return '<div class="frline" style="align-items:flex-start;border-top:1px solid var(--line);padding-top:8px"><span><b>'+esc(r.display)+'</b> <small>@'+esc(r.username)+'</small><br><small>'+esc(r.contact||'')+(r.note?' · “'+esc(r.note)+'”':'')+'</small>'+(function(){try{var ab=typeof r.about==='string'?JSON.parse(r.about):r.about;return ab?'<small>'+(ab.golfId?'<br><b>ID:</b> '+esc(ab.golfId):'')+(ab.why?'<br><b>'+T('Why they play:','Por qué juega:')+'</b> “'+esc(ab.why)+'”':'')+goalLine(ab,null)+'</small>':'';}catch(e){return '';}})()+'<br><small>'+(r.status==='done'?T('done · ','hecha · ')+(r.recommendation||''):T('requested','pedida'))+'</small></span>'+(r.status==='done'?'':'<span><select data-rvrec="'+esc(r.username)+'"><option value="free">Free</option><option value="lite">Lite</option><option value="pro">Pro</option></select> <button class="pf_btn" data-rvdone="'+esc(r.username)+'">'+T('Done','Hecha')+'</button></span>')+'</div>';}).join(''):'<p class="frsub">'+T('No requests yet.','Todavía no hay pedidos.')+'</p>';
      box.querySelectorAll('[data-rvdone]').forEach(function(b){b.onclick=function(){var u=b.getAttribute('data-rvdone'),sel=box.querySelector('[data-rvrec="'+u+'"]');api('reviewDone',{user:u,recommendation:sel?sel.value:''}).then(function(){rl.onclick();});};});});};
-   var cra=el.querySelector('#crAdmin');if(cra&&window.COURSEREQ)window.COURSEREQ.admin(cra);var ist=el.querySelector('#impStat');if(ist&&window.IMPMAP)window.IMPMAP.mount(ist);var dgi=el.querySelector('#dgImp');if(dgi&&window.DGIMP)window.DGIMP.mount(dgi);
+   var pya=el.querySelector('#payAdmin');if(pya&&window.PAY)window.PAY.admin(pya);var cra=el.querySelector('#crAdmin');if(cra&&window.COURSEREQ)window.COURSEREQ.admin(cra);var ist=el.querySelector('#impStat');if(ist&&window.IMPMAP)window.IMPMAP.mount(ist);var dgi=el.querySelector('#dgImp');if(dgi&&window.DGIMP)window.DGIMP.mount(dgi);
    var al=el.querySelector('#frAccLoad');if(al)al.onclick=function(){var box=el.querySelector('#frAcc');var paint=function(){api('accessList').then(function(j){var L=(j&&j.requests)||[];
        box.innerHTML=L.length?'<div class="accL">'+L.map(function(r){var d=String(r.created||'').slice(0,10);return '<div class="accR'+(r.status!=='new'?' accDone':'')+'"><div><b>'+esc(r.name)+'</b> <a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a><small>'+esc(d)+(r.lang?' · '+esc(r.lang):'')+'</small>'+(r.note?'<p>'+esc(r.note)+'</p>':'')+'</div><span>'+(r.status==='new'?'<button class="mbB" data-accm="'+esc(r.id)+'" data-st="done">'+T('Done','Hecho')+'</button><button class="mbB" data-accm="'+esc(r.id)+'" data-st="no">'+T('Decline','Rechazar')+'</button>':'<small>'+(r.status==='done'?T('done','hecho'):T('declined','rechazado'))+'</small> <button class="mbB" data-accm="'+esc(r.id)+'" data-st="new">'+T('Reopen','Reabrir')+'</button>')+'</span></div>';}).join('')+'</div>':'<p class="frsub">'+T('No requests yet.','Todavía no hay pedidos.')+'</p>';
        box.querySelectorAll('[data-accm]').forEach(function(b){b.onclick=function(){api('accessMark',{id:b.getAttribute('data-accm'),status:b.getAttribute('data-st')}).then(paint);};});});};paint();};
@@ -6816,7 +6838,8 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
      '</div>';});
    h+='</div>';
    el.innerHTML=h;
-   el.querySelectorAll('.plGo').forEach(function(bt){bt.onclick=function(){alert(T('Online payments are coming soon. For now, tell Guido you want '+bt.getAttribute('data-to').toUpperCase()+' and he will switch your plan.','Los pagos online llegan pronto. Por ahora, avisale a Guido que querés '+bt.getAttribute('data-to').toUpperCase()+' y él te cambia el plan.'));};});
+   el.querySelectorAll('.plGo').forEach(function(bt){bt.onclick=function(){var to=bt.getAttribute('data-to');if(to==='free'){alert(T('To move to Free, cancel your subscription above, or tell Guido.','Para pasar a Free, cancelá tu suscripción arriba, o avisale a Guido.'));return;}if(window.PAY)window.PAY.checkout(to);};});
+   if(window.PAY){window.PAY.info().then(function(I){if(!I||!I.ready||!I.prices)return;el.querySelectorAll('.plCard').forEach(function(c){var k=(c.className.match(/pl-(lite|plus|pro)/)||[])[1],u=c.querySelector('.plUsd');if(k&&u&&I.prices[k])u.innerHTML='<b>'+window.PAY.money(I.prices[k],I.currency)+'</b>'+T(' a month · annual: 10 months',' por mes · anual: 10 meses');});});window.PAY.subBox(el);}
  }
  function refreshPlan(){
    if(!localStorage.getItem('gs-token'))return;
@@ -8352,6 +8375,76 @@ body.impOn{padding-bottom:46px}
    var ex=v.querySelector('[data-lnex]');if(ex)ex.onclick=function(){if(window.TWOGOLF&&window.TWOGOLF.modal)window.TWOGOLF.modal();};
    var go=v.querySelector('[data-lngo]');if(go)go.onclick=function(){if(window.showView)window.showView('stats');};}
  window.LEARN={render:render};
+})();
+</script>
+<script>
+/* ===== Online payments (Mercado Pago subscriptions). Everything is ready; it switches on when the server has the Mercado Pago credentials. ===== */
+(function(){
+ var ES=function(){return window.__LANG==='es';},T=function(a,b){return ES()?b:a;};
+ var tok=function(){return localStorage.getItem('gs-token');};
+ var api=function(a,x){return fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok()},body:JSON.stringify(Object.assign({action:a},x||{}))}).then(function(r){return r.json();});};
+ var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+ var INFO=null,LOADING=null;
+ function info(force){if(!tok())return Promise.resolve(null);if(INFO&&!force)return Promise.resolve(INFO);if(LOADING&&!force)return LOADING;
+   LOADING=api('info').then(function(j){INFO=(j&&j.ok)?j:null;return INFO;}).catch(function(){return null;});return LOADING;}
+ var money=function(n,cur){try{return new Intl.NumberFormat(ES()?'es-AR':'en-US',{style:'currency',currency:cur||'ARS',maximumFractionDigits:0}).format(n);}catch(e){return (cur||'ARS')+' '+Math.round(n);}};
+ var NAMES={lite:'Lite',plus:'Plus',pro:'Pro'};
+ var fmtD=function(ms){try{return new Date(+ms).toLocaleDateString(ES()?'es-AR':'en-GB',{day:'numeric',month:'long',year:'numeric'});}catch(e){return '';}};
+ function toast(html){var t=document.createElement('div');t.className='payToast';t.innerHTML=html;document.body.appendChild(t);setTimeout(function(){t.classList.add('out');},4200);setTimeout(function(){t.remove();},4800);}
+
+ /* the checkout box: monthly or annual, the email Mercado Pago will use, consent, then off to Mercado Pago */
+ function checkout(plan){info().then(function(I){
+   if(!I||!I.ready||!I.prices||!I.prices[plan]){alert(T('Online payments are coming soon. For now, tell Guido you want '+NAMES[plan]+' and he will switch your plan.','Los pagos online llegan pronto. Por ahora, avisale a Guido que querés '+NAMES[plan]+' y él te cambia el plan.'));return;}
+   var m=I.prices[plan],y=m*10,cur=I.currency;var old=document.getElementById('payBox');if(old)old.remove();
+   var em='';try{em=(window.ME&&ME.identities&&ME.identities.filter(function(x){return x.email;})[0]||{}).email||'';}catch(e){}
+   var d=document.createElement('div');d.id='payBox';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+   d.innerHTML='<form class="pbIn" novalidate><button type="button" class="pbX" aria-label="close">✕</button><div class="pbK">'+T('Change plan','Cambiar plan')+'</div><h3>Golfimbul '+NAMES[plan]+'</h3>'+
+     '<label class="pbOpt"><input type="radio" name="per" value="month" checked><span><b>'+money(m,cur)+'</b> '+T('a month','por mes')+'<small>'+T('Renews every month. Cancel any time.','Se renueva cada mes. Cancelás cuando quieras.')+'</small></span></label>'+
+     '<label class="pbOpt"><input type="radio" name="per" value="year"><span><b>'+money(y,cur)+'</b> '+T('a year','por año')+' <em>'+T('2 months free','2 meses gratis')+'</em><small>'+T('One payment a year, renews yearly.','Un pago al año, se renueva cada año.')+'</small></span></label>'+
+     '<label class="pbEm">'+T('Email for Mercado Pago','Email para Mercado Pago')+'<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" value="'+E(em)+'" required></label>'+
+     '<label class="pbOk"><input type="checkbox" name="ok"> <span>'+T('I accept the <a href="/terms" target="_blank" rel="noopener">terms</a>: the plan renews until I cancel, and I can cancel any time from Settings.','Acepto los <a href="/terms" target="_blank" rel="noopener">términos</a>: el plan se renueva hasta que lo cancele, y puedo cancelarlo cuando quiera desde Configuración.')+'</span></label>'+
+     '<div class="pbMsg"></div><button type="submit" class="pbGo">'+T('Pay with Mercado Pago →','Pagar con Mercado Pago →')+'</button>'+
+     '<small class="pbFoot">'+T('You pay on Mercado Pago\'s page. Golfimbul never sees your card.','Pagás en la página de Mercado Pago. Golfimbul nunca ve tu tarjeta.')+'</small></form>';
+   document.body.appendChild(d);var f=d.querySelector('form'),msg=d.querySelector('.pbMsg'),close=function(){d.remove();};
+   d.querySelector('.pbX').onclick=close;d.addEventListener('click',function(e){if(e.target===d)close();});
+   f.onsubmit=function(e){e.preventDefault();var email=f.email.value.trim(),per=f.querySelector('[name=per]:checked').value;
+     if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){msg.textContent=T('That email does not look right.','Ese email no parece correcto.');return;}
+     if(!f.ok.checked){msg.textContent=T('Please accept the terms first.','Primero aceptá los términos.');return;}
+     var b=f.querySelector('.pbGo');b.disabled=true;msg.textContent=T('Opening Mercado Pago…','Abriendo Mercado Pago…');
+     api('checkout',{plan:plan,period:per,email:email}).then(function(j){if(j&&j.url){location.href=j.url;return;}b.disabled=false;
+       msg.textContent=j&&j.error==='already'?T('You already have this plan.','Ya tenés este plan.'):j&&j.error==='impersonating'?T('Only the golfer can pay, not while you are in their account.','Solo el golfista puede pagar, no mientras estás en su cuenta.'):T('Mercado Pago did not answer. Try again in a minute.','Mercado Pago no respondió. Probá de nuevo en un minuto.');}).catch(function(){b.disabled=false;msg.textContent=T('No connection. Try again.','Sin conexión. Probá de nuevo.');});};
+ });}
+
+ /* what the golfer sees about their subscription, above the plans */
+ function subBox(el){info().then(function(I){if(!el||!I||!I.sub)return;var s=I.sub,old=el.querySelector('.paySub');if(old)old.remove();var box=document.createElement('div');box.className='paySub';
+   var st=s.status,act=st==='authorized',left=!act&&Number(s.paid_until)>Date.now();
+   if(!act&&!left&&st!=='pending')return;
+   box.innerHTML=act?('<b>'+T('Subscription active','Suscripción activa')+'</b> · '+NAMES[s.plan]+' '+(s.period==='year'?T('yearly','anual'):T('monthly','mensual'))+(s.amount?' · '+money(+s.amount,s.currency):'')+(s.next_date?' · '+T('next charge ','próximo cobro ')+fmtD(s.next_date):'')+' <button type="button" class="payCancel">'+T('Cancel subscription','Cancelar suscripción')+'</button>')
+     :left?('<b>'+T('Subscription cancelled','Suscripción cancelada')+'</b> · '+T('you keep ','mantenés ')+NAMES[s.plan]+T(' until ',' hasta el ')+fmtD(s.paid_until)+'.')
+     :('<b>'+T('Payment pending','Pago pendiente')+'</b> · '+T('Mercado Pago has not confirmed it yet. It updates by itself.','Mercado Pago todavía no lo confirmó. Se actualiza solo.'));
+   el.insertBefore(box,el.firstChild);
+   var c=box.querySelector('.payCancel');if(c)c.onclick=function(){if(!confirm(T('Cancel your subscription? You keep your plan until the end of the period already paid, then move to Free. Everything you logged stays.','¿Cancelar tu suscripción? Mantenés tu plan hasta el final del período ya pagado y después pasás a Free. Todo lo que cargaste queda.')))return;c.disabled=true;
+     api('cancel').then(function(j){INFO=null;if(window.PLANS)window.PLANS.refresh();toast(j&&j.ok?T('Subscription cancelled.','Suscripción cancelada.'):T('Could not cancel. Try again or write to Guido.','No se pudo cancelar. Probá de nuevo o escribile a Guido.'));info(true).then(function(){subBox(el);});});};
+ });}
+
+ /* back from Mercado Pago (?paid=1&preapproval_id=…): read the subscription now, tell the golfer, refresh their plan */
+ try{var q=location.search;if(/[?&]paid=1/.test(q)&&tok()){var pid=(q.match(/[?&]preapproval_id=([A-Za-z0-9_-]+)/)||[])[1]||'';
+   history.replaceState(null,'',location.pathname);
+   setTimeout(function(){api('sync',{id:pid}).then(function(j){INFO=null;var s=j&&j.sub;if(window.PLANS)window.PLANS.refresh();
+     toast(s&&s.status==='authorized'?('✓ '+T('Payment confirmed. Welcome to ','Pago confirmado. Bienvenido a ')+NAMES[s.plan]+'!'):T('Thanks! Mercado Pago is confirming the payment; your plan updates by itself in a few minutes.','¡Gracias! Mercado Pago está confirmando el pago; tu plan se actualiza solo en unos minutos.'));}).catch(function(){});},900);}}catch(e){}
+
+ /* admin: payments status, prices, subscriptions */
+ function admin(el){if(!el)return;el.innerHTML='<p class="frsub">…</p>';
+   Promise.all([api('info'),api('subs')]).then(function(r){var I=r[0]||{},S=r[1]||{},p=I.prices||{};
+     el.innerHTML='<div class="payAdm"><div class="payState '+(S.ready?'on':'off')+'">'+(S.ready?T('Connected to Mercado Pago','Conectado a Mercado Pago')+(S.signed?'':' · '+T('add MP_WEBHOOK_SECRET to check notifications','sumá MP_WEBHOOK_SECRET para verificar las notificaciones')):T('Not connected yet: add MP_ACCESS_TOKEN (and MP_WEBHOOK_SECRET) in Vercel → Settings → Environment Variables. Everything else is ready.','Todavía no conectado: agregá MP_ACCESS_TOKEN (y MP_WEBHOOK_SECRET) en Vercel → Settings → Environment Variables. Todo lo demás está listo.'))+'</div>'+
+       '<div class="payPr">'+['lite','plus','pro'].map(function(k){return '<label>'+NAMES[k]+' · '+T('monthly','mensual')+' ('+E(I.currency||'ARS')+')<input type="number" min="1" step="1" data-pp="'+k+'" value="'+(p[k]||'')+'"></label>';}).join('')+'<button type="button" class="pf_btn" id="ppSave">'+T('Save prices','Guardar precios')+'</button></div>'+
+       '<p class="frsub">'+T('Annual = 10 months (2 free). Webhook URL for Mercado Pago: ','Anual = 10 meses (2 gratis). URL de notificaciones para Mercado Pago: ')+'<code>'+E(location.origin)+'/api/pay?hook=1</code></p>'+
+       (S.subs&&S.subs.length?'<table class="payT"><tr><th>'+T('Golfer','Golfista')+'</th><th>Plan</th><th>'+T('Status','Estado')+'</th><th>'+T('Amount','Monto')+'</th><th>'+T('Next / until','Próximo / hasta')+'</th></tr>'+S.subs.map(function(s){return '<tr><td>'+E(s.display||s.username)+'</td><td>'+E(NAMES[s.plan]||s.plan)+' '+(s.period==='year'?'· '+T('yearly','anual'):'')+'</td><td>'+E(s.status)+'</td><td>'+(s.amount?money(+s.amount,s.currency):'·')+'</td><td>'+(s.next_date?fmtD(s.next_date):s.paid_until?fmtD(s.paid_until):'·')+'</td></tr>';}).join('')+'</table>':'<p class="frsub">'+T('No subscriptions yet.','Todavía no hay suscripciones.')+'</p>')+'</div>';
+     var sv=el.querySelector('#ppSave');if(sv)sv.onclick=function(){var x={action:'prices'};el.querySelectorAll('[data-pp]').forEach(function(i){x[i.getAttribute('data-pp')]=i.value;});sv.disabled=true;
+       api('prices',x).then(function(j){sv.disabled=false;INFO=null;sv.textContent=j&&j.ok?'✓ '+T('Saved','Guardado'):T('Did not work','No funcionó');setTimeout(function(){sv.textContent=T('Save prices','Guardar precios');},1800);});};
+   }).catch(function(){el.innerHTML='<p class="frsub">'+T('Could not load.','No se pudo cargar.')+'</p>';});}
+
+ window.PAY={info:info,checkout:checkout,subBox:subBox,admin:admin,money:money};
 })();
 </script>
 </body>

@@ -62,6 +62,7 @@ async function init() {
       await s`create table if not exists gs_scans (username text not null, day text not null, n int not null default 0, primary key (username, day))`;   // scorecard photos read per player per day
       await s`create table if not exists gs_audit (at bigint not null, admin text not null, target text not null, what text not null)`;   // every time the founder opens a golfer's account
       await s`create table if not exists gs_usage (username text not null, day text not null, n int not null default 0, primary key (username, day))`;   // course-data reads per account per day
+      await s`create table if not exists gs_subs (id text primary key, username text not null, plan text not null, period text not null default 'month', status text not null, amount numeric, currency text, next_date bigint, paid_until bigint not null default 0, created bigint not null, upd bigint not null)`;   // Mercado Pago subscriptions
       await s`create table if not exists gs_shares (id text primary key, username text not null, data jsonb not null, created bigint not null)`;   // a round the golfer chose to share as a public link
       await s`create table if not exists gs_drafts (username text primary key, data jsonb not null, upd bigint not null default 0)`;   // the round in progress, so it survives a closed laptop or another device
       await s`create table if not exists gs_history (username text primary key, rounds jsonb not null, src text, upd bigint not null default 0)`;
@@ -91,7 +92,12 @@ async function effectivePlan(sql, user, plan) {
   if (await inTrial(sql, user, plan)) return 'pro';
   const t = await sql`select t.paid, t.plan from gs_team_members m join gs_teams t on t.code = m.code where m.username = ${user}`;
   const tp = (t.length && t[0].paid) ? (t[0].plan === 'pro' ? 'pro' : (t[0].plan === 'plus' ? 'plus' : 'lite')) : 'free';
-  return rank(tp) > rank(p) ? tp : p;
+  /* a Mercado Pago subscription: active, or cancelled but still inside the period already paid */
+  let sp = 'free';
+  try { const s = await sql`select plan, status, paid_until from gs_subs where username = ${user} order by upd desc limit 1`;
+    if (s.length && (s[0].status === 'authorized' || Number(s[0].paid_until) > Date.now()) && ['lite', 'plus', 'pro'].includes(s[0].plan)) sp = s[0].plan; } catch (e) {}
+  const best = [p, tp, sp].sort((a, b) => rank(b) - rank(a))[0];
+  return best;
 }
 const rank = p => ({ free: 0, lite: 1, plus: 2, pro: 3 })[p] || 0;
 const validUser = u => /^[a-z0-9_.]{3,20}$/.test(u);
