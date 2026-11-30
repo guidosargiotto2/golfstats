@@ -1259,6 +1259,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .lnCat{display:flex;gap:14px;align-items:center;margin:34px 0 4px;padding:0 4px}.lnCat>span{width:4px;align-self:stretch;min-height:40px;border-radius:2px;background:var(--sand-deep,#b89a52);flex:none}
 .lnCat h3{font-family:var(--serif);font-weight:600;font-size:22px;color:var(--pine);margin:0}.lnCat p{margin:2px 0 0;color:var(--ink-soft);font-size:15px}
 @media (max-width:640px){.lnNavG>span{min-width:0;width:100%}}
+#offBadge{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:100005;background:#3b3b2e;color:#fff;font:600 12.5px var(--cond);padding:6px 14px;border-radius:999px;box-shadow:0 6px 18px -8px rgba(0,0,0,.5);max-width:92vw;text-align:center}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -4275,7 +4276,9 @@ function save(){if(DEMO_ON)return;R._owner=localStorage.getItem('app-user')||'';
 var DRAFT_T=null;
 function draftApi(a,x){var tok=localStorage.getItem('gs-token');if(!tok)return Promise.resolve(null);return fetch('/api/social',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(Object.assign({action:a},x||{}))}).then(function(r){return r.json();}).catch(function(){return null;});}
 function draftStarted(r){return !!(r&&r.phase==='play'&&!r._tour&&Array.isArray(r.holes)&&r.holes.some(function(h){return h.shots&&(h.shots.length>1||h.shots.some(function(x){return x.conf&&x.lie!=='tee';}));}));}
-function draftPush(){if(DEMO_ON||!draftStarted(R))return;clearTimeout(DRAFT_T);DRAFT_T=setTimeout(function(){draftApi('draftSet',{data:R,upd:R._upd||Date.now()});},2500);}
+var DRAFT_PENDING=false;
+function draftPush(){if(DEMO_ON||!draftStarted(R))return;clearTimeout(DRAFT_T);DRAFT_T=setTimeout(function(){draftApi('draftSet',{data:R,upd:R._upd||Date.now()}).then(function(j){DRAFT_PENDING=!(j&&j.ok);});},2500);}
+window.addEventListener('online',function(){if(DRAFT_PENDING||draftStarted(R))draftPush();});   /* back in signal: the round in progress goes up again */
 function lgDropRound(){localStorage.removeItem(RKEY);clearTimeout(DRAFT_T);draftApi('draftClear');}
 function draftPull(){draftApi('draftGet').then(function(j){if(!j||!j.ok||!j.draft)return;var d=j.draft,me=localStorage.getItem('app-user')||'';
   if(d._owner&&d._owner!==me)return;if(!draftStarted(d))return;
@@ -4442,6 +4445,9 @@ document.addEventListener('input',function(e){var el=e.target;if(!el||!el.matche
  var v=String(el.value||''),d=v.replace(/[^0-9]/g,'');if(d!==v)el.value=d;var n=parseInt(d,10);if(isNaN(n))return;
  var putt=el.dataset.lie==='putt',max=putt?200:600;if(n>max){el.value=String(max);el.classList.add('lcMax');setTimeout(function(){el.classList.remove('lcMax');},900);
    try{lgToast(window.__LANG==='es'?(putt?'En el green, como máximo 200 pies.':'Como máximo '+max+' '+distUnit('fw')+'.'):(putt?'On the green, 200 feet at most.':'At most '+max+' '+distUnit('fw')+'.'));}catch(_){}}},true);
+(function(){var b=null;function paint(){var off=navigator.onLine===false;if(off&&!b){b=document.createElement('div');b.id='offBadge';document.body.appendChild(b);}
+  if(b){b.textContent=window.__LANG==='es'?'Sin señal · todo se guarda en este teléfono y se sube cuando vuelva':'No signal · everything is saved on this phone and goes up when it is back';b.style.display=off?'':'none';}}
+ window.addEventListener('offline',paint);window.addEventListener('online',paint);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();})();
 function lgWarnRow(msg){var tb=document.getElementById('lgBody');if(!tb)return;var o=tb.querySelector('tr.lgWarnRow');if(o)o.remove();
  var tr=document.createElement('tr');tr.className='lgWarnRow';var ncol=0;try{document.querySelectorAll('#lgTable thead th').forEach(function(th){if(getComputedStyle(th).display!=='none')ncol++;});}catch(e){}tr.innerHTML='<td colspan="'+(ncol||13)+'"><span>⚠</span> '+msg+'</td>';   /* span only the columns on screen, or the table loses its widths */tb.appendChild(tr);}
 function lgCancelAsk(go){var e=window.__LANG==='es';lgAsk(e?'¿Cancelar la vuelta?':'Cancel the round?',e?'Se descarta todo lo cargado.':'Everything entered is discarded.',[{t:e?'Seguir cargando':'Keep logging',main:true},{t:e?'Cancelar la vuelta':'Cancel round',fn:go}]);}
@@ -6001,6 +6007,8 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
  }
  function queue(){clearTimeout(timer);timer=setTimeout(runSync,600);}
  window.GSYNC={run:runSync,queue:queue};
+ window.addEventListener('online',function(){queue();});   /* rounds saved with no signal go up as soon as it is back */
+ setInterval(function(){if(navigator.onLine&&localStorage.getItem('golf-ledger-del-'+user))queue();},60000);
  (function(){ /* every save/delete of a logged round schedules a sync; deletions are remembered until the server has them */
    var add0=window.addLoggedRound,sv0=window.saveLoggedRounds;
    if(add0)window.addLoggedRound=function(rec){if(rec&&!rec.upd)rec.upd=Date.now();var n=add0(rec);queue();return n;};
