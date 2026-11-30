@@ -409,6 +409,11 @@ module.exports = async (req, res) => {
       const cur = await sql`select rounds from gs_history where username = ${target}`;
       const old = cur.length ? (typeof cur[0].rounds === 'string' ? JSON.parse(cur[0].rounds) : cur[0].rounds) : [];
       const key = r => (r.date || '') + '|' + (r.name || '') + '|' + (r.score || '');
+      {   /* a pair's card (four-ball, scramble) shows handicap 0: it is not the golfer's own round, so it is never saved */
+        const phs = old.concat(rounds).map(r => Number(r && r.ph)).filter(Number.isFinite).sort((p, q) => p - q), med = phs.length ? phs[Math.floor(phs.length / 2)] : 0;
+        const isTeam = r => (med >= 3 && Number(r.ph) === 0) || /four ?ball|laguneada|scramble|parejas|foursome|greensome|choclo/i.test(String(r.name || ''));
+        for (let i = rounds.length - 1; i >= 0; i--) if (rounds[i] && isTeam(rounds[i])) rounds.splice(i, 1);
+      }
       const map = {}; old.concat(rounds).forEach(r => { if (r && r.date && Array.isArray(r.hs)) map[key(r)] = r; });
       const all = Object.values(map).sort((x, y) => x.date < y.date ? -1 : 1);
       await sql`insert into gs_history (username, rounds, src, upd) values (${target}, ${JSON.stringify(all)}, 'digigolf', ${Date.now()}) on conflict (username) do update set rounds = excluded.rounds, src = excluded.src, upd = excluded.upd`;
@@ -462,6 +467,23 @@ module.exports = async (req, res) => {
         searches: S.searches || 0, searchCap: IMP.SEARCH_CAP,
         plan: IMP.PLAN.map((p, i) => ({ country: p[0] + (p[2] ? ' · by club name' : ''), names: p[2] ? p[1].length : 0, status: i < ci ? 'done' : i === ci ? 'current' : 'pending', found: (S.found || {})[p[0]] || 0, per: (S.per || {})[p[0]] || {} })),
         db: (await sql`select code, coalesce(data->'loc'->>'country','') as country from gs_courses where (data->>'empty') is null`).map(x => [x.code, x.country]) });
+    }
+    if (action === 'dgTeamScan') {   // admin: Digigolf cards that are a pair's score (four-ball, scramble: the card shows handicap 0), not the golfer's own round
+      if (me !== L.ADMIN) return bad(403, 'admin');
+      const H = await sql`select username, rounds from gs_history`;
+      const out = []; const now = Date.now();
+      for (const h of H) {
+        const a = Array.isArray(h.rounds) ? h.rounds : []; const dg = a.filter(x => x && x.src === 'digigolf');
+        const phs = dg.map(x => Number(x.ph)).filter(v => Number.isFinite(v)).sort((p, q) => p - q); const med = phs.length ? phs[Math.floor(phs.length / 2)] : null;
+        const sc = dg.map(x => Number(x.score)).filter(Number.isFinite); const avg = sc.length ? sc.reduce((p, q) => p + q, 0) / sc.length : null;
+        const team = x => x && x.src === 'digigolf' && ((Number(x.ph) === 0 && med != null && med >= 3) || (/four ?ball|fourball|laguneada|scramble|parejas|foursome|greensome|choclo/i.test(String(x.name || ''))));
+        const bad1 = a.filter(team);
+        if (!bad1.length) continue;
+        out.push({ user: h.username, avgScore: avg && Math.round(avg * 10) / 10, medPh: med, rounds: bad1.map(x => ({ date: x.date, score: x.score, ph: x.ph, name: x.name })) });
+        if (b.apply) { const keep = a.filter(x => !team(x)); await sql`update gs_history set rounds = ${JSON.stringify(keep)}::jsonb, upd = ${now} where username = ${h.username}`;
+          await sql`insert into gs_audit (at, admin, target, what) values (${now}, ${me}, ${h.username}, ${'removed ' + bad1.length + ' Digigolf team cards'})`; }
+      }
+      return ok({ applied: !!b.apply, found: out });
     }
     if (action === 'courseNames' || action === 'courseRename') {   // admin: one name per course across every golfer's rounds and imported history
       if (me !== L.ADMIN) return bad(403, 'admin');

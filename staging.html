@@ -4251,6 +4251,7 @@ function pmModel(){var lg=0;try{lg=(window.getLoggedRounds?window.getLoggedRound
   A.forEach(function(r){var holes=[];
     if(r.holes&&r.holes.length){r.holes.forEach(function(h,i){if(!h)return;holes.push({i:i,par:h.par,score:null,shots:(h.shots||[]).filter(function(s){return s.conf!==false;}).map(function(s){return {lie:s.lie,dist:+s.dist||0,pen:s.pen||0};})});});}
     else if(r.hl&&r.hl.length){r.hl.forEach(function(h,i){var sh=[];String(h[2]||'').replace(/([tfrsxp])(\d+)(\**)/g,function(_,l,d,p){sh.push({lie:LC[l],dist:+d,pen:p.length});return '';});holes.push({i:i,par:+h[0],score:+h[1]||null,shots:sh});});}
+    else if(Array.isArray(r.hs)&&r.hs.length){r.hs.forEach(function(sc,i){holes.push({i:i,par:Array.isArray(r.hp)?+r.hp[i]:null,score:+sc||null,shots:[]});});}   /* scorecards (Digigolf): the score per hole only */
     var full=holes.length===18,cc=r.courseCode||'';
     holes.forEach(function(h){var S=h.shots,sc=h.score||(S.length?S.length+S.reduce(function(a,s){return a+(s.pen||0);},0):null);
       if(full&&cc&&sc&&h.par){var hk=cc+'#'+h.i,hs=M.hole[hk]||(M.hole[hk]={n:0,over:0,par:h.par});hs.n++;hs.over+=sc-h.par;}
