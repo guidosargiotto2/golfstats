@@ -8296,14 +8296,14 @@ body.impOn{padding-bottom:46px}
  var es=function(){return window.__LANG==='es';},T=function(a,b){return es()?b:a;};
  var E=function(l,d){try{return window.SGE&&window.SGE.Estart?window.SGE.Estart(l,d):null;}catch(e){return null;}};
  var f2=function(v){return v==null?'·':(+v).toFixed(2);};
- function sgSvg(){var a=E('fw',150),b=E('putt',12),c=E('rough',150),d=E('putt',35),sg1=(a!=null&&b!=null)?a-b-1:null,sg2=(c!=null&&d!=null)?c-d-1:null;
+ function sgSvg(){var a=E('fw',150),b=E('putt',12),c=E('rough',150),d=E('sand',20),sg1=(a!=null&&b!=null)?a-b-1:null,sg2=(c!=null&&d!=null)?c-d-1:null;
    var row=function(y,from,ef,to,et,sg){var col=sg==null?'#5c6357':sg>=0?'#1f7a4d':'#c2502e';return '<g transform="translate(0,'+y+')"><rect x="0" y="0" width="560" height="62" rx="12" fill="#fffdf7" stroke="#e2ddcc"/>'+
      '<text x="18" y="25" class="lnS">'+from+'</text><text x="18" y="46" class="lnB">'+T('expected ','esperado ')+f2(ef)+'</text>'+
      '<path d="M190 31 h120" stroke="#b89a52" stroke-width="2" marker-end="url(#lnA)"/>'+
      '<text x="330" y="25" class="lnS">'+to+'</text><text x="330" y="46" class="lnB">'+T('expected ','esperado ')+f2(et)+'</text>'+
      '<text x="545" y="38" text-anchor="end" class="lnG" fill="'+col+'">'+(sg==null?'':(sg>=0?'+':'')+sg.toFixed(2))+'</text></g>';};
    return '<svg viewBox="0 0 560 150" class="lnSvg" role="img" aria-label="'+T('Two approach shots and their strokes gained','Dos approaches y sus strokes gained')+'"><defs><marker id="lnA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b89a52"/></marker></defs>'+
-     row(4,'Fairway, 150 yd',a,T('Green, 12 ft','Green, 12 pies'),b,sg1)+row(82,'Rough, 150 yd',c,T('Green, 35 ft','Green, 35 pies'),d,sg2)+'</svg>';}
+     row(4,'Fairway, 150 yd',a,T('Green, 12 ft','Green, 12 pies'),b,sg1)+row(82,'Fairway, 150 yd',a,T('Bunker, 20 yd','Bunker, 20 yd'),d,(a!=null&&d!=null)?a-d-1:null)+'</svg>';}
  function ccSvg(){var v=[84,86,83,88,85,87,84,86,95,85,83,86,84,80,81,79,80,82,78,80],W=560,H=190,x=function(i){return 30+i*(W-50)/(v.length-1);},y=function(s){return 20+(98-s)*(H-40)/26;};
    var pts=v.map(function(s,i){var sig=i===8,shift=i>=13;return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(s).toFixed(1)+'" r="'+(sig?6:4)+'" fill="'+(sig?'#7a5cc7':shift?'#1f7a4d':'#2f6f9c')+'" stroke="#fff" stroke-width="1.5"/>';}).join('');
    var line=v.map(function(s,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(s).toFixed(1);}).join(' ');
