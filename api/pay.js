@@ -8,6 +8,7 @@
 const L = require('./_lib');
 const MP = require('./_mp');
 const ST = require('./_stripe');
+const PD = require('./_paddle');
 const PLANS = ['lite', 'plus', 'pro'];
 
 async function stPrices(sql) {   // USD (or STRIPE_CURRENCY) monthly prices for golfers outside Argentina; defaults = the golf-ball prices
@@ -57,6 +58,16 @@ module.exports = async (req, res) => {
     await L.init();
     const sql = L.db();
     const Q = req.query || {};
+    if (Q.paddle) {   // Paddle → us: signed with the destination's secret; the subscription is re-read from Paddle before anything changes
+      if (!PD.ready()) return res.status(200).json({ ok: true, ignored: true });
+      const raw = await readRaw(req);
+      if (!PD.verify(raw, req.headers['paddle-signature'])) return res.status(400).json({ error: 'signature' });
+      let ev = {}; try { ev = JSON.parse(raw); } catch (e) {}
+      const o = ev.data || {}, type = String(ev.event_type || '');
+      const sid = /^subscription\./.test(type) ? o.id : o.subscription_id;
+      if (sid) { const x = PD.shape(await PD.sub(sid)); const m = o.custom_data || {}; if (!x.user && m.user) { x.user = m.user; x.plan = m.plan; x.period = m.period === 'year' ? 'year' : 'month'; } await storeStripe(sql, x); }
+      return res.status(200).json({ ok: true });
+    }
     if (Q.stripe) {   // Stripe → us: signed with the endpoint secret; the subscription is re-read from Stripe before anything changes
       if (!ST.ready()) return res.status(200).json({ ok: true, ignored: true });
       const raw = await readRaw(req);   /* the exact bytes Stripe signed: read the stream before anything parses req.body */
@@ -88,9 +99,18 @@ module.exports = async (req, res) => {
     if (action === 'info') {
       const country = String(req.headers['x-vercel-ip-country'] || '').toUpperCase();
       return ok({ ready: MP.ready(), currency: MP.currency(), prices: await prices(sql), sub: await mySub(), country,
-        stripe: { ready: ST.ready(), currency: ST.currency().toUpperCase(), prices: await stPrices(sql) } });
+        stripe: { ready: ST.ready() || PD.ready(), via: PD.ready() ? 'paddle' : 'stripe', currency: PD.ready() ? 'USD' : ST.currency().toUpperCase(), prices: await stPrices(sql) },
+        paddle: PD.ready() ? { token: process.env.PADDLE_CLIENT_TOKEN, env: PD.env() } : null });
     }
 
+    if (action === 'checkout' && b.provider === 'stripe' && PD.ready()) {   /* international golfers go through Paddle when it is connected */
+      if (L.isImp(req)) return bad(403, 'impersonating');
+      const plan = String(b.plan || ''), period = b.period === 'year' ? 'year' : 'month';
+      if (!PLANS.includes(plan)) return bad(400, 'bad-plan');
+      const pr = await stPrices(sql);
+      const t = await PD.transaction({ user: me, plan, period, amount: period === 'year' ? pr[plan] * 10 : pr[plan], currency: 'USD' });
+      return ok({ paddle: { txn: t.id, token: process.env.PADDLE_CLIENT_TOKEN, env: PD.env() } });
+    }
     if (action === 'checkout' && b.provider === 'stripe') {
       if (L.isImp(req)) return bad(403, 'impersonating');
       if (!ST.ready()) return bad(503, 'not-ready');
@@ -116,6 +136,13 @@ module.exports = async (req, res) => {
       return ok({ url: pa.init_point || pa.sandbox_init_point, id: pa.id });
     }
 
+    if (action === 'sync' && b.paddleTxn) {   // Paddle checkout finished: the subscription can take a few seconds to exist
+      if (!PD.ready()) return bad(503, 'not-ready');
+      const t = await PD.txn(String(b.paddleTxn).replace(/[^A-Za-z0-9_]/g, '').slice(0, 80));
+      if ((t.custom_data || {}).user !== me) return bad(403, 'not-yours');
+      if (t.subscription_id) { const x = PD.shape(await PD.sub(t.subscription_id)); if (!x.user) { x.user = me; x.plan = t.custom_data.plan; x.period = t.custom_data.period === 'year' ? 'year' : 'month'; } await storeStripe(sql, x); }
+      return ok({ sub: await mySub(), pending: !t.subscription_id });
+    }
     if (action === 'sync' && b.session) {   // back from Stripe Checkout
       if (!ST.ready()) return bad(503, 'not-ready');
       const cs = await ST.session(String(b.session).replace(/[^A-Za-z0-9_]/g, '').slice(0, 100));
@@ -138,6 +165,7 @@ module.exports = async (req, res) => {
       if (L.isImp(req)) return bad(403, 'impersonating');
       if (!MP.ready()) return bad(503, 'not-ready');
       const s = await mySub(); if (!s || s.status !== 'authorized') return bad(404, 'no-active');
+      if (/^pdl:/.test(s.id)) { const raw = s.id.slice(4); await PD.cancelAtEnd(raw); const x = PD.shape(await PD.sub(raw)); x.user = x.user || me; x.plan = x.plan || s.plan; await storeStripe(sql, x); return ok({ sub: await mySub() }); }   /* Paddle: stops renewing at the end of the paid period */
       if (/^sub_/.test(s.id)) { await ST.cancelAtEnd(s.id); await storeStripe(sql, ST.shape(await ST.sub(s.id))); return ok({ sub: await mySub() }); }   /* Stripe: stops renewing, keeps the plan to the end of the paid period */
       await MP.cancel(s.id); const pa = await MP.get(s.id); await store(sql, pa);
       return ok({ sub: await mySub() });
@@ -157,7 +185,7 @@ module.exports = async (req, res) => {
         return ok({ prices: await prices(sql) });
       }
       const r = await sql`select s.username, p.display, s.plan, s.period, s.status, s.amount, s.currency, s.next_date, s.paid_until, s.upd from gs_subs s left join gs_profiles p on p.username = s.username order by s.upd desc limit 200`;
-      return ok({ ready: MP.ready(), signed: !!process.env.MP_WEBHOOK_SECRET, stripe: { ready: ST.ready(), signed: !!process.env.STRIPE_WEBHOOK_SECRET, prices: await stPrices(sql) }, subs: r });
+      return ok({ ready: MP.ready(), signed: !!process.env.MP_WEBHOOK_SECRET, stripe: { ready: ST.ready(), signed: !!process.env.STRIPE_WEBHOOK_SECRET, prices: await stPrices(sql) }, paddle: { ready: PD.ready(), env: PD.env(), signed: !!process.env.PADDLE_WEBHOOK_SECRET }, subs: r });
     }
     return bad(400, 'unknown-action');
   } catch (e) {
