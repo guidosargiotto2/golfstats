@@ -1184,6 +1184,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .lgscope #lgBody tr.shot td:nth-child(8),.lgscope #lgBody tr.shot td:nth-child(9){background-image:linear-gradient(rgba(184,154,82,.09),rgba(184,154,82,.09))}
 .lgscope #lgBody tr.shot td:nth-child(n+10):not(:last-child){background-image:linear-gradient(rgba(31,122,77,.055),rgba(31,122,77,.055))}
 .lgscope #lgBody tr.shot td:last-child{border-right:0}
+.lgscope th.ghFt{cursor:help;text-decoration:underline dotted rgba(255,255,255,.45);text-underline-offset:4px}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -1360,7 +1361,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
   {id:'done',ok:function(){return true;},h:function(){var nm=(A.name||'').trim().split(' ')[0];return '<div class="obDone"><div class="obBall"></div><h2>'+T('You\'re set, ','Listo, ')+esc(nm)+'.</h2><p class="obSub">'+T('Your profile is ready. One honest note: the analysis grows with your rounds. Round 1 gives you the scorecard and strokes gained; 5 rounds, your first limits; 12 rounds, limits you can trust. Next, a short tour.','Tu perfil está listo. Una nota honesta: el análisis crece con tus vueltas. La vuelta 1 te da la tarjeta y strokes gained; 5 vueltas, tus primeros límites; 12 vueltas, límites confiables. Ahora, un recorrido corto.')+'</p></div>';}}
  ];
  function parseHI(v){v=String(v||'').trim().replace(',','.');if(!v)return NaN;var plus=/^\+/.test(v);var n=parseFloat(v.replace('+',''));if(isNaN(n)||n<0||n>54)return NaN;return plus?-n:n;}
- function render(){
+ function render(){try{var gft=document.querySelector('#lgTable th.ghFt');if(gft)gft.title=window.__LANG==='es'?'Los putts van en pies: 3 pies = 1 yarda (1 m ≈ 3,3 pies)':'Putts are in feet: 3 ft = 1 yard (1 m ≈ 3.3 ft)';}catch(e){}
    if(NOFIT){
      el.innerHTML='<div class="obCard" role="dialog" aria-modal="true"><div class="obLang"><button data-lang="en"'+(lang==='en'?' class="on"':'')+'>EN</button><button data-lang="es"'+(lang==='es'?' class="on"':'')+'>ES</button></div><div class="obBody">'+
        (NOFIT===1?
@@ -1874,7 +1875,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
    <div class="holebar" id="holebar"></div>
    <div class="holenav" id="holenav"></div>
    <div class="warn" id="warn"></div>
-   <div class="lgtablewrap"><table id="lgTable"><thead><tr><th class="lh">#</th><th data-i18n="Tee">Tee</th><th data-i18n="Fairway">Fairway</th><th data-i18n="Rough">Rough</th><th data-i18n="Sand">Sand</th><th data-i18n="Recovery">Recovery</th><th data-i18n="Green·ft">Green·ft</th><th data-i18n="Pen">Pen</th><th>SG</th><th data-i18n="Club" title="Club used — predicted from your bag and past rounds">Club</th><th data-i18n="Disp." title="Dispersion — where the shot finished against your target. On putts, also the read: slope and break">Disp.</th><th data-i18n="Compl." title="Compliance — did you follow your process on this shot?">Compl.</th><th></th></tr></thead>
+   <div class="lgtablewrap"><table id="lgTable"><thead><tr><th class="lh">#</th><th data-i18n="Tee">Tee</th><th data-i18n="Fairway">Fairway</th><th data-i18n="Rough">Rough</th><th data-i18n="Sand">Sand</th><th data-i18n="Recovery">Recovery</th><th data-i18n="Green·ft" class="ghFt" title="Putts are in feet: 3 ft = 1 yard (1 m ≈ 3.3 ft)">Green·ft</th><th data-i18n="Pen">Pen</th><th>SG</th><th data-i18n="Club" title="Club used — predicted from your bag and past rounds">Club</th><th data-i18n="Disp." title="Dispersion — where the shot finished against your target. On putts, also the read: slope and break">Disp.</th><th data-i18n="Compl." title="Compliance — did you follow your process on this shot?">Compl.</th><th></th></tr></thead>
    <tbody id="lgBody"></tbody></table></div>
    <div class="holeacts" id="holeacts"></div>
    </div>
