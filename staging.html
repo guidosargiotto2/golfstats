@@ -1172,6 +1172,18 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .goalCard .gcW{border-top:1px solid rgba(246,242,231,.2);padding-top:10px}
 .abChips button.no,.abChips button:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
 .abChips button.no em{background:rgba(162,59,42,.12);color:#a23b2a;text-decoration:none;display:inline-block}
+
+/* logger table: even column lines, and three zones — where the shot was played from · penalty & SG · club, dispersion, compliance */
+.lgscope .lgtablewrap thead th{border-right:1px solid rgba(255,255,255,.13)!important;border-left:0!important}
+.lgscope .lgtablewrap thead th:nth-child(7),.lgscope .lgtablewrap thead th:nth-child(9){border-right:2px solid rgba(216,196,140,.55)!important}
+.lgscope .lgtablewrap thead th:nth-child(8),.lgscope .lgtablewrap thead th:nth-child(9){background:#24493a!important}
+.lgscope .lgtablewrap thead th:nth-child(n+10){background:#1b3f31!important}
+.lgscope .lgtablewrap thead th:last-child{border-right:0!important}
+.lgscope #lgBody tr.shot td{border-right:1px solid rgba(15,58,44,.06)}
+.lgscope #lgBody tr.shot td:nth-child(7),.lgscope #lgBody tr.shot td:nth-child(9){border-right:2px solid rgba(184,154,82,.35)}
+.lgscope #lgBody tr.shot td:nth-child(8),.lgscope #lgBody tr.shot td:nth-child(9){background-image:linear-gradient(rgba(184,154,82,.09),rgba(184,154,82,.09))}
+.lgscope #lgBody tr.shot td:nth-child(n+10):not(:last-child){background-image:linear-gradient(rgba(31,122,77,.055),rgba(31,122,77,.055))}
+.lgscope #lgBody tr.shot td:last-child{border-right:0}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -4709,11 +4721,12 @@ function dispKind(hi,si,s){var h=R.holes[hi],DM=PROF.dispMode||'all';if(!s)retur
  return DM==='tee'?'':'app';}   /* every other non-putt shot, short game included */
 function dispSel(hi,si,s){var k=dispKind(hi,si,s);if(!k)return '';var es=window.__LANG==='es'?2:0;
  /* a pre-filled long/short miss follows the next shot: change that distance (or delete the shot) and the miss distance changes with it */
- if(s.dispAuto){var nx0=R.holes[hi].shots[si+1],pure=(s.disp==='S'||s.disp==='G')&&k!=='putt';if(pure&&nx0&&nx0.conf!==false&&+nx0.dist>0){var y0=nx0.lie==='putt'?Math.max(1,Math.round(+nx0.dist/3)):Math.round(+nx0.dist);if(y0<=150)s.dispYd=y0;else{delete s.dispYd;delete s.dispAuto;}}else{delete s.dispYd;delete s.dispAuto;}}
+ if(k==='app'&&s.disp&&s.disp!=='ok'&&s.dispYd==null&&!s._ydMan)s.dispAuto=true;   /* an older miss with no distance: fill it from the next shot too */
+ if(s.dispAuto){var nx0=R.holes[hi].shots[si+1],pure=k==='app'&&!!s.disp&&s.disp!=='ok';if(pure&&nx0&&nx0.conf!==false&&+nx0.dist>0){var y0=nx0.lie==='putt'?Math.max(1,Math.round(+nx0.dist/3)):Math.round(+nx0.dist);if(y0<=150)s.dispYd=y0;else{delete s.dispYd;delete s.dispAuto;}}else{delete s.dispYd;delete s.dispAuto;}}
  var codes=k==='tee'?['L','R']:k==='putt'?['L','R','S','G','SL','SR','GL','GR']:['ok','L','R','S','G','SL','SR','GL','GR'],cur=(s.disp&&codes.indexOf(s.disp)>=0)?s.disp:'';
  return '<select class="dispsel'+(cur==='ok'?' ok':cur?' miss':'')+'" data-disp="'+hi+':'+si+'" data-kind="'+k+'" title="'+(cur?DISP_LBL[cur][es+1]:(es?'¿Dónde terminó respecto de tu objetivo?':'Where did it finish against your target?'))+'"><option value="">·</option>'+
    codes.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+DISP_LBL[c][es]+'\u2003\u2003\u2003'+DISP_LBL[c][es+1]+'</option>';}).join('')+'</select>'+
-   '<input class="dispyd'+(s.dispAuto?' auto':'')+'" type="number" inputmode="numeric" min="0" max="150" data-dispyd="'+hi+':'+si+'" value="'+(s.dispYd!=null?Y2U(s.dispYd):'')+'" placeholder="'+distUnit('fw')+'"'+(s.dispAuto?' readonly tabindex="-1"':'')+' title="'+(s.dispAuto?(es?'Sale de la distancia del tiro siguiente: cambiá esa y esta cambia sola':'Taken from the next shot\'s distance: change that one and this follows'):(es?'¿A cuánto de tu objetivo? (opcional)':'How far from your target? (optional)'))+'" style="'+(k!=='putt'&&dispSide(cur)?'':'display:none')+'">';}
+   '<input class="dispyd'+(s.dispAuto?' auto':'')+'" type="number" inputmode="numeric" min="0" max="150" data-dispyd="'+hi+':'+si+'" value="'+(s.dispYd!=null?Y2U(s.dispYd):'')+'" placeholder="'+distUnit('fw')+'"'+(s.dispAuto?' readonly tabindex="-1"':'')+' title="'+(s.dispAuto?(es?'Sale de la distancia del tiro siguiente: cambiá esa y esta cambia sola':'Taken from the next shot\'s distance: change that one and this follows')+(s.dispYd!=null&&/^(SL|SR|GL|GR)$/.test(s.disp||'')?(es?' · en diagonal: unas '+Y2U(Math.round(s.dispYd*0.707))+' corto/largo y '+Y2U(Math.round(s.dispYd*0.707))+' al costado':' · diagonal: about '+Y2U(Math.round(s.dispYd*0.707))+' short/long and '+Y2U(Math.round(s.dispYd*0.707))+' to the side'):''):(es?'¿A cuánto de tu objetivo? (opcional)':'How far from your target? (optional)'))+'" style="'+(k!=='putt'&&dispSide(cur)?'':'display:none')+'">';}
 function dispSide(c){return !!c&&c!=='ok';}   /* any miss except a putt can carry a distance: how far from the TARGET (not the flag) the ball finished */
 /* ===== putt read: slope and break, on putts longer than 3 ft. Codes are language-neutral:
    D/U = downhill/uphill, L = breaks left-to-right, R = right-to-left, F = flat and straight ===== */
@@ -4914,12 +4927,12 @@ function wire(){
    if(el.value)sh.disp=el.value;else delete sh.disp;el.className='dispsel'+(el.value==='ok'?' ok':el.value?' miss':'');
    var yi=el.parentNode.querySelector('input.dispyd');if(yi){if(sh.dispAuto){delete sh.dispYd;delete sh.dispAuto;yi.value='';}yi.readOnly=false;yi.removeAttribute('tabindex');yi.classList.remove('auto');
      /* a pure long or short miss: the distance left for the next shot is how far it missed — filled in, still editable */
-     if(el.getAttribute('data-kind')!=='putt'&&(el.value==='S'||el.value==='G')&&sh.dispYd==null){var nxs=R.holes[+a[0]].shots[+a[1]+1];if(nxs&&nxs.conf!==false&&+nxs.dist>0){var yd0=nxs.lie==='putt'?Math.max(1,Math.round(+nxs.dist/3)):Math.round(+nxs.dist);if(yd0<=150){sh.dispYd=yd0;sh.dispAuto=true;yi.value=Y2U(yd0);yi.readOnly=true;yi.tabIndex=-1;yi.classList.add('auto');}}}
+     if(el.getAttribute('data-kind')==='app'&&el.value&&el.value!=='ok'&&sh.dispYd==null){var nxs=R.holes[+a[0]].shots[+a[1]+1];if(nxs&&nxs.conf!==false&&+nxs.dist>0){var yd0=nxs.lie==='putt'?Math.max(1,Math.round(+nxs.dist/3)):Math.round(+nxs.dist);if(yd0<=150){sh.dispYd=yd0;sh.dispAuto=true;yi.value=Y2U(yd0);yi.readOnly=true;yi.tabIndex=-1;yi.classList.add('auto');}}}
      if(el.getAttribute('data-kind')!=='putt'&&dispSide(el.value)){yi.style.display='';if(!el._kb&&!sh.dispAuto)yi.focus();}else{yi.style.display='none';yi.value='';delete sh.dispYd;}}save();});});
  document.querySelectorAll('#lgBody select.readsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-read').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;
    if(el.value)sh.read=el.value;else delete sh.read;el.classList.toggle('set',!!el.value);save();});});
  document.querySelectorAll('#lgBody input.dispyd').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-dispyd').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;
-   delete sh.dispAuto;var v=parseFloat(el.value);if(isFinite(v)&&v>=0){sh.dispYd=U2Y(Math.min(150,Math.round(v)));}else{delete sh.dispYd;el.value='';}save();});
+   delete sh.dispAuto;sh._ydMan=true;var v=parseFloat(el.value);if(isFinite(v)&&v>=0){sh.dispYd=U2Y(Math.min(150,Math.round(v)));}else{delete sh.dispYd;el.value='';}save();});
    });
  wireExtras();
  document.querySelectorAll('#lgBody button.compbtn').forEach(function(el){el.addEventListener('click',function(){var a=el.getAttribute('data-comp').split(':'),hh=R.holes[+a[0]],sh=hh&&hh.shots[+a[1]];if(!sh)return;
