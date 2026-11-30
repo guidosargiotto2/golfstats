@@ -1252,6 +1252,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .errAdm summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;font-size:14px}.errAdm .errN{font-family:var(--cond);font-weight:700;color:#a8452c}.errAdm .errM{font-weight:700;color:var(--ink);flex:1 1 300px}.errAdm .errW{font-size:12px;color:var(--ink-soft)}
 .errAdm pre{white-space:pre-wrap;font-size:11.5px;background:var(--cream);border-radius:8px;padding:8px;max-height:220px;overflow:auto}.errAdm .errMeta{font-size:11.5px;color:var(--ink-soft);margin:0 0 6px}
 .lgscope .setupgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.lgscope .setupgrid label{min-width:0}.lgscope .setupgrid select,.lgscope .setupgrid input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
+#payBox .pbGo.pbSt{background:#635bff}#payBox .pbFoot a{color:inherit}.payAdm .payH{font-family:var(--serif);color:var(--pine);font-size:17px;margin:16px 0 6px}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -6867,7 +6868,7 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
    h+='</div>';
    el.innerHTML=h;
    el.querySelectorAll('.plGo').forEach(function(bt){bt.onclick=function(){var to=bt.getAttribute('data-to');if(to==='free'){alert(T('To move to Free, cancel your subscription above, or tell Guido.','Para pasar a Free, cancelá tu suscripción arriba, o avisale a Guido.'));return;}if(window.PAY)window.PAY.checkout(to);};});
-   if(window.PAY){window.PAY.info().then(function(I){if(!I||!I.ready||!I.prices)return;el.querySelectorAll('.plCard').forEach(function(c){var k=(c.className.match(/pl-(lite|plus|pro)/)||[])[1],u=c.querySelector('.plUsd');if(k&&u&&I.prices[k])u.innerHTML='<b>'+window.PAY.money(I.prices[k],I.currency)+'</b>'+T(' a month · annual: 10 months',' por mes · anual: 10 meses');});});window.PAY.subBox(el);}
+   if(window.PAY){window.PAY.info().then(function(I){if(!I||!(I.ready||(I.stripe&&I.stripe.ready)))return;el.querySelectorAll('.plCard').forEach(function(c){var k=(c.className.match(/pl-(lite|plus|pro)/)||[])[1],u=c.querySelector('.plUsd'),P=k?window.PAY.priceOf(I,k):null;if(k&&u&&P&&P.n)u.innerHTML='<b>'+window.PAY.money(P.n,P.cur)+'</b>'+T(' a month · annual: 10 months',' por mes · anual: 10 meses');});});window.PAY.subBox(el);}
  }
  function refreshPlan(){
    if(!localStorage.getItem('gs-token'))return;
@@ -8420,12 +8421,32 @@ body.impOn{padding-bottom:46px}
    LOADING=api('info').then(function(j){INFO=(j&&j.ok)?j:null;return INFO;}).catch(function(){return null;});return LOADING;}
  var money=function(n,cur){try{return new Intl.NumberFormat(ES()?'es-AR':'en-US',{style:'currency',currency:cur||'ARS',maximumFractionDigits:0}).format(n);}catch(e){return (cur||'ARS')+' '+Math.round(n);}};
  var NAMES={lite:'Lite',plus:'Plus',pro:'Pro'};
+ function provider(I){if(!I)return 'mp';var force=null;try{force=localStorage.getItem('gs-payvia');}catch(e){}
+   var st=I.stripe&&I.stripe.ready,mp=I.ready;if(force==='stripe'&&st)return 'stripe';if(force==='mp'&&mp)return 'mp';
+   if(st&&(!mp||(I.country&&I.country!=='AR')))return 'stripe';return 'mp';}
+ function priceOf(I,plan){var v=provider(I);return v==='stripe'?{n:I.stripe.prices[plan],cur:I.stripe.currency}:{n:I.prices&&I.prices[plan],cur:I.currency};}
  var fmtD=function(ms){try{return new Date(+ms).toLocaleDateString(ES()?'es-AR':'en-GB',{day:'numeric',month:'long',year:'numeric'});}catch(e){return '';}};
  function toast(html){var t=document.createElement('div');t.className='payToast';t.innerHTML=html;document.body.appendChild(t);setTimeout(function(){t.classList.add('out');},4200);setTimeout(function(){t.remove();},4800);}
 
  /* the checkout box: monthly or annual, the email Mercado Pago will use, consent, then off to Mercado Pago */
  function checkout(plan){info().then(function(I){
-   if(!I||!I.ready||!I.prices||!I.prices[plan]){alert(T('Online payments are coming soon. For now, tell Guido you want '+NAMES[plan]+' and he will switch your plan.','Los pagos online llegan pronto. Por ahora, avisale a Guido que querés '+NAMES[plan]+' y él te cambia el plan.'));return;}
+   if(I&&provider(I)==='stripe'){var P=priceOf(I,plan);var old0=document.getElementById('payBox');if(old0)old0.remove();
+     var d0=document.createElement('div');d0.id='payBox';d0.setAttribute('role','dialog');d0.setAttribute('aria-modal','true');
+     d0.innerHTML='<form class="pbIn" novalidate><button type="button" class="pbX" aria-label="close">✕</button><div class="pbK">'+T('Change plan','Cambiar plan')+'</div><h3>Golfimbul '+NAMES[plan]+'</h3>'+
+       '<label class="pbOpt"><input type="radio" name="per" value="month" checked><span><b>'+money(P.n,P.cur)+'</b> '+T('a month','por mes')+'<small>'+T('Renews every month. Cancel any time.','Se renueva cada mes. Cancelás cuando quieras.')+'</small></span></label>'+
+       '<label class="pbOpt"><input type="radio" name="per" value="year"><span><b>'+money(P.n*10,P.cur)+'</b> '+T('a year','por año')+' <em>'+T('2 months free','2 meses gratis')+'</em><small>'+T('One payment a year, renews yearly.','Un pago al año, se renueva cada año.')+'</small></span></label>'+
+       '<label class="pbOk"><input type="checkbox" name="ok"> <span>'+T('I accept the <a href="/terms" target="_blank" rel="noopener">terms</a>: the plan renews until I cancel, and I can cancel any time from Settings.','Acepto los <a href="/terms" target="_blank" rel="noopener">términos</a>: el plan se renueva hasta que lo cancele, y puedo cancelarlo cuando quiera desde Configuración.')+'</span></label>'+
+       '<div class="pbMsg"></div><button type="submit" class="pbGo pbSt">'+T('Pay by card →','Pagar con tarjeta →')+'</button>'+
+       '<small class="pbFoot">'+T('Secure payment by Stripe. Golfimbul never sees your card.','Pago seguro con Stripe. Golfimbul nunca ve tu tarjeta.')+(I.ready?' · <a href="#" data-via="mp">'+T('Paying from Argentina? Use Mercado Pago','¿Pagás desde Argentina? Usá Mercado Pago')+'</a>':'')+'</small></form>';
+     document.body.appendChild(d0);var f0=d0.querySelector('form'),m0=d0.querySelector('.pbMsg'),c0=function(){d0.remove();};
+     d0.querySelector('.pbX').onclick=c0;d0.addEventListener('click',function(e){if(e.target===d0)c0();});
+     var sw=d0.querySelector('[data-via]');if(sw)sw.onclick=function(e){e.preventDefault();try{localStorage.setItem('gs-payvia','mp');}catch(_){}c0();checkout(plan);};
+     f0.onsubmit=function(e){e.preventDefault();if(!f0.ok.checked){m0.textContent=T('Please accept the terms first.','Primero aceptá los términos.');return;}
+       var b0=f0.querySelector('.pbGo');b0.disabled=true;m0.textContent=T('Opening secure checkout…','Abriendo el pago seguro…');
+       api('checkout',{provider:'stripe',plan:plan,period:f0.querySelector('[name=per]:checked').value}).then(function(j){if(j&&j.url){location.href=j.url;return;}b0.disabled=false;
+         m0.textContent=j&&j.error==='impersonating'?T('Only the golfer can pay, not while you are in their account.','Solo el golfista puede pagar, no mientras estás en su cuenta.'):T('The payment page did not open. Try again in a minute.','No se abrió la página de pago. Probá de nuevo en un minuto.');}).catch(function(){b0.disabled=false;m0.textContent=T('No connection. Try again.','Sin conexión. Probá de nuevo.');});};
+     return;}
+   if(!I||!I.ready||!I.prices||!I.prices[plan]){if(I&&I.stripe&&I.stripe.ready){try{localStorage.setItem('gs-payvia','stripe');}catch(_){}checkout(plan);return;}alert(T('Online payments are coming soon. For now, tell Guido you want '+NAMES[plan]+' and he will switch your plan.','Los pagos online llegan pronto. Por ahora, avisale a Guido que querés '+NAMES[plan]+' y él te cambia el plan.'));return;}
    var m=I.prices[plan],y=m*10,cur=I.currency;var old=document.getElementById('payBox');if(old)old.remove();
    var em='';try{em=(window.ME&&ME.identities&&ME.identities.filter(function(x){return x.email;})[0]||{}).email||'';}catch(e){}
    var d=document.createElement('div');d.id='payBox';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
@@ -8435,9 +8456,10 @@ body.impOn{padding-bottom:46px}
      '<label class="pbEm">'+T('Email for Mercado Pago','Email para Mercado Pago')+'<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" value="'+E(em)+'" required></label>'+
      '<label class="pbOk"><input type="checkbox" name="ok"> <span>'+T('I accept the <a href="/terms" target="_blank" rel="noopener">terms</a>: the plan renews until I cancel, and I can cancel any time from Settings.','Acepto los <a href="/terms" target="_blank" rel="noopener">términos</a>: el plan se renueva hasta que lo cancele, y puedo cancelarlo cuando quiera desde Configuración.')+'</span></label>'+
      '<div class="pbMsg"></div><button type="submit" class="pbGo">'+T('Pay with Mercado Pago →','Pagar con Mercado Pago →')+'</button>'+
-     '<small class="pbFoot">'+T('You pay on Mercado Pago\'s page. Golfimbul never sees your card.','Pagás en la página de Mercado Pago. Golfimbul nunca ve tu tarjeta.')+'</small></form>';
+     '<small class="pbFoot">'+T('You pay on Mercado Pago\'s page. Golfimbul never sees your card.','Pagás en la página de Mercado Pago. Golfimbul nunca ve tu tarjeta.')+(I.stripe&&I.stripe.ready?' · <a href="#" data-via="stripe">'+T('Paying from abroad? Pay by card in USD','¿Pagás desde el exterior? Pagá con tarjeta en USD')+'</a>':'')+'</small></form>';
    document.body.appendChild(d);var f=d.querySelector('form'),msg=d.querySelector('.pbMsg'),close=function(){d.remove();};
    d.querySelector('.pbX').onclick=close;d.addEventListener('click',function(e){if(e.target===d)close();});
+   var swS=d.querySelector('[data-via]');if(swS)swS.onclick=function(e){e.preventDefault();try{localStorage.setItem('gs-payvia','stripe');}catch(_){}close();checkout(plan);};
    f.onsubmit=function(e){e.preventDefault();var email=f.email.value.trim(),per=f.querySelector('[name=per]:checked').value;
      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){msg.textContent=T('That email does not look right.','Ese email no parece correcto.');return;}
      if(!f.ok.checked){msg.textContent=T('Please accept the terms first.','Primero aceptá los términos.');return;}
@@ -8459,9 +8481,9 @@ body.impOn{padding-bottom:46px}
  });}
 
  /* back from Mercado Pago (?paid=1&preapproval_id=…): read the subscription now, tell the golfer, refresh their plan */
- try{var q=location.search;if(/[?&]paid=1/.test(q)&&tok()){var pid=(q.match(/[?&]preapproval_id=([A-Za-z0-9_-]+)/)||[])[1]||'';
+ try{var q=location.search;if(/[?&]paid=1/.test(q)&&tok()){var pid=(q.match(/[?&]preapproval_id=([A-Za-z0-9_-]+)/)||[])[1]||'',sess=(q.match(/[?&]session_id=([A-Za-z0-9_]+)/)||[])[1]||'';
    history.replaceState(null,'',location.pathname);
-   setTimeout(function(){api('sync',{id:pid}).then(function(j){INFO=null;var s=j&&j.sub;if(window.PLANS)window.PLANS.refresh();
+   setTimeout(function(){api('sync',sess?{session:sess}:{id:pid}).then(function(j){INFO=null;var s=j&&j.sub;if(window.PLANS)window.PLANS.refresh();
      toast(s&&s.status==='authorized'?('✓ '+T('Payment confirmed. Welcome to ','Pago confirmado. Bienvenido a ')+NAMES[s.plan]+'!'):T('Thanks! Mercado Pago is confirming the payment; your plan updates by itself in a few minutes.','¡Gracias! Mercado Pago está confirmando el pago; tu plan se actualiza solo en unos minutos.'));}).catch(function(){});},900);}}catch(e){}
 
  /* admin: payments status, prices, subscriptions */
@@ -8470,12 +8492,16 @@ body.impOn{padding-bottom:46px}
      el.innerHTML='<div class="payAdm"><div class="payState '+(S.ready?'on':'off')+'">'+(S.ready?T('Connected to Mercado Pago','Conectado a Mercado Pago')+(S.signed?'':' · '+T('add MP_WEBHOOK_SECRET to check notifications','sumá MP_WEBHOOK_SECRET para verificar las notificaciones')):T('Not connected yet: add MP_ACCESS_TOKEN (and MP_WEBHOOK_SECRET) in Vercel → Settings → Environment Variables. Everything else is ready.','Todavía no conectado: agregá MP_ACCESS_TOKEN (y MP_WEBHOOK_SECRET) en Vercel → Settings → Environment Variables. Todo lo demás está listo.'))+'</div>'+
        '<div class="payPr">'+['lite','plus','pro'].map(function(k){return '<label>'+NAMES[k]+' · '+T('monthly','mensual')+' ('+E(I.currency||'ARS')+')<input type="number" min="1" step="1" data-pp="'+k+'" value="'+(p[k]||'')+'"></label>';}).join('')+'<button type="button" class="pf_btn" id="ppSave">'+T('Save prices','Guardar precios')+'</button></div>'+
        '<p class="frsub">'+T('Annual = 10 months (2 free). Webhook URL for Mercado Pago: ','Anual = 10 meses (2 gratis). URL de notificaciones para Mercado Pago: ')+'<code>'+E(location.origin)+'/api/pay?hook=1</code></p>'+
+       '<h4 class="payH">Stripe · '+T('golfers outside Argentina','golfistas fuera de Argentina')+'</h4><div class="payState '+(S.stripe&&S.stripe.ready?'on':'off')+'">'+(S.stripe&&S.stripe.ready?T('Connected to Stripe','Conectado a Stripe')+(S.stripe.signed?'':' · '+T('add STRIPE_WEBHOOK_SECRET','sumá STRIPE_WEBHOOK_SECRET')):T('Not connected yet: add STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in Vercel. Everything else is ready.','Todavía no conectado: agregá STRIPE_SECRET_KEY y STRIPE_WEBHOOK_SECRET en Vercel. Todo lo demás está listo.'))+'</div>'+
+       '<div class="payPr">'+['lite','plus','pro'].map(function(k){var sp=(S.stripe&&S.stripe.prices)||{};return '<label>'+NAMES[k]+' · '+T('monthly','mensual')+' ('+E((I.stripe&&I.stripe.currency)||'USD')+')<input type="number" min="0.5" step="0.01" data-sp="'+k+'" value="'+(sp[k]||'')+'"></label>';}).join('')+'<button type="button" class="pf_btn" id="spSave">'+T('Save prices','Guardar precios')+'</button></div>'+
+       '<p class="frsub">'+T('Stripe webhook URL: ','URL del webhook de Stripe: ')+'<code>'+E(location.origin)+'/api/pay?stripe=1</code> · '+T('events: checkout.session.completed, customer.subscription.updated, customer.subscription.deleted, invoice.paid','eventos: checkout.session.completed, customer.subscription.updated, customer.subscription.deleted, invoice.paid')+'</p>'+
        (S.subs&&S.subs.length?'<table class="payT"><tr><th>'+T('Golfer','Golfista')+'</th><th>Plan</th><th>'+T('Status','Estado')+'</th><th>'+T('Amount','Monto')+'</th><th>'+T('Next / until','Próximo / hasta')+'</th></tr>'+S.subs.map(function(s){return '<tr><td>'+E(s.display||s.username)+'</td><td>'+E(NAMES[s.plan]||s.plan)+' '+(s.period==='year'?'· '+T('yearly','anual'):'')+'</td><td>'+E(s.status)+'</td><td>'+(s.amount?money(+s.amount,s.currency):'·')+'</td><td>'+(s.next_date?fmtD(s.next_date):s.paid_until?fmtD(s.paid_until):'·')+'</td></tr>';}).join('')+'</table>':'<p class="frsub">'+T('No subscriptions yet.','Todavía no hay suscripciones.')+'</p>')+'</div>';
+     var ss=el.querySelector('#spSave');if(ss)ss.onclick=function(){var x={action:'stPrices'};el.querySelectorAll('[data-sp]').forEach(function(i){x[i.getAttribute('data-sp')]=i.value;});ss.disabled=true;api('stPrices',x).then(function(j){ss.disabled=false;INFO=null;ss.textContent=j&&j.ok?'✓ '+T('Saved','Guardado'):T('Did not work','No funcionó');setTimeout(function(){ss.textContent=T('Save prices','Guardar precios');},1800);});};
      var sv=el.querySelector('#ppSave');if(sv)sv.onclick=function(){var x={action:'prices'};el.querySelectorAll('[data-pp]').forEach(function(i){x[i.getAttribute('data-pp')]=i.value;});sv.disabled=true;
        api('prices',x).then(function(j){sv.disabled=false;INFO=null;sv.textContent=j&&j.ok?'✓ '+T('Saved','Guardado'):T('Did not work','No funcionó');setTimeout(function(){sv.textContent=T('Save prices','Guardar precios');},1800);});};
    }).catch(function(){el.innerHTML='<p class="frsub">'+T('Could not load.','No se pudo cargar.')+'</p>';});}
 
- window.PAY={info:info,checkout:checkout,subBox:subBox,admin:admin,money:money};
+ window.PAY={info:info,checkout:checkout,subBox:subBox,admin:admin,money:money,priceOf:priceOf,provider:provider};
 })();
 </script>
 <script>

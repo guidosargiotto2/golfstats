@@ -7,7 +7,25 @@
 // POST /api/pay?hook=1  (no auth) -> Mercado Pago notifications. The notification is never trusted: the subscription is re-read from Mercado Pago.
 const L = require('./_lib');
 const MP = require('./_mp');
+const ST = require('./_stripe');
 const PLANS = ['lite', 'plus', 'pro'];
+
+async function stPrices(sql) {   // USD (or STRIPE_CURRENCY) monthly prices for golfers outside Argentina; defaults = the golf-ball prices
+  const r = await sql`select v from gs_settings where k = 'st_prices'`;
+  let p = {}; try { p = r.length ? JSON.parse(r[0].v) : {}; } catch (e) {}
+  const D = { lite: 4.92, plus: 14.75, pro: 29.5 }, out = {};
+  PLANS.forEach(k => { const n = Number(p[k]); out[k] = Number.isFinite(n) && n > 0 ? n : D[k]; });
+  return out;
+}
+async function storeStripe(sql, x) {   // the same table as Mercado Pago, so plans, cancel and Admin work the same
+  if (!x || !L.validUser(x.user || '') || !PLANS.includes(x.plan)) return null;
+  const now = Date.now(), paidUntil = (x.status === 'authorized' || x.status === 'cancelled') ? (x.end || 0) : 0;
+  await sql`insert into gs_subs (id, username, plan, period, status, amount, currency, next_date, paid_until, created, upd)
+    values (${x.id}, ${x.user}, ${x.plan}, ${x.period}, ${x.status}, ${x.amount}, ${x.currency}, ${x.status === 'authorized' ? x.end : null}, ${paidUntil}, ${now}, ${now})
+    on conflict (id) do update set status = excluded.status, amount = excluded.amount, currency = excluded.currency, next_date = excluded.next_date, paid_until = excluded.paid_until, upd = excluded.upd`;
+  return x;
+}
+const readRaw = req => new Promise((ok, no) => { let d = ''; req.setEncoding('utf8'); req.on('data', c => { d += c; if (d.length > 1e6) req.destroy(); }); req.on('end', () => ok(d)); req.on('error', no); });
 
 async function prices(sql) {
   const r = await sql`select v from gs_settings where k = 'mp_prices'`;
@@ -39,6 +57,16 @@ module.exports = async (req, res) => {
     await L.init();
     const sql = L.db();
     const Q = req.query || {};
+    if (Q.stripe) {   // Stripe → us: signed with the endpoint secret; the subscription is re-read from Stripe before anything changes
+      if (!ST.ready()) return res.status(200).json({ ok: true, ignored: true });
+      const raw = await readRaw(req);   /* the exact bytes Stripe signed: read the stream before anything parses req.body */
+      if (!ST.verify(raw, req.headers['stripe-signature'])) return res.status(400).json({ error: 'signature' });
+      let ev = {}; try { ev = JSON.parse(raw); } catch (e) {}
+      const o = (ev.data && ev.data.object) || {};
+      const sid = /^customer\.subscription\./.test(ev.type || '') ? o.id : (o.subscription && (o.subscription.id || o.subscription));
+      if (sid) await storeStripe(sql, ST.shape(await ST.sub(sid)));
+      return res.status(200).json({ ok: true });
+    }
     if (Q.hook) {   // Mercado Pago → us
       const b = L.body(req) || {};
       const type = String(b.type || b.topic || Q.type || Q.topic || '');
@@ -57,8 +85,22 @@ module.exports = async (req, res) => {
     const bad = (c, e) => res.status(c).json({ error: e });
     const mySub = async () => { const r = await sql`select id, plan, period, status, amount, currency, next_date, paid_until from gs_subs where username = ${me} order by upd desc limit 1`; return r.length ? r[0] : null; };
 
-    if (action === 'info') return ok({ ready: MP.ready(), currency: MP.currency(), prices: await prices(sql), sub: await mySub() });
+    if (action === 'info') {
+      const country = String(req.headers['x-vercel-ip-country'] || '').toUpperCase();
+      return ok({ ready: MP.ready(), currency: MP.currency(), prices: await prices(sql), sub: await mySub(), country,
+        stripe: { ready: ST.ready(), currency: ST.currency().toUpperCase(), prices: await stPrices(sql) } });
+    }
 
+    if (action === 'checkout' && b.provider === 'stripe') {
+      if (L.isImp(req)) return bad(403, 'impersonating');
+      if (!ST.ready()) return bad(503, 'not-ready');
+      const plan = String(b.plan || ''), period = b.period === 'year' ? 'year' : 'month', email = String(b.email || '').trim().slice(0, 120);
+      if (!PLANS.includes(plan)) return bad(400, 'bad-plan');
+      const pr = await stPrices(sql), base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'golfimbul.vercel.app');
+      const cs = await ST.checkout({ user: me, email: /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) ? email : '', plan, period, amount: period === 'year' ? pr[plan] * 10 : pr[plan],
+        successUrl: base + '/?paid=1&provider=stripe&session_id={CHECKOUT_SESSION_ID}', cancelUrl: base + '/?paidcancel=1' });
+      return ok({ url: cs.url, id: cs.id });
+    }
     if (action === 'checkout') {
       if (L.isImp(req)) return bad(403, 'impersonating');
       if (!MP.ready()) return bad(503, 'not-ready');
@@ -74,6 +116,14 @@ module.exports = async (req, res) => {
       return ok({ url: pa.init_point || pa.sandbox_init_point, id: pa.id });
     }
 
+    if (action === 'sync' && b.session) {   // back from Stripe Checkout
+      if (!ST.ready()) return bad(503, 'not-ready');
+      const cs = await ST.session(String(b.session).replace(/[^A-Za-z0-9_]/g, '').slice(0, 100));
+      if ((cs.client_reference_id || (cs.metadata || {}).user) !== me) return bad(403, 'not-yours');
+      const sid = cs.subscription && (cs.subscription.id || cs.subscription);
+      if (sid) await storeStripe(sql, ST.shape(await ST.sub(sid)));
+      return ok({ sub: await mySub() });
+    }
     if (action === 'sync') {   // back from Mercado Pago: read it now instead of waiting for the notification
       if (!MP.ready()) return bad(503, 'not-ready');
       const id = String(b.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
@@ -88,10 +138,17 @@ module.exports = async (req, res) => {
       if (L.isImp(req)) return bad(403, 'impersonating');
       if (!MP.ready()) return bad(503, 'not-ready');
       const s = await mySub(); if (!s || s.status !== 'authorized') return bad(404, 'no-active');
+      if (/^sub_/.test(s.id)) { await ST.cancelAtEnd(s.id); await storeStripe(sql, ST.shape(await ST.sub(s.id))); return ok({ sub: await mySub() }); }   /* Stripe: stops renewing, keeps the plan to the end of the paid period */
       await MP.cancel(s.id); const pa = await MP.get(s.id); await store(sql, pa);
       return ok({ sub: await mySub() });
     }
 
+    if (action === 'stPrices') {
+      if (me !== L.ADMIN || L.isImp(req)) return bad(403, 'admin');
+      const p = {}; PLANS.forEach(k => { const n = Math.round(Number(b[k]) * 100) / 100; if (Number.isFinite(n) && n > 0 && n < 100000) p[k] = n; });
+      await sql`insert into gs_settings (k, v) values ('st_prices', ${JSON.stringify(p)}) on conflict (k) do update set v = excluded.v`;
+      return ok({ prices: await stPrices(sql) });
+    }
     if (action === 'prices' || action === 'subs') {
       if (me !== L.ADMIN || L.isImp(req)) return bad(403, 'admin');
       if (action === 'prices') {
@@ -100,7 +157,7 @@ module.exports = async (req, res) => {
         return ok({ prices: await prices(sql) });
       }
       const r = await sql`select s.username, p.display, s.plan, s.period, s.status, s.amount, s.currency, s.next_date, s.paid_until, s.upd from gs_subs s left join gs_profiles p on p.username = s.username order by s.upd desc limit 200`;
-      return ok({ ready: MP.ready(), signed: !!process.env.MP_WEBHOOK_SECRET, subs: r });
+      return ok({ ready: MP.ready(), signed: !!process.env.MP_WEBHOOK_SECRET, stripe: { ready: ST.ready(), signed: !!process.env.STRIPE_WEBHOOK_SECRET, prices: await stPrices(sql) }, subs: r });
     }
     return bad(400, 'unknown-action');
   } catch (e) {
