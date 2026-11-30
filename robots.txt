@@ -30,6 +30,7 @@ Allow: /golfimbul-icon.svg
 Allow: /privacy
 Allow: /terms
 Allow: /help
+Allow: /refund
 Allow: /legal.css
 Allow: /legal.js
 Disallow: /api/
