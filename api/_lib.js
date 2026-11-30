@@ -20,7 +20,9 @@ const dbVarNames = () => Object.keys(process.env).filter(k => /(DATABASE|POSTGRE
 const LEGACY = { guido: 'Guido', manuel: 'Manuel', nicolas: 'Nicolas', diego: 'Diego', enrique: 'Enrique', mauricio: 'Mauricio', giuliano: 'Giuliano' };
 /* test accounts: first login with password = username (then forced change), but they are normal new users — trial, plans, onboarding — not founders */
 const TESTERS = { test1: 'Test One', test2: 'Test Two' };
-const FIRST = Object.assign({}, LEGACY, TESTERS);
+/* golfers the founder invited by name: first login with password = username (then a forced change), then a normal new account — free month on Pro, onboarding */
+const INVITED = { rodolfo: 'Rodolfo', segundo: 'Segundo' };
+const FIRST = Object.assign({}, LEGACY, TESTERS, INVITED);
 const ADMIN = 'guido';
 
 let sql = null, ready = null;
