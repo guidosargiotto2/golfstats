@@ -3878,10 +3878,10 @@ function roundRecord(){
 }
 /* ===== detail levels: one recommendation instead of five switches. Strokes gained, prediction and compliance are in every level ===== */
 var LOGLVL={order:['ess','ply','plus','ana'],
- L:{ess:{n:['Essentials','Esencial'],d:['Lie and distance on every shot.','Lie y distancia en cada tiro.'],comp:false,clubs:false,disp:'off',read:false},
-    ply:{n:['Player','Jugador'],d:['Adds the club, and which side you miss your tee shots.','Suma el palo, y hacia qué lado fallás las salidas.'],comp:false,clubs:true,disp:'tee',read:false},
-    plus:{n:['Player+','Jugador+'],d:['Adds where every approach and short shot finishes against your target.','Suma dónde termina cada approach y tiro corto respecto de tu objetivo.'],comp:false,clubs:true,disp:'app',read:false},
-    ana:{n:['Analyst','Analista'],d:['Adds missed putts, the read of each putt, and process compliance on every shot.','Suma los putts errados, la lectura de cada putt y el cumplimiento del proceso en cada tiro.'],comp:true,clubs:true,disp:'all',read:true}},
+ L:{ess:{n:['Essentials','Esencial'],d:['Lie and distance on every shot.','Lie y distancia en cada tiro.'],comp:false,clubs:false,disp:'off',read:false,setup:false},
+    ply:{n:['Player','Jugador'],d:['Adds the club, which side you miss your tee shots, and the tee markers and flag of each hole.','Suma el palo, hacia qué lado fallás las salidas, y las marcas y la bandera de cada hoyo.'],comp:false,clubs:true,disp:'tee',read:false,setup:true},
+    plus:{n:['Player+','Jugador+'],d:['Adds where every approach and short shot finishes against your target.','Suma dónde termina cada approach y tiro corto respecto de tu objetivo.'],comp:false,clubs:true,disp:'app',read:false,setup:true},
+    ana:{n:['Analyst','Analista'],d:['Adds missed putts, the read of each putt, and process compliance on every shot.','Suma los putts errados, la lectura de cada putt y el cumplimiento del proceso en cada tiro.'],comp:true,clubs:true,disp:'all',read:true,setup:true}},
  /* handicap sets the level; a coach moves it up one, very little golf time moves it down one */
  /* willingness first: no logging after the round and none during it = no level (the app is not for them yet); can't recall or logs on the phone = Essentials, whatever the index */
  nofit:function(o){o=o||{};return o.sit==='no'&&o.live==='no';},
@@ -3892,9 +3892,9 @@ var LOGLVL={order:['ess','ply','plus','ana'],
    if(this.nofit(a0))return null;if(a0.recall==='little'||a0.sit==='no')return 'ess';
    if(hi==null||hi===''||isNaN(+hi))return null;   /* unknown handicap: no recommendation rather than a wrong one */
    var a=PROF.about||{};return this.recommend({hi:+hi,lessons:a.lessons,golfHrs:a.golfHrs,recall:a.recall,sit:a.sit,live:a.live});},
- current:function(){var k=null,me=this;this.order.forEach(function(x){var l=me.L[x];if(PROF.predict!==false&&!!PROF.trackComp===l.comp&&!!PROF.trackClubs===l.clubs&&!!PROF.trackRead===l.read&&(l.disp==='off'?!PROF.trackDisp:(!!PROF.trackDisp&&(PROF.dispMode||'all')===l.disp)))k=x;});return k;},
- apply:function(k){var l=this.L[k];if(!l)return;PROF.predict=true;PROF.trackComp=l.comp;PROF.trackClubs=l.clubs;PROF.trackRead=l.read;PROF.trackDisp=l.disp!=='off';if(l.disp!=='off')PROF.dispMode=l.disp;PROF.logLevel=k;saveProf();},
- mins:function(k){var l=this.L[k];return 5+(l.comp?2:0)+(l.clubs?1:0)+(l.disp==='tee'?0.5:l.disp==='app'?1.2:l.disp==='all'?1.5:0)+(l.read?1:0);},
+ current:function(){var k=null,me=this;this.order.forEach(function(x){var l=me.L[x];if(PROF.predict!==false&&!PROF.assumeSetup===!!l.setup&&!!PROF.trackComp===l.comp&&!!PROF.trackClubs===l.clubs&&!!PROF.trackRead===l.read&&(l.disp==='off'?!PROF.trackDisp:(!!PROF.trackDisp&&(PROF.dispMode||'all')===l.disp)))k=x;});return k;},
+ apply:function(k){var l=this.L[k];if(!l)return;PROF.predict=true;PROF.trackComp=l.comp;PROF.trackClubs=l.clubs;PROF.trackRead=l.read;PROF.trackDisp=l.disp!=='off';if(l.disp!=='off')PROF.dispMode=l.disp;PROF.assumeSetup=!l.setup;PROF.logLevel=k;saveProf();},   /* Essentials: the markers of your tee and the middle flag are assumed; from Player on, you set them per hole */
+ mins:function(k){var l=this.L[k];return 5+(l.setup?0.5:0)+(l.comp?2:0)+(l.clubs?1:0)+(l.disp==='tee'?0.5:l.disp==='app'?1.2:l.disp==='all'?1.5:0)+(l.read?1:0);},
  /* side-by-side comparison of the four levels */
  table:function(es,rec,cur){var me=this,Y='<i class="y">✓</i>',N='<i class="n">–</i>',O=this.order;
    var rows=[[['Suggested handicap index','Hándicap index sugerido'],['20+','10–19.9','5–9.9',['under 5','menos de 5'][es]]],
@@ -3903,6 +3903,7 @@ var LOGLVL={order:['ess','ply','plus','ana'],
      [['Tiger 5','Tiger 5'],[Y,Y,Y,Y]],
      [['Process compliance ✓ / ✕','Cumplimiento del proceso ✓ / ✕'],O.map(function(k){return me.L[k].comp?Y:N;})],
      [['Club on every shot','Palo en cada tiro'],O.map(function(k){return me.L[k].clubs?Y:N;})],
+     [['Tee markers and flag position on each hole','Marcas y posición de bandera en cada hoyo'],O.map(function(k){return me.L[k].setup?Y:N;})],
      [['Tee shots: missed left or right','Salidas: fallo a izquierda o derecha'],O.map(function(k){return me.L[k].disp!=='off'?Y:N;})],
      [['Approaches and short game against your target','Approaches y juego corto respecto de tu objetivo'],O.map(function(k){var d=me.L[k].disp;return (d==='app'||d==='all')?Y:N;})],
      [['Missed putts: short or long, left or right','Putts errados: corto o largo, izquierda o derecha'],O.map(function(k){return me.L[k].disp==='all'?Y:N;})],
@@ -3929,7 +3930,7 @@ var ACC_W={shots:50,pin:5,tee:5,comp:10,club:10,dtee:5,dapp:10,dputt:3,read:2};
 var ACC_N={shots:['lie and distance','lie y distancia'],pin:['flag position','posición de bandera'],tee:['tee','tee'],comp:['compliance','cumplimiento'],club:['club','palo'],dtee:['tee-shot misses','fallos de salida'],dapp:['approach dispersion','dispersión de approaches'],dputt:['missed putts','putts errados'],read:['putt read','lectura del putt']};
 function accOn(P){P=P||PROF;var dm=P.trackDisp?(P.dispMode||'all'):'off';return {shots:1,pin:P.assumeSetup?0:1,tee:P.assumeSetup?0:1,comp:P.trackComp?1:0,club:P.trackClubs?1:0,dtee:dm!=='off'?1:0,dapp:(dm==='app'||dm==='all')?1:0,dputt:dm==='all'?1:0,read:P.trackRead?1:0};}
 function accCeil(P){var o=accOn(P),t=0;for(var k in ACC_W)t+=ACC_W[k]*o[k];return t;}
-function accLvl(k){var l=LOGLVL.L[k];if(!l)return 0;return accCeil({trackComp:l.comp,trackClubs:l.clubs,trackDisp:l.disp!=='off',dispMode:l.disp,trackRead:l.read});}
+function accLvl(k){var l=LOGLVL.L[k];if(!l)return 0;return accCeil({assumeSetup:!l.setup,trackComp:l.comp,trackClubs:l.clubs,trackDisp:l.disp!=='off',dispMode:l.disp,trackRead:l.read});}
 /* fill rate of each column over the last 10 logged rounds (null when there is nothing to measure) */
 function accUsage(){var rs=[];try{rs=(window.getLoggedRounds?window.getLoggedRounds():[]).filter(function(r){return r&&r.holes&&r.holes.length;}).slice(-10);}catch(e){}
  if(!rs.length)return null;var C={};Object.keys(ACC_W).forEach(function(k){C[k]={n:0,y:0};});var add=function(k,v){C[k].n++;C[k].y+=v;};
@@ -4097,6 +4098,7 @@ function cardLvlSel(){var es=window.__LANG==='es',cur=cardLevelNow(),O=['ess','p
  return '<label style="margin:0">'+(es?'Tarjeta para el nivel':'Card for the level')+'<select id="pf_cardlvl">'+O.map(function(k){return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+LOGLVL.L[k].n[es?1:0]+'</option>';}).join('')+'<option value="custom"'+(cur==='custom'?' selected':'')+'>'+(es?'Mi configuración (personalizado)':'My settings (custom)')+'</option></select></label>';}
 function loadProf(){try{return Object.assign({},PROF_DEF,JSON.parse(localStorage.getItem(PROFK))||{})}catch(e){return Object.assign({},PROF_DEF)}}
 let PROF=loadProf();
+try{if(!PROF.setupMig){PROF.setupMig=1;if((PROF.logLevel||'ess')==='ess'&&!PROF.trackClubs&&!PROF.trackDisp&&!PROF.trackComp)PROF.assumeSetup=true;setTimeout(function(){try{saveProf();}catch(_){}},0);}}catch(e){}   /* Essentials is lie and distance only: markers and flag are assumed (one-time move for existing players) */
 /* every setting carries the moment it was last changed (PROF._t), so devices merge setting by setting: an old phone saving one thing can never bring back its old copy of everything else */
 var PSNAP={};function psnap(){PSNAP={};Object.keys(PROF).forEach(function(k){if(k.charAt(0)!=='_')PSNAP[k]=JSON.stringify(PROF[k]);});}psnap();
 /* ===== profile photo: kept on the device and on the server (gs_profiles.avatar), shown to friends ===== */
