@@ -4701,7 +4701,7 @@ function dispSel(hi,si,s){var k=dispKind(hi,si,s);if(!k)return '';var es=window.
  var codes=k==='tee'?['L','R']:k==='putt'?['L','R','S','G','SL','SR','GL','GR']:['ok','L','R','S','G','SL','SR','GL','GR'],cur=(s.disp&&codes.indexOf(s.disp)>=0)?s.disp:'';
  return '<select class="dispsel'+(cur==='ok'?' ok':cur?' miss':'')+'" data-disp="'+hi+':'+si+'" data-kind="'+k+'" title="'+(cur?DISP_LBL[cur][es+1]:(es?'¿Dónde terminó respecto de tu objetivo?':'Where did it finish against your target?'))+'"><option value="">·</option>'+
    codes.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+DISP_LBL[c][es]+'\u2003\u2003\u2003'+DISP_LBL[c][es+1]+'</option>';}).join('')+'</select>'+
-   '<input class="dispyd" type="number" inputmode="numeric" min="0" max="150" data-dispyd="'+hi+':'+si+'" value="'+(s.dispYd!=null?Y2U(s.dispYd):'')+'" placeholder="'+distUnit('fw')+'" title="'+(es?'¿A cuánto de tu objetivo? (opcional)':'How far from your target? (optional)')+'" style="'+(k!=='putt'&&dispSide(cur)?'':'display:none')+'">';}
+   '<input class="dispyd'+(s.dispAuto?' auto':'')+'" type="number" inputmode="numeric" min="0" max="150" data-dispyd="'+hi+':'+si+'" value="'+(s.dispYd!=null?Y2U(s.dispYd):'')+'" placeholder="'+distUnit('fw')+'"'+(s.dispAuto?' readonly tabindex="-1"':'')+' title="'+(s.dispAuto?(es?'Sale de la distancia del tiro siguiente: cambiá esa y esta cambia sola':'Taken from the next shot\'s distance: change that one and this follows'):(es?'¿A cuánto de tu objetivo? (opcional)':'How far from your target? (optional)'))+'" style="'+(k!=='putt'&&dispSide(cur)?'':'display:none')+'">';}
 function dispSide(c){return !!c&&c!=='ok';}   /* any miss except a putt can carry a distance: how far from the TARGET (not the flag) the ball finished */
 /* ===== putt read: slope and break, on putts longer than 3 ft. Codes are language-neutral:
    D/U = downhill/uphill, L = breaks left-to-right, R = right-to-left, F = flat and straight ===== */
@@ -4890,7 +4890,7 @@ function wireExtras(){
      var put=function(v){el._kb=true;el.value=v;el.dispatchEvent(new Event('change'));el._kb=false;};
      if(k===' '){e.preventDefault();if(opts.indexOf(OKC)>=0)put(OKC);return;}
      if(k==='Backspace'||k==='Delete'){e.preventDefault();el._buf='';put('');return;}
-     if(/^[0-9]$/.test(k)){var yi=el.parentNode.querySelector('input.dispyd');if(yi&&yi.offsetParent!==null){e.preventDefault();yi.value=k;yi.focus();}return;}
+     if(/^[0-9]$/.test(k)){var yi=el.parentNode.querySelector('input.dispyd');if(yi&&yi.offsetParent!==null&&!yi.readOnly){e.preventDefault();yi.value=k;yi.focus();}return;}
      if(/^[a-zA-Z]$/.test(k)){e.preventDefault();var now=Date.now();el._buf=((now-(el._bt||0)<900)?(el._buf||''):'')+k.toUpperCase();el._bt=now;
        var hit=opts.filter(function(c){return c&&c!==OKC&&LBL[c][es]===el._buf;})[0];
        if(!hit){el._buf=k.toUpperCase();hit=opts.filter(function(c){return c&&c!==OKC&&LBL[c][es]===el._buf;})[0];}
@@ -4900,9 +4900,9 @@ function wire(){
  wireArrows();
  document.querySelectorAll('#lgBody select.dispsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-disp').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;
    if(el.value)sh.disp=el.value;else delete sh.disp;el.className='dispsel'+(el.value==='ok'?' ok':el.value?' miss':'');
-   var yi=el.parentNode.querySelector('input.dispyd');if(yi){if(sh.dispAuto){delete sh.dispYd;delete sh.dispAuto;yi.value='';}
+   var yi=el.parentNode.querySelector('input.dispyd');if(yi){if(sh.dispAuto){delete sh.dispYd;delete sh.dispAuto;yi.value='';}yi.readOnly=false;yi.removeAttribute('tabindex');yi.classList.remove('auto');
      /* a pure long or short miss: the distance left for the next shot is how far it missed — filled in, still editable */
-     if(el.getAttribute('data-kind')!=='putt'&&(el.value==='S'||el.value==='G')&&sh.dispYd==null){var nxs=R.holes[+a[0]].shots[+a[1]+1];if(nxs&&nxs.conf!==false&&+nxs.dist>0){var yd0=nxs.lie==='putt'?Math.max(1,Math.round(+nxs.dist/3)):Math.round(+nxs.dist);if(yd0<=150){sh.dispYd=yd0;sh.dispAuto=true;yi.value=Y2U(yd0);}}}
+     if(el.getAttribute('data-kind')!=='putt'&&(el.value==='S'||el.value==='G')&&sh.dispYd==null){var nxs=R.holes[+a[0]].shots[+a[1]+1];if(nxs&&nxs.conf!==false&&+nxs.dist>0){var yd0=nxs.lie==='putt'?Math.max(1,Math.round(+nxs.dist/3)):Math.round(+nxs.dist);if(yd0<=150){sh.dispYd=yd0;sh.dispAuto=true;yi.value=Y2U(yd0);yi.readOnly=true;yi.tabIndex=-1;yi.classList.add('auto');}}}
      if(el.getAttribute('data-kind')!=='putt'&&dispSide(el.value)){yi.style.display='';if(!el._kb&&!sh.dispAuto)yi.focus();}else{yi.style.display='none';yi.value='';delete sh.dispYd;}}save();});});
  document.querySelectorAll('#lgBody select.readsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-read').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;
    if(el.value)sh.read=el.value;else delete sh.read;el.classList.toggle('set',!!el.value);save();});});
@@ -7822,6 +7822,8 @@ window.IMPMAP=(function(){
        var ids={};ST.rows.forEach(function(r){ids[r.id]=(ids[r.id]||0)+1;});var idl=Object.keys(ids);
        ST.id=idl.sort(function(a,b){return ids[b]-ids[a];})[0];paint();
      }).catch(function(e){out.textContent=String(e);});};
+   /* rows read from Digigolf in a browser tab (their search no longer answers the server): same table, same checks, same save */
+   window.DGIMP._rows=function(rows){ST.rows=(rows||[]).map(function(r){return Object.assign({id:r.id||'x',hcp:null},r);});ST.cards={};var ids={};ST.rows.forEach(function(r){ids[r.id]=(ids[r.id]||0)+1;});ST.id=Object.keys(ids).sort(function(a,b){return ids[b]-ids[a];})[0];paint();};
    function paint(){var rows=ST.rows.filter(function(r){return r.id===ST.id;}),ids={};ST.rows.forEach(function(r){ids[r.id]=(ids[r.id]||0)+1;});
      var hs=rows.map(function(r){return r.hcp;}).filter(function(x){return x!=null;}).sort(function(a,b){return a-b;}),med=hs.length?hs[Math.floor(hs.length/2)]:null,read=rows.filter(function(r){return ST.cards[r.href];}).length;
      var idPick=Object.keys(ids).length>1?'<div class="dgWarn">'+T('This search matches more than one player. Showing player id ','Esta búsqueda coincide con más de un jugador. Mostrando el id ')+'<select id="dgId">'+Object.keys(ids).map(function(k){return '<option value="'+E(k)+'"'+(k===ST.id?' selected':'')+'>'+E(k)+' ('+ids[k]+')</option>';}).join('')+'</select>'+T(' — use the registration number to be sure.',' — usá la matrícula para estar seguro.')+'</div>':'';
@@ -7950,6 +7952,7 @@ window.IMPMAP=(function(){
 })();
 </script>
 <style id="wideUse">
+.lgscope input.dispyd.auto{background:transparent!important;border-style:dashed!important;color:var(--ink-soft)!important;cursor:default}
 .hpP{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:14px 16px;margin:14px 0 4px}
 .hpHd b,.hpNo b{display:block;font-family:var(--serif);font-size:17px;font-weight:600;color:var(--pine)}.hpHd span,.hpNo span{display:block;font-size:13px;color:var(--ink-soft);margin:2px 0 8px}
 .hpR{display:grid;grid-template-columns:150px minmax(0,1fr) 58px;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--line-soft,#eee9da)}
