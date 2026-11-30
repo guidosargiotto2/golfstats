@@ -410,8 +410,9 @@ module.exports = async (req, res) => {
       const old = cur.length ? (typeof cur[0].rounds === 'string' ? JSON.parse(cur[0].rounds) : cur[0].rounds) : [];
       const key = r => (r.date || '') + '|' + (r.name || '') + '|' + (r.score || '');
       {   /* a pair's card (four-ball, scramble) shows handicap 0: it is not the golfer's own round, so it is never saved */
-        const phs = old.concat(rounds).map(r => Number(r && r.ph)).filter(Number.isFinite).sort((p, q) => p - q), med = phs.length ? phs[Math.floor(phs.length / 2)] : 0;
-        const isTeam = r => (med >= 3 && Number(r.ph) === 0) || /four ?ball|laguneada|scramble|parejas|foursome|greensome|choclo/i.test(String(r.name || ''));
+        const all0 = old.concat(rounds), phs = all0.map(r => Number(r && r.ph)).filter(Number.isFinite).sort((p, q) => p - q), med = phs.length ? phs[Math.floor(phs.length / 2)] : 0;
+        const scs = all0.map(r => Number(r && r.score)).filter(Number.isFinite), av = scs.length ? scs.reduce((p, q) => p + q, 0) / scs.length : 0, sdv = scs.length > 2 ? Math.sqrt(scs.reduce((p, q) => p + (q - av) * (q - av), 0) / (scs.length - 1)) : 0;
+        const isTeam = r => (med >= 3 && Number(r.ph) === 0 && (av - Number(r.score) >= 14 || (sdv > 0 && (Number(r.score) - av) / sdv <= -3))) || /four ?ball|laguneada|scramble|parejas|foursome|greensome|choclo/i.test(String(r.name || ''));
         for (let i = rounds.length - 1; i >= 0; i--) if (rounds[i] && isTeam(rounds[i])) rounds.splice(i, 1);
       }
       const map = {}; old.concat(rounds).forEach(r => { if (r && r.date && Array.isArray(r.hs)) map[key(r)] = r; });
@@ -476,7 +477,9 @@ module.exports = async (req, res) => {
         const a = Array.isArray(h.rounds) ? h.rounds : []; const dg = a.filter(x => x && x.src === 'digigolf');
         const phs = dg.map(x => Number(x.ph)).filter(v => Number.isFinite(v)).sort((p, q) => p - q); const med = phs.length ? phs[Math.floor(phs.length / 2)] : null;
         const sc = dg.map(x => Number(x.score)).filter(Number.isFinite); const avg = sc.length ? sc.reduce((p, q) => p + q, 0) / sc.length : null;
-        const team = x => x && x.src === 'digigolf' && ((Number(x.ph) === 0 && med != null && med >= 3) || (/four ?ball|fourball|laguneada|scramble|parejas|foursome|greensome|choclo/i.test(String(x.name || ''))));
+        const sd = sc.length > 2 ? Math.sqrt(sc.reduce((p, q) => p + (q - avg) * (q - avg), 0) / (sc.length - 1)) : 0;
+        /* handicap 0 alone is not enough (scratch championships show 0 too): it must also be far better than the golfer has ever really played */
+        const team = x => x && x.src === 'digigolf' && ((Number(x.ph) === 0 && med != null && med >= 3 && avg != null && (avg - Number(x.score) >= 14 || (sd > 0 && (Number(x.score) - avg) / sd <= -3))) || (/four ?ball|fourball|laguneada|scramble|parejas|foursome|greensome|choclo/i.test(String(x.name || ''))));
         const bad1 = a.filter(team);
         if (!bad1.length) continue;
         out.push({ user: h.username, avgScore: avg && Math.round(avg * 10) / 10, medPh: med, rounds: bad1.map(x => ({ date: x.date, score: x.score, ph: x.ph, name: x.name })) });
