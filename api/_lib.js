@@ -78,16 +78,24 @@ async function init() {
 // Plans: free | lite | plus | pro. The four founders default to pro; everyone else to free until a plan is set.
 const planOf = (user, plan) => user === ADMIN ? 'pro' : (plan === 'free' || plan === 'lite' || plan === 'plus' || plan === 'pro') ? plan : (LEGACY[user] ? 'pro' : 'free');
 // a member of a paid team gets the team's plan (Lite, Plus or Pro), if it is higher than their own
-// First month: every new account is on Pro, free. It ends 30 days after the account was created, or as soon as a plan is
-// set for the player (after the review meeting with Guido), whichever comes first.
-const TRIAL_DAYS = 30;
-async function inTrial(sql, user, plan) {
-  if (plan === 'free' || plan === 'lite' || plan === 'plus' || plan === 'pro') return false;      // a plan was decided: no trial
-  if (user === ADMIN || LEGACY[user]) return false;                             // founders are simply Pro
-  const cu = await sql`select created from gs_users where username = ${user}`;
-  if (!cu.length || !cu[0].created) return false;
-  return Date.now() < new Date(cu[0].created).getTime() + TRIAL_DAYS * 864e5;
+// Free Pro until the 8th shot-by-shot round: at least 30 days, at most 60. It also ends as soon as a plan is set for the player.
+// The ask to pay comes right after the app has had enough rounds to show something real.
+const TRIAL_DAYS = 30, TRIAL_MAX = 60, TRIAL_ROUNDS = 8;
+async function shotRounds(sql, user) {   /* rounds logged shot by shot (they carry strokes gained); scorecard-only rounds and imports don't count */
+  const r = await sql`select count(*)::int as n from gs_rounds where username = ${user} and deleted = false and coalesce(data->>'ott', '') <> ''`;
+  return r[0].n || 0;
 }
+async function trialState(sql, user, plan) {
+  const rounds = await shotRounds(sql, user);
+  const off = { on: false, rounds, need: TRIAL_ROUNDS, end: null };
+  if (plan === 'free' || plan === 'lite' || plan === 'plus' || plan === 'pro') return off;      // a plan was decided: no trial
+  if (user === ADMIN || LEGACY[user]) return off;                                // founders are simply Pro
+  const cu = await sql`select created from gs_users where username = ${user}`;
+  if (!cu.length || !cu[0].created) return off;
+  const c = new Date(cu[0].created).getTime(), end = rounds >= TRIAL_ROUNDS ? c + TRIAL_DAYS * 864e5 : c + TRIAL_MAX * 864e5;
+  return { on: Date.now() < end, rounds, need: TRIAL_ROUNDS, end };
+}
+async function inTrial(sql, user, plan) { return (await trialState(sql, user, plan)).on; }
 async function effectivePlan(sql, user, plan) {
   const p = planOf(user, plan);
   if (p === 'pro') return p;
@@ -173,4 +181,4 @@ function fail(res, e) {
   return res.status(500).json({ error: 'server' });
 }
 
-module.exports = { signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, TRIAL_DAYS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
+module.exports = { signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };

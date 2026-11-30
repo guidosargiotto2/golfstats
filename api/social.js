@@ -46,8 +46,11 @@ module.exports = async (req, res) => {
         const mem = await sql`select m.username, p.display from gs_team_members m join gs_profiles p on p.username = m.username where m.code = ${tm[0].code} order by m.joined`;
         out.team = { code: tm[0].code, owner: tm[0].owner, paid: tm[0].paid, plan: tm[0].plan || 'lite', seats: tm[0].seats, members: mem, isOwner: tm[0].owner === me };
       }
-      out.upgradeFrom = new Date(created.getTime() + 30 * 864e5).toISOString();
-      out.trial = await L.inTrial(sql, me, p.plan);   // first month: Pro, free, until the review meeting or day 30
+      {   /* free Pro until the 8th shot-by-shot round (30 to 60 days) */
+        const ts = await L.trialState(sql, me, p.plan);
+        out.trial = ts.on; out.trialRounds = ts.rounds; out.trialNeed = ts.need;
+        out.upgradeFrom = new Date(ts.end || (created.getTime() + L.TRIAL_DAYS * 864e5)).toISOString();
+      }
       const rc = await sql`select count(*)::int as n from gs_rounds where username = ${me} and deleted = false`;
       out.roundsLogged = rc[0].n || 0;
       const rv = await sql`select status, recommendation, requested, done from gs_reviews where username = ${me}`;
@@ -144,9 +147,8 @@ module.exports = async (req, res) => {
     if (action === 'reviewRequest') {
       const cu = await sql`select created from gs_users where username = ${me}`;
       const created = cu.length && cu[0].created ? new Date(cu[0].created) : new Date();
-      if (Date.now() < created.getTime() + 21 * 864e5 && !L.LEGACY[me]) return bad(409, 'too-early');   // from day 21, so the meeting happens before the free Pro month ends
-      const rc = await sql`select count(*)::int as n from gs_rounds where username = ${me} and deleted = false`;
-      if ((rc[0].n || 0) < 5) return bad(409, 'few-rounds');
+      void created;   /* the meeting opens at the 6th shot-by-shot round, so it lands around the 8th, when the free Pro ends */
+      if ((await L.shotRounds(sql, me)) < 6 && !L.LEGACY[me]) return bad(409, 'few-rounds');
       const contact = String(b.contact || '').trim().slice(0, 120), note = String(b.note || '').trim().slice(0, 500);
       if (contact.length < 5) return bad(400, 'contact');
       await sql`insert into gs_reviews (username, contact, note) values (${me}, ${contact}, ${note}) on conflict (username) do update set contact = excluded.contact, note = excluded.note, status = 'requested', requested = now()`;
@@ -289,12 +291,14 @@ module.exports = async (req, res) => {
       if (me !== L.ADMIN) return bad(403, 'admin');
       const rows = await sql`select p.username, p.display, p.plan, m.code, u.created from gs_profiles p left join gs_team_members m on m.username = p.username left join gs_users u on u.username = p.username order by p.display`;
       const teams = await sql`select t.code, t.owner, t.paid, t.plan, count(m.username)::int as n from gs_teams t left join gs_team_members m on m.code = t.code group by t.code, t.owner, t.paid, t.plan, t.created order by t.created`;
+      const SR = {}; (await sql`select username, count(*)::int as n from gs_rounds where deleted = false and coalesce(data->>'ott', '') <> '' group by username`).forEach(x => { SR[x.username] = x.n; });
       const out = [];
       for (const r of rows) {   /* where each one stands: founder, in the free month (days left), month over with no plan chosen, or a plan set by hand */
         const decided = ['free', 'lite', 'plus', 'pro'].includes(r.plan), founder = r.username === L.ADMIN;   /* only the founder; the early group shows its plan like everyone else */
-        const end = r.created ? new Date(r.created).getTime() + L.TRIAL_DAYS * 864e5 : 0, left = Math.ceil((end - Date.now()) / 864e5);
+        const sr = SR[r.username] || 0, c0 = r.created ? new Date(r.created).getTime() : 0;
+        const end = c0 ? c0 + (sr >= L.TRIAL_ROUNDS ? L.TRIAL_DAYS : L.TRIAL_MAX) * 864e5 : 0, left = Math.ceil((end - Date.now()) / 864e5);
         const status = founder ? 'founder' : (decided || L.LEGACY[r.username]) ? 'set' : (end && left > 0) ? 'trial' : 'ended';
-        out.push({ username: r.username, display: r.display, plan: L.planOf(r.username, r.plan), team: r.code || null, status, daysLeft: status === 'trial' ? left : null, since: r.created || null });
+        out.push({ username: r.username, display: r.display, plan: L.planOf(r.username, r.plan), team: r.code || null, status, daysLeft: status === 'trial' ? left : null, trialRounds: sr, since: r.created || null });
       }
       {   /* accounts created for someone who has not signed in yet (no profile) still show, as invited */
         const have = new Set(out.map(x => x.username));
