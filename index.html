@@ -6381,6 +6381,7 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
      if(m.status==='trial')return '<span class="mbSt trial'+(d<=7?' soon':'')+'">'+T('Free month','Mes gratis')+'</span><small class="mbStD">'+(d===1?T('1 day left','queda 1 día'):d+T(' days left',' días'))+T(' · has Pro until then',' · tiene Pro hasta entonces')+'</small>';
      if(m.status==='ended')return '<span class="mbSt ended">'+T('Month over','Mes terminado')+'</span><small class="mbStD">'+T('no plan chosen','sin plan elegido')+'</small>';
      if(m.status==='founder')return '<span class="mbSt founder">'+T('Founder','Fundador')+'</span>';
+     if(m.status==='invited')return '<span class="mbSt trial">'+T('Invited','Invitado')+'</span><small class="mbStD">'+T('has not signed in yet · first sign-in sets the password','todavía no entró · la primera entrada define la clave')+'</small>';
      return '<span class="mbSt set">'+T('Plan set','Plan asignado')+'</span>';};
    var tr=list.filter(function(m){return m.status==='trial';}).length,en=list.filter(function(m){return m.status==='ended';}).length;
    var ini=function(n){return String(n||'?').trim().split(/\s+/).map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase();};
@@ -6389,9 +6390,9 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
      list.map(function(m){var me=m.username===ME.username;
        return '<div class="mbR" role="row"><span class="mbN"><i class="mbAv">'+esc(ini(m.display))+'</i><span><b>'+esc(m.display)+'</b><small>@'+esc(m.username)+'</small></span></span>'+
          '<span>'+stH(m)+'</span>'+
-         '<span>'+(me?'<span class="mbPl '+esc(m.plan)+'">'+PL[m.plan]+'</span> <small class="mbYou">'+T('you','vos')+'</small>':'<select class="mbSel" data-plan="'+esc(m.username)+'">'+N.map(function(n){return '<option value="'+n+'"'+(m.plan===n?' selected':'')+'>'+PL[n]+'</option>';}).join('')+'</select>')+'</span>'+
+         '<span>'+(m.status==='invited'?'<small>—</small>':me?'<span class="mbPl '+esc(m.plan)+'">'+PL[m.plan]+'</span> <small class="mbYou">'+T('you','vos')+'</small>':'<select class="mbSel" data-plan="'+esc(m.username)+'">'+N.map(function(n){return '<option value="'+n+'"'+(m.plan===n?' selected':'')+'>'+PL[n]+'</option>';}).join('')+'</select>')+'</span>'+
          '<span class="mbTeam">'+(m.team?esc(m.team):'<small>—</small>')+'</span>'+
-         '<span class="mbAct">'+(me?'':'<button type="button" class="mbB" data-rpw="'+esc(m.username)+'">'+T('Reset password','Resetear clave')+'</button><button type="button" class="mbB mbGo" data-imp="'+esc(m.username)+'" data-impn="'+esc(m.display)+'">'+T('Open as','Abrir como')+' →</button>')+'</span></div>';}).join('')+'</div>';
+         '<span class="mbAct">'+(me?'':(m.status==='invited'?'':'<button type="button" class="mbB" data-rpw="'+esc(m.username)+'">'+T('Reset password','Resetear clave')+'</button>')+'<button type="button" class="mbB mbGo" data-imp="'+esc(m.username)+'" data-impn="'+esc(m.display)+'">'+T('Open as','Abrir como')+' →</button>')+'</span></div>';}).join('')+'</div>';
  }
  function adminHTML(){
    if(!ME.admin)return '';

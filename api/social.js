@@ -256,10 +256,19 @@ module.exports = async (req, res) => {
       const teams = await sql`select t.code, t.owner, t.paid, t.plan, count(m.username)::int as n from gs_teams t left join gs_team_members m on m.code = t.code group by t.code, t.owner, t.paid, t.plan, t.created order by t.created`;
       const out = [];
       for (const r of rows) {   /* where each one stands: founder, in the free month (days left), month over with no plan chosen, or a plan set by hand */
-        const decided = ['free', 'lite', 'plus', 'pro'].includes(r.plan), founder = r.username === L.ADMIN || !!L.LEGACY[r.username];
+        const decided = ['free', 'lite', 'plus', 'pro'].includes(r.plan), founder = r.username === L.ADMIN;   /* only the founder; the early group shows its plan like everyone else */
         const end = r.created ? new Date(r.created).getTime() + L.TRIAL_DAYS * 864e5 : 0, left = Math.ceil((end - Date.now()) / 864e5);
-        const status = founder ? 'founder' : decided ? 'set' : (end && left > 0) ? 'trial' : 'ended';
+        const status = founder ? 'founder' : (decided || L.LEGACY[r.username]) ? 'set' : (end && left > 0) ? 'trial' : 'ended';
         out.push({ username: r.username, display: r.display, plan: L.planOf(r.username, r.plan), team: r.code || null, status, daysLeft: status === 'trial' ? left : null, since: r.created || null });
+      }
+      {   /* accounts created for someone who has not signed in yet (no profile) still show, as invited */
+        const have = new Set(out.map(x => x.username));
+        const us = await sql`select username, created from gs_users`;
+        const names = Object.assign({}, L.INVITED || {});
+        us.forEach(u => { if (!names[u.username]) names[u.username] = u.username; });
+        const cr = {}; us.forEach(u => { cr[u.username] = u.created; });
+        Object.keys(names).forEach(u => { if (have.has(u)) return; out.push({ username: u, display: (L.INVITED || {})[u] || u, plan: L.planOf(u, null), team: null, status: 'invited', daysLeft: null, since: cr[u] || null, signedUp: !!cr[u] }); });
+        out.sort((x, y) => String(x.display).localeCompare(String(y.display)));
       }
       return ok({ members: out, teams });
     }
