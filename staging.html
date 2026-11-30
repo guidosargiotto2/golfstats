@@ -1254,6 +1254,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .lgscope .setupgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.lgscope .setupgrid label{min-width:0}.lgscope .setupgrid select,.lgscope .setupgrid input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
 #payBox .pbGo.pbSt{background:#635bff}#payBox .pbFoot a{color:inherit}.payAdm .payH{font-family:var(--serif);color:var(--pine);font-size:17px;margin:16px 0 6px}
 .lgscope input.lcMax{outline:2px solid #c2502e!important;background:#fbefe9!important}
+.lgscope #lgBody td.teeOff{background:repeating-linear-gradient(135deg,rgba(15,58,44,.05) 0 6px,rgba(15,58,44,.02) 6px 12px)!important;cursor:not-allowed}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -4921,6 +4922,7 @@ function renderShots(hi){
    var sgv=known?(Estart(s.lie,s.dist)-En-1-(s.pen||0)):null;var shownDist=s.lie==='putt'?s.dist:Y2U(s.dist);var locked=si===0;
    var cells=LIECOLS.map(function(lc){var on=s.lie===lc;
      if(locked)return '<td class="liec">'+(lc==='tee'?('<input class="lc on" type="text" inputmode="numeric" data-ydtee="'+hi+'" value="'+shownDist+'" style="'+teeStyle(R.course,h.teeOv||R.tee)+'" title="Tee shot = hole length — editable for this round">'):'<span class="lcx">·</span>')+'</td>';
+     if(lc==='tee'&&!on)return '<td class="liec teeOff" aria-hidden="true"></td>';   /* only the first shot is from the tee: the rest of the column is closed */
      return '<td class="liec"><input class="lc'+(on?' on':'')+'" type="text" inputmode="numeric" data-h="'+hi+'" data-s="'+si+'" data-lie="'+lc+'" value="'+(on?shownDist:'')+'" placeholder="·"></td>';
    }).join('');
    html+='<tr class="shot conf'+(locked?' teerow':'')+'"><td class="sidx">'+(si+1)+'</td>'+cells+
@@ -4940,7 +4942,7 @@ function renderShots(hi){
      /* the ball is holed → no extra row; the "✓ Holed it" button gets focus and Enter advances */
    } else {
      var pr=predictNext(hi),isPred=PROF.predict&&pr.lie!=='';
-     var cells=LIECOLS.map(function(lc){var on=pr.lie===lc;var val=on?(lc==='putt'?pr.dist:Y2U(pr.dist)):'';
+     var cells=LIECOLS.map(function(lc){if(lc==='tee')return '<td class="liec teeOff" aria-hidden="true"></td>';var on=pr.lie===lc;var val=on?(lc==='putt'?pr.dist:Y2U(pr.dist)):'';
        return '<td class="liec"><input class="lc'+(on?' on':'')+'" type="text" inputmode="numeric" data-entry="'+hi+'" data-lie="'+lc+'" value="'+val+'" placeholder="·"></td>';}).join('');
      html+='<tr class="shot entry'+(isPred?' pred':'')+'"><td class="sidx">'+(confShots(h).length+1)+'</td>'+cells+
        '<td></td><td class="shd"></td><td class="sgc"></td><td class="clubc"><span class="clubpred">'+(!CLB||PROF.predict===false?'':isPred?(predictClub(hi,confShots(h).length,pr)||'·'):'·')+'</span></td><td class="dispc"></td><td class="compc"></td><td class="rm"><button data-entryfin="1" title="Holed it — no more shots on this hole (or press Delete). Stays here so you can review.">×</button></td></tr>';
