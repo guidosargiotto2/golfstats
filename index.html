@@ -2147,7 +2147,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 <script>
 try{window.__LANG=(JSON.parse(localStorage.getItem((localStorage.getItem('app-user')||'Guido')+'::scard-prof-v1'))||{}).lang||'en';}catch(e){window.__LANG='en';}
 const LX=(en,es)=>window.__LANG==='es'?es:en;
-const ESD={"Total": "Total", "Tee-to-green": "Tee a green", "Off tee": "Salida", "Off the tee": "Desde el tee", "Approach": "Approach", "Around green": "Alrededor del green", "Putting": "Putt", "total": "total", "3-putts": "3 putts", "double bogeys": "dobles bogeys", "Double bogeys": "Dobles bogeys", "bogey par-5": "bogey en par 5", "Bogey par-5": "Bogey en par 5", "par-5 bogeys": "bogeys en par 5", "3+ from 150": "3+ desde 150", "3+ from 40": "3+ desde 40", "Fairways": "Fairways", "Greens": "Greens", "Putts": "Putts", "Penalties": "Penalidades", "Tee shot distance": "Distancia de salida", "Bogey avoidance %": "Evitar bogey %", "Birdies": "Birdies", "Scrambling %": "Scrambling %", "Putts per GIR": "Putts por GIR", "Short-game proximity (ft)": "Cercanía juego corto (ft)", "Greenside inside 6 ft %": "Alrededor del green a menos de 6 ft %", "Greenside outside 15 ft %": "Alrededor del green a más de 15 ft %", "Score to par": "Score al par", "Driving accuracy %": "Precisión de drive %", "GIR %": "GIR %", "Rounds": "Vueltas", "Avg score to par": "Score al par prom.", "Avg SG total": "SG total prom.", "Tiger's 5": "Tiger 5", "Doubles": "Dobles", "Greens hit": "Greens acertados", "Fairways hit": "Fairways acertados", "driving": "el driving", "approach": "el approach", "short game": "el juego corto", "putting": "el putt", "loose shots from ~150": "tiros flojos desde ~150", "failing to get up-and-down": "up-and-down fallados", "driving accuracy & dispersion": "precisión y dispersión del drive", "iron proximity, esp. from 150": "cercanía con hierros, sobre todo desde 150", "chipping & scrambling": "chip y recuperación", "pace & holing out": "velocidad y embocar", "All": "Todos", "Tee": "Tee", "Fairway": "Fairway", "Rough": "Rough", "Bunker": "Bunker", "SG / round": "SG / vuelta", "Shots / round": "Tiros / vuelta", "SG / shot": "SG / tiro"};
+const ESD={"Total": "Total", "Tee-to-green": "Tee a green", "Off tee": "Salida", "Off the tee": "Desde el tee", "Approach": "Approach", "Around green": "Alrededor del green", "Putting": "Putt", "total": "total", "3-putts": "3 putts", "double bogeys": "dobles bogeys", "Double bogeys": "Dobles bogeys", "bogey par-5": "bogey en par 5", "Bogey par-5": "Bogey en par 5", "par-5 bogeys": "bogeys en par 5", "3+ from 150": "3+ desde 150", "3+ from 40": "3+ desde 40", "Bogey with 9-iron or less": "Bogey con hierro 9 o menos", "Blown easy saves": "Salvadas fáciles perdidas", "Fairways": "Fairways", "Greens": "Greens", "Putts": "Putts", "Penalties": "Penalidades", "Tee shot distance": "Distancia de salida", "Bogey avoidance %": "Evitar bogey %", "Birdies": "Birdies", "Scrambling %": "Scrambling %", "Putts per GIR": "Putts por GIR", "Short-game proximity (ft)": "Cercanía juego corto (ft)", "Greenside inside 6 ft %": "Alrededor del green a menos de 6 ft %", "Greenside outside 15 ft %": "Alrededor del green a más de 15 ft %", "Score to par": "Score al par", "Driving accuracy %": "Precisión de drive %", "GIR %": "GIR %", "Rounds": "Vueltas", "Avg score to par": "Score al par prom.", "Avg SG total": "SG total prom.", "Tiger's 5": "Tiger 5", "Doubles": "Dobles", "Greens hit": "Greens acertados", "Fairways hit": "Fairways acertados", "driving": "el driving", "approach": "el approach", "short game": "el juego corto", "putting": "el putt", "loose shots from ~150": "tiros flojos desde ~150", "failing to get up-and-down": "up-and-down fallados", "driving accuracy & dispersion": "precisión y dispersión del drive", "iron proximity, esp. from 150": "cercanía con hierros, sobre todo desde 150", "chipping & scrambling": "chip y recuperación", "pace & holing out": "velocidad y embocar", "All": "Todos", "Tee": "Tee", "Fairway": "Fairway", "Rough": "Rough", "Bunker": "Bunker", "SG / round": "SG / vuelta", "Shots / round": "Tiros / vuelta", "SG / shot": "SG / tiro"};
 const TRX=s=>(window.__LANG==='es'&&ESD[s]!=null)?ESD[s]:s;
 
 window.onerror=function(msg,src,ln,col){try{var b=document.getElementById('errbar')||(function(){var d=document.createElement('div');d.id='errbar';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9999;background:#7a1c1c;color:#fff;font:13px/1.5 monospace;padding:10px 14px';document.body.appendChild(d);return d;})();b.textContent='⚠ '+msg+'  (line '+ln+')';}catch(e){}return false;};
@@ -2399,7 +2399,8 @@ const GROUPS={
  sh:{metrics:['Scrambling %','Putts per GIR','Short-game proximity (ft)','Greenside inside 6 ft %','Greenside outside 15 ft %'],cur:'Scrambling %'},
  sc:{metrics:['Score to par'],cur:'Score to par'}
 };
-const shortLbl=k=>k.replace(/^SG: /,'').replace(/^Mistakes: /,'').replace(/ \/ round$/,'');
+const T5NAME={'3+ from 150':'Bogey with 9-iron or less','3+ from 40':'Blown easy saves'};
+const shortLbl=k=>{const x=k.replace(/^SG: /,'').replace(/^Mistakes: /,'').replace(/ \/ round$/,'');return T5NAME[x]||x;};   /* the Tiger 5 by their real names */
 const PCT_OF={'Fairways / round':'Driving accuracy %','Greens / round':'GIR %'};
 const PHASE={
  'SG: Off tee':LX('your driving','tu driving'),
@@ -2780,8 +2781,8 @@ function renderKpis(){try{xmrProg();}catch(e){}try{var hp=document.getElementByI
   {lbl:'3-putts',val:av('p3')},
   {lbl:'Doubles',val:av('db')},
   {lbl:'Bogey par-5',val:av('bp5')},
-  {lbl:'3+ from 150',val:av('f150')},
-  {lbl:'3+ from 40',val:av('fx')},
+  {lbl:'Bogey with 9-iron or less',val:av('f150')},
+  {lbl:'Blown easy saves',val:av('fx')},
   {lbl:'Fairways',val:av('fw')},
   {lbl:'Greens',val:av('gir')},
   {lbl:'Putts',val:av('putts')},
@@ -3117,7 +3118,7 @@ function renderAll(){
  sgArr.push({label:'Total',v:rnd(sgArr.reduce((s,a)=>s+a.v,0),2),total:true});
  {const denom=sgArr.filter(a=>!a.total).reduce((s,a)=>s+Math.abs(a.v),0)||1; sgArr.forEach(a=>{if(!a.total)a.pct=Math.round(Math.abs(a.v)/denom*100);});}
  hBar('sgBar',sgArr);
- const mcats=[['p3','3-putts',F.blue],['db','Double bogeys',F.clay],['bp5','Bogey par-5',F.sand],['f150','3+ from 150',F.moss],['fx','3+ from 40',F.pine]];
+ const mcats=[['p3','3-putts',F.blue],['db','Double bogeys',F.clay],['bp5','Bogey par-5',F.sand],['f150','Bogey with 9-iron or less',F.moss],['fx','Blown easy saves',F.pine]];
  stackBar('mistChart',mcats);
  {const mr=document.getElementById('mistRec');if(mr){
    const ranked=mcats.map(c=>({name:c[1],avg:mean(R.map(r=>r[c[0]]).filter(v=>v!=null))})).filter(x=>x.avg>0).sort((a,b)=>b.avg-a.avg);
@@ -3365,7 +3366,7 @@ function stackBar0(cvId,mcats){
   ctx.fillStyle=F.inkSoft;ctx.textAlign='left';ctx.font="italic 11px 'Optima','Segoe UI',Candara,sans-serif";ctx.fillText(note,lx+6,ly);ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";
 }
 function corr(a,b){const n=a.length;if(n<3)return NaN;const ma=mean(a),mb=mean(b);let sab=0,sa=0,sb=0;for(let i=0;i<n;i++){const da=a[i]-ma,db=b[i]-mb;sab+=da*db;sa+=da*da;sb+=db*db;}if(sa===0||sb===0)return NaN;return sab/Math.sqrt(sa*sb);}
-const DRIVERS=[['gir','Greens hit'],['fw','Fairways hit'],['putts','Putts'],['pen','Penalties'],['p3','3-putts'],['db','Double bogeys'],['bp5','Bogey par-5'],['f150','3+ from 150'],['fx','3+ from 40']];
+const DRIVERS=[['gir','Greens hit'],['fw','Fairways hit'],['putts','Putts'],['pen','Penalties'],['p3','3-putts'],['db','Double bogeys'],['bp5','Bogey par-5'],['f150','Bogey with 9-iron or less'],['fx','Blown easy saves']];
 function driverStats(){const y=R.map(r=>r.stp);return DRIVERS.map(([k,l])=>({l,r:corr(R.map(x=>x[k]),y)})).filter(o=>o.r===o.r).sort((a,b)=>b.r-a.r);}
 function driversBar(cvId,arr){
   const cv=document.getElementById(cvId); const g=cvInit(cv,()=>driversBar(cvId,arr)); if(!g)return; const {ctx,W,H}=g;
@@ -3847,7 +3848,7 @@ function holeMistakes(h,hi,basisOverride){
  };
 }
 function roundMistakes(){var t={p3:0,db:0,bp5:0,f150:0,short:0,total:0},sr=srMap();(R.holes||[]).forEach(function(h,i){if(i<(R.hStart||0)||i>=(R.hEnd!=null?R.hEnd:18))return;var m=holeMistakes(h,i);t.p3+=m.p3;t.db+=m.db;t.bp5+=m.bp5;t.f150+=m.f150;t.short+=m.short;});t.total=t.p3+t.db+t.bp5+t.f150+t.short;return t;}
-function shortLabel(){return PROF.t5mode==='dchip'?('Double chip ≤'+t5x()+'y'):('3+ from '+t5x()+'y');}
+function shortLabel(){var es=window.__LANG==='es';return PROF.t5mode==='dchip'?((es?'Doble chip ≤':'Double chip ≤')+t5x()+'y'):((es?'Salvada fácil perdida (≤':'Blown easy save (≤')+t5x()+'y)');}
 /* full per-round record in the dashboard's shape (only metrics shown in the dashboard) */
 function roundRecord(){
  var fw=0,fwAtt=0,gir=0,girNet=0,putts=0,pen=0,bir=0,bog=0,dbl=0,par=0,netpar=0,strokes=0,drives=[];
@@ -4166,7 +4167,7 @@ var I18N_ES={"Club":"Palo","Tournament round":"Vuelta de torneo","Counts for my 
  "Scrambling, putts per GIR and greenside proximity — each on control-chart footing, so you see a real shift, not a hot or cold round. Built from your shot-by-shot rounds.":"Scrambling, putts por GIR y proximidad al green — cada uno como gráfico de control, para ver un cambio real, no una vuelta buena o mala. Hecho con tus vueltas tiro a tiro.",
  "Sortable — click any header. Green is under par or shots gained; clay is over par or shots lost.":"Ordenable — tocá cualquier encabezado. Verde es bajo par o tiros ganados; terracota es sobre par o tiros perdidos.",
  /* metric short labels */
- "Tee-to-green":"Tee a green","Around green":"Alrededor del green","Putting":"Putt","3-putts":"3-putts","double bogeys":"dobles bogeys","bogey par-5":"bogey en par-5","3+ from 150":"3+ desde 150","3+ from 40":"3+ desde 40","Fairways":"Fairways","Greens":"Greens","Putts":"Putts","Penalties":"Penalidades","Tee shot distance":"Distancia de drive","Bogey avoidance %":"Evitar bogey %","Score to par":"Score al par","Driving accuracy %":"Precisión de drive %","Scrambling %":"Scrambling %","Putts per GIR":"Putts por GIR","Short-game proximity (ft)":"Proximidad juego corto (ft)","Greenside inside 6 ft %":"A ≤6 ft del green %","Greenside outside 15 ft %":"A >15 ft del green %",
+ "Tee-to-green":"Tee a green","Around green":"Alrededor del green","Putting":"Putt","3-putts":"3-putts","double bogeys":"dobles bogeys","bogey par-5":"bogey en par-5","3+ from 150":"3+ desde 150","3+ from 40":"3+ desde 40","Bogey with 9-iron or less":"Bogey con hierro 9 o menos","Blown easy saves":"Salvadas fáciles perdidas","Fairways":"Fairways","Greens":"Greens","Putts":"Putts","Penalties":"Penalidades","Tee shot distance":"Distancia de drive","Bogey avoidance %":"Evitar bogey %","Score to par":"Score al par","Driving accuracy %":"Precisión de drive %","Scrambling %":"Scrambling %","Putts per GIR":"Putts por GIR","Short-game proximity (ft)":"Proximidad juego corto (ft)","Greenside inside 6 ft %":"A ≤6 ft del green %","Greenside outside 15 ft %":"A >15 ft del green %",
  /* profile */
  "Player profile":"Perfil del jugador","Shot prediction":"Predicción de tiros","Net par":"Par neto","Language":"Idioma","Home course":"Cancha habitual","Default tee":"Tee predeterminado"
 };
