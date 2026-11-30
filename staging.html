@@ -4254,30 +4254,29 @@ function delShot(hb,sb){var h=R.holes[hb];if(sb==null||sb<=0||sb>=h.shots.length
  var cur=h.shots[sb],priorPutt=(cur.lie==='putt'&&sb>0&&h.shots[sb-1]&&h.shots[sb-1].lie==='putt');
  h.shots.splice(sb,1);h.done=false;scMode=false;h._sank=!!priorPutt;render();focusEntry();}
 function gotoHole(i){R.cur=Math.max(R.hStart,Math.min(R.hEnd-1,i));var h=R.holes[R.cur];if(!h.done&&confShots(h).length===0)h.shots=[{lie:'tee',dist:h.yd,pen:0,conf:true}];h._sank=false;teeArmed=confShots(h).length>1;render();focusTee();}
+/* the app's own question box (instead of the browser's): a title, an optional line, buttons; the main one has the focus, Esc = the main one */
+function lgAsk(title,line,btns){var old=document.getElementById('lgAsk');if(old)old.remove();var m=document.createElement('div');m.id='lgAsk';
+ m.innerHTML='<div class="laBox" role="dialog" aria-modal="true"><h3>'+title+'</h3>'+(line?'<p>'+line+'</p>':'')+'<div class="laB">'+btns.map(function(b,i){return '<button type="button" data-la="'+i+'"'+(b.main?' class="main"':'')+'>'+b.t+'</button>';}).join('')+'</div></div>';
+ document.body.appendChild(m);var close=function(){m.remove();document.removeEventListener('keydown',kd,true);},kd=function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();var mb=btns.filter(function(b){return b.main;})[0];if(mb&&mb.fn)mb.fn();}};
+ document.addEventListener('keydown',kd,true);
+ m.querySelectorAll('[data-la]').forEach(function(el){el.onclick=function(){var b=btns[+el.getAttribute('data-la')];close();if(b&&b.fn)b.fn();};});
+ var mf=m.querySelector('button.main')||m.querySelector('button');if(mf)setTimeout(function(){mf.focus();},20);}
 function finishHole(adv){var h=R.holes[R.cur];if(confShots(h).length===0){alert('Enter at least the tee shot before finishing the hole.');return;}
  /* scores that almost never happen (a 1 on a par 4 or 5, a 2 on a par 5) are nearly always a missing shot: ask before accepting */
  var _st=confShots(h).reduce(function(n,x){return n+1+(x.pen||0);},0);
- if(!h._rareOk&&!DEMO_ON&&_st<=h.par-3){var es=window.__LANG==='es',what=_st===1?(es?'un hoyo en uno':'a hole-in-one'):(es?'un albatros':'an albatross');
-   if(!confirm(es?('¿'+_st+' en un par '+h.par+'? Eso es '+what+'.\n\nLos albatros son más raros que un socio que arregla sus piques: casi siempre es un tiro que faltó cargar.\n\nAceptar = sí, pasó de verdad (¡y pagás la ronda!)\nCancelar = volver y completar los tiros'):
-       (_st+' on a par '+h.par+'? That is '+what+'.\n\nAlbatrosses are rarer than a golfer who repairs his pitch marks: this is almost always a shot that was not logged.\n\nOK = yes, it really happened (and the drinks are on you!)\nCancel = go back and add the missing shots')))return;
-   h._rareOk=true;}
- else if(!h._rareOk&&!DEMO_ON&&_st===h.par-2&&h.par<=4){var es2=window.__LANG==='es',ace=h.par===3;
-   if(!confirm(es2?(ace?('¿1 en un par 3? Eso es un hoyo en uno.\n\nLos hoyos en uno son más raros que un putt de un metro que te den por bueno en un torneo: casi siempre es un tiro que faltó cargar.\n\nAceptar = sí, la emboqué desde el tee (¡y pagás la ronda!)\nCancelar = volver y completar los tiros'):
-         ('¿2 en un par 4? Eso es un águila.\n\nEmbocar el segundo tiro es más raro que encontrar tu pelota justo donde creías que estaba: casi siempre es un tiro que faltó cargar.\n\nAceptar = sí, la emboqué de segundo\nCancelar = volver y completar los tiros')):
-       (ace?('1 on a par 3? That is a hole-in-one.\n\nHoles-in-one are rarer than a three-footer conceded in a tournament: this is almost always a shot that was not logged.\n\nOK = yes, I holed it from the tee (and the drinks are on you!)\nCancel = go back and add the missing shots'):
-         ('2 on a par 4? That is an eagle.\n\nHoling your second shot is rarer than finding your ball exactly where you thought it was: this is almost always a shot that was not logged.\n\nOK = yes, I holed my second\nCancel = go back and add the missing shots'))))return;
-   h._rareOk=true;}
- /* an eagle on a par 5 is normal for a single-figure player; for a 10+ handicap it is worth a second look */
- else if(!h._rareOk&&!DEMO_ON&&h.par===5&&_st===3&&(+R.chcp>=10)){var es3=window.__LANG==='es';
-   if(!confirm(es3?('¿3 en un par 5? Eso es un águila.\n\nPara un hándicap '+R.chcp+', un águila es más rara que una vuelta sin perder una pelota: revisá que no falte un tiro.\n\nAceptar = sí, hice águila (¡contalo en el bar!)\nCancelar = volver y completar los tiros'):
-       ('3 on a par 5? That is an eagle.\n\nFor a '+R.chcp+' handicap, an eagle is rarer than a round without losing a ball: check that no shot is missing.\n\nOK = yes, I made eagle (tell everyone at the bar!)\nCancel = go back and add the missing shots')))return;
-   h._rareOk=true;}
+ /* a score that almost never happens: ask in the app's own box, short */
+ var es=window.__LANG==='es',again=function(){h._rareOk=true;finishHole(adv);},rareQ=null;
+ if(!h._rareOk&&!DEMO_ON){
+   if(_st===1&&h.par>=3)rareQ=es?['¿Hoyo en uno?','Casi siempre falta cargar un tiro.']:['A hole-in-one?','Usually a shot is missing.'];
+   else if(_st<=h.par-3)rareQ=es?['¿Albatros?',_st+' en un par '+h.par+'. Casi siempre falta cargar un tiro.']:['An albatross?',_st+' on a par '+h.par+'. Usually a shot is missing.'];
+   else if(_st===h.par-2&&h.par===4)rareQ=es?['¿Águila en un par 4?','Casi siempre falta cargar un tiro.']:['An eagle on a par 4?','Usually a shot is missing.'];
+   else if(h.par===5&&_st===3&&(+R.chcp>=10))rareQ=es?['¿Águila en un par 5?','Revisá que no falte un tiro.']:['An eagle on a par 5?','Check that no shot is missing.'];}
+ if(rareQ){lgAsk(rareQ[0],rareQ[1],[{t:es?'Revisar los tiros':'Check the shots',main:true},{t:es?'Sí, pasó':'Yes, it happened',fn:again}]);return;}
  if(PROF.trackClubs&&!clubOptional()){var miss=confShots(h).filter(function(s,i){if(!s.club&&(PROF.predict!==false||s.lie==='putt'))s.club=predictClub(R.cur,i,s);return !s.club;});if(miss.length){alert(window.__LANG==='es'?'Elegí el palo de cada tiro antes de pasar al siguiente hoyo.':'Choose the club for every shot before moving to the next hole.');return;}}h.shots=confShots(h);
  /* scorecard entered first: the shots logged on this hole must add up to it */
  if(h.card&&!DEMO_ON){var lg=h.shots.reduce(function(n,x){return n+1+(x.pen||0);},0);
    if(lg!==h.card){var es4=window.__LANG==='es';
-     if(!confirm(es4?('Tu tarjeta dice '+h.card+' en este hoyo, pero cargaste '+lg+' golpes.\n\nAceptar = quedarme con '+lg+' y corregir la tarjeta\nCancelar = volver y revisar los tiros'):('Your scorecard says '+h.card+' on this hole, but you logged '+lg+' strokes.\n\nOK = keep '+lg+' and correct the card\nCancel = go back and check the shots')))return;
-     h.card=lg;}}
+     lgAsk(es4?'Tu tarjeta dice '+h.card+', cargaste '+lg:'Card says '+h.card+', shots say '+lg,'',[{t:es4?'Revisar los tiros':'Check the shots',main:true},{t:es4?'Quedarme con '+lg:'Keep '+lg,fn:function(){h.card=lg;finishHole(adv);}}]);return;}}
  h.done=true;
  /* every hole done: only the last hole leads to the scorecard — while reviewing or editing, Next hole really goes to the next hole */
  if(R.holes.slice(R.hStart,R.hEnd).every(function(x){return x.done;})&&!(adv&&R.cur<R.hEnd-1)){scMode=true;render();return;}
@@ -7956,6 +7955,13 @@ window.IMPMAP=(function(){
 })();
 </script>
 <style id="wideUse">
+#lgAsk{position:fixed;inset:0;z-index:10080;background:rgba(15,30,22,.38);display:flex;align-items:center;justify-content:center;padding:16px;animation:laIn .15s ease}
+@keyframes laIn{from{opacity:0}to{opacity:1}}
+#lgAsk .laBox{width:100%;max-width:360px;background:#fffdf7;border-radius:16px;padding:20px 20px 16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.45)}
+#lgAsk h3{font-family:var(--serif);font-size:20px;line-height:1.25;color:var(--pine);margin:0}#lgAsk p{font-family:var(--cond);font-size:14px;color:var(--ink-soft);margin:6px 0 0}
+#lgAsk .laB{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+#lgAsk button{border:1px solid var(--line);background:#fff;color:var(--pine);border-radius:10px;padding:9px 14px;font:700 13px var(--cond);letter-spacing:.03em;cursor:pointer}
+#lgAsk button.main{background:var(--pine,#0f3a2c);border-color:var(--pine,#0f3a2c);color:#fff}#lgAsk button:focus-visible{outline:3px solid var(--sand-deep,#b89a52);outline-offset:2px}
 .lgscope input.dispyd.auto{background:transparent!important;border-style:dashed!important;color:var(--ink-soft)!important;cursor:default}
 .hpP{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:14px 16px;margin:14px 0 4px}
 .hpHd b,.hpNo b{display:block;font-family:var(--serif);font-size:17px;font-weight:600;color:var(--pine)}.hpHd span,.hpNo span{display:block;font-size:13px;color:var(--ink-soft);margin:2px 0 8px}
