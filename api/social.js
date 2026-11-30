@@ -430,6 +430,27 @@ module.exports = async (req, res) => {
         plan: IMP.PLAN.map((p, i) => ({ country: p[0] + (p[2] ? ' · by club name' : ''), names: p[2] ? p[1].length : 0, status: i < ci ? 'done' : i === ci ? 'current' : 'pending', found: (S.found || {})[p[0]] || 0, per: (S.per || {})[p[0]] || {} })),
         db: (await sql`select code, coalesce(data->'loc'->>'country','') as country from gs_courses where (data->>'empty') is null`).map(x => [x.code, x.country]) });
     }
+    if (action === 'courseNames' || action === 'courseRename') {   // admin: one name per course across every golfer's rounds and imported history
+      if (me !== L.ADMIN) return bad(403, 'admin');
+      const R = await sql`select username, id, data from gs_rounds where deleted = false`;
+      const H = await sql`select username, rounds from gs_history`;
+      if (action === 'courseNames') {
+        const m = {};
+        const add = (u, c, code, src) => { const k = (c || '') + '|' + (code || ''); const o = m[k] || (m[k] = { name: c || '', code: code || '', n: 0, users: {}, src: {} }); o.n++; o.users[u] = 1; o.src[src] = 1; };
+        R.forEach(r => add(r.username, r.data && r.data.course, r.data && r.data.courseCode, 'logged'));
+        H.forEach(h => (Array.isArray(h.rounds) ? h.rounds : []).forEach(x => add(h.username, x && x.course, x && x.courseCode, 'history')));
+        return ok({ names: Object.values(m).map(o => ({ name: o.name, code: o.code, n: o.n, users: Object.keys(o.users), src: Object.keys(o.src) })).sort((a, b) => b.n - a.n) });
+      }
+      const from = (Array.isArray(b.from) ? b.from : []).map(x => String(x)).filter(Boolean), to = String(b.to || '').trim(), code = String(b.code || '').trim();
+      if (!from.length || !to) return bad(400, 'from-to');
+      const hit = x => x && from.includes(String(x.course || ''));
+      const fix = x => { x.course = to; if (code) x.courseCode = code; return x; };
+      let nr = 0, nh = 0; const now = Date.now();
+      for (const r of R) if (hit(r.data)) { nr++; if (!b.dry) await sql`update gs_rounds set data = ${JSON.stringify(fix(r.data))}::jsonb, upd = ${now} where username = ${r.username} and id = ${r.id}`; }
+      for (const h of H) { const a = Array.isArray(h.rounds) ? h.rounds : []; const k = a.filter(hit).length; if (!k) continue; nh += k; if (!b.dry) { a.forEach(x => { if (hit(x)) fix(x); }); await sql`update gs_history set rounds = ${JSON.stringify(a)}::jsonb, upd = ${now} where username = ${h.username}`; } }
+      if (!b.dry) await sql`insert into gs_audit (at, admin, target, what) values (${now}, ${me}, ${'*'}, ${'course rename: ' + from.join(' / ') + ' -> ' + to + (code ? ' (' + code + ')' : '')})`;
+      return ok({ dry: !!b.dry, logged: nr, history: nh });
+    }
     if (action === 'gcRun' || action === 'gcStatus' || action === 'gcList' || action === 'gcFill' || action === 'gcImport' || action === 'gcIndex' || action === 'gcCap' || action === 'gcWorld') {   // admin: check our courses against GolfCore, and list what we lack
       if (me !== L.ADMIN) return bad(403, 'admin');
       const GC = require('./_golfcore');
