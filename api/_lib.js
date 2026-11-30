@@ -62,6 +62,7 @@ async function init() {
       await s`create table if not exists gs_scans (username text not null, day text not null, n int not null default 0, primary key (username, day))`;   // scorecard photos read per player per day
       await s`create table if not exists gs_audit (at bigint not null, admin text not null, target text not null, what text not null)`;   // every time the founder opens a golfer's account
       await s`create table if not exists gs_usage (username text not null, day text not null, n int not null default 0, primary key (username, day))`;   // course-data reads per account per day
+      await s`create table if not exists gs_shares (id text primary key, username text not null, data jsonb not null, created bigint not null)`;   // a round the golfer chose to share as a public link
       await s`create table if not exists gs_drafts (username text primary key, data jsonb not null, upd bigint not null default 0)`;   // the round in progress, so it survives a closed laptop or another device
       await s`create table if not exists gs_history (username text primary key, rounds jsonb not null, src text, upd bigint not null default 0)`;
       await s`alter table gs_history add column if not exists extra jsonb`;   // a player's own bag and per-hole tendencies, kept with their history

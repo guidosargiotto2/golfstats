@@ -234,6 +234,21 @@ module.exports = async (req, res) => {
       if (b.plan === 'lite' || b.plan === 'plus' || b.plan === 'pro') await sql`update gs_teams set plan = ${b.plan} where code = ${String(b.code || '').toUpperCase()}`;
       return ok();
     }
+    if (action === 'shareRound') {   // the golfer makes a public link for one round: only what is on the card, nothing else from the account
+      const d = b.round || {};
+      const num = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n * 100) / 100 : null; };
+      const str = (v, n) => (v == null ? '' : String(v).slice(0, n));
+      const holes = (Array.isArray(d.holes) ? d.holes : []).slice(0, 18).map(h => [num(h && h[0], 3, 6), num(h && h[1], 1, 15)]);
+      const data = { name: str(d.name, 40), g: d.g === 'f' ? 'f' : d.g === 'm' ? 'm' : '', lang: d.lang === 'es' ? 'es' : 'en', course: str(d.course, 80), date: str(d.date, 10), tee: str(d.tee, 30),
+        score: num(d.score, 18, 200), par: num(d.par, 27, 80), sg: num(d.sg, -60, 60), ott: num(d.ott, -30, 30), app: num(d.app, -30, 30), atg: num(d.atg, -30, 30), putt: num(d.putt, -30, 30),
+        putts: num(d.putts, 9, 80), gir: num(d.gir, 0, 18), fw: num(d.fw, 0, 18), fwAtt: num(d.fwAtt, 0, 18), t5: num(d.t5, 0, 40), holes };
+      if (!data.course || data.score == null) return bad(400, 'bad-round');
+      const recent = await sql`select count(*)::int as n from gs_shares where username = ${me} and created > ${Date.now() - 864e5}`;
+      if (recent[0].n >= 30) return bad(429, 'limit');
+      const id = L.crypto.randomBytes(6).toString('base64url');
+      await sql`insert into gs_shares (id, username, data, created) values (${id}, ${me}, ${JSON.stringify(data)}::jsonb, ${Date.now()})`;
+      return ok({ id, url: 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'golfimbul.vercel.app') + '/r/' + id });
+    }
     if (action === 'draftGet' || action === 'draftSet' || action === 'draftClear') {   // the player's own round in progress
       if (action === 'draftGet') { const r = await sql`select data, upd from gs_drafts where username = ${me}`; return ok({ draft: r.length ? r[0].data : null, upd: r.length ? Number(r[0].upd) : 0 }); }
       if (action === 'draftClear') { await sql`delete from gs_drafts where username = ${me}`; return ok({}); }
