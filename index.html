@@ -7128,10 +7128,11 @@ const BAG={};
  function view(){return document.getElementById('view-profile');}
  function focusOn(d){var v=view();if(!v)return;v.querySelectorAll('.pgCur').forEach(function(x){if(x!==d)x.classList.remove('pgCur');});d.classList.add('pgCur');v.classList.add('pgFocus');
    var bar=document.getElementById('pgBack');if(!bar){bar=document.createElement('div');bar.id='pgBack';var w=v.firstElementChild||v;w.insertBefore(bar,w.firstChild);}
-   var t=d.querySelector('summary .pgT');var me=v.classList.contains('pfMe');bar.innerHTML='<button type="button" id="pgBackBtn">← '+(me?(ES()?'Perfil':'Profile'):(ES()?'Configuración':'Settings'))+'</button><span class="pgBackT"></span>';bar.querySelector('.pgBackT').innerHTML=t?t.innerHTML:'';
+   var t=d.querySelector('summary .pgT');var me=v.classList.contains('pfMe');bar.innerHTML='<button type="button" id="pgBackBtn">← '+(me?(ES()?'Perfil':'Profile'):v.classList.contains('pfAdmin')?'Admin':(ES()?'Configuración':'Settings'))+'</button><span class="pgBackT"></span>';bar.querySelector('.pgBackT').innerHTML=t?t.innerHTML:'';
    document.getElementById('pgBackBtn').onclick=function(){back();};}
  function back(){var v=view();if(!v)return;setKey('');v.querySelectorAll('details.pgrp').forEach(function(x){if(x.open)x.open=false;x.classList.remove('pgCur');});v.classList.remove('pgFocus');var bar=document.getElementById('pgBack');if(bar)bar.innerHTML='';}
- function onToggle(d,key){if(d.open){var first=openKey!==key;setKey(key);document.querySelectorAll('#view-profile details.pgrp').forEach(function(x){if(x!==d&&x.open)x.open=false;});focusOn(d);if(first)try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}}
+ function onToggle(d,key){if(d.open){var first=openKey!==key;setKey(key);document.querySelectorAll('#view-profile details.pgrp').forEach(function(x){if(x!==d&&x.open)x.open=false;});focusOn(d);setTimeout(function(){['rvLoad','frMemLoad','frAccLoad'].forEach(function(id){var b=d.querySelector('#'+id);if(b&&!b._auto){b._auto=true;b.click();}});},0);   /* admin: open a section = see it, no second button */
+   if(first)try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}}
    else if(openKey===key){back();}}
  function hint(k){try{var P=PROF,es=ES(),oo=function(v){return v?(es?'sí':'on'):(es?'no':'off');};
    if(k==='personal')return [(P.name||localStorage.getItem('app-user')||''),(P.hand==='L'?(es?'zurdo':'left-handed'):P.hand==='R'?(es?'diestro':'right-handed'):'')].filter(Boolean).join(' · ');
@@ -8093,6 +8094,8 @@ body.impOn{padding-bottom:46px}
 /* Admin screen: only the cards under the Admin heading; Settings no longer carries them */
 #view-profile.pfAdmin .pgrp,#view-profile.pfAdmin .pgHead,#view-profile.pfAdmin #obRedo,#view-profile.pfAdmin #bagEntry,#view-profile.pfAdmin #pform{display:none!important}
 #view-profile.pfAdmin #acctBody>.pgAdmH~*{display:block!important}
+#view-profile.pfAdmin.pgFocus #acctBody>.pgAdmH~*:not(.pgCur){display:none!important}
+#view-profile.pfAdmin #rvLoad,#view-profile.pfAdmin #frMemLoad,#view-profile.pfAdmin #frAccLoad{display:none!important}
 #view-profile.pfAdmin>div{max-width:min(1240px,94vw)!important}
 #view-profile.pfSet #acctBody>.pgAdmH,#view-profile.pfSet #acctBody>.pgAdmH~*{display:none!important}
 .impPow{text-align:right;font-family:var(--cond);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:4px 2px 8px}.impPow a{color:var(--pine);font-weight:700;text-decoration:none;border-bottom:1px solid var(--sand-deep,#b89a52)}
