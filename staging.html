@@ -4231,51 +4231,109 @@ function gTee(hi){var g=gPred();if(!g)return null;var o=g.tee[R.course+'|'+(R.ma
 function gBest(o,excl){var b=null;Object.keys(o.o).forEach(function(l){if(excl&&excl.indexOf(l)>=0)return;var v=o.o[l];if(!b||v[0]>b.n)b={lie:l,n:v[0],dist:v[1]};});return b;}
 function gApproach(D,lie){var g=gPred();if(!g)return null;var L=lie==='sand'?'sand':(lie==='fw'?'fw':'rough');var o=g.prox[(Math.floor(D/25)*25)+'|'+L];if(!o||o.n<12)return null;
  var green=o.o.putt?o.o.putt[0]:0;if(green/o.n>=0.5)return {lie:'putt',dist:o.o.putt[1]};var m=gBest(o,['putt']);return m?{lie:m.lie==='putt'?'rough':m.lie,dist:Math.max(3,m.dist)}:null;}
+/* ===== the golfer's own model, learned from every round they have: shot by shot (logged or imported) and scorecards (Digigolf).
+   Answers "from here, what usually happens next?" for this golfer, on any course, and "how does this golfer score on this hole?" ===== */
+var PM_C=null,PM_K='';
+function pmBand(lie,d){var B=lie==='putt'?[3,6,10,15,20,30,45,60,1e9]:[20,50,75,100,125,150,175,200,230,260,1e9];for(var i=0;i<B.length;i++)if(d<=B[i])return i;return B.length-1;}
+function pmMed(a){if(!a||!a.length)return null;var b=a.slice().sort(function(x,y){return x-y;}),n=b.length;return n%2?b[(n-1)/2]:Math.round((b[n/2-1]+b[n/2])/2);}
+var PM_T=0;
+function pmModel(){var lg=0;try{lg=(window.getLoggedRounds?window.getLoggedRounds():[]).length;}catch(e){}var qk=(localStorage.getItem('app-user')||'')+'|'+lg+'|'+(window.PLAYERS?Object.keys(window.PLAYERS).length:0);
+  if(PM_C&&PM_K===qk&&Date.now()-PM_T<120000)return PM_C;   /* built once, refreshed when a round is saved or every two minutes — never on each keystroke */
+  var A=[];try{A=window.ALLROUNDS?window.ALLROUNDS():[];}catch(e){}var key=qk;
+  var M={next:{},tee:{},holeTee:{},drive:[],hole:{}},LC={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};
+  var cell=function(o,k){return o[k]||(o[k]={n:0,holed:0,green:0,leave:[],miss:{}});};
+  var add=function(c,nx){c.n++;if(!nx){c.holed++;return;}if(nx.lie==='putt'){c.green++;c.leave.push(nx.dist);return;}var m=c.miss[nx.lie]||(c.miss[nx.lie]=[]);m.push(nx.dist);};
+  A.forEach(function(r){var holes=[];
+    if(r.holes&&r.holes.length){r.holes.forEach(function(h,i){if(!h)return;holes.push({i:i,par:h.par,score:null,shots:(h.shots||[]).filter(function(s){return s.conf!==false;}).map(function(s){return {lie:s.lie,dist:+s.dist||0,pen:s.pen||0};})});});}
+    else if(r.hl&&r.hl.length){r.hl.forEach(function(h,i){var sh=[];String(h[2]||'').replace(/([tfrsxp])(\d+)(\**)/g,function(_,l,d,p){sh.push({lie:LC[l],dist:+d,pen:p.length});return '';});holes.push({i:i,par:+h[0],score:+h[1]||null,shots:sh});});}
+    var full=holes.length===18,cc=r.courseCode||'';
+    holes.forEach(function(h){var S=h.shots,sc=h.score||(S.length?S.length+S.reduce(function(a,s){return a+(s.pen||0);},0):null);
+      if(full&&cc&&sc&&h.par){var hk=cc+'#'+h.i,hs=M.hole[hk]||(M.hole[hk]={n:0,over:0,par:h.par});hs.n++;hs.over+=sc-h.par;}
+      if(!S.length)return;
+      for(var j=0;j<S.length;j++){var s=S[j],nx=S[j+1]||null;if(s.pen)continue;   /* a penalty shot says nothing about where the ball usually goes */
+        if(s.lie==='tee'){if(h.par===3){add(cell(M.tee,'p3|'+pmBand('tee',s.dist)),nx);if(full&&cc)add(cell(M.holeTee,cc+'#'+h.i),nx);}
+          else if(nx&&nx.lie!=='putt'&&s.dist>nx.dist){var dr=s.dist-nx.dist;if(dr>=120&&dr<=380){M.drive.push(dr);if(full&&cc){var ht=cell(M.holeTee,cc+'#'+h.i);ht.n++;(ht.dr||(ht.dr=[])).push(dr);var hm=ht.miss[nx.lie]||(ht.miss[nx.lie]=[]);hm.push(nx.dist);}}}
+          continue;}
+        add(cell(M.next,s.lie+'|'+pmBand(s.lie,s.dist)),nx);if(s.lie==='fw'||s.lie==='rough')add(cell(M.next,'play|'+pmBand(s.lie,s.dist)),nx);}});});
+  PM_C=M;PM_K=key;PM_T=Date.now();return M;}
+/* the most likely next shot from a learned cell: on the green (with the usual leave) or the usual miss */
+function pmPick(c,tilt){if(!c||!c.n)return null;var pG=c.green/c.n,pH=c.holed/c.n;
+  if(pH>=0.5)return {holed:true};
+  var g=pG-(tilt||0);
+  if(g>=0.5&&c.leave.length)return {lie:'putt',dist:Math.max(1,pmMed(c.leave))};
+  var b=null;Object.keys(c.miss).forEach(function(l){var a=c.miss[l];if(!b||a.length>b.a.length)b={l:l,a:a};});
+  if(b)return {lie:b.l==='tee'?'rough':b.l,dist:Math.max(2,pmMed(b.a))};
+  return c.leave.length?{lie:'putt',dist:pmMed(c.leave)}:null;}
+function pmHoleOver(hi){try{var M=pmModel(),h=M.hole[R.course+'#'+hi];return (h&&h.n>=5)?h.over/h.n:null;}catch(e){return null;}}
+function pmDrive(){try{var M=pmModel();return M.drive.length>=8?pmMed(M.drive):null;}catch(e){return null;}}
 function predictNext(hi){
  var h=R.holes[hi],shots=confShots(h),idx=shots.length;
  if(!PROF.predict) return {lie:'',dist:'',pen:0,conf:false};
  var p=PROFILE[pkey(R.course,R.tee,hi)];
  var prev=shots[idx-1];
- if(!prev) return {lie:'tee',dist:h.yd,pen:0,conf:false};
- if(R._tour&&hi===PR_HI&&PR_PRED[idx])return {lie:PR_PRED[idx].lie,dist:PR_PRED[idx].dist,pen:0,conf:false};   /* practice hole: scripted predictions to teach checking them */
- /* most-common lie you reach at this shot position (tendency only) */
+ var P=function(lie,dist){return {lie:lie,dist:dist,pen:0,conf:false};},END={lie:'',dist:'',pen:0,conf:false};
+ if(!prev) return P('tee',h.yd);
+ if(R._tour&&hi===PR_HI&&PR_PRED[idx])return P(PR_PRED[idx].lie,PR_PRED[idx].dist);   /* practice hole: scripted predictions to teach checking them */
+ var M=null;try{M=pmModel();}catch(e){}
+ var over=pmHoleOver(hi);   /* how this golfer usually scores on this hole (scorecards included): + = over par */
+ /* most-common lie you reach at this shot position on this hole (tendency only) */
  var histBest=null;
  if(p&&p.pos&&p.pos[idx]){Object.keys(p.pos[idx]).forEach(function(L){var c=p.pos[idx][L];if(c&&c.n>0&&(!histBest||c.n>histBest.n))histBest={lie:L,dist:c.dist,n:c.n};});}
- /* on the green → hole out inside ~4 ft, else a realistic lag leave */
- if(prev.lie==='putt'){var d=prev.dist;if(d<=4) return {lie:'',dist:'',pen:0,conf:false};var leave=d<=20?2:(d<=40?3:4);return {lie:'putt',dist:leave,pen:0,conf:false};}
+ /* on the green: your own make rate and leave from this length, else the usual lag */
+ if(prev.lie==='putt'){var d=prev.dist;if(d<=3)return END;
+   var cp=M&&M.next['putt|'+pmBand('putt',d)];if(cp&&cp.n>=8){var pk=pmPick(cp);if(pk&&pk.holed)return END;if(pk&&pk.lie==='putt')return P('putt',Math.min(pk.dist,Math.max(1,Math.round(d*0.6))));}
+   if(d<=4) return END;var leave=d<=20?2:(d<=40?3:4);return P('putt',leave);}
  /* first shot after the tee */
  if(prev.lie==='tee'){
-   if(h.par===3){ /* after a par-3 tee shot you're almost always on/around the green → a putt */
-     if(histBest&&(histBest.lie==='putt'||histBest.dist<=30)) return {lie:histBest.lie,dist:histBest.dist,pen:0,conf:false};
-     var g3=gTee(hi);if(g3){var gr=g3.o.putt?g3.o.putt[0]:0;if(gr/g3.n>=0.5)return {lie:'putt',dist:g3.o.putt[1],pen:0,conf:false};var m3=gBest(g3,['putt']);if(m3)return {lie:m3.lie,dist:Math.max(3,m3.dist),pen:0,conf:false};}
-     var ft=Math.min(48,Math.max(8,Math.round(8+h.yd*0.14)));
-     return {lie:'putt',dist:ft,pen:0,conf:false};
+   if(h.par===3){
+     /* this hole, from your own shots here; then your watch; then your par 3s of this length anywhere */
+     var c3=M&&M.holeTee[R.course+'#'+hi],pick=null;
+     if(c3&&c3.n>=4)pick=pmPick(c3);
+     if(!pick){var g3=gTee(hi);if(g3){var gr=g3.o.putt?g3.o.putt[0]:0;if(gr/g3.n>=0.5)pick={lie:'putt',dist:g3.o.putt[1]};else{var m3=gBest(g3,['putt']);if(m3)pick={lie:m3.lie,dist:Math.max(3,m3.dist)};}}}
+     var cg=M&&M.tee['p3|'+pmBand('tee',prev.dist)];
+     if(!pick&&cg&&cg.n>=6)pick=pmPick(cg,over!=null?Math.max(0,(over-0.3)*0.5):0);
+     if(!pick&&histBest&&(histBest.lie==='putt'||histBest.dist<=30))pick={lie:histBest.lie,dist:histBest.dist};
+     if(!pick)pick={lie:'putt',dist:Math.min(48,Math.max(8,Math.round(8+h.yd*0.14)))};
+     /* your scorecards on this hole: a bogey average means you usually miss the green, or hit it far away and three-putt */
+     if(over!=null&&pick.lie==='putt'&&!(c3&&c3.n>=4)){
+       if(over>=0.7){var mm=cg&&cg.n?pmPick({n:cg.n,holed:0,green:0,leave:[],miss:cg.miss}):null;pick=mm&&mm.lie!=='putt'?mm:{lie:'rough',dist:12};}
+       else if(over>=0.35)pick={lie:'putt',dist:Math.max(pick.dist,35)};}
+     return P(pick.lie==='putt'?'putt':pick.lie,pick.dist);
    }
-   /* par 4/5: assume you hit driver — remaining = hole length minus your average drive; history gives only the lie */
-   var rem0=Math.max(20,h.yd-driveYd());
-   var lie0=histBest?histBest.lie:'fw'; if(lie0==='putt'||lie0==='tee')lie0='fw';
-   var gt=gTee(hi);if(gt){var gb=gBest(gt,['putt']);if(!histBest&&gb)lie0=gb.lie;var lv=gt.o[lie0]||(gb?[0,gb.dist]:null);if(lv)rem0=Math.max(20,lv[1]+(h.yd-(COURSES[R.course]&&COURSES[R.course].tees[R.markers||R.tee]?stdYd(R.course,R.markers||R.tee,hi):h.yd)));}   /* your real leave on this hole, from your watch */
-   return {lie:lie0,dist:rem0,pen:0,conf:false};
+   /* par 4/5: your drive — on this hole if you have it, else your usual drive — and where it usually finishes */
+   var ht=M&&M.holeTee[R.course+'#'+hi],drv=(ht&&ht.dr&&ht.dr.length>=3)?pmMed(ht.dr):(pmDrive()||driveYd());
+   var rem0=Math.max(20,h.yd-drv);
+   var lie0=histBest?histBest.lie:null;
+   if(!lie0&&ht&&ht.dr&&ht.dr.length>=3){var bl=null;Object.keys(ht.miss).forEach(function(l){if(!bl||ht.miss[l].length>ht.miss[bl].length)bl=l;});lie0=bl;}
+   if(!lie0||lie0==='putt'||lie0==='tee')lie0='fw';
+   if(!(ht&&ht.dr&&ht.dr.length>=3)){var gt=gTee(hi);if(gt){var gb=gBest(gt,['putt']);if(!histBest&&gb)lie0=gb.lie;var lv=gt.o[lie0]||(gb?[0,gb.dist]:null);if(lv)rem0=Math.max(20,lv[1]+(h.yd-(COURSES[R.course]&&COURSES[R.course].tees[R.markers||R.tee]?stdYd(R.course,R.markers||R.tee,hi):h.yd)));}}   /* your real leave on this hole, from your watch */
+   if(h.par===5&&lie0==='putt')lie0='fw';
+   return P(lie0,rem0);
  }
- /* later shots: distance follows the ACTUAL previous distance (a realistic advance); lie from your tendency */
+ /* later shots: from this lie and distance, what usually happens for you (any course), tilted by how you score on this hole */
  var D=prev.dist;
+ var tilt=(over!=null&&h.par>=4)?Math.max(0,(over-0.6)*0.35):0;
+ var own=M&&(M.next[prev.lie+'|'+pmBand(prev.lie,D)]);if((!own||own.n<6)&&(prev.lie==='fw'||prev.lie==='rough'))own=M&&M.next['play|'+pmBand(prev.lie,D)];
+ if(own&&own.n>=10){var po=pmPick(own,tilt);if(po&&!po.holed)return P(po.lie,po.dist);}
+ if(D<=260&&(prev.lie==='fw'||prev.lie==='rough'||prev.lie==='sand')){var ga=gApproach(D,prev.lie);if(ga)return P(ga.lie,ga.dist);}   /* what usually happens from here, from your watch */
+ if(own&&own.n>=6){var po2=pmPick(own,tilt);if(po2&&!po2.holed)return P(po2.lie,po2.dist);}
  if(D<=50){ /* greenside pitch/chip → on the green, a putt (feet) scaled by how far out */
-   return {lie:'putt',dist:Math.max(3,Math.min(30,Math.round(D*0.5))),pen:0,conf:false};
+   return P('putt',Math.max(3,Math.min(30,Math.round(D*0.5))));
  }
  /* out of recovery you punch back into play — you do NOT reach the green from a full distance */
  if(prev.lie==='rec'){
    var adv=Math.max(20,Math.round(D*0.5));
    var rl=histBest&&histBest.lie!=='putt'&&histBest.lie!=='tee'?histBest.lie:'fw';
-   return {lie:rl,dist:adv,pen:0,conf:false};
+   return P(rl,adv);
  }
- if(D<=260&&(prev.lie==='fw'||prev.lie==='rough'||prev.lie==='sand')){var ga=gApproach(D,prev.lie);if(ga)return {lie:ga.lie,dist:ga.dist,pen:0,conf:false};}   /* what usually happens from here, from your watch */
  if(D<=190){ /* an approach that reaches the green → putt, proximity scales with distance */
-   return {lie:'putt',dist:Math.min(48,Math.max(8,Math.round(8+D*0.16))),pen:0,conf:false};
+   if(tilt>=0.15)return P('rough',Math.max(8,Math.round(D*0.12)));
+   return P('putt',Math.min(48,Math.max(8,Math.round(8+D*0.16))));
  }
  /* long shot → advance toward the green, leaving a shorter approach */
  var rem=(D>260)?(D-230):Math.max(35,D-180);
  var lie=histBest?histBest.lie:'fw'; if(lie==='putt'||lie==='tee')lie='fw';
- return {lie:lie,dist:rem,pen:0,conf:false};
+ return P(lie,rem);
 }
 /* delete a shot; deleting a 2nd/3rd putt means you sank the previous one → treat the hole as holed */
 function delShot(hb,sb){var h=R.holes[hb];if(sb==null||sb<=0||sb>=h.shots.length)return;
