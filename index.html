@@ -4689,7 +4689,8 @@ function predictClub(hi,si,s){
 /* past rounds (a saved round being edited, or a round dated before today): club is optional and never guessed */
 function clubOptional(){try{return !!(R._editId||editRoundId)||(R.date&&R.date<new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10));}catch(e){return false;}}
 function clubSel(hi,si,s){
- if(s&&s.lie==='putt'){s.club='Pt';s.clubSet=true;return '<select class="clubsel set pt" data-club="'+hi+':'+si+'" title="'+(window.__LANG==='es'?'En el green, solo putter':'On the green: putter only')+'"><option value="Pt" selected>'+clubLbl('Pt')+'</option></select>';}
+ if(s&&s.lie!=='putt'&&s.club==='Pt'&&(s._ptAuto||!/^(fw|rough)$/.test(s.lie)||(+s.dist||0)>15)){delete s.club;delete s._ptAuto;s.clubSet=false;}   /* moved off the green: the putter goes with it (a putter from off the green only within 15 yards, and only if you pick it) */
+ if(s&&s.lie==='putt'){if(s.club!=='Pt'||!s.clubSet)s._ptAuto=true;s.club='Pt';s.clubSet=true;return '<select class="clubsel set pt" data-club="'+hi+':'+si+'" title="'+(window.__LANG==='es'?'En el green, solo putter':'On the green: putter only')+'"><option value="Pt" selected>'+clubLbl('Pt')+'</option></select>';}
  var OPT=clubOptional()||(PROF.predict===false&&s.lie!=='putt'),L=myClubs(),cur=OPT?((s.clubSet||clubOptional())?(s.club||''):''):(s.club||predictClub(hi,si,s));if(OPT&&!s.clubSet&&!clubOptional()&&s.club)delete s.club;if(!OPT&&!s.clubSet&&cur&&s.club!==cur)s.club=cur;
  var opts=L.map(function(x){return x.c;});if(cur&&opts.indexOf(cur)<0)opts.push(cur);if(OPT)opts.unshift('');
  return '<select class="clubsel'+(s.clubSet?' set':'')+'" data-club="'+hi+':'+si+'" title="'+(s.clubSet?'':'predicted — change if needed')+'">'+opts.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+(c?clubLbl(c):'–')+'</option>';}).join('')+'</select>';}
@@ -4920,7 +4921,7 @@ function wire(){
  document.querySelectorAll('#lgBody button.compbtn').forEach(function(el){el.addEventListener('click',function(){var a=el.getAttribute('data-comp').split(':'),hh=R.holes[+a[0]],sh=hh&&hh.shots[+a[1]];if(!sh)return;
    if(sh.comp===true)sh.comp=false;else if(sh.comp===false)delete sh.comp;else sh.comp=true;
    el.className='compbtn'+(sh.comp===true?' y':sh.comp===false?' n':'');el.textContent=sh.comp===true?'✓':sh.comp===false?'✕':'·';var ct=document.getElementById('compTot');if(ct)ct.textContent=compTot(hh);save();});});
- document.querySelectorAll('#lgBody select.clubsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-club').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;if(sh.lie==='putt'){sh.club='Pt';sh.clubSet=true;el.value='Pt';save();return;}sh.club=el.value;sh.clubSet=!!el.value;el.classList.toggle('set',!!el.value);save();});});
+ document.querySelectorAll('#lgBody select.clubsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-club').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;delete sh._ptAuto;if(sh.lie==='putt'){sh.club='Pt';sh.clubSet=true;el.value='Pt';save();return;}sh.club=el.value;sh.clubSet=!!el.value;el.classList.toggle('set',!!el.value);save();});});
  document.querySelectorAll('#lgBody input.lc[data-s]').forEach(function(el){
    // click a different category → move the existing value into it, clear the old
    el.addEventListener('focus',function(){var h=+el.dataset.h,si=+el.dataset.s,lie=el.dataset.lie,sh=R.holes[h].shots[si];if(!sh)return;
