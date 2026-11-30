@@ -1054,7 +1054,7 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .lgscope .rvBox b{font-family:var(--serif);font-size:16.5px;color:var(--pine);}
 .rvInline .rvLead,#parCard .rvLead{font-size:16.5px!important;line-height:1.55}
 .rvT td,.rvInline .rvT td,#parCard .rvT td{font-size:15.5px!important;padding:8px 6px!important}
-.rvT td:first-child,.rvInline .rvT td:first-child,#parCard .rvT td:first-child{font-size:16px!important}
+.rvT td:first-child,.rvInline .rvT td:first-child,#parCard .rvT td:first-child{font-size:16px!important;font-weight:700!important;color:var(--pine)}
 .rvT th,.rvInline .rvT th,#parCard .rvT th,.rvSh,.rvInline .rvSh{font-size:12.5px!important}
 .rvV,.rvInline .rvV{font-size:13.5px!important;padding:3px 11px!important}
 .rvSt,.rvInline .rvSt{font-size:16px!important}
@@ -4343,7 +4343,7 @@ function reviewParts(rec,all){
    lead=(better.length?T('Better than your normal range: <b>'+list(better)+'</b>. One round is not a trend: if it repeats, your charts will confirm it. ','Mejor que tu rango normal: <b>'+list(better)+'</b>. Una vuelta no es una tendencia: si se repite, tus gráficos lo van a confirmar. '):'')+
         (worse.length?T('Worse than your normal range: <b>'+list(worse)+'</b>. That is a real signal, not bad luck: ask yourself what was different today. ','Peor que tu rango normal: <b>'+list(worse)+'</b>. Es una señal real, no mala suerte: preguntate qué fue distinto hoy. '):'')+
         T('Everything else was your usual game.','Todo lo demás fue tu juego de siempre.');}
- var V={b3:T('very good · 2σ+','muy buena · 2σ+'),b2:T('good · 1σ+','buena · 1σ+'),b1:T('above avg','sobre el prom.'),avg:T('average','promedio'),w1:T('below avg','bajo el prom.'),w2:T('poor · 1σ+','mala · 1σ+'),w3:T('bad · 2σ+','muy mala · 2σ+'),sigB:T('signal · better','señal · mejor'),sigW:T('signal · worse','señal · peor')};
+ var V={b3:T('very good · 2σ+','muy buena · 2σ+'),b2:T('good · 1σ+','buena · 1σ+'),b1:T('better than avg','mejor que el prom.'),avg:T('average','promedio'),w1:T('worse than avg','peor que el prom.'),w2:T('poor · 1σ+','mala · 1σ+'),w3:T('bad · 2σ+','muy mala · 2σ+'),sigB:T('signal · better','señal · mejor'),sigW:T('signal · worse','señal · peor')};
  /* one strip per number: your average in the middle, 1σ and 2σ bands, your limits, and today as a dot. Better is always to the right */
  var strip=function(r){if(r.avg==null||!(r.sd>0))return '';var m=r.m,dir=m[2]===1?-1:1,Z=function(v){return (v-r.avg)/r.sd*dir;},zt=Z(r.today),zl=Z(r.lo),zh=Z(r.hi),zw=Math.min(zl,zh),zb=Math.max(zl,zh);
    var W=560,X=function(z){return W/2+Math.max(-3.6,Math.min(3.6,z))*74;},dec=m[3]||1,sgn=/^(stpNet|sgtot|ott|app|atg|putt)$/.test(m[0]);
@@ -4688,6 +4688,7 @@ function predictClub(hi,si,s){
 /* past rounds (a saved round being edited, or a round dated before today): club is optional and never guessed */
 function clubOptional(){try{return !!(R._editId||editRoundId)||(R.date&&R.date<new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10));}catch(e){return false;}}
 function clubSel(hi,si,s){
+ if(s&&s.lie==='putt'){s.club='Pt';s.clubSet=true;return '<select class="clubsel set pt" data-club="'+hi+':'+si+'" title="'+(window.__LANG==='es'?'En el green, solo putter':'On the green: putter only')+'"><option value="Pt" selected>'+clubLbl('Pt')+'</option></select>';}
  var OPT=clubOptional()||(PROF.predict===false&&s.lie!=='putt'),L=myClubs(),cur=OPT?((s.clubSet||clubOptional())?(s.club||''):''):(s.club||predictClub(hi,si,s));if(OPT&&!s.clubSet&&!clubOptional()&&s.club)delete s.club;if(!OPT&&!s.clubSet&&cur&&s.club!==cur)s.club=cur;
  var opts=L.map(function(x){return x.c;});if(cur&&opts.indexOf(cur)<0)opts.push(cur);if(OPT)opts.unshift('');
  return '<select class="clubsel'+(s.clubSet?' set':'')+'" data-club="'+hi+':'+si+'" title="'+(s.clubSet?'':'predicted — change if needed')+'">'+opts.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+(c?clubLbl(c):'–')+'</option>';}).join('')+'</select>';}
@@ -4918,7 +4919,7 @@ function wire(){
  document.querySelectorAll('#lgBody button.compbtn').forEach(function(el){el.addEventListener('click',function(){var a=el.getAttribute('data-comp').split(':'),hh=R.holes[+a[0]],sh=hh&&hh.shots[+a[1]];if(!sh)return;
    if(sh.comp===true)sh.comp=false;else if(sh.comp===false)delete sh.comp;else sh.comp=true;
    el.className='compbtn'+(sh.comp===true?' y':sh.comp===false?' n':'');el.textContent=sh.comp===true?'✓':sh.comp===false?'✕':'·';var ct=document.getElementById('compTot');if(ct)ct.textContent=compTot(hh);save();});});
- document.querySelectorAll('#lgBody select.clubsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-club').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;sh.club=el.value;sh.clubSet=!!el.value;el.classList.toggle('set',!!el.value);save();});});
+ document.querySelectorAll('#lgBody select.clubsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-club').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;if(sh.lie==='putt'){sh.club='Pt';sh.clubSet=true;el.value='Pt';save();return;}sh.club=el.value;sh.clubSet=!!el.value;el.classList.toggle('set',!!el.value);save();});});
  document.querySelectorAll('#lgBody input.lc[data-s]').forEach(function(el){
    // click a different category → move the existing value into it, clear the old
    el.addEventListener('focus',function(){var h=+el.dataset.h,si=+el.dataset.s,lie=el.dataset.lie,sh=R.holes[h].shots[si];if(!sh)return;
@@ -8018,9 +8019,11 @@ window.IMPMAP=(function(){
  #rsheet .rvInline .rvT,#rsheet .rvInline .rvT thead,#rsheet .rvInline .rvT tbody{display:block;width:100%}
  #rsheet .rvInline .rvT thead tr{display:flex;justify-content:center}#rsheet .rvInline .rvT thead th{display:none}#rsheet .rvInline .rvT thead th.rvSh{display:block;border:0!important}
  #rsheet .rvInline .rvT tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;border-top:1.5px solid var(--pine)}
- #rsheet .rvInline .rvT tbody tr{display:grid;grid-template-columns:118px minmax(0,1fr) 92px;align-items:center;column-gap:10px;border-bottom:1px solid var(--line)}
+ #rsheet .rvInline .rvT tbody tr{display:grid;grid-template-columns:118px minmax(0,1fr) max-content;align-items:center;column-gap:8px;border-bottom:1px solid var(--line)}
  #rsheet .rvInline .rvT tbody td{display:block!important;border:0!important;padding:4px 0!important}
- #rsheet .rvInline .rvT tbody td:first-child{font-size:14px!important;line-height:1.25}
+ #rsheet .rvInline .rvT tbody td:first-child{font-size:14px!important;line-height:1.25;font-weight:700!important;color:var(--pine)}
+ #rsheet .rvInline .rvT tbody td.rvSc{width:auto!important}
+ #rsheet .rvInline .pcWrap{overflow-x:visible}
  #rsheet .rvInline .rvT tbody td:last-child{text-align:right}
  #rsheet .rvInline .rvV{font-size:12px!important;padding:2px 9px!important}
  #rsheet .rvInline .rvSt{font-size:15px!important}#rsheet .rvInline .rvSa{font-size:12px!important}#rsheet .rvInline .rvSl,#rsheet .rvInline .rvSf{font-size:10.5px!important}
