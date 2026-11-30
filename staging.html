@@ -1186,6 +1186,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .lgscope #lgBody tr.shot td:last-child{border-right:0}
 .lgscope th.ghFt{cursor:help;text-decoration:underline dotted rgba(255,255,255,.45);text-underline-offset:4px}
 #impBar.impSoon{background:#a8452c!important}#impBar .impExt{background:#fff!important;color:#8f3418!important}
+.sgNone{background:var(--paper,#fffdf7);border:1px dashed var(--line);border-radius:14px;padding:22px 20px;font-size:15px;color:var(--ink-soft);margin:6px 0 12px}.sgNone b{color:var(--pine)}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -3024,14 +3025,18 @@ function renderAll(){
  }
  renderKpis();
  { // where-to-work recommendation, recomputed every render
+   const shotR=R.filter(r=>r.sgtot!=null&&!r.t5part),NEED=8;
+   {const sb=document.getElementById('sgBar'),box=sb&&sb.closest('.card');if(box){box.style.display=shotR.length?'':'none';let nt=document.getElementById('sgBarNone');if(!shotR.length){if(!nt){nt=document.createElement('div');nt.id='sgBarNone';nt.className='sgNone';box.parentNode.insertBefore(nt,box);}nt.innerHTML=LX('<b>No strokes gained yet.</b> It comes from rounds logged shot by shot; scorecards alone do not have it.','<b>Todavía no hay strokes gained.</b> Sale de las vueltas cargadas tiro por tiro; las tarjetas solas no lo tienen.');}else if(nt)nt.remove();}}
+   if(shotR.length<NEED){const fr=document.getElementById('focusRec');if(fr)fr.innerHTML=LX(`<strong style="color:var(--pine)">Where to work</strong> comes after ${NEED} rounds logged shot by shot, so it rests on a pattern and not on one day. ${PLAYER} has ${shotR.length}: ${NEED-shotR.length} to go.`,`<strong style="color:var(--pine)">Dónde trabajar</strong> aparece después de ${NEED} vueltas cargadas tiro por tiro, para que se apoye en un patrón y no en un día. ${PLAYER} tiene ${shotR.length}: faltan ${NEED-shotR.length}.`);}
+   else{
    const sgn=x=>(x>=0?'+':'')+rnd(x,2);
    const cats=[['ott','driving'],['app','approach'],['atg','short game'],['putt','putting']];
-   const sgAvg=cats.map(c=>({n:c[1],v:mean(R.map(r=>r[c[0]]))})).sort((a,b)=>a.v-b.v);
+   const sgAvg=cats.map(c=>({n:c[1],v:mean(shotR.map(r=>r[c[0]]))})).sort((a,b)=>a.v-b.v);
    const leak=sgAvg[0], strength=sgAvg[sgAvg.length-1];
    const mc=[['p3','3-putts'],['db','double bogeys'],['bp5','par-5 bogeys'],['f150','loose shots from ~150'],['fx','failing to get up-and-down']];
-   const mAvg=mc.map(c=>({n:c[1],v:mean(R.map(r=>r[c[0]]).filter(x=>x!=null))})).filter(x=>isFinite(x.v)).sort((a,b)=>b.v-a.v)[0]||{n:'',v:NaN};
+   const mAvg=mc.map(c=>({n:c[1],v:mean((c[0]==='db'||c[0]==='bp5'?R:shotR).map(r=>r[c[0]]).filter(x=>x!=null))})).filter(x=>isFinite(x.v)).sort((a,b)=>b.v-a.v)[0]||{n:'',v:NaN};
    if(!isFinite(leak.v)){document.getElementById('focusRec').innerHTML=isFinite(mAvg.v)?LX(`<strong style="color:var(--pine)">Where to work:</strong> your most common mistake is <b>${mAvg.n}</b> (${rnd(mAvg.v,1)} per round). Strokes gained needs rounds logged shot by shot.`,`<strong style="color:var(--pine)">Dónde trabajar:</strong> tu error más común son los <b>${TRX(mAvg.n)}</b> (${rnd(mAvg.v,1)} por vuelta). Los strokes gained necesitan vueltas cargadas tiro por tiro.`):'';}
-   else document.getElementById('focusRec').innerHTML=LX(`<strong style="color:var(--pine)">Where to work:</strong> your biggest leak is <b>${leak.n}</b> (avg ${sgn(leak.v)} a round), and your most common mistake is <b>${mAvg.n}</b> (${rnd(mAvg.v,1)} per round). Keep leaning on your ${strength.n} — that's your strength.`,`<strong style="color:var(--pine)">Dónde trabajar:</strong> tu mayor pérdida es <b>${TRX(leak.n)}</b> (prom. ${sgn(leak.v)} por vuelta), y tu error más frecuente es <b>${TRX(mAvg.n)}</b> (${rnd(mAvg.v,1)} por vuelta). Seguí apoyándote en ${TRX(strength.n)} — es tu fortaleza.`);
+   else document.getElementById('focusRec').innerHTML=LX(`<strong style="color:var(--pine)">Where to work:</strong> your biggest leak is <b>${leak.n}</b> (avg ${sgn(leak.v)} a round), and your most common mistake is <b>${mAvg.n}</b> (${rnd(mAvg.v,1)} per round). Keep leaning on your ${strength.n} — that's your strength.`,`<strong style="color:var(--pine)">Dónde trabajar:</strong> tu mayor pérdida es <b>${TRX(leak.n)}</b> (prom. ${sgn(leak.v)} por vuelta), y tu error más frecuente es <b>${TRX(mAvg.n)}</b> (${rnd(mAvg.v,1)} por vuelta). Seguí apoyándote en ${TRX(strength.n)} — es tu fortaleza.`);}
  }
  const cats=[['ott','Off the tee'],['app','Approach'],['atg','Around green'],['putt','Putting']];
  let sgArr=cats.map(c=>({label:c[1],v:rnd(mean(R.map(r=>r[c[0]])),2)}));
