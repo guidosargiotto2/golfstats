@@ -4,7 +4,9 @@
 const crypto = require('crypto');
 const env = () => (process.env.PADDLE_ENV === 'sandbox' ? 'sandbox' : 'production');
 const API = () => (env() === 'sandbox' ? 'https://sandbox-api.paddle.com' : 'https://api.paddle.com');
-const ready = () => !!(process.env.PADDLE_API_KEY && process.env.PADDLE_CLIENT_TOKEN);
+// the client token goes to the browser, so only a real client-side token (live_… / test_…) is ever sent; a secret key pasted there by mistake never leaves the server
+const clientToken = () => { const t = String(process.env.PADDLE_CLIENT_TOKEN || '').trim(); return /^(live|test)_[A-Za-z0-9]+$/.test(t) ? t : ''; };
+const ready = () => !!(process.env.PADDLE_API_KEY && clientToken());
 const NAMES = { lite: 'Lite', plus: 'Plus', pro: 'Pro' };
 
 async function call(method, path, body) {
@@ -54,4 +56,4 @@ function shape(s) {
     amount: price && price.unit_price ? Number(price.unit_price.amount) / 100 : null, currency: price && price.unit_price ? price.unit_price.currency_code : '' };
 }
 
-module.exports = { ready, env, transaction, txn, sub, cancelAtEnd, verify, shape, NAMES };
+module.exports = { ready, clientToken, env, transaction, txn, sub, cancelAtEnd, verify, shape, NAMES };

@@ -100,7 +100,7 @@ module.exports = async (req, res) => {
       const country = String(req.headers['x-vercel-ip-country'] || '').toUpperCase();
       return ok({ ready: MP.ready(), currency: MP.currency(), prices: await prices(sql), sub: await mySub(), country,
         stripe: { ready: ST.ready() || PD.ready(), via: PD.ready() ? 'paddle' : 'stripe', currency: PD.ready() ? 'USD' : ST.currency().toUpperCase(), prices: await stPrices(sql) },
-        paddle: PD.ready() ? { token: process.env.PADDLE_CLIENT_TOKEN, env: PD.env() } : null });
+        paddle: PD.ready() ? { token: PD.clientToken(), env: PD.env() } : null });
     }
 
     if (action === 'checkout' && b.provider === 'stripe' && PD.ready()) {   /* international golfers go through Paddle when it is connected */
@@ -109,7 +109,7 @@ module.exports = async (req, res) => {
       if (!PLANS.includes(plan)) return bad(400, 'bad-plan');
       const pr = await stPrices(sql);
       const t = await PD.transaction({ user: me, plan, period, amount: period === 'year' ? pr[plan] * 10 : pr[plan], currency: 'USD' });
-      return ok({ paddle: { txn: t.id, token: process.env.PADDLE_CLIENT_TOKEN, env: PD.env() } });
+      return ok({ paddle: { txn: t.id, token: PD.clientToken(), env: PD.env() } });
     }
     if (action === 'checkout' && b.provider === 'stripe') {
       if (L.isImp(req)) return bad(403, 'impersonating');
