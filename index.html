@@ -2014,7 +2014,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
   <div id="view-stats">
   <div class="playertabs" id="playertabs"></div>
   <header class="masthead">
-    <div><h1 data-i18n="Statistics">Statistics</h1><div class="sub" id="subName">Guido · shot-by-shot strokes gained</div></div>
+    <div><h1 data-i18n="Statistics">Statistics</h1><div class="sub" id="subName" style="display:none"></div></div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
     </div>
   </header>
@@ -3416,7 +3416,7 @@ function setPlayer(p){
  PLAYER=p; BASE=PLAYERS[p]; CUSTOM=load(ckey(),[]);
  draft=load(dkey(),null); if(!draft||!draft.holes){draft={date:'',course:'',cr:70,slope:113,holes:DEFPAR.map(q=>blankHole(q))};} else draft.holes.forEach(padHole);
  curHole=0;
- document.getElementById('subName').textContent=p+' · '+LX('shot-by-shot strokes gained','strokes gained tiro a tiro');
+ {var sn=document.getElementById('subName'),me=(localStorage.getItem('app-user')||'');sn.textContent=(p&&p!==me)?p:'';sn.style.display=sn.textContent?'':'none';}   /* only when looking at someone else's numbers */
  document.getElementById('formMsg').textContent='';
  renderTabs(); fillForm(); renderNav(); renderHole(); updateLive(); renderAll();
 }
