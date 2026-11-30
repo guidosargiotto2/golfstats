@@ -239,9 +239,20 @@ module.exports = async (req, res) => {
       const num = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n * 100) / 100 : null; };
       const str = (v, n) => (v == null ? '' : String(v).slice(0, n));
       const holes = (Array.isArray(d.holes) ? d.holes : []).slice(0, 18).map(h => [num(h && h[0], 3, 6), num(h && h[1], 1, 15)]);
-      const data = { name: str(d.name, 40), g: d.g === 'f' ? 'f' : d.g === 'm' ? 'm' : '', lang: d.lang === 'es' ? 'es' : 'en', course: str(d.course, 80), date: str(d.date, 10), tee: str(d.tee, 30),
-        score: num(d.score, 18, 200), par: num(d.par, 27, 80), sg: num(d.sg, -60, 60), ott: num(d.ott, -30, 30), app: num(d.app, -30, 30), atg: num(d.atg, -30, 30), putt: num(d.putt, -30, 30),
-        putts: num(d.putts, 9, 80), gir: num(d.gir, 0, 18), fw: num(d.fw, 0, 18), fwAtt: num(d.fwAtt, 0, 18), t5: num(d.t5, 0, 40), holes };
+      const data = { name: str(d.name, 40), g: d.g === 'f' ? 'f' : d.g === 'm' ? 'm' : '', lang: d.lang === 'es' ? 'es' : 'en', course: str(d.course, 80), date: str(d.date, 10), tee: str(d.tee, 30), holes };
+      const NUMK = { score: [18, 200], par: [27, 80], stp: [-40, 120], stpNet: [-60, 120], ph: [-10, 60], cr: [25, 90], slope: [55, 160], sgtot: [-80, 40], sg: [-80, 40], ott: [-40, 40], app: [-40, 40], atg: [-40, 40], putt: [-40, 40],
+        putts: [9, 80], gir: [0, 18], fw: [0, 18], fwAtt: [0, 18], mtot: [0, 60], t5: [0, 60], bir: [0, 18], pars: [0, 18], bog: [0, 18], dbl: [0, 18], db: [0, 18], bp5: [0, 18], p3: [0, 18], f150: [0, 30], fx: [0, 30], pen: [0, 30], holesPlayed: [1, 18], dist: [0, 450], scrmb: [0, 100], pptgir: [0, 5] };
+      Object.keys(NUMK).forEach(k => { const v = num(d[k], NUMK[k][0], NUMK[k][1]); if (v != null) data[k] = v; });
+      if (d.t5part) data.t5part = true;
+      if (Array.isArray(d.hl)) data.hl = d.hl.slice(0, 18).map(h => [num(h && h[0], 3, 6) || 4, num(h && h[1], 0, 15) || 0, /^[tfrsxp0-9*]{0,240}$/.test(String(h && h[2] || '')) ? String(h[2] || '') : '']);
+      if (Array.isArray(d.hs)) data.hs = d.hs.slice(0, 18).map(v => num(v, 1, 15));
+      if (Array.isArray(d.hp)) data.hp = d.hp.slice(0, 18).map(v => num(v, 3, 6));
+      if (d._rv && Array.isArray(d._rv.rows)) {   /* the round against the golfer's normal: numbers and two short texts only */
+        const V = ['b3', 'b2', 'b1', 'avg', 'w1', 'w2', 'w3', 'sigB', 'sigW', ''];
+        data._rv = { enough: !!d._rv.enough, n: num(d._rv.n, 0, 500), head: str(d._rv.head, 300).replace(/<(?!\/?b>)[^>]*>/g, ''), lead: str(d._rv.lead, 900).replace(/<(?!\/?b>)[^>]*>/g, ''),
+          rows: d._rv.rows.slice(0, 20).map(x => { const o = { k: str(x && x.k, 10), v: V.includes(x && x.v) ? x.v : '', floor: !!(x && x.floor) }; ['today', 'typ', 'avg', 'sd', 'lo', 'hi', 'n', 'z'].forEach(q => { const v = num(x && x[q], -1000, 1000); if (v != null) o[q] = v; }); return o; }) };
+      }
+      if (data.sgtot == null && data.sg != null) data.sgtot = data.sg;
       if (!data.course || data.score == null) return bad(400, 'bad-round');
       const recent = await sql`select count(*)::int as n from gs_shares where username = ${me} and created > ${Date.now() - 864e5}`;
       if (recent[0].n >= 30) return bad(429, 'limit');

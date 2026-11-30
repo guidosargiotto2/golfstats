@@ -59,6 +59,18 @@ ${stats ? '<div class="sts">' + stats + '</div>' : ''}
 </div></body></html>`;
 }
 
+/* link previews (WhatsApp, iMessage) read these tags; people are sent on to the app, which shows the round exactly as the golfer sees it */
+function shell(d, base, id) {
+  const es = d.lang === 'es', T = (a, b) => (es ? b : a), his = d.g === 'f' ? 'her' : d.g === 'm' ? 'his' : 'their';
+  const stp = d.score != null && d.par != null ? d.score - d.par : null;
+  const title = esc(d.name) + ' · ' + esc(d.score) + (stp != null ? ' (' + sv(stp) + ')' : '') + ' · ' + esc(d.course);
+  const desc = esc(T(d.name + ' is using Golfimbul to improve ' + his + ' golf game. What are you waiting for?', d.name + ' usa Golfimbul para mejorar su golf. ¿Qué estás esperando?'));
+  const to = base + '/?r=' + encodeURIComponent(id);
+  return '<!doctype html><html lang="' + (es ? 'es' : 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + ' — Golfimbul</title><meta name="robots" content="noindex">' +
+    '<meta property="og:title" content="' + title + '"><meta property="og:description" content="' + desc + '"><meta property="og:site_name" content="Golfimbul"><meta property="og:type" content="website"><meta property="og:url" content="' + esc(base + '/r/' + id) + '">' +
+    '<meta http-equiv="refresh" content="0;url=' + esc(to) + '"><script>location.replace(' + JSON.stringify(to) + ')</script></head><body style="background:#f6f2e7;font-family:Georgia,serif;color:#0f3a2c;padding:40px"><a href="' + esc(to) + '">' + title + '</a></body></html>';
+}
+
 module.exports = async (req, res) => {
   const id = String((req.query || {}).id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 16);
   const base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'golfimbul.vercel.app');
@@ -72,7 +84,8 @@ module.exports = async (req, res) => {
     if (!r.length) throw 0;
     const d = typeof r[0].data === 'string' ? JSON.parse(r[0].data) : r[0].data;
     res.setHeader('Cache-Control', 'public, max-age=300');
-    return res.status(200).send(page(d, base));
+    if ((req.query || {}).json) { res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.status(200).send(JSON.stringify({ round: d })); }
+    return res.status(200).send(shell(d, base, id));
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(404).send('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Golfimbul</title><body style="font-family:system-ui;background:#f4efe2;color:#0f3a2c;padding:40px"><h1>This round is not available</h1><p><a href="' + base + '">Golfimbul</a></p></body>');
