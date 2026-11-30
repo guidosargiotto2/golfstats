@@ -2428,9 +2428,9 @@ function showPoint(sfx,i){
  let val=''; if(key&&metrics[key]){const mv=metrics[key](r); val=` &nbsp;•&nbsp; <b style="color:var(--pine)">${TRX(shortLbl(key))}: ${(+mv)%1===0?mv:(+mv).toFixed(2)}</b>`;}
  d.innerHTML=`<span style="position:absolute;top:8px;right:12px;cursor:pointer;color:var(--ink-soft)" onclick="this.parentElement.style.display='none'">✕</span>`
   +`<strong>${hd}</strong>${val}<br>`
-  +`Score <b>${r.score}</b> (${stp} ${LX('to par','al par')}) &nbsp;•&nbsp; ${r.mtot} ${LX(`Tiger's-5 mistake`,`error`)}${r.mtot===1?'':(window.__LANG==='es'?'es':'s')}${LX('',' Tiger 5')}<br>`
-  +`<span style="color:var(--ink-soft)">SG</span> — ${LX('off tee','salida')} ${sgn(r.ott)} · approach ${sgn(r.app)} · ${LX('around green','alrededor del green')} ${sgn(r.atg)} · ${LX('putting','putt')} ${sgn(r.putt)} · <b>total ${sgn(r.sgtot)}</b><br>`
-  +`<span style="color:var(--ink-soft)">${LX('Card','Tarjeta')}</span> — FW ${r.fw} · GIR ${r.gir} · putts ${r.putts} · ${LX('penalties','penalidades')} ${r.pen}`;
+  +`Score <b>${r.score}</b> (${stp} ${LX('to par','al par')})`+(r.name?` &nbsp;•&nbsp; ${r.name}`:'')+(r.t5part||r.mtot==null?'':` &nbsp;•&nbsp; ${r.mtot} ${LX(`Tiger's-5 mistake`,`error`)}${r.mtot===1?'':(window.__LANG==='es'?'es':'s')}${LX('',' Tiger 5')}`)+'<br>'
+  +(r.sgtot==null?'':`<span style="color:var(--ink-soft)">SG</span> — ${LX('off tee','salida')} ${sgn(r.ott)} · approach ${sgn(r.app)} · ${LX('around green','alrededor del green')} ${sgn(r.atg)} · ${LX('putting','putt')} ${sgn(r.putt)} · <b>total ${sgn(r.sgtot)}</b><br>`)
+  +([['FW',r.fw],['GIR',r.gir],['putts',r.putts],[LX('penalties','penalidades'),r.pen]].some(x=>x[1]!=null)?`<span style="color:var(--ink-soft)">${LX('Card','Tarjeta')}</span> — `+[['FW',r.fw],['GIR',r.gir],['putts',r.putts],[LX('penalties','penalidades'),r.pen]].filter(x=>x[1]!=null).map(x=>x[0]+' '+x[1]).join(' · '):`<span style="color:var(--ink-soft)">${LX('Scorecard only: birdies ','Solo tarjeta: birdies ')}${r.bir!=null?r.bir:'·'} · pars ${r.pars!=null?r.pars:'·'} · bogeys ${r.bog!=null?r.bog:'·'} · ${LX('doubles+','dobles+')} ${r.dbl!=null?r.dbl:'·'}</span>`);
  d.style.display='block';
 }
 function buildPanels(){
