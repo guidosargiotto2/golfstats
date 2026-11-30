@@ -4979,7 +4979,7 @@ document.getElementById('lgSaveBtn').onclick=()=>{
  lgToast('<b>'+(replaced?'Round updated':'Saved')+'</b> · '+t.strokes+' ('+(stp>=0?'+':'')+stp+')'+(nine?' · 9 holes':' · diff '+diff)+'<br><span class="tsg">SG '+fmt(t.tot)+' · Tiger\'s 5: '+m.total+((hi!=null&&!editRoundId)?' · HI ≈ '+hi:'')+' · ✓ in Statistics</span>');
  var wasEdit=!!editRoundId;editRoundId=null;
  localStorage.removeItem(RKEY);(function(){var d=loadDefault();R=newRound(d.course,d.tee);})();lgEntered=false;render();renderLogged();
- if(!wasEdit){try{var allR=window.ALLROUNDS?window.ALLROUNDS():arr;if(!allR.some(function(x){return x.id===rec.id;}))allR=allR.concat([rec]);showRoundReview(rec,allR);}catch(e){try{showRoundReview(rec,arr);}catch(e2){}}}
+ if(!wasEdit){try{roundSheet(rec,{saved:true});}catch(e){try{var allR=window.ALLROUNDS?window.ALLROUNDS():arr;showRoundReview(rec,allR);}catch(e2){}}}   /* the full report, with sharing, right after the round */
 };
 /* ---- course / tee selector ---- */
 function anyConfirmed(){return R.holes.some(h=>h.shots.some(s=>s.conf));}
@@ -5444,8 +5444,8 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
  var stp=r.stp!=null?r.stp:null,old=document.getElementById('rsheet');if(old)old.remove();
  var el=document.createElement('div');el.id='rsheet';el.className='lgscope';
  var rev='';try{if((r.holesPlayed||18)>=18&&window.REVIEWINLINE)rev=window.REVIEWINLINE(r)||'';}catch(e){rev='';}   /* the round against the player's normal, in full view under the card; the strokes-gained split lives there */
- el.innerHTML='<div class="rsIn'+(rev?' hasRev':'')+'"><div class="rsTop"><button type="button" class="pgBackB rsX">← '+T('Back','Volver')+'</button><div class="rsT"><h2>'+rsE(r.course||'')+'</h2><span>'+rsE(r.date||'')+(r.tee?' · '+rsE(r.tee):'')+(ph!=null?' · '+T('playing hcp ','hcp de juego ')+(ph<0?'+'+(-ph):ph):'')+'</span></div><div class="rsScore"><b>'+(r.score||'·')+'</b>'+(stp!=null?'<small>'+(stp>0?'+':'')+stp+'</small>':'')+'</div></div>'+
-  '<div class="rsActs">'+(opt.edit?'<button type="button" class="rsA" data-rs="edit">✎ '+T('Edit round','Editar vuelta')+'</button>':'')+'<button type="button" class="rsA" data-rs="share">⤴ '+T('Share','Compartir')+'</button></div>'+
+ el.innerHTML=(opt.saved?'<div class="rsSaved">✓ '+T('Round saved. Here is what it says.','Vuelta guardada. Esto es lo que dice.')+'</div>':'')+'<div class="rsIn'+(rev?' hasRev':'')+'"><div class="rsTop"><button type="button" class="pgBackB rsX">← '+T('Back','Volver')+'</button><div class="rsT"><h2>'+rsE(r.course||'')+'</h2><span>'+rsE(r.date||'')+(r.tee?' · '+rsE(r.tee):'')+(ph!=null?' · '+T('playing hcp ','hcp de juego ')+(ph<0?'+'+(-ph):ph):'')+'</span></div><div class="rsScore"><b>'+(r.score||'·')+'</b>'+(stp!=null?'<small>'+(stp>0?'+':'')+stp+'</small>':'')+'</div></div>'+
+  '<div class="rsActs">'+(opt.edit?'<button type="button" class="rsA" data-rs="edit">✎ '+T('Edit round','Editar vuelta')+'</button>':'')+'<span class="rsShare"><span class="rsShL">'+T('Share','Compartir')+'</span><button type="button" class="rsA rsWa" data-rs="wa">WhatsApp</button><button type="button" class="rsA rsIg" data-rs="ig">Instagram</button><button type="button" class="rsA" data-rs="share">⤴ '+T('Image','Imagen')+'</button></span></div>'+
   (card?'<div class="rsCard">'+card+'</div>'+rsFixLink(r):'<p class="rsNone">'+T('Imported summary: no hole-by-hole card for this round.','Resumen importado: esta vuelta no tiene tarjeta hoyo por hoyo.')+'</p>')+
   rev+
   '<h3 class="rsH">'+T('What this round says','Qué dice esta vuelta')+'</h3>'+rsAnalysis(r,hl,ph)+
@@ -5454,7 +5454,7 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
  document.body.appendChild(el);document.documentElement.classList.add('rsOpen');
  var close=function(){el.remove();document.documentElement.classList.remove('rsOpen');document.removeEventListener('keydown',kd);},kd=function(e){if(e.key==='Escape')close();};document.addEventListener('keydown',kd);
  el.querySelector('.rsX').onclick=close;
- el.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-rs');if(a==='edit'){close();opt.edit();}else if(a==='review'){close();opt.review();}else if(a==='share'&&window.SHARE)window.SHARE.round(r,localStorage.getItem('app-user')||'');};});
+ el.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-rs');if(a==='edit'){close();opt.edit();}else if(a==='review'){close();opt.review();}else if((a==='share'||a==='wa'||a==='ig')&&window.SHARE)window.SHARE.round(r,localStorage.getItem('app-user')||'',{mode:a==='share'?'img':a});};});
  if(ic)el.querySelector('.rsCard').onclick=function(ev){var td=ev.target.closest?ev.target.closest('[data-ih]'):null;if(!td)return;var k=+td.getAttribute('data-ih'),box=el.querySelector('.ihShots');if(box)box.innerHTML='<b>'+t('HOLE')+' '+(k+1)+' · '+t('PAR')+' '+ic.pars[k]+'</b> — '+ic.shots[k];};
  el.scrollTop=0;}
 function lgSnap(){try{return JSON.stringify([R.notes||'',R.lesson||'',!!R.tourn,!!R.noHcp,R.holes.map(function(h){return [h.pin||'M',h.teeOv||'',(h.shots||[]).filter(function(x){return x.conf!==false;}).map(function(x){return [x.lie,+x.dist,x.pen||0,x.club||'',x.comp===true?1:x.comp===false?0:'',(x.disp||'')+(x.dispYd!=null?x.dispYd:''),x.read||''];})];})]);}catch(e){return '';}}
@@ -6494,7 +6494,7 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
  window.FRIENDS={render:function(){load('');}};
 
  /* ---------- share image: one round as a 1080×1350 card ---------- */
- function shareRound(r,name){
+ function shareRound(r,name,opt){opt=opt||{};
    if(!r)return;
    var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
    var cs=getComputedStyle(document.documentElement),V=function(n,d){var v=(cs.getPropertyValue(n)||'').trim();return v||d;};
@@ -6537,13 +6537,34 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
      if(n<3&&ln)c.fillText(ln,70,yy);}
    else{c.fillStyle=soft;c.font="500 28px "+CON;c.fillText('FW '+(r.fw!=null?r.fw:'·')+'   ·   GIR '+(r.gir!=null?r.gir:'·')+'   ·   '+T('Putts','Putts')+' '+(r.putts!=null?r.putts:'·')+'   ·   '+T('Penalties','Penalidades')+' '+(r.pen!=null?r.pen:'·'),70,ly+20);}
    c.fillStyle=pine;c.fillRect(0,H-56,W,56);c.fillStyle='rgba(255,255,255,.8)';c.font="600 22px "+CON;c.textAlign='center';c.fillText('golfimbul · '+(location.host||''),W/2,H-20);c.textAlign='left';
-   var fname='round-'+(r.date||'')+'.png';
-   var fallback=function(blob){try{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);}catch(e){}};
-   cv.toBlob(function(blob){if(!blob)return;
-     try{var f=new File([blob],fname,{type:'image/png'});
-       if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Golfimbul'}).catch(function(e){if(!e||e.name!=='AbortError')fallback(blob);});return;}}catch(e){}
-     fallback(blob);},'image/png');
+   var mode=opt.mode||'img',txt=roundText(r);
+   /* Instagram story: the same card on a 9:16 page, so it fills the screen */
+   if(mode==='ig'){var st=document.createElement('canvas');st.width=1080;st.height=1920;var g=st.getContext('2d');g.fillStyle=pine;g.fillRect(0,0,1080,1920);
+     g.fillStyle=sand;g.font="700 30px "+CON;g.textAlign='center';g.fillText(T('MY ROUND','MI VUELTA'),540,190);
+     g.fillStyle='#fff';g.font="600 54px "+SER;g.fillText(T('Read by Golfimbul','Leída por Golfimbul'),540,262);
+     g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=40;g.drawImage(cv,60,330,960,1200);g.restore();
+     g.fillStyle='rgba(255,255,255,.85)';g.font="600 32px "+CON;g.fillText((location.host||'golfimbul'),540,1700);g.textAlign='left';cv=st;}
+   var fname='golfimbul-'+(r.date||'')+(mode==='ig'?'-story':'')+'.png';
+   var save=function(blob){try{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);}catch(e){}};
+   var hint=function(h){var o=document.getElementById('shToast');if(o)o.remove();o=document.createElement('div');o.id='shToast';o.innerHTML=h+'<button type="button" aria-label="close">✕</button>';document.body.appendChild(o);o.querySelector('button').onclick=function(){o.remove();};setTimeout(function(){if(o.parentNode)o.remove();},9000);};
+   cv.toBlob(function(blob){if(!blob)return;var f=null;try{f=new File([blob],fname,{type:'image/png'});}catch(e){}
+     var canFile=!!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
+     if(mode==='wa'){
+       if(canFile){navigator.share({files:[f],text:txt}).catch(function(e){if(!e||e.name!=='AbortError')window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');});return;}   /* phone: the image with the text; pick WhatsApp */
+       window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');return;}   /* computer: WhatsApp with the summary */
+     if(mode==='ig'){
+       if(canFile){navigator.share({files:[f]}).catch(function(e){if(!e||e.name!=='AbortError')save(blob);});return;}   /* phone: pick Instagram in the share sheet */
+       save(blob);hint(T('<b>Story image saved.</b> Send it to your phone, open Instagram → Your story → choose the image.','<b>Imagen para historia guardada.</b> Pasala al teléfono, abrí Instagram → Tu historia → elegí la imagen.'));return;}
+     if(canFile){navigator.share({files:[f],title:'Golfimbul',text:txt}).catch(function(e){if(!e||e.name!=='AbortError')save(blob);});return;}
+     save(blob);},'image/png');
  }
+ /* the round in one message, as a golfer would tell it */
+ function roundText(r){var stp=(r.stp!=null)?r.stp:((r.score!=null&&r.par!=null)?r.score-r.par:null),sv=function(v){return v==null?'':(v===0?'E':(v>0?'+':'')+v);};
+   var bits=[(r.score!=null?r.score:'—')+(stp!=null?' ('+sv(stp)+')':'')];
+   if(r.sgtot!=null)bits.push('SG '+(r.sgtot>0?'+':'')+(+r.sgtot).toFixed(1));
+   if(r.mtot!=null&&!r.t5part)bits.push('Tiger 5: '+r.mtot);
+   if(r.putts!=null)bits.push(r.putts+' '+T('putts','putts'));
+   return T('My round at ','Mi vuelta en ')+(r.course||'')+': '+bits.join(' · ')+(r.lesson?'\n'+T('What I learned: ','Qué aprendí: ')+r.lesson:'')+'\n'+T('Logged with Golfimbul ','Cargada con Golfimbul ')+'https://'+(location.host||'golfimbul.vercel.app');}
  window.SHARE={round:shareRound};
 })();
 
@@ -7911,6 +7932,13 @@ window.IMPMAP=(function(){
 })();
 </script>
 <style id="wideUse">
+#rsheet .rsShare{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+#rsheet .rsShL{font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+#rsheet .rsA.rsWa{border-color:#25d366;color:#128c4a}#rsheet .rsA.rsWa:hover{background:#25d366;color:#fff}
+#rsheet .rsA.rsIg{border-color:#c13584;color:#a12a6e}#rsheet .rsA.rsIg:hover{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);border-color:transparent;color:#fff}
+#rsheet .rsActs{align-items:center}
+.rsSaved{position:sticky;top:0;z-index:2;background:var(--pine,#0f3a2c);color:#f6f2e7;font-family:var(--cond);font-weight:700;font-size:14px;letter-spacing:.02em;text-align:center;padding:9px 12px}
+#shToast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10070;max-width:min(560px,92vw);background:var(--pine,#0f3a2c);color:#f6f2e7;border-radius:12px;padding:12px 42px 12px 16px;font-family:var(--cond);font-size:14px;line-height:1.5}#shToast b{color:var(--sand,#d8c48c)}#shToast button{position:absolute;top:8px;right:10px;border:0;background:none;color:#fff;font-size:15px;cursor:pointer}
 .accL{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fffdf7}.accR{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 14px;border-top:1px solid var(--line-soft,#eee9da);font-family:var(--cond);font-size:14px}.accR:first-child{border-top:0}
 .accR b{font-family:var(--serif);color:var(--pine);font-size:15px}.accR a{color:var(--pine);margin-left:6px}.accR small{display:block;color:var(--ink-soft);font-size:12px}.accR p{margin:4px 0 0;color:var(--ink);font-size:13.5px}.accR>span{display:flex;gap:6px;align-items:center;flex:none}.accDone{opacity:.6}
 .lgDemo{border:1px dashed var(--sand-deep,#b89a52);background:rgba(216,196,140,.14);border-radius:10px;padding:9px 12px;font-family:var(--cond);font-size:13px;line-height:1.5;color:var(--ink);text-align:center}
