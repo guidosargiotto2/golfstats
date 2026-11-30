@@ -426,7 +426,9 @@ module.exports = async (req, res) => {
         const isTeam = r => (med >= 3 && Number(r.ph) === 0 && (av - Number(r.score) >= 14 || (sdv > 0 && (Number(r.score) - av) / sdv <= -3))) || /four ?ball|laguneada|scramble|parejas|foursome|greensome|choclo/i.test(String(r.name || ''));
         for (let i = rounds.length - 1; i >= 0; i--) if (rounds[i] && isTeam(rounds[i])) rounds.splice(i, 1);
       }
-      const map = {}; old.concat(rounds).forEach(r => { if (r && r.date && Array.isArray(r.hs)) map[key(r)] = r; });
+      /* never drop what is already there (founders' sheets, other imports); the same card listed under two events (e.g. 'Sábado' and 'Sábado socios') counts once */
+      const kk = r => Array.isArray(r.hs) ? 'dg|' + r.date + '|' + r.score + '|' + r.hs.join(',') : 'x|' + key(r) + '|' + (r.src || '');
+      const map = {}; old.forEach(r => { if (r && r.date) map[kk(r)] = r; }); rounds.forEach(r => { if (r && r.date && Array.isArray(r.hs) && !map[kk(r)]) map[kk(r)] = r; });
       const all = Object.values(map).sort((x, y) => x.date < y.date ? -1 : 1);
       await sql`insert into gs_history (username, rounds, src, upd) values (${target}, ${JSON.stringify(all)}, 'digigolf', ${Date.now()}) on conflict (username) do update set rounds = excluded.rounds, src = excluded.src, upd = excluded.upd`;
       return ok({ saved: all.length, added: all.length - old.length });
@@ -479,6 +481,15 @@ module.exports = async (req, res) => {
         searches: S.searches || 0, searchCap: IMP.SEARCH_CAP,
         plan: IMP.PLAN.map((p, i) => ({ country: p[0] + (p[2] ? ' · by club name' : ''), names: p[2] ? p[1].length : 0, status: i < ci ? 'done' : i === ci ? 'current' : 'pending', found: (S.found || {})[p[0]] || 0, per: (S.per || {})[p[0]] || {} })),
         db: (await sql`select code, coalesce(data->'loc'->>'country','') as country from gs_courses where (data->>'empty') is null`).map(x => [x.code, x.country]) });
+    }
+    if (action === 'dgDedupe') {   // admin: the same Digigolf card saved twice under two event names counts once
+      if (me !== L.ADMIN) return bad(403, 'admin');
+      const H = await sql`select username, rounds from gs_history`; const out = []; const now = Date.now();
+      for (const h of H) { const a = Array.isArray(h.rounds) ? h.rounds : []; const seen = {}; const keep = [];
+        a.forEach(r => { if (!r) return; const k = Array.isArray(r.hs) ? r.date + '|' + r.score + '|' + r.hs.join(',') : null; if (k && seen[k]) return; if (k) seen[k] = 1; keep.push(r); });
+        if (keep.length < a.length) { out.push({ user: h.username, removed: a.length - keep.length, left: keep.length });
+          if (b.apply) { await sql`update gs_history set rounds = ${JSON.stringify(keep)}::jsonb, upd = ${now} where username = ${h.username}`; await sql`insert into gs_audit (at, admin, target, what) values (${now}, ${me}, ${h.username}, ${'removed ' + (a.length - keep.length) + ' duplicate Digigolf cards'})`; } } }
+      return ok({ applied: !!b.apply, found: out });
     }
     if (action === 'dgTeamScan') {   // admin: Digigolf cards that are a pair's score (four-ball, scramble: the card shows handicap 0), not the golfer's own round
       if (me !== L.ADMIN) return bad(403, 'admin');
