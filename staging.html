@@ -1255,6 +1255,10 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 #payBox .pbGo.pbSt{background:#635bff}#payBox .pbFoot a{color:inherit}.payAdm .payH{font-family:var(--serif);color:var(--pine);font-size:17px;margin:16px 0 6px}
 .lgscope input.lcMax{outline:2px solid #c2502e!important;background:#fbefe9!important}
 .lgscope #lgBody td.teeOff{background:repeating-linear-gradient(135deg,rgba(15,58,44,.05) 0 6px,rgba(15,58,44,.02) 6px 12px)!important;cursor:not-allowed}
+#rsheet .rsMore{margin:22px 0 8px;border:1px solid var(--line);border-left:4px solid var(--sand-deep,#b89a52);border-radius:0 14px 14px 0;background:#fffcf3;padding:16px 18px}
+#rsheet .rsMoreK{font-family:var(--cond);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sand-deep,#b89a52)}#rsheet .rsMore h4{font-family:var(--serif);font-weight:600;font-size:20px;color:var(--pine);margin:4px 0 8px}
+#rsheet .rsMore p{font-size:15px;line-height:1.55;color:var(--ink);margin:0 0 10px}#rsheet .rsMoreS{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}#rsheet .rsMoreS span{font-family:var(--cond);font-weight:700;font-size:12.5px;background:var(--cream);color:var(--pine);border-radius:999px;padding:3px 10px}
+#rsheet .rsMoreGo{border:0;background:var(--pine);color:#fff;border-radius:11px;padding:10px 16px;font:700 14px var(--cond);cursor:pointer;transition:transform .15s}#rsheet .rsMoreGo:hover{transform:translateY(-2px)}#rsheet .rsMoreAll{margin-left:10px;font-size:13.5px;color:var(--ink-soft)}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -5656,6 +5660,16 @@ function rsAnalysis(r,hl,ph){
   (recs.length?'<h3 class="rsH">'+T('What to take from it','Qué llevarte de esta vuelta')+'</h3><ol class="rsRec">'+recs.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>':'')+
   '<div class="rsDepth"><span>'+T('How much this round tells us','Cuánto nos dice esta vuelta')+'</span><div class="rsDots">'+[0,1,2,3].map(function(k){return '<i class="'+(k<=depth?'on':'')+'" title="'+lv[k]+'"></i>';}).join('')+'</div><b>'+lv[depth]+'</b>'+(miss.length?'<em>'+T('Log ','Cargá ')+miss[0]+T(' and it tells you more.',' y te dice más.')+'</em>':'')+'</div></div>';}
 /* the end of a shared round: who is using Golfimbul, what it is, and how to ask for an account */
+/* under the round: the next logging level, what it adds, and that it is only a little more typing */
+function rsMore(){try{if(typeof LOGLVL==='undefined')return '';var es=window.__LANG==='es',T=function(a,b){return es?b:a;},O=LOGLVL.order,cur=LOGLVL.current()||PROF.logLevel||'ess',i=O.indexOf(cur);
+  if(i<0||i>=O.length-1)return '';var nx=O[i+1],L=LOGLVL.L[nx],add=Math.max(0.5,Math.round((LOGLVL.mins(nx)-LOGLVL.mins(cur))*2)/2),acc=accLvl(nx)-accLvl(cur);
+  var gains={ply:T('which club you hit and how far each one really goes, which side you miss your drives, and the real length of every hole','qué palo usaste y cuánto va de verdad cada uno, hacia qué lado fallás los drives, y el largo real de cada hoyo'),
+    plus:T('where every approach and short shot finishes against your target: your real dispersion, club by club','dónde termina cada approach y tiro corto respecto de tu objetivo: tu dispersión real, palo por palo'),
+    ana:T('why you miss putts (speed or line), how you read greens, and whether you followed your process on every shot','por qué errás los putts (velocidad o línea), cómo leés los greens, y si cumpliste tu proceso en cada tiro')};
+  return '<div class="rsMore"><div class="rsMoreK">'+T('Want even more insights?','¿Querés todavía más información?')+'</div><h4>'+T('You only need to enter a little more data.','Solo tenés que cargar un poco más de datos.')+'</h4>'+
+   '<p>'+T('With <b>'+L.n[0]+'</b> Golfimbul also shows you '+gains[nx]+'.','Con <b>'+L.n[1]+'</b> Golfimbul también te muestra '+gains[nx]+'.')+'</p>'+
+   '<div class="rsMoreS"><span>≈ +'+add+' min '+T('per round','por vuelta')+'</span>'+(acc>0?'<span>+'+acc+'% '+T('accuracy','precisión')+'</span>':'')+'</div>'+
+   '<button type="button" class="rsMoreGo" data-lvl="'+nx+'">'+T('Switch to ','Pasar a ')+L.n[es?1:0]+' →</button> <a href="#" class="rsMoreAll">'+T('See all levels','Ver todos los niveles')+'</a></div>';}catch(e){return '';}}
 function rsCTA(r){var es=window.__LANG==='es',T=function(a,b){return es?b:a;},n=rsE(r.name||T('This golfer','Este golfista')),his=r.g==='f'?'her':r.g==='m'?'his':'their';
  return '<div class="rsCTA"><h3>'+T(n+' is using Golfimbul to improve '+his+' golf game. What are you waiting for?',n+' usa Golfimbul para mejorar su golf. ¿Qué estás esperando?')+'</h3>'+
   '<p>'+T('Golfimbul turns every round you play into the truth about your game: where you really lose strokes, what is normal for you and what is not, and the one thing worth practicing next.','Golfimbul convierte cada vuelta que jugás en la verdad sobre tu juego: dónde perdés golpes de verdad, qué es normal para vos y qué no, y lo único que vale la pena practicar ahora.')+'</p>'+
@@ -5677,12 +5691,14 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
   (card?'<div class="rsCard">'+card+'</div>'+(opt.public?'':rsFixLink(r)):'<p class="rsNone">'+T('Imported summary: no hole-by-hole card for this round.','Resumen importado: esta vuelta no tiene tarjeta hoyo por hoyo.')+'</p>')+
   rev+
   '<h3 class="rsH">'+T('What this round says','Qué dice esta vuelta')+'</h3>'+rsAnalysis(r,hl,ph)+
-  (opt.public?rsCTA(r):'')+
+  (opt.public?rsCTA(r):rsMore())+
   ((!opt.public&&(r.notes||r.lesson||r.whyMet))?'<div class="rsNotes">'+(r.lesson?'<div><span>'+T('What I learned','Qué aprendí')+'</span>'+rsE(r.lesson)+'</div>':'')+(r.notes?'<div><span>'+T('Notes','Notas')+'</span>'+rsE(r.notes)+'</div>':'')+(r.whyMet&&window.whyLbl?'<div><span>'+T('Gave you what you play for?','¿Te dio lo que buscás en el golf?')+'</span>'+window.whyLbl(r.whyMet)+'</div>':'')+'</div>':'')+
   '</div>';
  document.body.appendChild(el);document.documentElement.classList.add('rsOpen');
  var close=function(){el.remove();document.documentElement.classList.remove('rsOpen');document.removeEventListener('keydown',kd);},kd=function(e){if(e.key==='Escape')close();};document.addEventListener('keydown',kd);
  if(!opt.public)el.querySelector('.rsX').onclick=close;
+ var mg=el.querySelector('.rsMoreGo');if(mg)mg.onclick=function(){LOGLVL.apply(mg.getAttribute('data-lvl'));var box=el.querySelector('.rsMore');if(box)box.innerHTML='<div class="rsMoreK">✓ '+(window.__LANG==='es'?'Listo':'Done')+'</div><p>'+(window.__LANG==='es'?'Tu próxima vuelta ya pide los datos nuevos. Lo podés cambiar cuando quieras en Configuración → Carga de vueltas.':'Your next round asks for the new data. You can change it any time in Settings → Round logging.')+'</p>';};
+ var ma=el.querySelector('.rsMoreAll');if(ma)ma.onclick=function(e){e.preventDefault();close();if(window.showView)window.showView('profile');setTimeout(function(){try{if(window.PFMODE)window.PFMODE('set');if(window.PGRP)window.PGRP.open('logging');}catch(_){}},300);};
  el.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-rs');if(a==='edit'){close();opt.edit(0);}else if(a==='review'){close();opt.review();}else if(a==='link'&&window.SHARE&&window.SHARE.link)window.SHARE.link(r,b);else if((a==='share'||a==='wa'||a==='ig')&&window.SHARE)window.SHARE.round(r,localStorage.getItem('app-user')||'',{mode:a==='share'?'img':a});};});
  if(ic)el.querySelector('.rsCard').onclick=function(ev){var td=ev.target.closest?ev.target.closest('[data-ih]'):null;if(!td)return;var k=+td.getAttribute('data-ih'),box=el.querySelector('.ihShots');if(opt.edit){close();opt.edit(k);return;}if(box)box.innerHTML='<b>'+t('HOLE')+' '+(k+1)+' · '+t('PAR')+' '+ic.pars[k]+'</b> — '+ic.shots[k];};
  el.scrollTop=0;}
