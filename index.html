@@ -4182,7 +4182,7 @@ function renderLogged(){
  el.innerHTML=arr.slice().reverse().map(function(r){var id=r.id||'';return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1;font-family:var(--cond);font-size:12.5px">'+(r.date||'?')+' · '+(r.course||'')+' · '+r.score+' ('+(r.stp>=0?'+':'')+r.stp+')'+(editRoundId&&editRoundId===id?' · editing…':'')+'</span><button class="pf_btn frgrey" data-rvw="'+id+'" style="padding:5px 10px">'+(window.__LANG==='es'?'Revisión':'Review')+'</button><button class="pf_btn" data-edr="'+id+'" style="padding:5px 10px">Scorecard</button><button class="pf_btn" data-dlr="'+id+'" style="padding:5px 10px;background:var(--clay)">Delete</button></div>';}).join('');
  el.querySelectorAll('[data-rvw]').forEach(function(b){b.onclick=function(){window.LGR.review(b.getAttribute('data-rvw'));};});
  el.querySelectorAll('[data-edr]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-edr');var r=(window.getLoggedRounds()||[]).find(function(x){return (x.id||'')===id;});if(!r||!r.holes){alert('This round was logged before editing existed, so it has no shot detail to reopen. Re-log it (or Load it) to make it editable.');return;}editRoundId=id;lgLoad({course:r.courseCode||r.course,tee:r.tee,date:r.date,notes:r.notes,lesson:r.lesson,whyMet:r.whyMet,holes:r.holes});scMode=true;render();renderLogged();window.scrollTo(0,0);};});
- el.querySelectorAll('[data-dlr]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-dlr');if(!confirm('Delete this logged round?'))return;var a2=(window.getLoggedRounds()||[]).filter(function(x){return (x.id||'')!==id;});if(window.saveLoggedRounds)window.saveLoggedRounds(a2);if(editRoundId===id||(R&&R._editId===id)){editRoundId=null;scMode=false;localStorage.removeItem(RKEY);var d0=loadDefault();R=newRound(d0.course,d0.tee);lgEntered=false;render();}renderLogged();};});
+ el.querySelectorAll('[data-dlr]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-dlr');var esD=window.__LANG==='es';lgAsk(esD?'¿Borrar esta vuelta?':'Delete this round?','',[{t:esD?'Cancelar':'Cancel',main:true},{t:esD?'Borrar':'Delete',fn:function(){var a2=(window.getLoggedRounds()||[]).filter(function(x){return (x.id||'')!==id;});if(window.saveLoggedRounds)window.saveLoggedRounds(a2);if(editRoundId===id||(R&&R._editId===id)){editRoundId=null;scMode=false;localStorage.removeItem(RKEY);var d0=loadDefault();R=newRound(d0.course,d0.tee);lgEntered=false;render();}renderLogged();}}]);};});
 }
 const LIE_OPTS=[['tee','Tee'],['fw','Fairway'],['rough','Rough'],['sand','Sand'],['rec','Recovery'],['putt','Green (putt)']];
 const fmt=v=>(v>0?'+':'')+v.toFixed(2);
@@ -4257,18 +4257,24 @@ function lgAsk(title,line,btns){var old=document.getElementById('lgAsk');if(old)
  document.addEventListener('keydown',kd,true);
  m.querySelectorAll('[data-la]').forEach(function(el){el.onclick=function(){var b=btns[+el.getAttribute('data-la')];close();if(b&&b.fn)b.fn();};});
  var mf=m.querySelector('button.main')||m.querySelector('button');if(mf)setTimeout(function(){mf.focus();},20);}
-function finishHole(adv){var h=R.holes[R.cur];if(confShots(h).length===0){alert('Enter at least the tee shot before finishing the hole.');return;}
+/* a warning inside the table, under the shots: no box to close, gone at the next change */
+function lgWarnRow(msg){var tb=document.getElementById('lgBody');if(!tb)return;var o=tb.querySelector('tr.lgWarnRow');if(o)o.remove();
+ var tr=document.createElement('tr');tr.className='lgWarnRow';tr.innerHTML='<td colspan="13"><span>⚠</span> '+msg+'</td>';tb.appendChild(tr);}
+function lgCancelAsk(go){var e=window.__LANG==='es';lgAsk(e?'¿Cancelar la vuelta?':'Cancel the round?',e?'Se descarta todo lo cargado.':'Everything entered is discarded.',[{t:e?'Seguir cargando':'Keep logging',main:true},{t:e?'Cancelar la vuelta':'Cancel round',fn:go}]);}
+function finishHole(adv){var h=R.holes[R.cur];if(confShots(h).length===0){lgWarnRow(window.__LANG==='es'?'Cargá al menos la salida.':'Enter at least the tee shot.');try{focusTee();}catch(e){}return;}
  /* scores that almost never happen (a 1 on a par 4 or 5, a 2 on a par 5) are nearly always a missing shot: ask before accepting */
  var _st=confShots(h).reduce(function(n,x){return n+1+(x.pen||0);},0);
  /* a score that almost never happens: ask in the app's own box, short */
- var es=window.__LANG==='es',again=function(){h._rareOk=true;finishHole(adv);},rareQ=null;
+ var es=window.__LANG==='es',rareQ=null;
  if(!h._rareOk&&!DEMO_ON){
    if(_st===1&&h.par>=3)rareQ=es?['¿Hoyo en uno?','Casi siempre falta cargar un tiro.']:['A hole-in-one?','Usually a shot is missing.'];
    else if(_st<=h.par-3)rareQ=es?['¿Albatros?',_st+' en un par '+h.par+'. Casi siempre falta cargar un tiro.']:['An albatross?',_st+' on a par '+h.par+'. Usually a shot is missing.'];
    else if(_st===h.par-2&&h.par===4)rareQ=es?['¿Águila en un par 4?','Casi siempre falta cargar un tiro.']:['An eagle on a par 4?','Usually a shot is missing.'];
    else if(h.par===5&&_st===3&&(+R.chcp>=10))rareQ=es?['¿Águila en un par 5?','Revisá que no falte un tiro.']:['An eagle on a par 5?','Check that no shot is missing.'];}
- if(rareQ){lgAsk(rareQ[0],rareQ[1],[{t:es?'Revisar los tiros':'Check the shots',main:true},{t:es?'Sí, pasó':'Yes, it happened',fn:again}]);return;}
- if(PROF.trackClubs&&!clubOptional()){var miss=confShots(h).filter(function(s,i){if(!s.club&&(PROF.predict!==false||s.lie==='putt'))s.club=predictClub(R.cur,i,s);return !s.club;});if(miss.length){alert(window.__LANG==='es'?'Elegí el palo de cada tiro antes de pasar al siguiente hoyo.':'Choose the club for every shot before moving to the next hole.');return;}}h.shots=confShots(h);
+ /* most likely a shot is missing: open the next shot, predicted, with the cursor on it; finishing again accepts the score as it is */
+ if(rareQ){h._rareOk=true;h.done=false;h._sank=false;render();focusEntry();setTimeout(function(){lgWarnRow(rareQ[0]+' '+rareQ[1]+' '+(es?'Te dejé el próximo tiro listo. Si pasó de verdad, terminá el hoyo otra vez.':'The next shot is ready for you. If it really happened, finish the hole again.'));},30);return;}
+ if(PROF.trackClubs&&!clubOptional()){var miss=confShots(h).filter(function(s,i){if(!s.club&&(PROF.predict!==false||s.lie==='putt'))s.club=predictClub(R.cur,i,s);return !s.club;});if(miss.length){var ms=confShots(h);lgWarnRow(window.__LANG==='es'?'Falta el palo en '+(miss.length===1?'1 tiro':miss.length+' tiros')+'.':'Club missing on '+(miss.length===1?'1 shot':miss.length+' shots')+'.');
+   var firstSel=null;document.querySelectorAll('#lgBody select.clubsel').forEach(function(se){if(!se.value){se.classList.add('needClub');if(!firstSel)firstSel=se;}});if(firstSel)firstSel.focus();return;}}h.shots=confShots(h);
  /* scorecard entered first: the shots logged on this hole must add up to it */
  if(h.card&&!DEMO_ON){var lg=h.shots.reduce(function(n,x){return n+1+(x.pen||0);},0);
    if(lg!==h.card){var es4=window.__LANG==='es';
@@ -4426,7 +4432,7 @@ function showParCard(go){
  var kd=function(e){if(e.target&&e.target.matches&&e.target.matches('[data-sc]'))return;if(e.key==='Escape'){e.preventDefault();ov.querySelector('.pcBack').click();return;}if(e.key==='Enter'&&e.target&&e.target.matches&&e.target.matches('.pcBack,.pcCancel'))return;if(e.key==='Enter'){e.preventDefault();done();}};
  var close=function(){keep();document.removeEventListener('keydown',kd);if(timer)clearTimeout(timer);ov.remove();};
  ov.querySelector('.pcBack').onclick=function(){close();R.phase='setup';lgEntered=false;save();render();};   /* back to the round setup, scores typed so far are kept */
- ov.querySelector('.pcCancel').onclick=function(){var cb=document.getElementById('lgCancelBtn');var es5=window.__LANG==='es';if(!confirm(es5?'¿Cancelar esta vuelta? Se descarta todo lo cargado.':'Cancel this round? Everything entered will be discarded.'))return;close();editRoundId=null;localStorage.removeItem(RKEY);(function(){var d=loadDefault();R=newRound(d.course,d.tee);})();render();renderLogged();};
+ ov.querySelector('.pcCancel').onclick=function(){lgCancelAsk(function(){close();editRoundId=null;localStorage.removeItem(RKEY);(function(){var d=loadDefault();R=newRound(d.course,d.tee);})();render();renderLogged();});};
  document.addEventListener('keydown',kd);ov.querySelector('.pcGo').onclick=done;setTimeout(function(){var f0=ins.filter(function(el){return !el.value;})[0]||ov.querySelector('.pcGo');if(f0){f0.focus({preventScroll:true});if(f0.select)f0.select();}},60);}   /* cursor in the first empty score box */
 function render(){
  var setup=document.getElementById('setupPanel'),play=document.getElementById('playPanel');
@@ -4541,7 +4547,7 @@ function renderSetup(){
    if(nf)nf.style.display='none';
    var ti0=document.getElementById('lgTitle');if(ti0)ti0.textContent=hdr;
    var br=document.getElementById('btnResume');if(br)br.onclick=function(){lgEntered=true;if(fin){editRoundId=R._editId||editRoundId;scMode=true;render();}else gotoHole(R.cur);};
-   var bc=document.getElementById('btnResumeCancel');if(bc)bc.onclick=function(){if(!R._editId&&!confirm(window.__LANG==='es'?'¿Cancelar la vuelta? Se descarta todo lo cargado.':'Cancel the round in progress? Everything entered will be discarded.'))return;editRoundId=null;localStorage.removeItem(RKEY);(function(){var d=loadDefault();R=newRound(d.course,d.tee);})();lgEntered=false;render();renderLogged();};
+   var bc=document.getElementById('btnResumeCancel');if(bc)bc.onclick=function(){var go=function(){editRoundId=null;localStorage.removeItem(RKEY);(function(){var d=loadDefault();R=newRound(d.course,d.tee);})();lgEntered=false;render();renderLogged();};if(R._editId)go();else lgCancelAsk(go);};
    document.getElementById('meta').textContent=(R.courseName||R.course)+' · '+teeEN(R.course,R.tee);
    var ds0=document.getElementById('demoSlot');if(ds0)ds0.innerHTML='';
    renderSel();return;
@@ -5001,8 +5007,9 @@ document.getElementById('lgSaveBtn').onclick=()=>{
 /* ---- course / tee selector ---- */
 function anyConfirmed(){return R.holes.some(h=>h.shots.some(s=>s.conf));}
 function switchTo(course,tee){
- if(anyConfirmed()&&!confirm('Switch to '+COURSES[course].name+' · '+tee+'?\nThis starts a fresh predicted round and clears the one in progress.')){renderSel();return;}
- localStorage.removeItem(RKEY);R=newRound(course,tee);render();
+ var go=function(){localStorage.removeItem(RKEY);R=newRound(course,tee);render();};
+ if(anyConfirmed()){var e=window.__LANG==='es';lgAsk((e?'¿Cambiar a ':'Switch to ')+COURSES[course].name+'?',e?'Empieza una vuelta nueva y se descarta la que está en curso.':'It starts a new round and discards the one in progress.',[{t:e?'Quedarme':'Stay',main:true,fn:function(){renderSel();}},{t:e?'Cambiar':'Switch',fn:go}]);return;}
+ go();
 }
 function renderSel(){
  {const tn=document.getElementById('selTourn');if(tn&&R.phase!=='play')tn.checked=!!R.tourn;const hc=document.getElementById('selHcp');if(hc&&R.phase!=='play')hc.checked=!R.noHcp;}
@@ -5023,7 +5030,7 @@ document.getElementById('selCourse').onchange=e=>{let c=e.target.value;const go=
  if(c==='__more'){e.target.value=R.course;coursePicker(function(k){go(k);try{renderSel();}catch(_){}});return;}go(c);};
 document.getElementById('starBtn').onclick=()=>{setDefault(R.course,R.tee);renderSel();};
 document.getElementById('startBtn').onclick=()=>startRound();
-document.getElementById('lgCancelBtn').onclick=()=>{if(!confirm('Cancel this round? Everything entered will be discarded.'))return;editRoundId=null;localStorage.removeItem(RKEY);(function(){var d=loadDefault();R=newRound(d.course,d.tee);})();render();renderLogged();};
+document.getElementById('lgCancelBtn').onclick=()=>{lgCancelAsk(function(){editRoundId=null;localStorage.removeItem(RKEY);(function(){var d=loadDefault();R=newRound(d.course,d.tee);})();render();renderLogged();});};
 {const tn=document.getElementById('selTourn');if(tn)tn.addEventListener('change',()=>{R.tourn=tn.checked;save();});const hc=document.getElementById('selHcp');if(hc)hc.addEventListener('change',()=>{R.noHcp=!hc.checked;save();});}
 document.getElementById('selScore').addEventListener('input',()=>{R.scoreAuto=false;});
 document.getElementById('selScore').addEventListener('change',e=>{R.score=e.target.value;R.scoreAuto=false;save();});
@@ -7951,6 +7958,9 @@ window.IMPMAP=(function(){
 })();
 </script>
 <style id="wideUse">
+.lgscope #lgBody tr.lgWarnRow td{background:#fbefe9;color:#8f3418;font-family:var(--cond);font-weight:700;font-size:13.5px;text-align:left;padding:9px 14px;border-top:1px solid #f0cfc7}
+.lgscope #lgBody tr.lgWarnRow td span{margin-right:4px}
+.lgscope select.clubsel.needClub{outline:2px solid #c2502e;outline-offset:1px;background:#fbefe9}
 #lgAsk{position:fixed;inset:0;z-index:10080;background:rgba(15,30,22,.38);display:flex;align-items:center;justify-content:center;padding:16px;animation:laIn .15s ease}
 @keyframes laIn{from{opacity:0}to{opacity:1}}
 #lgAsk .laBox{width:100%;max-width:360px;background:#fffdf7;border-radius:16px;padding:20px 20px 16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.45)}
