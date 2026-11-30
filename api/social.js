@@ -482,6 +482,13 @@ module.exports = async (req, res) => {
         plan: IMP.PLAN.map((p, i) => ({ country: p[0] + (p[2] ? ' · by club name' : ''), names: p[2] ? p[1].length : 0, status: i < ci ? 'done' : i === ci ? 'current' : 'pending', found: (S.found || {})[p[0]] || 0, per: (S.per || {})[p[0]] || {} })),
         db: (await sql`select code, coalesce(data->'loc'->>'country','') as country from gs_courses where (data->>'empty') is null`).map(x => [x.code, x.country]) });
     }
+    if (action === 'errList' || action === 'errDone' || action === 'wdList' || action === 'wdMark') {   // admin: errors and purchase-withdrawal requests
+      if (me !== L.ADMIN || L.isImp(req)) return bad(403, 'admin');
+      if (action === 'errDone') { if (b.all) await sql`update gs_errors set done = true`; else await sql`update gs_errors set done = true where key = ${String(b.key || '')}`; return ok({}); }
+      if (action === 'wdMark') { await sql`update gs_withdrawals set status = ${b.status === 'done' ? 'done' : 'new'} where code = ${String(b.code || '')}`; return ok({}); }
+      if (action === 'wdList') return ok({ list: await sql`select code, username, name, email, detail, cancelled, status, created from gs_withdrawals order by created desc limit 100` });
+      return ok({ list: await sql`select key, msg, src, line, stack, url, ua, users, n, first, last, done from gs_errors order by done asc, last desc limit 100` });
+    }
     if (action === 'dgDedupe') {   // admin: the same Digigolf card saved twice under two event names counts once
       if (me !== L.ADMIN) return bad(403, 'admin');
       const H = await sql`select username, rounds from gs_history`; const out = []; const now = Date.now();

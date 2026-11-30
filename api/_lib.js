@@ -62,6 +62,8 @@ async function init() {
       await s`create table if not exists gs_scans (username text not null, day text not null, n int not null default 0, primary key (username, day))`;   // scorecard photos read per player per day
       await s`create table if not exists gs_audit (at bigint not null, admin text not null, target text not null, what text not null)`;   // every time the founder opens a golfer's account
       await s`create table if not exists gs_usage (username text not null, day text not null, n int not null default 0, primary key (username, day))`;   // course-data reads per account per day
+      await s`create table if not exists gs_errors (key text primary key, msg text not null, src text, line int, stack text, url text, ua text, users jsonb not null default '[]', n int not null default 1, first bigint not null, last bigint not null, done boolean not null default false)`;   // app and server errors, grouped
+      await s`create table if not exists gs_withdrawals (code text primary key, username text, name text not null, email text not null, detail text, cancelled boolean not null default false, status text not null default 'new', created bigint not null)`;   // botón de arrepentimiento
       await s`create table if not exists gs_subs (id text primary key, username text not null, plan text not null, period text not null default 'month', status text not null, amount numeric, currency text, next_date bigint, paid_until bigint not null default 0, created bigint not null, upd bigint not null)`;   // Mercado Pago subscriptions
       await s`create table if not exists gs_shares (id text primary key, username text not null, data jsonb not null, created bigint not null)`;   // a round the golfer chose to share as a public link
       await s`create table if not exists gs_drafts (username text primary key, data jsonb not null, upd bigint not null default 0)`;   // the round in progress, so it survives a closed laptop or another device
@@ -162,6 +164,12 @@ function body(req) {
 function fail(res, e) {
   if (e && e.code === 'NODB') return res.status(503).json({ error: 'no-database' });
   console.error(e);
+  try {   /* every server error also goes to the founder's error list (Admin → Errors), grouped by message */
+    const msg = String((e && e.message) || e).slice(0, 300), stack = String((e && e.stack) || '').slice(0, 1500), now = Date.now();
+    const key = crypto.createHash('sha1').update('server|' + msg).digest('hex').slice(0, 16);
+    if (hasDb()) db()`insert into gs_errors (key, msg, src, line, stack, url, ua, users, n, first, last, done) values (${key}, ${msg}, 'server', 0, ${stack}, '', '', '[]'::jsonb, 1, ${now}, ${now}, false)
+      on conflict (key) do update set n = gs_errors.n + 1, last = ${now}, done = false`.catch(() => {});
+  } catch (x) {}
   return res.status(500).json({ error: 'server' });
 }
 
