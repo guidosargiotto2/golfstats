@@ -1260,6 +1260,13 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .lnCat h3{font-family:var(--serif);font-weight:600;font-size:22px;color:var(--pine);margin:0}.lnCat p{margin:2px 0 0;color:var(--ink-soft);font-size:15px}
 @media (max-width:640px){.lnNavG>span{min-width:0;width:100%}}
 #offBadge{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:100005;background:#3b3b2e;color:#fff;font:600 12.5px var(--cond);padding:6px 14px;border-radius:999px;box-shadow:0 6px 18px -8px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+.hpP{padding:16px 20px!important}.hpBody{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px;align-items:start;margin-top:6px}
+.hpMain .hpR{grid-template-columns:132px minmax(0,1fr) 52px}.hpBar{background:#f1ede1!important;height:8px!important}
+.hpGrid{position:absolute;inset:-9px 0}.hpGrid i{position:absolute;top:0;bottom:0;width:1px;background:rgba(15,58,44,.08)}.hpGrid i.z{background:rgba(15,58,44,.35)}.hpGrid i.hpIdx{width:0;border-left:2px dashed #b89a52;background:none}
+.hpAx{border-top:0!important;padding-top:0!important}.hpAxB{background:none!important;height:16px!important}.hpAxB em{position:absolute;transform:translateX(-50%);font-style:normal;font-family:var(--cond);font-size:11px;color:var(--ink-soft)}.hpAxB em.hpIdxL{top:13px;color:#8a6d2a;font-weight:700;white-space:nowrap}
+.hpSide{display:flex;flex-direction:column;gap:8px}.hpCard{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fffdf7}.hpCard span{display:block;font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.hpCard b{font-family:var(--serif);font-size:24px;color:var(--pine);margin-right:6px}.hpCard em{font-style:normal;font-size:13px;color:var(--ink-soft)}.hpCard.best b{color:var(--fairway,#1f7a4d)}.hpCard.worst b{color:var(--clay,#c2502e)}
+@media(max-width:760px){.hpBody{grid-template-columns:1fr}.hpSide{flex-direction:row;flex-wrap:wrap}.hpCard{flex:1 1 140px}.hpMain .hpR{grid-template-columns:104px minmax(0,1fr) 46px}}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -2745,14 +2752,22 @@ function hcpPartsHTML(rows){var es=window.__LANG==='es',T=function(a,b){return e
  var W={ott:1.85,app:1.45,atg:1.15,putt:0.45},den=K.reduce(function(a,k){return a+W[k]*n[k];},0)||1,share={};K.forEach(function(k){share[k]=W[k]*n[k]/den;});
  var hOf=function(sg,sh){return (-sg/sh)/1.06-5;},tot=K.reduce(function(a,k){return a+avg[k];},0),H={};K.forEach(function(k){H[k]=hOf(avg[k],share[k]);});var Ht=hOf(tot,1);
  var fmt=function(h){var v=Math.round(h*10)/10;return v<0?'+'+Math.abs(v).toFixed(1):v.toFixed(1);};
- var lo=Math.min(-4,Math.floor(Math.min.apply(null,K.map(function(k){return H[k];}).concat([Ht]))-1)),hi=Math.max(10,Math.ceil(Math.max.apply(null,K.map(function(k){return H[k];}).concat([Ht]))+2)),X=function(h){return 100*(h-lo)/(hi-lo);};
+ var real=null;try{real=playerHI();}catch(e){}real=(real!=null&&real!==''&&!isNaN(+real))?+real:null;
+ /* the scale fits the numbers: a little room either side, never a long empty stretch */
+ var vals=K.map(function(k){return H[k];}).concat([Ht]).concat(real!=null?[real]:[]),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
+ var lo=Math.floor(mn-1),hi=Math.ceil(mx+1);if(hi-lo<6){var c=(hi+lo)/2;lo=Math.floor(c-3);hi=lo+6;}
+ var X=function(h){return 100*(h-lo)/(hi-lo);},step=(hi-lo)>12?4:2,ticks=[];for(var t=Math.ceil(lo/step)*step;t<=hi;t+=step)ticks.push(t);
  var order=K.slice().sort(function(a,b){return H[a]-H[b];}),best=order[0],worst=order[3];
- var real=null;try{real=playerHI();}catch(e){}
- var row=function(lbl,h,cls){return '<div class="hpR'+(cls?' '+cls:'')+'"><span class="hpL">'+lbl+'</span><span class="hpBar"><i class="hp0" style="left:'+X(0).toFixed(1)+'%"></i><i class="hpDot" style="left:'+X(h).toFixed(1)+'%"></i></span><b class="hpV">'+fmt(h)+'</b></div>';};
- return '<div class="hpP"><div class="hpHd"><b>'+T('Your handicap, part by part','Tu hándicap, parte por parte')+'</b><span>'+T('What your index would be if your whole game played like each part. Last ','Qué índice tendrías si todo tu juego fuera como cada parte. Últimas ')+R0.length+T(' rounds in this range.',' vueltas en este rango.')+'</span></div>'+
-  K.map(function(k){return row(N[k],H[k],k===best?'hpBest':k===worst?'hpWorst':'');}).join('')+
-  row(T('All of it','Todo junto'),Ht,'hpTot')+
-  '<p class="hpN">'+T('Your strongest part plays like a ','Tu parte más fuerte juega como un ')+'<b>'+fmt(H[best])+'</b> ('+N[best].toLowerCase()+'); '+T('your weakest like a ','la más débil como un ')+'<b>'+fmt(H[worst])+'</b> ('+N[worst].toLowerCase()+').'+(real!=null&&!isNaN(+real)?T(' Your index is ',' Tu índice es ')+fmt(+real)+'.':'')+' '+T('An estimate from strokes gained, not an official handicap.','Una estimación a partir de strokes gained, no un hándicap oficial.')+'</p></div>';}
+ var grid='<span class="hpGrid">'+ticks.map(function(t){return '<i style="left:'+X(t).toFixed(1)+'%"'+(t===0?' class="z"':'')+'></i>';}).join('')+(real!=null?'<i class="hpIdx" style="left:'+X(real).toFixed(1)+'%"></i>':'')+'</span>';
+ var row=function(lbl,h,cls){return '<div class="hpR'+(cls?' '+cls:'')+'"><span class="hpL">'+lbl+'</span><span class="hpBar">'+grid+'<i class="hpDot" style="left:'+X(h).toFixed(1)+'%"></i></span><b class="hpV">'+fmt(h)+'</b></div>';};
+ var axis='<div class="hpR hpAx"><span></span><span class="hpBar hpAxB">'+ticks.map(function(t){return '<em style="left:'+X(t).toFixed(1)+'%">'+(t<0?'+'+(-t):t)+'</em>';}).join('')+(real!=null?'<em class="hpIdxL" style="left:'+X(real).toFixed(1)+'%">'+T('your index','tu índice')+'</em>':'')+'</span><span></span></div>';
+ var gap=real!=null?Math.round((Ht-real)*10)/10:null;
+ var side='<div class="hpSide"><div class="hpCard best"><span>'+T('Strongest','Lo más fuerte')+'</span><b>'+fmt(H[best])+'</b><em>'+N[best]+'</em></div>'+
+   '<div class="hpCard worst"><span>'+T('Weakest','Lo más débil')+'</span><b>'+fmt(H[worst])+'</b><em>'+N[worst]+'</em></div>'+
+   (real!=null?'<div class="hpCard"><span>'+T('Your index','Tu índice')+'</span><b>'+fmt(real)+'</b><em>'+(Math.abs(gap)<0.5?T('your strokes gained agree with it','tus strokes gained coinciden'):gap>0?T('your shots this range play '+Math.abs(gap).toFixed(1)+' worse','tus tiros en este rango juegan '+Math.abs(gap).toFixed(1)+' peor'):T('your shots this range play '+Math.abs(gap).toFixed(1)+' better','tus tiros en este rango juegan '+Math.abs(gap).toFixed(1)+' mejor'))+'</em></div>':'')+'</div>';
+ return '<div class="hpP"><div class="hpHd"><b>'+T('Your handicap, part by part','Tu hándicap, parte por parte')+'</b><span>'+T('What your index would be if your whole game played like each part · last ','Qué índice tendrías si todo tu juego fuera como cada parte · últimas ')+R0.length+T(' rounds',' vueltas')+'</span></div>'+
+  '<div class="hpBody"><div class="hpMain">'+K.map(function(k){return row(N[k],H[k],k===best?'hpBest':k===worst?'hpWorst':'');}).join('')+row(T('All of it','Todo junto'),Ht,'hpTot')+axis+'</div>'+side+'</div>'+
+  '<p class="hpN">'+T('Lower is better; + means better than scratch. An estimate from strokes gained, not an official handicap.','Menos es mejor; + significa mejor que scratch. Una estimación a partir de strokes gained, no un hándicap oficial.')+'</p></div>';}
 /* how many more rounds until the control charts can speak: limits appear at 5 rounds logged with shots, and settle at 12 */
 function xmrProg(){var k=document.getElementById('kpiRange');if(!k||!k.parentNode)return;var host=document.getElementById('xmrProgHost');if(!host){host=document.createElement('div');host.id='xmrProgHost';k.parentNode.insertBefore(host,k);}
  var all=[];try{all=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(r){return (r.holesPlayed||18)>=18;});}catch(e){}
