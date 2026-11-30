@@ -4291,7 +4291,7 @@ function lgAsk(title,line,btns){var old=document.getElementById('lgAsk');if(old)
  var mf=m.querySelector('button.main')||m.querySelector('button');if(mf)setTimeout(function(){mf.focus();},20);}
 /* a warning inside the table, under the shots: no box to close, gone at the next change */
 function lgWarnRow(msg){var tb=document.getElementById('lgBody');if(!tb)return;var o=tb.querySelector('tr.lgWarnRow');if(o)o.remove();
- var tr=document.createElement('tr');tr.className='lgWarnRow';tr.innerHTML='<td colspan="13"><span>⚠</span> '+msg+'</td>';tb.appendChild(tr);}
+ var tr=document.createElement('tr');tr.className='lgWarnRow';var ncol=0;try{document.querySelectorAll('#lgTable thead th').forEach(function(th){if(getComputedStyle(th).display!=='none')ncol++;});}catch(e){}tr.innerHTML='<td colspan="'+(ncol||13)+'"><span>⚠</span> '+msg+'</td>';   /* span only the columns on screen, or the table loses its widths */tb.appendChild(tr);}
 function lgCancelAsk(go){var e=window.__LANG==='es';lgAsk(e?'¿Cancelar la vuelta?':'Cancel the round?',e?'Se descarta todo lo cargado.':'Everything entered is discarded.',[{t:e?'Seguir cargando':'Keep logging',main:true},{t:e?'Cancelar la vuelta':'Cancel round',fn:go}]);}
 function finishHole(adv){var h=R.holes[R.cur];if(confShots(h).length===0){lgWarnRow(window.__LANG==='es'?'Cargá al menos la salida.':'Enter at least the tee shot.');try{focusTee();}catch(e){}return;}
  /* scores that almost never happen (a 1 on a par 4 or 5, a 2 on a par 5) are nearly always a missing shot: ask before accepting */
