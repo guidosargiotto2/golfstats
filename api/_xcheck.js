@@ -3,7 +3,7 @@
 // (the searches already spent by the name import count toward the same 7,000).
 const GC = require('./_golfcore');
 const SEARCH_CAP = 7000, DAY_CAP = 6000, PAUSE_MS = 320;
-const EUROPE = ['United Kingdom', 'Ireland', 'Spain', 'Portugal', 'France', 'Italy', 'Germany', 'Netherlands', 'Belgium', 'Luxembourg', 'Switzerland', 'Austria', 'Denmark', 'Sweden', 'Norway', 'Finland', 'Iceland', 'Poland', 'Czechia', 'Slovakia', 'Hungary', 'Slovenia', 'Croatia', 'Greece', 'Türkiye', 'Bulgaria', 'Romania', 'Estonia', 'Latvia', 'Lithuania', 'Cyprus', 'Malta', 'Isle of Man', 'Jersey', 'Guernsey', 'Serbia', 'Andorra'];
+const EUROPE = ['United Kingdom', 'Ireland', 'Spain', 'Portugal', 'France', 'Italy', 'Germany', 'Netherlands', 'Belgium', 'Luxembourg', 'Switzerland', 'Austria', 'Denmark', 'Sweden', 'Norway', 'Finland', 'Iceland', 'Poland', 'Czechia', 'Slovakia', 'Hungary', 'Slovenia', 'Croatia', 'Greece', 'Türkiye', 'Bulgaria', 'Romania', 'Estonia', 'Latvia', 'Lithuania', 'Cyprus', 'Malta', 'Isle of Man', 'Jersey', 'Guernsey', 'Serbia', 'Andorra', 'New Zealand', 'Australia'];   // Europe first, then New Zealand and Australia
 const strip = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const GENERIC = ['golf', 'golfe', 'club', 'clube', 'de', 'del', 'do', 'da', 'el', 'la', 'le', 'les', 'du', 'des', 'di', 'los', 'las', 'country', 'the', 'gc', 'cc', 'course', 'y', 'and', 'e', 'at', 'of', 'resort', 'links', 'park', 'golfclub', 'golfbaan', 'golfklubb', 'gk', 'ev', 'x2', '9', 'standard'];
 const toks = x => strip(x).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !GENERIC.includes(w));
