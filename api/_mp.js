@@ -1,4 +1,4 @@
-// Mercado Pago credentials configured in Vercel (2026-11-30).
+// Mercado Pago credentials and webhook secret configured in Vercel (2026-11-30).
 // Mercado Pago subscriptions (preapproval): the golfer pays on Mercado Pago's own page; Golfimbul never sees a card.
 // Needs MP_ACCESS_TOKEN in the project's environment. Until it is there, ready() is false and nothing is sent.
 // Optional: MP_WEBHOOK_SECRET (to check that notifications really come from Mercado Pago), MP_CURRENCY (default ARS).
