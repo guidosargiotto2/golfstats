@@ -1536,6 +1536,9 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
    var p=P();lang=opts.lang||p.lang||((navigator.language||'').slice(0,2)==='es'?'es':'en');
    A={birthday:p.birthday||'',gender:p.gender||'',hand:p.hand||'',name:p.name||opts.name||'',homeClub:p.homeClub||'',home:p.homeCourse||'',tee:p.defaultTee||'',hi:p.hiManual!=null&&p.hiManual!==''?(+p.hiManual<0?'+'+(-p.hiManual):String(p.hiManual)):'',drive:'',nine:''};
    if(p.about){A.whyText=typeof p.about.why==='string'?p.about.why:'';A.years=p.about.years;A.lessons=p.about.lessons;A.recall=p.about.recall||'';A.sit=p.about.sit||'';A.live=p.about.live||'';A.range=p.about.range;A.golfHrs=p.about.golfHrs;A.practiceHrs=p.about.practiceHrs;}
+   try{var FIT=JSON.parse(localStorage.getItem('gs-fit')||'null');FIT=FIT&&FIT.fill;if(FIT)['lessons','range','golfHrs','practiceHrs','recall','sit','live'].forEach(function(k){if(!A[k]&&FIT[k])A[k]=FIT[k];});}catch(e){}
+   if(!window.__OBST0)window.__OBST0=STEPS.slice();   /* steps already answered in the landing test are not asked again */
+   STEPS.length=0;window.__OBST0.forEach(function(st){if((st.id==='lessons'&&A.lessons)||(st.id==='range'&&A.range)||(st.id==='time'&&A.golfHrs&&A.practiceHrs))return;STEPS.push(st);});
    if(p.onboarded){A.drive=p.driveYd||'';A.nine=p.nineIron||'';}
    if(p.goalHI!=null&&p.goalHI!==''&&!isNaN(+p.goalHI))A.goal=+p.goalHI<0?'+'+(-p.goalHI):String(p.goalHI);if(p.goalBy)A.goalBy=p.goalBy;
    step=0;el=document.createElement('div');el.id='obWiz';document.body.appendChild(el);render();}
@@ -1577,6 +1580,39 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 #landing .btn2{border:1px solid var(--pine);border-radius:11px;padding:12px 20px;font-family:var(--cond);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--pine);background:transparent;cursor:pointer;}
 #landing .btn2:hover{background:rgba(15,58,44,.06);}
 #landing .hero{padding:64px 0 44px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;}
+#landing .fitBox{position:relative;max-width:760px;background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 50px -30px rgba(15,58,44,.45);overflow:hidden}
+#landing .fitBox::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:repeating-linear-gradient(180deg,var(--fairway) 0 14px,var(--sand) 14px 28px)}
+#landing .fitIn{padding:26px 30px 24px 36px;animation:fitIn .35s ease both}
+#landing .fitTop{display:flex;align-items:center;gap:14px;margin-bottom:18px;font-family:var(--cond);font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+#landing .fitHoles{display:flex;gap:5px;flex:1}
+#landing .fitHoles i{flex:1;height:6px;border-radius:3px;background:var(--line);transition:background .3s}
+#landing .fitHoles i.on{background:var(--fairway)}#landing .fitHoles i.cur{background:var(--sand)}
+#landing .fitQ{font-family:var(--serif);font-size:clamp(21px,2.4vw,27px);line-height:1.2;color:var(--pine);margin:0 0 6px}
+#landing .fitHint{font-size:14.5px;color:var(--ink-soft);margin:0 0 18px;line-height:1.5}
+#landing .fitOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+#landing .fitOpt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 15px;font:600 15px/1.35 var(--sans);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+#landing .fitOpt small{display:block;font-weight:400;font-size:12.5px;color:var(--ink-soft);margin-top:3px}
+#landing .fitOpt:hover{border-color:var(--sand);transform:translateY(-2px);box-shadow:0 10px 20px -14px rgba(15,58,44,.5)}
+#landing .fitOpt.on{background:var(--pine);border-color:var(--pine);color:#fff}#landing .fitOpt.on small{color:rgba(255,255,255,.75)}
+#landing .fitNav{display:flex;justify-content:space-between;margin-top:18px}
+#landing .fitLink{background:none;border:none;color:var(--ink-soft);font:600 13px var(--cond);cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+#landing .fitV{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+#landing .fitStamp{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;text-align:center;font:800 11px/1.15 var(--cond);letter-spacing:.12em;text-transform:uppercase;border:3px double currentColor;transform:rotate(-9deg);animation:fitStamp .5s cubic-bezier(.2,1.6,.4,1) both}
+#landing .fitStamp.g{color:var(--fairway)}#landing .fitStamp.o{color:var(--blue)}#landing .fitStamp.n{color:var(--clay)}
+#landing .fitV h3{font-family:var(--serif);font-size:clamp(22px,2.6vw,29px);line-height:1.15;color:var(--pine);margin:2px 0 10px}
+#landing .fitV p{font-size:15.5px;line-height:1.55;color:var(--ink);margin:0 0 10px}
+#landing .fitWhy{list-style:none;padding:0;margin:4px 0 16px}
+#landing .fitWhy li{position:relative;padding-left:20px;font-size:14.5px;line-height:1.5;color:var(--ink-soft);margin-bottom:5px}
+#landing .fitWhy li::before{content:"";position:absolute;left:2px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--sand)}
+#landing .fitAlt{display:grid;gap:10px;margin:6px 0 16px}
+#landing .fitApp{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:#fff}
+#landing .fitApp b{font-family:var(--serif);font-size:17px;color:var(--pine)}#landing .fitApp span{display:block;font-size:13px;color:var(--ink-soft);margin-top:2px}
+#landing .fitApp a{flex:none;font:700 12px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--fairway);text-decoration:none;border-bottom:1.5px solid var(--sand)}
+#landing .fitCtas{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#landing .fitFine{font-size:12px;color:var(--ink-soft);margin-top:14px}
+@keyframes fitIn{from{opacity:0;transform:translateX(14px)}}
+@keyframes fitStamp{from{opacity:0;transform:rotate(-30deg) scale(1.6)}}
+@media(max-width:560px){#landing .fitIn{padding:22px 18px 20px 24px}#landing .fitV{grid-template-columns:1fr}#landing .fitStamp{width:76px;height:76px;font-size:10px}}
 #landing .kick{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--sand-deep);margin-bottom:16px;}
 #landing h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,5.4vw,62px);line-height:1.02;letter-spacing:-.02em;color:var(--pine);margin:0 0 20px;}
 #landing h1 em{font-style:italic;color:var(--fairway);display:block;}
@@ -1724,7 +1760,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 @media(max-width:820px){#landing .lcmp{grid-template-columns:1fr}}
 </style>
 <div class="lnav"><div class="lw"><div class="lbrand"><svg width="30" height="30" viewBox="0 0 116 116" aria-hidden="true" class="gmark"><defs><clipPath id="gmk1"><circle cx="58" cy="58" r="50"/></clipPath></defs><circle cx="58" cy="58" r="50" fill="#fbf6e6"/><g clip-path="url(#gmk1)"><rect x="0" y="30" width="116" height="30" fill="#c2502e" opacity=".07"/><path d="M0 30 H 116 M0 60 H 116" stroke="#c2502e" stroke-width="2.4" stroke-dasharray="4 4"/><polyline points="10,46 20,36 30,52 40,38 50,50 60,40 66,46" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 46 C 74 56 78 72 82 84" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round"/><path d="M0 116 V 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96 V 116 Z" fill="#7aa36a"/><path d="M0 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96" fill="none" stroke="#0f3a2c" stroke-width="2.4"/><path d="M72 100 a 10 10 0 0 1 20 0 Z" fill="#3b2614"/><circle cx="82" cy="90" r="6.4" fill="#fff" stroke="#0f3a2c" stroke-width="2.4"/></g><circle cx="58" cy="58" r="50" fill="none" stroke="#0f3a2c" stroke-width="5"/><circle cx="58" cy="58" r="55" fill="none" stroke="#b89a52" stroke-width="2"/></svg>Golfimbul</div>
- <nav><a class="ll" href="#l-simple" data-l="Simple|Simple">Simple</a><a class="ll" href="#l-power" data-l="Valuable|Valiosa">Valuable</a><a class="ll" href="#l-strategy" data-l="Strategy|Estrategia">Strategy</a><a class="ll" href="#l-plans" data-l="Pricing|Precios">Pricing</a><a class="ll" href="#l-about" data-l="About us|Sobre nosotros">About us</a>
+ <nav><a class="ll" href="#l-simple" data-l="Simple|Simple">Simple</a><a class="ll" href="#l-power" data-l="Valuable|Valiosa">Valuable</a><a class="ll" href="#l-strategy" data-l="Strategy|Estrategia">Strategy</a><a class="ll" href="#l-fit" data-l="Is it for you?|¿Es para vos?">Is it for you?</a><a class="ll" href="#l-plans" data-l="Pricing|Precios">Pricing</a><a class="ll" href="#l-about" data-l="About us|Sobre nosotros">About us</a>
  <button class="lang" id="lLang">ES</button><button class="btn2" data-go="in" data-l="Sign in|Entrar" style="padding:8px 14px;font-size:12px">Sign in</button></nav></div></div>
 
 <div class="lw"><div class="hero">
@@ -1899,6 +1935,13 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
     <path d="M200 236 L358 236 L350 246 L208 246 Z" fill="#5c6357"/>
   </g></g>
 </svg>
+</div></section>
+
+<section class="blk" id="l-fit"><div class="lw rv">
+ <div class="kick" data-l="An honest test|Un test honesto">An honest test</div>
+ <h2 data-l="Is Golfimbul right for you?|¿Golfimbul es para vos?">Is Golfimbul right for you?</h2>
+ <p class="sub" data-l="Ten questions, one minute. If another app fits you better, or no app at all, we will tell you. A golfer in the wrong app logs for three weeks and quits.|Diez preguntas, un minuto. Si otra app te sirve más, o ninguna, te lo vamos a decir. Un golfista en la app equivocada carga tres semanas y abandona.">Ten questions, one minute.</p>
+ <div id="fitBox" class="fitBox" aria-live="polite"></div>
 </div></section>
 
 <section class="blk" id="l-plans"><div class="lw rv">
@@ -8649,6 +8692,99 @@ body.impOn{padding-bottom:46px}
    el.innerHTML=L.length?'<table class="payT"><tr><th>'+T('Code','Código')+'</th><th>'+T('When','Cuándo')+'</th><th>'+T('Who','Quién')+'</th><th>'+T('What','Qué')+'</th><th>'+T('Status','Estado')+'</th></tr>'+L.map(function(x){return '<tr><td><b>'+E(x.code)+'</b></td><td>'+ago(+x.created)+'</td><td>'+E(x.name)+'<br><small>'+E(x.email)+(x.username?' · @'+E(x.username):'')+'</small></td><td>'+E(x.detail||'·')+(x.cancelled?'<br><small>'+T('subscription cancelled automatically — refund it in Mercado Pago','suscripción cancelada automáticamente — devolvé el pago en Mercado Pago')+'</small>':'')+'</td><td>'+(x.status==='done'?'✓ '+T('done','resuelto'):'<button type="button" class="pf_btn" data-wd="'+E(x.code)+'">'+T('Mark done','Marcar resuelto')+'</button>')+'</td></tr>';}).join('')+'</table>':'<p class="frsub">'+T('No withdrawal requests.','No hay pedidos de arrepentimiento.')+'</p>';
    el.querySelectorAll('[data-wd]').forEach(function(b){b.onclick=function(){api('wdMark',{code:b.getAttribute('data-wd'),status:'done'}).then(function(){withdrawals(el);});};});});}
  window.ADMLOG={errors:errors,withdrawals:withdrawals};
+})();
+</script>
+<script>
+/* "Is Golfimbul right for you?" — an honest fit test on the landing page. The answers that the sign-up questions also need
+   (lessons, range, time, recall, logging) are kept in gs-fit and fill those steps in, so nobody answers them twice. */
+(function(){
+ var box=document.getElementById('fitBox');if(!box)return;
+ var es=function(){try{return (localStorage.getItem('gs-land-lang')||((navigator.language||'').slice(0,2)==='es'?'es':'en'))==='es';}catch(e){return false;}};
+ var T=function(a,b){return es()?b:a;};
+ var Q=[
+  {k:'goal',q:['Do you want to get better at golf?','¿Querés jugar mejor al golf?'],h:['The honest answer. Plenty of great golfers play only for the walk and the friends.','La respuesta honesta. Muchos golfistas juegan solo por la caminata y los amigos.'],
+   o:[['yes','Yes, seriously','Sí, en serio','I want my handicap to come down','Quiero que baje mi hándicap'],['some','A bit, if it is easy','Un poco, si es fácil','Not willing to work much for it','Sin trabajar mucho para eso'],['no','No, I play to enjoy it','No, juego para disfrutar','The score is not the point','El score no es lo importante']]},
+  {k:'band',q:['What is your level?','¿Cuál es tu nivel?'],h:['Your handicap index, roughly.','Tu hándicap index, más o menos.'],
+   o:[['lo','Under 10','Menos de 10'],['mid','10 to 18','10 a 18'],['hi','19 to 28','19 a 28'],['beg','29+ or no handicap yet','29+ o sin hándicap todavía']]},
+  {k:'play',q:['How often do you play?','¿Cada cuánto jugás?'],h:['Rounds on a course, 9 or 18 holes.','Vueltas en cancha, de 9 o 18 hoyos.'],
+   o:[['rare','Less than twice a month','Menos de dos veces por mes'],['m','2 to 4 rounds a month','2 a 4 vueltas por mes'],['w','1 or 2 rounds a week','1 o 2 vueltas por semana'],['ww','3 or more a week','3 o más por semana']]},
+  {k:'range',q:['How often can you practice?','¿Cada cuánto podés practicar?'],h:['Real practice sessions, not warming up before a round.','Sesiones de práctica de verdad, no la entrada en calor.'],
+   o:[['never','Rarely or never','Casi nunca'],['month','A few times a month','Algunas veces por mes'],['week','Once a week','Una vez por semana'],['week2','Several times a week','Varias veces por semana']]},
+  {k:'lessons',q:['How often do you take a lesson?','¿Cada cuánto tomás clases?'],h:['With a professional, in person or online.','Con un profesional, presencial u online.'],
+   o:[['never','Never','Nunca'],['year','A few times a year','Algunas veces al año'],['month','About once a month','Una vez por mes'],['week','Every week or more','Todas las semanas o más']]},
+  {k:'recall',q:['After a round, can you remember it shot by shot?','Después de una vuelta, ¿la recordás tiro por tiro?'],h:['Where each shot was played from and roughly how far it was from the hole.','Desde dónde jugaste cada tiro y a qué distancia del hoyo estaba, más o menos.'],
+   o:[['all','Every shot','Cada tiro'],['most','Most of it','Casi toda'],['little','Only the score, more or less','Solo el score, más o menos']]},
+  {k:'sit',q:['Will you give it 5 to 10 minutes after each round?','¿Le vas a dar 5 a 10 minutos después de cada vuelta?'],h:['Sitting down to enter the round. It gets faster after the first few.','Sentarte a cargar la vuelta. Se hace más rápido después de las primeras.'],
+   o:[['yes','Yes','Sí'],['no','No','No']]},
+  {k:'live',q:['Would you write things down during the round?','¿Anotarías cosas durante la vuelta?'],h:['A few marks on the scorecard, or a few taps on your phone per hole.','Unas marcas en la tarjeta, o unos toques en el teléfono por hoyo.'],
+   o:[['yes','Yes, no problem','Sí, sin problema'],['no','No, I just want to play','No, quiero jugar y nada más']]},
+  {k:'budget',q:['What would you spend on golf tech each month?','¿Cuánto gastarías por mes en tecnología para el golf?'],h:['Apps, sensors, GPS. Be honest, it changes the answer.','Apps, sensores, GPS. Sé honesto, cambia la respuesta.'],
+   o:[['0','Nothing','Nada'],['lo','Up to US$5','Hasta US$5'],['mid','US$5 to 15','US$5 a 15'],['hi','More than US$15','Más de US$15']]},
+  {k:'style',q:['What sounds most like you?','¿Qué se parece más a vos?'],h:['No wrong answer.','No hay respuesta incorrecta.'],
+   o:[['proc','I want to understand why','Quiero entender por qué','Find the cause, fix it, check it worked','Encontrar la causa, corregirla, ver si funcionó'],['auto','Gadgets that track it all for me','Que la tecnología registre todo','Sensors, GPS, no typing','Sensores, GPS, sin cargar nada'],['score','Just the score and a yardage','Solo el score y una distancia','Keep it simple','Simple y listo']]}
+ ];
+ var A={},i=0,done=false;
+ try{var sv=JSON.parse(localStorage.getItem('gs-fit')||'null');if(sv&&sv.ans){A=sv.ans;done=Q.every(function(q){return A[q.k];});}}catch(e){}
+ var APPS={
+  arccos:['Arccos','Sensors in your grips track every shot by themselves, with an AI caddie. Paid subscription after the trial.','Sensores en los grips registran cada tiro solos, con un caddie de IA. Suscripción paga después de la prueba.','https://www.arccosgolf.com/'],
+  upgame:['Upgame by Trackman','Strokes gained and performance analysis from Trackman, free to try, no launch monitor needed.','Strokes gained y análisis de rendimiento de Trackman, gratis para probar, sin launch monitor.','https://www.trackman.com/golf/solutions/upgame'],
+  golfpad:['Golf Pad','A free GPS app with shot and club tracking; pay later only if you want more stats.','Una app de GPS gratis con registro de tiros y palos; pagás después solo si querés más estadísticas.','https://golfpadgps.com/'],
+  hole19:['Hole19','Free GPS yardages and a digital scorecard. Simple and light.','Distancias por GPS y tarjeta digital, gratis. Simple y liviana.','https://www.hole19golf.com/']
+ };
+ function canLog(){return A.live==='yes'||(A.sit==='yes'&&A.recall!=='little');}
+ function verdict(){
+  var why=[],v={};
+  if(A.goal==='no'){v={c:'n',stamp:T('Play<br>free','Jugá<br>libre'),h:T('You are better off without an app.','Te va mejor sin una app.'),
+     p:T('Golf you play for the walk and the friends does not need a spreadsheet. Numbers would only turn a pleasure into homework. If one day you want to know where your strokes go, come back and take the test again.','El golf que jugás por la caminata y los amigos no necesita una planilla. Los números solo convertirían un placer en tarea. Si un día querés saber adónde se van tus golpes, volvé y hacé el test de nuevo.'),
+     alt:A.style==='score'?['hole19']:[]};return v;}
+  var rare=A.play==='rare',rich=A.budget==='mid'||A.budget==='hi',cheap=A.budget==='0'||A.budget==='lo';
+  if(!canLog()){
+    why.push(A.recall==='little'?T('You remember the score, not the shots, and you would not note them as you play.','Recordás el score, no los tiros, y no los anotarías mientras jugás.'):T('You will not sit down after the round, and you would not note it as you play.','No te vas a sentar después de la vuelta, y no lo anotarías mientras jugás.'));
+    why.push(T('Golfimbul is built from your shots. Without them we would be drawing charts from guesses, and we don\'t do that.','Golfimbul se arma con tus tiros. Sin ellos estaríamos dibujando gráficos con suposiciones, y eso no lo hacemos.'));
+    if(rich){v={c:'o',stamp:T('Another<br>app','Otra<br>app'),h:T('Let sensors do the remembering.','Que los sensores recuerden por vos.'),p:T('You want the data but not the logging. That is exactly what automatic tracking is for: it records every shot while you just play.','Querés los datos pero no cargarlos. Para eso existe el registro automático: graba cada tiro mientras vos solo jugás.'),alt:['arccos','upgame']};}
+    else{v={c:'o',stamp:T('Another<br>app','Otra<br>app'),h:T('Start with a free GPS app.','Empezá con una app de GPS gratis.'),p:T('Without logging and without budget for sensors, a free app that gives you yardages is the honest choice. If you want to improve, a lesson and a plan will do more than any stats.','Sin cargar datos y sin presupuesto para sensores, una app gratis que te dé distancias es lo honesto. Si querés mejorar, una clase y un plan te van a dar más que cualquier estadística.'),alt:['golfpad','hole19']};}
+    v.why=why;return v;}
+  if(A.style==='auto'&&rich&&A.goal!=='yes'){v={c:'o',stamp:T('Another<br>app','Otra<br>app'),h:T('Automatic tracking fits you better.','El registro automático te va mejor.'),p:T('You like gadgets, you have the budget and you do not want to work for it. Sensors will give you most of the numbers with no typing. Golfimbul asks more of you, and gives more back only if you want the why.','Te gustan los gadgets, tenés presupuesto y no querés trabajar para eso. Los sensores te dan la mayoría de los números sin cargar nada. Golfimbul te pide más, y te devuelve más solo si querés el por qué.'),alt:['arccos','upgame'],why:[]};return v;}
+  if(A.style==='score'&&A.goal!=='yes'){v={c:'o',stamp:T('Keep it<br>simple','Simple<br>y listo'),h:T('A free GPS app is all you need.','Una app de GPS gratis es todo lo que necesitás.'),p:T('You want a score and a yardage, not answers. Golfimbul would be more than you will use.','Querés un score y una distancia, no respuestas. Golfimbul sería más de lo que vas a usar.'),alt:['hole19','golfpad'],why:[]};return v;}
+  /* Golfimbul */
+  why.push(A.style==='proc'?T('You want to understand why. That is the whole idea: find the cause, fix it, check it worked.','Querés entender por qué. Esa es toda la idea: encontrar la causa, corregirla, ver si funcionó.'):T('You are willing to log, and that is what turns rounds into answers.','Estás dispuesto a cargar, y eso es lo que convierte vueltas en respuestas.'));
+  why.push(A.live==='yes'&&A.recall!=='all'?T('Log on your phone as you play: seconds per hole, nothing left to memory.','Cargá en el teléfono mientras jugás: segundos por hoyo, nada librado a la memoria.'):T('5 to 10 minutes after each round is enough.','Con 5 a 10 minutos después de cada vuelta alcanza.'));
+  if(rare)why.push(T('You play less than twice a month, so 8 rounds will take a while. That is fine: Pro stays free until your 8th round, for up to 60 days.','Jugás menos de dos veces por mes, así que 8 vueltas te van a llevar un tiempo. Está bien: Pro es gratis hasta tu 8.ª vuelta, hasta 60 días.'));
+  else why.push(T('Pro is free until your 8th round. By then your numbers mean something, and you decide.','Pro es gratis hasta tu 8.ª vuelta. Para entonces tus números dicen algo, y decidís vos.'));
+  if(A.range==='never')why.push(T('You rarely practice, so Golfimbul will point you to the one thing worth your few hours, and to smarter decisions on the course, which need no practice.','Practicás poco, así que Golfimbul te va a señalar lo único que vale tus pocas horas, y decisiones más inteligentes en la cancha, que no necesitan práctica.'));
+  if(cheap)why.push(T('On no budget, the Free plan keeps the scorecard, strokes gained and Tiger 5 for every round, forever.','Sin presupuesto, el plan Free mantiene la tarjeta, strokes gained y Tiger 5 de cada vuelta, para siempre.'));
+  var strong=A.goal==='yes'&&(A.style==='proc'||A.style==='auto');
+  v={c:'g',stamp:strong?T('Good<br>fit','Es<br>para vos'):T('Worth<br>a try','Vale<br>probar'),h:strong?T('Golfimbul is right for you.','Golfimbul es para vos.'):T('Golfimbul can work for you.','Golfimbul te puede servir.'),
+     p:A.style==='auto'?T('You like automatic tracking, and that works too. If you want the why behind the numbers, Golfimbul is where you find it.','Te gusta el registro automático, y también sirve. Si querés el por qué detrás de los números, Golfimbul es donde lo encontrás.'):A.goal==='some'?T('You want to improve without much effort. Start on the lightest logging level: about two minutes a round.','Querés mejorar sin mucho esfuerzo. Empezá con el nivel de carga más liviano: unos dos minutos por vuelta.'):T('You want to improve and you will give it the data. That is the deal.','Querés mejorar y le vas a dar los datos. Ese es el trato.'),
+     why:why,alt:A.style==='auto'&&rich?['arccos']:[],ours:true};
+  return v;}
+ function save(){try{var ph={rare:'0-4',m:'0-4',w:'4-8',ww:'8-16'}[A.play]||'',pr={never:'0',month:'lt1',week:'1-3',week2:'3-6'}[A.range]||'';
+   localStorage.setItem('gs-fit',JSON.stringify({ans:A,at:new Date().toISOString().slice(0,10),fill:{lessons:A.lessons,range:A.range,golfHrs:ph,practiceHrs:pr,recall:A.recall,sit:A.sit,live:A.live}}));}catch(e){}}
+ function appCard(k){var a=APPS[k];return '<div class="fitApp"><div><b>'+a[0]+'</b><span>'+T(a[1],a[2])+'</span></div><a href="'+a[3]+'" target="_blank" rel="noopener nofollow">'+T('Visit','Ver')+' ↗</a></div>';}
+ function draw(){
+  if(done){var v=verdict();
+   box.innerHTML='<div class="fitIn"><div class="fitV"><div class="fitStamp '+v.c+'">'+v.stamp+'</div><div><h3>'+v.h+'</h3><p>'+v.p+'</p>'+
+     (v.why&&v.why.length?'<ul class="fitWhy">'+v.why.map(function(w){return '<li>'+w+'</li>';}).join('')+'</ul>':'')+
+     (v.alt&&v.alt.length?'<div class="fitAlt">'+v.alt.map(appCard).join('')+'</div>':'')+
+     '<div class="fitCtas">'+(v.ours?'<button class="btn1" data-fit="go">'+T('8 rounds free. Start now','8 vueltas gratis. Empezá ya')+'</button>':(A.goal!=='no'?'<button class="btn2" data-fit="go">'+T('Try Golfimbul anyway','Probar Golfimbul igual')+'</button>':''))+'<button class="fitLink" data-fit="redo">'+T('Take the test again','Hacer el test de nuevo')+'</button></div>'+
+     (v.alt&&v.alt.length?'<div class="fitFine">'+T('We have no deal with these apps and earn nothing from them. Check their current prices on their sites.','No tenemos acuerdo con estas apps ni ganamos nada con ellas. Mirá sus precios actuales en sus sitios.')+'</div>':'')+
+     '</div></div></div>';return;}
+  var q=Q[i];
+  box.innerHTML='<div class="fitIn"><div class="fitTop"><span>'+T('Question','Pregunta')+' '+(i+1)+' / '+Q.length+'</span><div class="fitHoles">'+Q.map(function(_,j){return '<i class="'+(j<i?'on':j===i?'cur':'')+'"></i>';}).join('')+'</div></div>'+
+   '<h3 class="fitQ">'+T(q.q[0],q.q[1])+'</h3><p class="fitHint">'+T(q.h[0],q.h[1])+'</p><div class="fitOpts">'+
+   q.o.map(function(o){return '<button class="fitOpt'+(A[q.k]===o[0]?' on':'')+'" data-v="'+o[0]+'">'+T(o[1],o[2])+(o[3]?'<small>'+T(o[3],o[4])+'</small>':'')+'</button>';}).join('')+'</div>'+
+   '<div class="fitNav">'+(i>0?'<button class="fitLink" data-fit="back">← '+T('Back','Atrás')+'</button>':'<span></span>')+'<span></span></div></div>';}
+ box.addEventListener('click',function(e){var b=e.target.closest('.fitOpt');
+  if(b){var q=Q[i];A[q.k]=b.getAttribute('data-v');box.querySelectorAll('.fitOpt').forEach(function(x){x.classList.toggle('on',x===b);});
+    setTimeout(function(){if(q.k==='goal'&&A.goal==='no'){done=true;save();draw();return;}
+      i++;if(Q[i]&&Q[i].k==='live'&&A.sit==='yes'&&A.recall==='all'){A.live=A.live||'';i++;}   /* remembers every shot and will sit down: no need to ask about notes */
+      if(i>=Q.length){done=true;save();}draw();},230);return;}
+  var a=e.target.closest('[data-fit]');if(!a)return;var k=a.getAttribute('data-fit');
+  if(k==='back'){i=Math.max(0,i-1);if(Q[i].k==='live'&&A.sit==='yes'&&A.recall==='all')i=Math.max(0,i-1);draw();}
+  else if(k==='redo'){A={};i=0;done=false;try{localStorage.removeItem('gs-fit');}catch(e){}draw();}
+  else if(k==='go'){var up=document.querySelector('#landing [data-go="up"]');if(up)up.click();}});
+ var lb=document.getElementById('lLang');if(lb)lb.addEventListener('click',function(){setTimeout(draw,0);});
+ draw();
 })();
 </script>
 </body>
