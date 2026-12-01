@@ -493,6 +493,31 @@ module.exports = async (req, res) => {
       if (action === 'wdList') return ok({ list: await sql`select code, username, name, email, detail, cancelled, status, created from gs_withdrawals order by created desc limit 100` });
       return ok({ list: await sql`select key, msg, src, line, stack, url, ua, users, n, first, last, done from gs_errors order by done asc, last desc limit 100` });
     }
+    if (action === 'resetList' || action === 'resetLink' || action === 'resetMark') {   // admin: forgot-password requests, answered with a one-time link
+      if (me !== L.ADMIN || L.isImp(req)) return bad(403, 'admin');
+      await sql`create table if not exists gs_resets (id text primary key, who text, username text, contact text, status text not null default 'new', token_hash text, expires bigint, created bigint not null)`;
+      if (action === 'resetMark') { await sql`update gs_resets set status = 'old', token_hash = null where id = ${String(b.id || '')}`; return ok({}); }
+      if (action === 'resetLink') {
+        const r = await sql`select id, username from gs_resets where id = ${String(b.id || '')}`;
+        if (!r.length || !r[0].username) return bad(400, 'no-account');
+        const tok = L.crypto.randomBytes(24).toString('base64url'), h = L.crypto.createHash('sha256').update(tok).digest('hex');
+        await sql`update gs_resets set status = 'link', token_hash = ${h}, expires = ${Date.now() + 24 * 3600e3} where id = ${r[0].id}`;
+        return ok({ url: L.SITE + '/?reset=' + tok, username: r[0].username });
+      }
+      return ok({ list: await sql`select r.id, r.who, r.username, r.contact, r.status, r.expires, r.created, p.display from gs_resets r left join gs_profiles p on p.username = r.username where r.status <> 'old' or r.created > ${Date.now() - 30 * 864e5} order by r.created desc limit 60` });
+    }
+    if (action === 'funnel') {   // admin: where people drop, last N days (anonymous counters + what the database already knows)
+      if (me !== L.ADMIN) return bad(403, 'admin');
+      const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), from = new Date(Date.now() - days * 864e5), fromDay = from.toISOString().slice(0, 10);
+      await sql`create table if not exists gs_events (day text not null, ev text not null, n int not null default 0, primary key (day, ev))`;
+      const ev = {}; (await sql`select ev, sum(n)::int as n from gs_events where day >= ${fromDay} group by ev`).forEach(r => { ev[r.ev] = r.n; });
+      const nu = await sql`select username from gs_users where created >= ${from} and username <> ${L.ADMIN}`;
+      const names = nu.map(r => r.username);
+      const sr = names.length ? await sql`select username, count(*)::int as n from gs_rounds where deleted = false and coalesce(data->>'ott', '') <> '' and username = any(${names}) group by username` : [];
+      const paid = names.length ? await sql`select count(distinct username)::int as n from gs_subs where username = any(${names}) and (status = 'authorized' or (status = 'cancelled' and coalesce(paid_until, 0) > ${Date.now()}))` : [{ n: 0 }];
+      let acc = 0; try { acc = (await sql`select count(*)::int as n from gs_access_requests where created >= ${from}`)[0].n; } catch (e) {}
+      return ok({ days, ev, access: acc, signups: names.length, round1: sr.filter(r => r.n >= 1).length, round8: sr.filter(r => r.n >= 8).length, paying: paid[0].n });
+    }
     if (action === 'dgDedupe') {   // admin: the same Digigolf card saved twice under two event names counts once
       if (me !== L.ADMIN) return bad(403, 'admin');
       const H = await sql`select username, rounds from gs_history`; const out = []; const now = Date.now();

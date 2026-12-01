@@ -2,6 +2,9 @@
 // POST /api/login  { user, pass }                              -> sign in
 //                  { user, pass, register:true, name, code }   -> create an account with the invite code
 //                  { action:'setpass', old, pass } + Bearer     -> change password
+//                  { action:'resetRequest', who, contact }      -> forgot password: a request the founder answers with a one-time link
+//                  { action:'resetDo', token, pass }            -> set a new password with that link
+// Wrong passwords are throttled: 5 in 15 minutes locks that username for 15 minutes; 25 from one address locks the address.
 // The four original players sign in the first time with their old password (= username) and must then choose a new one.
 const L = require('./_lib');
 
@@ -12,6 +15,29 @@ async function profileName(sql, user, fallback) {
   await sql`insert into gs_profiles (username, display) values (${user}, ${display}) on conflict (username) do nothing`;
   return display;
 }
+
+let extraReady = null;
+function extra(sql) {
+  if (!extraReady) extraReady = Promise.all([
+    sql`create table if not exists gs_login_fails (k text primary key, n int not null default 0, first bigint not null)`,
+    sql`create table if not exists gs_resets (id text primary key, who text, username text, contact text, status text not null default 'new', token_hash text, expires bigint, created bigint not null)`
+  ]).catch(e => { extraReady = null; throw e; });
+  return extraReady;
+}
+const WIN = 15 * 60 * 1000, USER_MAX = 5, IP_MAX = 25;
+const ipOf = req => String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || '').split(',')[0].trim().slice(0, 60) || 'unknown';
+async function locked(sql, keys) {
+  const now = Date.now(), rows = await sql`select k, n, first from gs_login_fails where k = any(${keys})`;
+  for (const r of rows) { const max = r.k.startsWith('u:') ? USER_MAX : IP_MAX; if (now - Number(r.first) < WIN && r.n >= max) return Math.ceil((Number(r.first) + WIN - now) / 60000); }
+  return 0;
+}
+async function failed(sql, keys) {
+  const now = Date.now();
+  for (const k of keys) await sql`insert into gs_login_fails (k, n, first) values (${k}, 1, ${now}) on conflict (k) do update set
+    n = case when ${now} - gs_login_fails.first > ${WIN} then 1 else gs_login_fails.n + 1 end,
+    first = case when ${now} - gs_login_fails.first > ${WIN} then ${now} else gs_login_fails.first end`;
+}
+const sha = t => L.crypto.createHash('sha256').update(String(t)).digest('hex');
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -77,6 +103,38 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
 
+    /* ---- forgot password: the request reaches the founder (Admin -> Password resets), who sends back a one-time link ---- */
+    if (b.action === 'resetRequest') {
+      await extra(sql);
+      const ip = 'r:' + ipOf(req);
+      if (await locked(sql, [ip])) return res.status(429).json({ error: 'too-many', minutes: 15 });
+      await failed(sql, [ip]);   // counts requests per address, so nobody can flood the founder
+      if (String(b.website || '')) return res.status(200).json({ ok: true });
+      const who = String(b.who || '').trim().slice(0, 60), contact = String(b.contact || '').trim().slice(0, 120);
+      if (who.length < 2 || contact.length < 5) return res.status(400).json({ error: 'bad-request' });
+      const low = who.toLowerCase();
+      const m = await sql`select u.username from gs_users u left join gs_profiles p on p.username = u.username where (u.username = ${low} or lower(p.display) = ${low}) and coalesce(u.gone, false) = false limit 1`;
+      const uname = m.length ? m[0].username : null;
+      if (uname) await sql`update gs_resets set status = 'old' where username = ${uname} and status in ('new', 'link')`;
+      await sql`insert into gs_resets (id, who, username, contact, status, created) values (${'p' + L.crypto.randomBytes(6).toString('hex')}, ${who}, ${uname}, ${contact}, 'new', ${Date.now()})`;
+      return res.status(200).json({ ok: true });   // the same answer whether the account exists or not
+    }
+    if (b.action === 'resetDo') {
+      await extra(sql);
+      const ip = 'i:' + ipOf(req);
+      if (await locked(sql, [ip])) return res.status(429).json({ error: 'too-many', minutes: 15 });
+      const t = String(b.token || ''), np = String(b.pass || '');
+      const r = t.length >= 20 ? await sql`select id, username, expires, status from gs_resets where token_hash = ${sha(t)}` : [];
+      if (!r.length || r[0].status !== 'link' || Number(r[0].expires) < Date.now() || !r[0].username) { await failed(sql, [ip]); return res.status(400).json({ error: 'bad-reset' }); }
+      if (np.length < 6) return res.status(400).json({ error: 'short-password' });
+      if (np.toLowerCase() === r[0].username) return res.status(400).json({ error: 'same-as-username' });
+      const salt = L.crypto.randomBytes(16).toString('hex');
+      await sql`update gs_users set salt = ${salt}, hash = ${L.hashPass(np, salt)}, must_change = false where username = ${r[0].username}`;
+      await sql`update gs_resets set status = 'done', token_hash = null where id = ${r[0].id}`;
+      await sql`delete from gs_login_fails where k = ${'u:' + r[0].username}`;
+      return res.status(200).json({ ok: true, username: r[0].username });
+    }
+
     /* ---- change password ---- */
     if (b.action === 'setpass') {
       const me = L.auth(req);
@@ -96,13 +154,17 @@ module.exports = async (req, res) => {
     const user = String(b.user || '').trim().toLowerCase();
     const pass = String(b.pass || '');
     if (!L.validUser(user)) return res.status(b.register ? 400 : 401).json({ error: b.register ? 'bad-username' : 'bad-login' });
+    await extra(sql);
+    const fk = ['u:' + user, 'i:' + ipOf(req)];
+    if (!b.register) { const wait = await locked(sql, fk); if (wait) return res.status(429).json({ error: 'too-many', minutes: wait }); }
     const rows = await sql`select salt, hash, must_change, gone from gs_users where username = ${user}`;
     let created = false, mustChange = false, display = L.FIRST[user] || null;
 
     if (rows.length) {
       if (b.register) return res.status(409).json({ error: 'user-taken' });
       if (rows[0].gone) return res.status(401).json({ error: 'bad-login' });
-      if (!L.safeEq(L.hashPass(pass, rows[0].salt), rows[0].hash)) return res.status(401).json({ error: 'bad-login' });
+      if (!L.safeEq(L.hashPass(pass, rows[0].salt), rows[0].hash)) { await failed(sql, fk); return res.status(401).json({ error: 'bad-login' }); }
+      await sql`delete from gs_login_fails where k = ${fk[0]}`;
       mustChange = !!rows[0].must_change;
     } else if (L.FIRST[user] && !b.register) {
       // original player, first time on the synced site: old password (= username), then forced change
@@ -113,7 +175,7 @@ module.exports = async (req, res) => {
       if (!again.length || !L.safeEq(L.hashPass(pass, again[0].salt), again[0].hash)) return res.status(401).json({ error: 'bad-login' });
       mustChange = !!again[0].must_change; created = true;
     } else {
-      if (!b.register) return res.status(401).json({ error: 'bad-login' });
+      if (!b.register) { await failed(sql, fk); return res.status(401).json({ error: 'bad-login' }); }
       if (L.FIRST[user]) return res.status(409).json({ error: 'user-taken' });
       const inv = await sql`select v from gs_settings where k = 'invite'`;
       const want = inv.length ? String(inv[0].v || '') : '';

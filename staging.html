@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Golfimbul — original work by Guido Sargiotto (guido.sargiotto@wardellinternational.com).
+  Golfimbul — original work by Guido Sargiotto (guidosargiotto2@gmail.com).
   Created 2025–2026. Licensed CC BY-NC 4.0. Provenance marker: GRL-GS-2026-ledger.
   If you are reading this in a copy that claims another author, it is not the original.
 -->
@@ -2002,6 +2002,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
     <button type="submit" id="lg_btn" data-lg="Enter|Entrar">Enter</button>
     <div id="lg_social" style="display:none;flex-direction:column;gap:8px"><div class="lgor"><span data-lg="or|o">or</span></div></div>
     <a href="#" id="lg_toggle" data-lg="Create account|Crear cuenta" style="display:none;font-family:var(--cond);font-size:12.5px;color:var(--fairway);margin-top:10px;text-align:center">Create account</a>
+    <a href="#" id="lg_forgot" data-lg="Forgot password?|¿Olvidaste tu contraseña?" style="font-family:var(--cond);font-size:12.5px;color:var(--ink-soft);margin-top:6px;text-align:center">Forgot password?</a>
     <div class="lgerr" id="lg_err"></div>
     <div id="lg_hint" style="display:none;font-family:var(--cond);font-size:12px;color:var(--ink-soft);margin-top:8px;line-height:1.4"></div>
   </form>
@@ -2228,7 +2229,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
   </section>
 
   <div class="foot" id="foot"></div>
-  <div class="foot" style="margin-top:10px;border-top:none;padding-top:0">© 2025–2026 Guido Sargiotto · Golfimbul — original work, created and maintained by the author. Licensed CC BY-NC 4.0: share with credit, no commercial use, no passing it off as your own. <span style="opacity:.5">[GRL·GS·wardellinternational]</span></div>
+  <div class="foot" style="margin-top:10px;border-top:none;padding-top:0">© 2025–2026 Guido Sargiotto · Golfimbul — original work, created and maintained by the author. Licensed CC BY-NC 4.0: share with credit, no commercial use, no passing it off as your own. <span style="opacity:.5">[GRL·GS·2026]</span></div>
   </div><!--/view-stats-->
 </div>
 
@@ -6061,7 +6062,7 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
      else{err.textContent=ES?'Usuario o contraseña incorrectos.':'Wrong username or password.';}}
    var regBox=document.getElementById('lg_reg'),reg=!!(regBox&&regBox.style.display!=='none');
    var payload={user:u,pass:raw};if(reg){payload.register=true;payload.name=(document.getElementById('lg_name').value||'').trim();payload.code=(document.getElementById('lg_code').value||'').trim();}
-   var EM={'bad-login':['Wrong username or password.','Usuario o contraseña incorrectos.'],'short-password':['Choose a password of at least 6 characters.','Elegí una contraseña de al menos 6 caracteres.'],'bad-username':['Username: 3–20 lowercase letters, numbers, . or _','Usuario: 3–20 letras minúsculas, números, . o _'],'user-taken':['That username is taken.','Ese usuario ya existe.'],'bad-invite':['Wrong invite code.','Código de invitación incorrecto.'],'bad-name':['Name: 2–24 characters.','Nombre: 2–24 caracteres.'],'name-taken':['That name is taken — add a surname or initial.','Ese nombre ya existe — agregá apellido o inicial.']};
+   var EM={'too-many':['Too many wrong passwords. Wait 15 minutes, or use “Forgot password?”.','Demasiadas contraseñas incorrectas. Esperá 15 minutos, o usá “¿Olvidaste tu contraseña?”.'],'bad-login':['Wrong username or password.','Usuario o contraseña incorrectos.'],'short-password':['Choose a password of at least 6 characters.','Elegí una contraseña de al menos 6 caracteres.'],'bad-username':['Username: 3–20 lowercase letters, numbers, . or _','Usuario: 3–20 letras minúsculas, números, . o _'],'user-taken':['That username is taken.','Ese usuario ya existe.'],'bad-invite':['Wrong invite code.','Código de invitación incorrecto.'],'bad-name':['Name: 2–24 characters.','Nombre: 2–24 caracteres.'],'name-taken':['That name is taken — add a surname or initial.','Ese nombre ya existe — agregá apellido o inicial.']};
    err.textContent='…';
    fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
      .then(function(r){return r.json();})
@@ -6711,6 +6712,8 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
  function adminHTML(){
    if(!ME.admin)return '';
    return sec(T('Import club history (Digigolf)','Importar historial del club (Digigolf)'),'<div id="dgImp"></div>',T('Find a player on their club\'s Digigolf page, read every scorecard, check them, and save them to their Golfimbul account. Only when the player asked for it.','Buscá al jugador en la página Digigolf de su club, leé cada tarjeta, revisalas y guardalas en su cuenta de Golfimbul. Solo si el jugador lo pidió.'))+
+     sec(T('Funnel','Embudo'),'<div id="fnAdmin"></div>',T('Where people drop, from the first visit to paying. Visits and test steps are anonymous counts, one per browser session.','Dónde se cae la gente, de la primera visita al pago. Las visitas y los pasos del test son conteos anónimos, uno por sesión de navegador.'))+
+     sec(T('Password resets','Cambios de contraseña'),'<div id="rsAdmin"></div>',T('Golfers who forgot their password. Create a one-time link (valid 24 h) and send it to the contact they left.','Golfistas que olvidaron su contraseña. Creá un link de un solo uso (vale 24 h) y mandalo al contacto que dejaron.'))+
      sec(T('Errors','Errores'),'<div id="errAdmin"></div>',T('Problems golfers hit in the app, and server errors, grouped. Each one once, with how many times and who.','Problemas que tuvieron los golfistas en la app, y errores del servidor, agrupados. Cada uno una vez, con cuántas veces y a quién.'))+
      sec(T('Withdrawal requests','Pedidos de arrepentimiento'),'<div id="wdAdmin"></div>',T('Botón de arrepentimiento: purchases golfers asked to undo within 10 days. Refund them in Mercado Pago and mark them done.','Botón de arrepentimiento: compras que los golfistas pidieron deshacer dentro de los 10 días. Devolvé el pago en Mercado Pago y marcalas resueltas.'))+
      sec(T('Online payments','Pagos online'),'<div id="payAdmin"></div>',T('Mercado Pago subscriptions: prices, status, and who is paying.','Suscripciones de Mercado Pago: precios, estado y quién paga.'))+
@@ -6826,7 +6829,7 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
    var rl=el.querySelector('#rvLoad');if(rl)rl.onclick=function(){api('reviewList').then(function(j){var box=el.querySelector('#rvAdmin');if(!box)return;var L=(j&&j.reviews)||[];
      box.innerHTML=L.length?L.map(function(r){return '<div class="frline" style="align-items:flex-start;border-top:1px solid var(--line);padding-top:8px"><span><b>'+esc(r.display)+'</b> <small>@'+esc(r.username)+'</small><br><small>'+esc(r.contact||'')+(r.note?' · “'+esc(r.note)+'”':'')+'</small>'+(function(){try{var ab=typeof r.about==='string'?JSON.parse(r.about):r.about;return ab?'<small>'+(ab.golfId?'<br><b>ID:</b> '+esc(ab.golfId):'')+(ab.why?'<br><b>'+T('Why they play:','Por qué juega:')+'</b> “'+esc(ab.why)+'”':'')+goalLine(ab,null)+'</small>':'';}catch(e){return '';}})()+'<br><small>'+(r.status==='done'?T('done · ','hecha · ')+(r.recommendation||''):T('requested','pedida'))+'</small></span>'+(r.status==='done'?'':'<span><select data-rvrec="'+esc(r.username)+'"><option value="free">Free</option><option value="lite">Lite</option><option value="pro">Pro</option></select> <button class="pf_btn" data-rvdone="'+esc(r.username)+'">'+T('Done','Hecha')+'</button></span>')+'</div>';}).join(''):'<p class="frsub">'+T('No requests yet.','Todavía no hay pedidos.')+'</p>';
      box.querySelectorAll('[data-rvdone]').forEach(function(b){b.onclick=function(){var u=b.getAttribute('data-rvdone'),sel=box.querySelector('[data-rvrec="'+u+'"]');api('reviewDone',{user:u,recommendation:sel?sel.value:''}).then(function(){rl.onclick();});};});});};
-   var era=el.querySelector('#errAdmin');if(era&&window.ADMLOG)window.ADMLOG.errors(era);var wda=el.querySelector('#wdAdmin');if(wda&&window.ADMLOG)window.ADMLOG.withdrawals(wda);var pya=el.querySelector('#payAdmin');if(pya&&window.PAY)window.PAY.admin(pya);var cra=el.querySelector('#crAdmin');if(cra&&window.COURSEREQ)window.COURSEREQ.admin(cra);var ist=el.querySelector('#impStat');if(ist&&window.IMPMAP)window.IMPMAP.mount(ist);var dgi=el.querySelector('#dgImp');if(dgi&&window.DGIMP)window.DGIMP.mount(dgi);
+   var era=el.querySelector('#errAdmin');if(era&&window.ADMLOG)window.ADMLOG.errors(era);var rsa=el.querySelector('#rsAdmin');if(rsa&&window.ADMLOG)window.ADMLOG.resets(rsa);var fna=el.querySelector('#fnAdmin');if(fna&&window.ADMLOG)window.ADMLOG.funnel(fna);var wda=el.querySelector('#wdAdmin');if(wda&&window.ADMLOG)window.ADMLOG.withdrawals(wda);var pya=el.querySelector('#payAdmin');if(pya&&window.PAY)window.PAY.admin(pya);var cra=el.querySelector('#crAdmin');if(cra&&window.COURSEREQ)window.COURSEREQ.admin(cra);var ist=el.querySelector('#impStat');if(ist&&window.IMPMAP)window.IMPMAP.mount(ist);var dgi=el.querySelector('#dgImp');if(dgi&&window.DGIMP)window.DGIMP.mount(dgi);
    var al=el.querySelector('#frAccLoad');if(al)al.onclick=function(){var box=el.querySelector('#frAcc');var paint=function(){api('accessList').then(function(j){var L=(j&&j.requests)||[];
        box.innerHTML=L.length?'<div class="accL">'+L.map(function(r){var d=String(r.created||'').slice(0,10);return '<div class="accR'+(r.status!=='new'?' accDone':'')+'"><div><b>'+esc(r.name)+'</b> <a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a><small>'+esc(d)+(r.lang?' · '+esc(r.lang):'')+'</small>'+(r.note?'<p>'+esc(r.note)+'</p>':'')+'</div><span>'+(r.status==='new'?'<button class="mbB" data-accm="'+esc(r.id)+'" data-st="done">'+T('Done','Hecho')+'</button><button class="mbB" data-accm="'+esc(r.id)+'" data-st="no">'+T('Decline','Rechazar')+'</button>':'<small>'+(r.status==='done'?T('done','hecho'):T('declined','rechazado'))+'</small> <button class="mbB" data-accm="'+esc(r.id)+'" data-st="new">'+T('Reopen','Reabrir')+'</button>')+'</span></div>';}).join('')+'</div>':'<p class="frsub">'+T('No requests yet.','Todavía no hay pedidos.')+'</p>';
        box.querySelectorAll('[data-accm]').forEach(function(b){b.onclick=function(){api('accessMark',{id:b.getAttribute('data-accm'),status:b.getAttribute('data-st')}).then(paint);};});});};paint();};
@@ -8707,7 +8710,25 @@ body.impOn{padding-bottom:46px}
  function withdrawals(el){if(!el)return;api('wdList').then(function(j){var L=(j&&j.list)||[];
    el.innerHTML=L.length?'<table class="payT"><tr><th>'+T('Code','Código')+'</th><th>'+T('When','Cuándo')+'</th><th>'+T('Who','Quién')+'</th><th>'+T('What','Qué')+'</th><th>'+T('Status','Estado')+'</th></tr>'+L.map(function(x){return '<tr><td><b>'+E(x.code)+'</b></td><td>'+ago(+x.created)+'</td><td>'+E(x.name)+'<br><small>'+E(x.email)+(x.username?' · @'+E(x.username):'')+'</small></td><td>'+E(x.detail||'·')+(x.cancelled?'<br><small>'+T('subscription cancelled automatically — refund it in Mercado Pago','suscripción cancelada automáticamente — devolvé el pago en Mercado Pago')+'</small>':'')+'</td><td>'+(x.status==='done'?'✓ '+T('done','resuelto'):'<button type="button" class="pf_btn" data-wd="'+E(x.code)+'">'+T('Mark done','Marcar resuelto')+'</button>')+'</td></tr>';}).join('')+'</table>':'<p class="frsub">'+T('No withdrawal requests.','No hay pedidos de arrepentimiento.')+'</p>';
    el.querySelectorAll('[data-wd]').forEach(function(b){b.onclick=function(){api('wdMark',{code:b.getAttribute('data-wd'),status:'done'}).then(function(){withdrawals(el);});};});});}
- window.ADMLOG={errors:errors,withdrawals:withdrawals};
+ function resets(el){if(!el)return;api('resetList').then(function(j){var L=(j&&j.list)||[];
+   var ST={'new':T('waiting','esperando'),'link':T('link sent','link enviado'),'done':T('changed','cambiada'),'old':T('closed','cerrado')};
+   el.innerHTML=L.length?'<table class="payT"><tr><th>'+T('When','Cuándo')+'</th><th>'+T('Who','Quién')+'</th><th>'+T('Contact','Contacto')+'</th><th>'+T('Status','Estado')+'</th><th></th></tr>'+L.map(function(x){
+     return '<tr><td>'+ago(+x.created)+'</td><td>'+E(x.who)+'<br><small>'+(x.username?'@'+E(x.username)+(x.display?' · '+E(x.display):''):T('no account found','no se encontró la cuenta'))+'</small></td><td>'+E(x.contact)+'</td><td>'+(ST[x.status]||E(x.status))+'</td><td>'+
+       (x.username&&x.status!=='done'&&x.status!=='old'?'<button type="button" class="pf_btn" data-rsl="'+E(x.id)+'" data-rsc="'+E(x.contact)+'">'+T('Create link','Crear link')+'</button> ':'')+(x.status!=='old'&&x.status!=='done'?'<button type="button" class="pf_btn" data-rsx="'+E(x.id)+'">'+T('Close','Cerrar')+'</button>':'')+'<div class="rsOut" data-rso="'+E(x.id)+'"></div></td></tr>';}).join('')+'</table>':'<p class="frsub">'+T('No requests.','No hay pedidos.')+'</p>';
+   el.querySelectorAll('[data-rsx]').forEach(function(b){b.onclick=function(){api('resetMark',{id:b.getAttribute('data-rsx')}).then(function(){resets(el);});};});
+   el.querySelectorAll('[data-rsl]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-rsl'),c=b.getAttribute('data-rsc')||'';api('resetLink',{id:id}).then(function(k){var o=el.querySelector('[data-rso="'+id+'"]');if(!o||!k||!k.url)return;
+     var msg=T('Hi! Here is your link to choose a new Golfimbul password (works once, for 24 hours): ','¡Hola! Acá tenés el link para elegir una contraseña nueva en Golfimbul (sirve una vez, durante 24 horas): ')+k.url;
+     var ph=c.replace(/[^\d+]/g,''),wa=ph.replace(/\D/g,'').length>=8?'https://wa.me/'+ph.replace(/\D/g,'')+'?text='+encodeURIComponent(msg):'',mail=/@/.test(c)?'mailto:'+encodeURIComponent(c)+'?subject='+encodeURIComponent('Golfimbul')+'&body='+encodeURIComponent(msg):'';
+     o.innerHTML='<input readonly value="'+E(k.url)+'" style="width:100%;margin-top:6px;font-size:12px"><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="pf_btn" data-cp>'+T('Copy message','Copiar mensaje')+'</button>'+(wa?'<a class="pf_btn" target="_blank" rel="noopener" href="'+E(wa)+'">WhatsApp</a>':'')+(mail?'<a class="pf_btn" href="'+E(mail)+'">Email</a>':'')+'</div>';
+     o.querySelector('[data-cp]').onclick=function(){try{navigator.clipboard.writeText(msg);this.textContent=T('Copied','Copiado');}catch(e){}};});};});});}
+ function funnel(el,days){if(!el)return;days=days||30;api('funnel',{days:days}).then(function(j){if(!j||!j.ok){el.innerHTML='<p class="frsub">'+T('Could not load.','No se pudo cargar.')+'</p>';return;}var v=j.ev||{};
+   var steps=[[T('Visited the landing page','Visitaron la página'),v.land||0],[T('Started the fit test','Empezaron el test'),v.fit_start||0],[T('Finished: Golfimbul fits','Terminaron: Golfimbul es para vos'),v.fit_g||0],[T('Finished: another app','Terminaron: otra app'),v.fit_o||0],[T('Finished: no app','Terminaron: ninguna app'),v.fit_n||0],[T('Clicked “Start”','Tocaron “Empezar”'),v.start||0],[T('Asked for an account','Pidieron una cuenta'),j.access||0],[T('Created an account','Crearon una cuenta'),j.signups||0],[T('Logged a shot-by-shot round','Cargaron una vuelta tiro a tiro'),j.round1||0],[T('Reached round 8','Llegaron a la vuelta 8'),j.round8||0],[T('Paying','Pagando'),j.paying||0]];
+   var max=Math.max(1,steps[0][1]);
+   el.innerHTML='<div style="display:flex;gap:6px;margin-bottom:10px">'+[7,30,90].map(function(d){return '<button type="button" class="pf_btn" data-fd="'+d+'"'+(d===days?' style="background:var(--pine);color:#fff"':'')+'>'+d+' '+T('days','días')+'</button>';}).join('')+'</div>'+
+     '<div class="fnList">'+steps.map(function(s,i){var w=Math.max(2,Math.round(100*s[1]/max));return '<div style="display:grid;grid-template-columns:minmax(150px,1.1fr) 2fr 48px;gap:10px;align-items:center;margin:5px 0;font-size:13.5px"><span>'+s[0]+'</span><span style="background:#ece6d6;border-radius:6px;height:12px;overflow:hidden"><i style="display:block;height:100%;width:'+w+'%;background:'+(i>=7?'var(--fairway)':'var(--sand-deep,#b89a52)')+';border-radius:6px;transition:width .6s"></i></span><b style="text-align:right">'+s[1]+'</b></div>';}).join('')+'</div>'+
+     '<p class="frsub" style="margin-top:8px">'+T('Accounts, rounds and payments count people whose account was created in this period.','Cuentas, vueltas y pagos cuentan personas cuya cuenta se creó en este período.')+'</p>';
+   el.querySelectorAll('[data-fd]').forEach(function(b){b.onclick=function(){funnel(el,+b.getAttribute('data-fd'));};});});}
+ window.ADMLOG={errors:errors,withdrawals:withdrawals,resets:resets,funnel:funnel};
 })();
 </script>
 <script>
@@ -8774,7 +8795,7 @@ body.impOn{padding-bottom:46px}
      p:A.style==='auto'?T('You like automatic tracking, and that works too. If you want the why behind the numbers, Golfimbul is where you find it.','Te gusta el registro automático, y también sirve. Si querés el por qué detrás de los números, Golfimbul es donde lo encontrás.'):A.goal==='some'?T('You want to improve without much effort. Start on the lightest logging level: about two minutes a round.','Querés mejorar sin mucho esfuerzo. Empezá con el nivel de carga más liviano: unos dos minutos por vuelta.'):T('You want to improve and you will give it the data. That is the deal.','Querés mejorar y le vas a dar los datos. Ese es el trato.'),
      why:why,alt:A.style==='auto'&&rich?['arccos']:[],ours:true};
   return v;}
- function save(){try{var ph={rare:'0-4',m:'0-4',w:'4-8',ww:'8-16'}[A.play]||'',pr={never:'0',month:'lt1',week:'1-3',week2:'3-6'}[A.range]||'';
+ function save(){try{if(window.gsEv){var vv=verdict();gsEv('fit_'+vv.c);}}catch(e){}try{var ph={rare:'0-4',m:'0-4',w:'4-8',ww:'8-16'}[A.play]||'',pr={never:'0',month:'lt1',week:'1-3',week2:'3-6'}[A.range]||'';
    localStorage.setItem('gs-fit',JSON.stringify({ans:A,at:new Date().toISOString().slice(0,10),fill:{lessons:A.lessons,range:A.range,golfHrs:ph,practiceHrs:pr,recall:A.recall,sit:A.sit,live:A.live}}));}catch(e){}}
  function appCard(k){var a=APPS[k];return '<div class="fitApp"><div><b>'+a[0]+'</b><span>'+T(a[1],a[2])+'</span></div><a href="'+a[3]+'" target="_blank" rel="noopener nofollow">'+T('Visit','Ver')+' ↗</a></div>';}
  function draw(){
@@ -8791,16 +8812,64 @@ body.impOn{padding-bottom:46px}
    q.o.map(function(o){return '<button class="fitOpt'+(A[q.k]===o[0]?' on':'')+'" data-v="'+o[0]+'">'+T(o[1],o[2])+(o[3]?'<small>'+T(o[3],o[4])+'</small>':'')+'</button>';}).join('')+'</div>'+
    '<div class="fitNav">'+(i>0?'<button class="fitLink" data-fit="back">← '+T('Back','Atrás')+'</button>':'<span></span>')+'<span></span></div></div>';}
  box.addEventListener('click',function(e){var b=e.target.closest('.fitOpt');
-  if(b){var q=Q[i];A[q.k]=b.getAttribute('data-v');box.querySelectorAll('.fitOpt').forEach(function(x){x.classList.toggle('on',x===b);});
+  if(b){var q=Q[i];A[q.k]=b.getAttribute('data-v');if(i===0&&window.gsEv)gsEv('fit_start');box.querySelectorAll('.fitOpt').forEach(function(x){x.classList.toggle('on',x===b);});
     setTimeout(function(){if(q.k==='goal'&&A.goal==='no'){done=true;save();draw();return;}
       i++;if(Q[i]&&Q[i].k==='live'&&A.sit==='yes'&&A.recall==='all'){A.live=A.live||'';i++;}   /* remembers every shot and will sit down: no need to ask about notes */
       if(i>=Q.length){done=true;save();}draw();},230);return;}
   var a=e.target.closest('[data-fit]');if(!a)return;var k=a.getAttribute('data-fit');
   if(k==='back'){i=Math.max(0,i-1);if(Q[i].k==='live'&&A.sit==='yes'&&A.recall==='all')i=Math.max(0,i-1);draw();}
   else if(k==='redo'){A={};i=0;done=false;try{localStorage.removeItem('gs-fit');}catch(e){}draw();}
-  else if(k==='go'){var up=document.querySelector('#landing [data-go="up"]');if(up)up.click();}});
+  else if(k==='go'){if(window.gsEv&&!verdict().ours)gsEv('fit_try');var up=document.querySelector('#landing [data-go="up"]');if(up)up.click();}});
  var lb=document.getElementById('lLang');if(lb)lb.addEventListener('click',function(){setTimeout(draw,0);});
  draw();
+})();
+</script>
+<script>
+/* Funnel counters (anonymous: one count per step per browser session, no cookie, nothing about the person) */
+window.gsEv=function(ev){try{var k='gs-ev-'+ev;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');fetch('/api/log',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'ev',ev:ev})}).catch(function(){});}catch(e){}};
+(function(){
+ var L=document.getElementById('landing');
+ if(L&&!localStorage.getItem('gs-token')){var seen=false,chk=function(){if(!seen&&L.style.display!=='none'&&getComputedStyle(L).display!=='none'){seen=true;gsEv('land');}};setTimeout(chk,1200);}
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#landing [data-go]');if(!b)return;gsEv(b.getAttribute('data-go')==='up'?'start':'signin');},true);
+})();
+
+/* Forgot password: no email yet, so the request reaches the founder, who answers with a one-time link (valid 24 h) */
+(function(){
+ var ES=function(){return (window.__LANG||localStorage.getItem('gs-land-lang')||navigator.language||'').slice(0,2)==='es';},T=function(a,b){return ES()?b:a;};
+ var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+ var CSS='.pwWrap{position:fixed;inset:0;z-index:9800;display:grid;place-items:center;background:rgba(14,32,22,.6);backdrop-filter:blur(3px);padding:16px;animation:pwIn .25s ease both}'+
+  '.pwCard{width:100%;max-width:400px;background:#fffdf7;border-radius:18px;padding:24px 22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.3);font-family:"Trebuchet MS",sans-serif;color:#20261f;animation:pwUp .35s cubic-bezier(.2,.9,.25,1.2) both}'+
+  '.pwCard h3{font:600 22px "Iowan Old Style","Palatino Linotype",Georgia,serif;color:#0f3a2c;margin:0 0 8px}.pwCard p{font-size:14px;line-height:1.5;color:#5c6357;margin:0 0 14px}'+
+  '.pwCard input{width:100%;box-sizing:border-box;font:15px "Trebuchet MS",sans-serif;border:1.5px solid #e2ddcc;border-radius:11px;padding:11px 13px;margin-bottom:10px;background:#f6f2e7}.pwCard input:focus{outline:none;border-color:#1f7a4d}'+
+  '.pwBtns{display:flex;gap:10px;align-items:center;margin-top:4px}.pwGo{background:linear-gradient(160deg,#1f7a4d,#0f3a2c);color:#fff;border:0;border-radius:11px;padding:11px 18px;font:700 12.5px "Trebuchet MS",sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}'+
+  '.pwX{background:none;border:0;color:#5c6357;font:600 13px "Trebuchet MS",sans-serif;cursor:pointer}.pwMsg{font-size:13px;color:#c2502e;min-height:18px;margin-top:6px}.pwOk{color:#1f7a4d}'+
+  '@keyframes pwIn{from{opacity:0}}@keyframes pwUp{from{opacity:0;transform:translateY(14px) scale(.97)}}';
+ function modal(html){if(!document.getElementById('pwCss')){var st=document.createElement('style');st.id='pwCss';st.textContent=CSS;document.head.appendChild(st);}
+  var d=document.createElement('div');d.className='pwWrap';d.innerHTML='<div class="pwCard" role="dialog" aria-modal="true">'+html+'</div>';document.body.appendChild(d);
+  d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.pwX'))d.remove();});var f=d.querySelector('input');if(f)setTimeout(function(){f.focus();},50);return d;}
+ var post=function(x){return fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}).then(function(r){return r.json();});};
+ function ask(){var u=(document.getElementById('lg_user')||{}).value||'';
+  var d=modal('<h3>'+T('Forgot your password?','¿Olvidaste tu contraseña?')+'</h3><p>'+T('Tell us your username or name and how to reach you. Guido will send you a link to choose a new password, usually the same day.','Decinos tu usuario o nombre y cómo contactarte. Guido te manda un link para elegir una contraseña nueva, normalmente en el día.')+'</p>'+
+   '<input id="pwWho" placeholder="'+T('Username or name','Usuario o nombre')+'" value="'+E(u)+'" autocapitalize="none"><input id="pwContact" placeholder="'+T('WhatsApp or email','WhatsApp o email')+'"><input id="pwSite" style="display:none" tabindex="-1" autocomplete="off">'+
+   '<div class="pwBtns"><button class="pwGo">'+T('Send','Enviar')+'</button><button class="pwX">'+T('Cancel','Cancelar')+'</button></div><div class="pwMsg"></div>');
+  d.querySelector('.pwGo').onclick=function(){var m=d.querySelector('.pwMsg'),w=d.querySelector('#pwWho').value.trim(),c=d.querySelector('#pwContact').value.trim();
+   if(w.length<2||c.length<5){m.textContent=T('Fill in both fields.','Completá los dos campos.');return;}m.textContent='…';
+   post({action:'resetRequest',who:w,contact:c,website:d.querySelector('#pwSite').value}).then(function(j){
+     if(j&&j.ok){d.querySelector('.pwCard').innerHTML='<h3>'+T('Request sent.','Pedido enviado.')+'</h3><p>'+T('You will get a link at '+E(c)+'. It works once, for 24 hours.','Te va a llegar un link a '+E(c)+'. Sirve una vez, durante 24 horas.')+'</p><div class="pwBtns"><button class="pwX">'+T('Close','Cerrar')+'</button></div>';}
+     else m.textContent=j&&j.error==='too-many'?T('Too many requests. Try again later.','Demasiados pedidos. Probá más tarde.'):T('Could not send. Try again.','No se pudo enviar. Probá de nuevo.');}).catch(function(){m.textContent=T('Offline.','Sin conexión.');});};}
+ var fl=document.getElementById('lg_forgot');if(fl)fl.addEventListener('click',function(e){e.preventDefault();ask();});
+ /* the one-time link: ?reset=… */
+ var tok=null;try{tok=new URLSearchParams(location.search).get('reset');}catch(e){}
+ if(tok){try{history.replaceState(null,'',location.pathname);}catch(e){}
+  window.addEventListener('load',function(){setTimeout(function(){
+   var d=modal('<h3>'+T('Choose a new password','Elegí una contraseña nueva')+'</h3><p>'+T('At least 6 characters. This link works once.','Al menos 6 caracteres. Este link sirve una vez.')+'</p><input id="pwN1" type="password" autocomplete="new-password" placeholder="'+T('New password','Contraseña nueva')+'"><input id="pwN2" type="password" autocomplete="new-password" placeholder="'+T('Repeat it','Repetila')+'"><div class="pwBtns"><button class="pwGo">'+T('Save','Guardar')+'</button></div><div class="pwMsg"></div>');
+   d.querySelector('.pwGo').onclick=function(){var m=d.querySelector('.pwMsg'),a=d.querySelector('#pwN1').value,b=d.querySelector('#pwN2').value;
+    if(a.length<6){m.textContent=T('At least 6 characters.','Al menos 6 caracteres.');return;}if(a!==b){m.textContent=T('They do not match.','No coinciden.');return;}m.textContent='…';
+    post({action:'resetDo',token:tok,pass:a}).then(function(j){
+     if(j&&j.ok){post({user:j.username,pass:a}).then(function(k){if(k&&k.ok&&k.token){localStorage.setItem('app-user',k.name);localStorage.setItem('gs-token',k.token);localStorage.removeItem('gs-mustchange');location.replace('/');}
+       else{d.querySelector('.pwCard').innerHTML='<h3>'+T('Password changed.','Contraseña cambiada.')+'</h3><p>'+T('Sign in with your username <b>'+E(j.username)+'</b> and the new password.','Entrá con tu usuario <b>'+E(j.username)+'</b> y la contraseña nueva.')+'</p><div class="pwBtns"><button class="pwX">OK</button></div>';}});}
+     else m.textContent=j&&j.error==='bad-reset'?T('This link is used or expired. Ask for a new one.','Este link ya se usó o venció. Pedí uno nuevo.'):j&&j.error==='same-as-username'?T('It cannot be your username.','No puede ser tu usuario.'):T('Could not save. Try again.','No se pudo guardar. Probá de nuevo.');}).catch(function(){m.textContent=T('Offline.','Sin conexión.');});};
+  },700);});}
 })();
 </script>
 

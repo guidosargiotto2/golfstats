@@ -1,5 +1,6 @@
 // POST /api/log  — public, no sign-in needed (people must be able to use both before or without an account)
 //   { kind:'error', msg, src, line, col, stack, url }  -> an error in someone's browser, grouped so the founder sees each problem once with a count
+//   { kind:'ev', ev }                                  -> a step of the sign-up funnel, counted per day; no cookie, no address, nothing about the person
 //   { kind:'withdraw', name, email, user, detail }     -> "Botón de arrepentimiento": a request to undo an online purchase (Argentina, Res. 424/2020)
 const L = require('./_lib');
 const crypto = require('crypto');
@@ -25,6 +26,15 @@ module.exports = async (req, res) => {
         values (${key}, ${msg}, ${src}, ${line}, ${stack}, ${url}, ${ua}, ${user ? JSON.stringify([user]) : '[]'}::jsonb, 1, ${now}, ${now}, false)
         on conflict (key) do update set n = gs_errors.n + 1, last = ${now}, url = excluded.url, ua = excluded.ua, done = false,
           users = case when ${user || ''} = '' or gs_errors.users ? ${user || ''} then gs_errors.users else (gs_errors.users || ${JSON.stringify(user ? [user] : [])}::jsonb) end`;
+      return res.status(200).json({ ok: true });
+    }
+
+    if (b.kind === 'ev') {
+      const EV = ['land', 'fit_start', 'fit_g', 'fit_o', 'fit_n', 'fit_try', 'start', 'signin', 'access'];
+      const ev = String(b.ev || ''); if (EV.indexOf(ev) < 0) return res.status(200).json({ ok: true });
+      await sql`create table if not exists gs_events (day text not null, ev text not null, n int not null default 0, primary key (day, ev))`;
+      const day = new Date().toISOString().slice(0, 10);
+      await sql`insert into gs_events (day, ev, n) values (${day}, ${ev}, 1) on conflict (day, ev) do update set n = least(gs_events.n + 1, 1000000)`;
       return res.status(200).json({ ok: true });
     }
 
