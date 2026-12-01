@@ -20,6 +20,18 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Golfimbul — find the signal in your golf</title>
+<link rel="canonical" href="https://golfimbul.com/">
+<script>/* Golfimbul moved to golfimbul.com. Visitors who are not signed in go straight there; signed-in players finish syncing here and get a note to sign in on the new address (their browser keeps a separate sign-in per address). */
+(function(){try{if(location.hostname!=='golfimbul.vercel.app')return;
+ if(!localStorage.getItem('gs-token')){location.replace('https://golfimbul.com'+location.pathname+location.search+location.hash);return;}
+ window.addEventListener('load',function(){setTimeout(function(){try{if(window.GSYNC)window.GSYNC.run();}catch(e){}
+   var es=(localStorage.getItem('gs-land-lang')||navigator.language||'').slice(0,2)==='es'||(window.PROF&&window.PROF.lang==='es');
+   var d=document.createElement('div');d.id='movedBar';d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9500;max-width:min(560px,calc(100% - 24px));background:#0f3a2c;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.3);font:14px/1.45 "Trebuchet MS",sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
+   d.innerHTML='<span style="flex:1;min-width:220px"><b>'+(es?'Golfimbul ahora está en golfimbul.com.':'Golfimbul now lives at golfimbul.com.')+'</b> '+(es?'Tus vueltas ya están guardadas; entrá ahí con tu usuario y contraseña.':'Your rounds are saved; sign in there with your username and password.')+'</span><a href="https://golfimbul.com/" style="background:#d8c48c;color:#0f3a2c;font-weight:700;text-decoration:none;border-radius:999px;padding:9px 16px">'+(es?'Ir a golfimbul.com':'Go to golfimbul.com')+' →</a>';
+   document.body.appendChild(d);},2500);});
+}catch(e){}})();</script>
+<meta name="description" content="Log every shot of your round and see the truth about your game: strokes gained, Tiger 5 and control charts. Pro is free until your 8th round.">
+<meta property="og:title" content="Golfimbul — find the signal in your golf"><meta property="og:description" content="Strokes gained, Tiger 5 and control charts from your own rounds. Pro is free until your 8th round."><meta property="og:url" content="https://golfimbul.com/"><meta property="og:image" content="https://golfimbul.com/golfimbul-logo-512.png"><meta property="og:site_name" content="Golfimbul"><meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20116%20116%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22o%22%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2258%22%20r%3D%2252%22/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2258%22%20r%3D%2252%22%20fill%3D%22%23123f31%22/%3E%3Cg%20clip-path%3D%22url%28%23o%29%22%3E%3Cpolyline%20points%3D%2210%2C46%2024%2C34%2038%2C54%2052%2C38%2066%2C46%22%20fill%3D%22none%22%20stroke%3D%22%23d8c48c%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M66%2046%20C%2074%2056%2078%2072%2082%2084%22%20fill%3D%22none%22%20stroke%3D%22%23d8c48c%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M0%20116%20V%2098%20C%2030%2098%2046%2080%2076%2080%20C%2098%2080%20110%2090%20116%2096%20V%20116%20Z%22%20fill%3D%22%235f8a52%22/%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2290%22%20r%3D%229%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2258%22%20r%3D%2252%22%20fill%3D%22none%22%20stroke%3D%22%23d8c48c%22%20stroke-width%3D%225%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -6883,14 +6895,14 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
      for(var i=0;i<words.length&&n<3;i++){var tst=ln?ln+' '+words[i]:words[i];if(c.measureText(tst).width>W-140&&ln){c.fillText(n===2&&i<words.length?ln+'…':ln,70,yy);yy+=46;n++;ln=words[i];}else ln=tst;}
      if(n<3&&ln)c.fillText(ln,70,yy);}
    else{c.fillStyle=soft;c.font="500 28px "+CON;c.fillText('FW '+(r.fw!=null?r.fw:'·')+'   ·   GIR '+(r.gir!=null?r.gir:'·')+'   ·   '+T('Putts','Putts')+' '+(r.putts!=null?r.putts:'·')+'   ·   '+T('Penalties','Penalidades')+' '+(r.pen!=null?r.pen:'·'),70,ly+20);}
-   c.fillStyle=pine;c.fillRect(0,H-56,W,56);c.fillStyle='rgba(255,255,255,.8)';c.font="600 22px "+CON;c.textAlign='center';c.fillText('golfimbul · '+(location.host||''),W/2,H-20);c.textAlign='left';
+   c.fillStyle=pine;c.fillRect(0,H-56,W,56);c.fillStyle='rgba(255,255,255,.8)';c.font="600 22px "+CON;c.textAlign='center';c.fillText('golfimbul.com',W/2,H-20);c.textAlign='left';
    var mode=opt.mode||'img',txt=roundText(r);
    /* Instagram story: the same card on a 9:16 page, so it fills the screen */
    if(mode==='ig'){var st=document.createElement('canvas');st.width=1080;st.height=1920;var g=st.getContext('2d');g.fillStyle=pine;g.fillRect(0,0,1080,1920);
      g.fillStyle=sand;g.font="700 30px "+CON;g.textAlign='center';g.fillText(T('MY ROUND','MI VUELTA'),540,190);
      g.fillStyle='#fff';g.font="600 54px "+SER;g.fillText(T('Read by Golfimbul','Leída por Golfimbul'),540,262);
      g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=40;g.drawImage(cv,60,330,960,1200);g.restore();
-     g.fillStyle='rgba(255,255,255,.85)';g.font="600 32px "+CON;g.fillText((location.host||'golfimbul'),540,1700);g.textAlign='left';cv=st;}
+     g.fillStyle='rgba(255,255,255,.85)';g.font="600 32px "+CON;g.fillText('golfimbul.com',540,1700);g.textAlign='left';cv=st;}
    var fname='golfimbul-'+(r.date||'')+(mode==='ig'?'-story':'')+'.png';
    var save=function(blob){try{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);}catch(e){}};
    var hint=function(h){var o=document.getElementById('shToast');if(o)o.remove();o=document.createElement('div');o.id='shToast';o.innerHTML=h+'<button type="button" aria-label="close">✕</button>';document.body.appendChild(o);o.querySelector('button').onclick=function(){o.remove();};setTimeout(function(){if(o.parentNode)o.remove();},9000);};
@@ -6911,7 +6923,7 @@ render();renderSel();applyI18n();window.LGR={review:function(id){var all=[];try{
    if(r.sgtot!=null)bits.push('SG '+(r.sgtot>0?'+':'')+(+r.sgtot).toFixed(1));
    if(r.mtot!=null&&!r.t5part)bits.push('Tiger 5: '+r.mtot);
    if(r.putts!=null)bits.push(r.putts+' '+T('putts','putts'));
-   return T('My round at ','Mi vuelta en ')+(r.course||'')+': '+bits.join(' · ')+(r.lesson?'\n'+T('What I learned: ','Qué aprendí: ')+r.lesson:'')+'\n'+T('Logged with Golfimbul ','Cargada con Golfimbul ')+'https://'+(location.host||'golfimbul.vercel.app');}
+   return T('My round at ','Mi vuelta en ')+(r.course||'')+': '+bits.join(' · ')+(r.lesson?'\n'+T('What I learned: ','Qué aprendí: ')+r.lesson:'')+'\n'+T('Logged with Golfimbul ','Cargada con Golfimbul ')+'https://golfimbul.com';}
  /* a public link to one round: the card and its numbers, plus what Golfimbul is and how to ask for an account */
  function shareLink(r,btn){if(!r)return;var tok=localStorage.getItem('gs-token');if(!tok){alert(T('Sign in to share a link.','Entrá para compartir un link.'));return;}
    var holes=[];try{if(r.holes&&r.holes.length)holes=r.holes.map(function(h){var sh=(h.shots||[]).filter(function(x){return x.conf!==false;});return [h.par,h.card||(sh.length?sh.length+sh.reduce(function(a,x){return a+(x.pen||0);},0):null)];});

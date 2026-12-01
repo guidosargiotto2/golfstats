@@ -51,7 +51,7 @@ async function run(sql, runMs) {
   const S = row.length ? JSON.parse(row[0].v) : { phase: 'index', ci: 0, off: 0, last: '', req: 0, countries: null };
   let lastReq = 0;
   const get = async path => { const w = GAP_MS - (Date.now() - lastReq); if (w > 0) await sleep(w); lastReq = Date.now(); S.req++;
-    const r = await fetch(BASE + path, { headers: { Authorization: 'Bearer ' + k, Accept: 'application/json', 'User-Agent': 'Golfimbul/1.0 (+https://golfimbul.vercel.app)' } });
+    const r = await fetch(BASE + path, { headers: { Authorization: 'Bearer ' + k, Accept: 'application/json', 'User-Agent': 'Golfimbul/1.0 (+https://golfimbul.com)' } });
     if (r.status === 429) return { limited: true, retry: +r.headers.get('retry-after') || 60 };
     return { ok: r.ok, status: r.status, j: await r.json().catch(() => ({})), left: r.headers.get('x-ratelimit-remaining') }; };
   const out = { indexed: 0, compared: 0 };
@@ -177,7 +177,7 @@ function convert(d) {
 /* the month's usage as GolfCore counts it, against the cap we keep (gs_settings 'gc_cap', or the default) */
 async function budget(sql, k) {
   const c = await sql`select v from gs_settings where k = 'gc_cap'`, cap = c.length ? (parseInt(c[0].v, 10) || CAP_DEFAULT) : CAP_DEFAULT;
-  const r = await fetch(BASE + '/usage', { headers: { Authorization: 'Bearer ' + k, Accept: 'application/json', 'User-Agent': 'Golfimbul/1.0 (+https://golfimbul.vercel.app)' } });
+  const r = await fetch(BASE + '/usage', { headers: { Authorization: 'Bearer ' + k, Accept: 'application/json', 'User-Agent': 'Golfimbul/1.0 (+https://golfimbul.com)' } });
   const j = r.ok ? await r.json().catch(() => ({})) : {};
   return { cap, consumed: j.consumed == null ? null : +j.consumed, included: j.included || null, plan: j.plan || null, left: j.consumed == null ? null : cap - (+j.consumed) };
 }
@@ -191,7 +191,7 @@ async function indexAll(sql, runMs) {
   let lastReq = 0, room = B.left == null ? 1e9 : B.left;
   while (Date.now() - t0 < runMs && !S.done && room > 0) {
     const w = GAP_MS - (Date.now() - lastReq); if (w > 0) await sleep(w); lastReq = Date.now(); out.requests++; room--;
-    const r = await fetch(BASE + '/courses?limit=200&offset=' + S.off, { headers: { Authorization: 'Bearer ' + k, Accept: 'application/json', 'User-Agent': 'Golfimbul/1.0 (+https://golfimbul.vercel.app)' } });
+    const r = await fetch(BASE + '/courses?limit=200&offset=' + S.off, { headers: { Authorization: 'Bearer ' + k, Accept: 'application/json', 'User-Agent': 'Golfimbul/1.0 (+https://golfimbul.com)' } });
     if (r.status === 429) { out.limited = +r.headers.get('retry-after') || 60; break; } if (!r.ok) { out.error = 'golfcore-' + r.status; break; }
     const j = await r.json().catch(() => ({})), L = (j.courses || []).map(x => ({ slug: x.slug, country: String(x.country || '').toLowerCase(), name: x.name || '', city: x.city || '', region: x.region || '', d: { url: x.url, par_total: x.par_total, hole_count: x.hole_count, lat: x.lat, lng: x.lng, coverage: x.coverage || {} } }));
     if (L.length) await sql`insert into gs_gc_index (slug, country, name, city, region, d) select slug, country, name, city, region, d from jsonb_to_recordset(${JSON.stringify(L)}::jsonb) as x(slug text, country text, name text, city text, region text, d jsonb) on conflict (slug) do update set name = excluded.name, city = excluded.city, region = excluded.region, d = excluded.d`;
@@ -223,7 +223,7 @@ async function importMissing(sql, runMs, reset, scope) {
     for (const x of L) { if (Date.now() - t0 >= runMs) break;
       let det = await sql`select d from gs_gc_detail where slug = ${x.slug}`, d = det.length ? pj(det[0].d) : null;
       if (!d) { if (room <= 0) { out.capped = true; break; } room--; const w = GAP_MS - (Date.now() - lastReq); if (w > 0) await sleep(w); lastReq = Date.now(); out.requests++;
-        const r = await fetch(BASE + '/courses/' + encodeURIComponent(x.slug), { headers: { Authorization: 'Bearer ' + k, Accept: 'application/json', 'User-Agent': 'Golfimbul/1.0 (+https://golfimbul.vercel.app)' } });
+        const r = await fetch(BASE + '/courses/' + encodeURIComponent(x.slug), { headers: { Authorization: 'Bearer ' + k, Accept: 'application/json', 'User-Agent': 'Golfimbul/1.0 (+https://golfimbul.com)' } });
         if (r.status === 429) { out.limited = +r.headers.get('retry-after') || 60; break; }
         d = r.ok ? await r.json().catch(() => null) : null;
         if (!d) { if (only) await sql`insert into gs_gc_detail (slug, d, at) values (${x.slug}, ${JSON.stringify({ failed: r.status })}, ${Date.now()}) on conflict (slug) do nothing`; else S.last = x.slug; continue; }

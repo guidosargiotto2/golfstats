@@ -80,6 +80,7 @@ const planOf = (user, plan) => user === ADMIN ? 'pro' : (plan === 'free' || plan
 // a member of a paid team gets the team's plan (Lite, Plus or Pro), if it is higher than their own
 // Free Pro until the 8th shot-by-shot round: at least 30 days, at most 60. It also ends as soon as a plan is set for the player.
 // The ask to pay comes right after the app has had enough rounds to show something real.
+const SITE = (process.env.SITE_URL || 'https://golfimbul.com').replace(/\/$/, '');   // the public address: shared links, previews, emails
 const TRIAL_DAYS = 30, TRIAL_MAX = 60, TRIAL_ROUNDS = 8;
 async function shotRounds(sql, user) {   /* rounds logged shot by shot (they carry strokes gained); scorecard-only rounds and imports don't count */
   const r = await sql`select count(*)::int as n from gs_rounds where username = ${user} and deleted = false and coalesce(data->>'ott', '') <> ''`;
@@ -181,4 +182,4 @@ function fail(res, e) {
   return res.status(500).json({ error: 'server' });
 }
 
-module.exports = { signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
+module.exports = { SITE, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };

@@ -116,7 +116,7 @@ module.exports = async (req, res) => {
       if (!ST.ready()) return bad(503, 'not-ready');
       const plan = String(b.plan || ''), period = b.period === 'year' ? 'year' : 'month', email = String(b.email || '').trim().slice(0, 120);
       if (!PLANS.includes(plan)) return bad(400, 'bad-plan');
-      const pr = await stPrices(sql), base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'golfimbul.vercel.app');
+      const pr = await stPrices(sql), base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'golfimbul.com');
       const cs = await ST.checkout({ user: me, email: /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) ? email : '', plan, period, amount: period === 'year' ? pr[plan] * 10 : pr[plan],
         successUrl: base + '/?paid=1&provider=stripe&session_id={CHECKOUT_SESSION_ID}', cancelUrl: base + '/?paidcancel=1' });
       return ok({ url: cs.url, id: cs.id });
@@ -130,7 +130,7 @@ module.exports = async (req, res) => {
       const pr = await prices(sql); if (!pr[plan]) return bad(503, 'no-price');
       const cur = await mySub();
       if (cur && cur.status === 'authorized' && cur.plan === plan && cur.period === period) return bad(409, 'already');
-      const base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'golfimbul.vercel.app');
+      const base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'golfimbul.com');
       const pa = await MP.subscribe({ user: me, email, plan, period, amount: period === 'year' ? pr[plan] * 10 : pr[plan], backUrl: base + '/?paid=1' });
       await store(sql, pa);
       return ok({ url: pa.init_point || pa.sandbox_init_point, id: pa.id });

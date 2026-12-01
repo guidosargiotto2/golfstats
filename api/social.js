@@ -260,7 +260,7 @@ module.exports = async (req, res) => {
       if (recent[0].n >= 30) return bad(429, 'limit');
       const id = L.crypto.randomBytes(6).toString('base64url');
       await sql`insert into gs_shares (id, username, data, created) values (${id}, ${me}, ${JSON.stringify(data)}::jsonb, ${Date.now()})`;
-      return ok({ id, url: 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'golfimbul.vercel.app') + '/r/' + id });
+      return ok({ id, url: L.SITE + '/r/' + id });
     }
     if (action === 'draftGet' || action === 'draftSet' || action === 'draftClear') {   // the player's own round in progress
       if (action === 'draftGet') { const r = await sql`select data, upd from gs_drafts where username = ${me}`; return ok({ draft: r.length ? r[0].data : null, upd: r.length ? Number(r[0].upd) : 0 }); }

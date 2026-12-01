@@ -73,7 +73,7 @@ function shell(d, base, id) {
 
 module.exports = async (req, res) => {
   const id = String((req.query || {}).id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 16);
-  const base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'golfimbul.vercel.app');
+  const base = L.SITE;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('X-Robots-Tag', 'noindex');
   try {

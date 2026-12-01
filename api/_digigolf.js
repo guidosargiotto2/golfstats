@@ -1,7 +1,7 @@
 // Club history from a club's Digigolf minisite (with Digigolf's permission): search a player by name or registration
 // number, list their tournament rounds, then read each scorecard (par and score per hole, playing handicap).
 const BASE = 'https://www.digigolf.com.ar/minisite/';
-const UA = { 'User-Agent': 'Golfimbul club-history import (golfimbul.vercel.app)', 'Accept': 'text/html' };
+const UA = { 'User-Agent': 'Golfimbul club-history import (golfimbul.com)', 'Accept': 'text/html' };
 const strip = h => String(h || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '\n')
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&[a-z]+;/g, ' ');
 const dmy = d => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : String(d || ''); };
