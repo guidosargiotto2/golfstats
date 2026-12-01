@@ -163,10 +163,10 @@ module.exports = async (req, res) => {
 
     if (action === 'cancel') {
       if (L.isImp(req)) return bad(403, 'impersonating');
-      if (!MP.ready()) return bad(503, 'not-ready');
-      const s = await mySub(); if (!s || s.status !== 'authorized') return bad(404, 'no-active');
+      const s = await mySub(); if (!s || s.status !== 'authorized') return bad(404, 'no-active');   /* any provider: a golfer can always stop paying */
       if (/^pdl:/.test(s.id)) { const raw = s.id.slice(4); await PD.cancelAtEnd(raw); const x = PD.shape(await PD.sub(raw)); x.user = x.user || me; x.plan = x.plan || s.plan; await storeStripe(sql, x); return ok({ sub: await mySub() }); }   /* Paddle: stops renewing at the end of the paid period */
       if (/^sub_/.test(s.id)) { await ST.cancelAtEnd(s.id); await storeStripe(sql, ST.shape(await ST.sub(s.id))); return ok({ sub: await mySub() }); }   /* Stripe: stops renewing, keeps the plan to the end of the paid period */
+      if (!MP.ready()) return bad(503, 'not-ready');
       await MP.cancel(s.id); const pa = await MP.get(s.id); await store(sql, pa);
       return ok({ sub: await mySub() });
     }
