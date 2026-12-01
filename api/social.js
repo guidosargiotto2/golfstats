@@ -572,10 +572,11 @@ module.exports = async (req, res) => {
       const GC = require('./_golfcore');
       if (action === 'gcRun') return ok({ run: await GC.run(sql, 45000) });
       if (action === 'gcFill') return ok({ fill: await GC.fill(sql) });
-      if (action === 'gcImport') return ok({ run: await GC.importMissing(sql, 45000, !!b.reset, ['europe', 'oceania'].includes(b.scope) ? b.scope : '') });
+      if (action === 'gcImport') { const cl = Array.isArray(b.countries) ? b.countries.map(c => String(c).toLowerCase()).filter(c => /^[a-z]{2}$/.test(c)).slice(0, 80) : null;
+        return ok({ run: await GC.importMissing(sql, 45000, !!b.reset, cl && cl.length ? cl : (['europe', 'oceania'].includes(b.scope) ? b.scope : '')) }); }
       if (action === 'gcIndex') return ok({ run: await GC.indexAll(sql, 45000) });
       if (action === 'gcCap') { const n = Math.max(0, Math.min(200000, parseInt(b.cap, 10) || 0)); await sql`insert into gs_settings (k, v) values ('gc_cap', ${String(n)}) on conflict (k) do update set v = excluded.v`; return ok({ cap: n }); }
-      if (action === 'gcWorld') return ok({ budget: await GC.budget(sql, GC.key()), countries: await sql`select country, count(*)::int as total, (count(*) filter (where (d->'coverage'->>'scorecard') = 'true'))::int as cards from gs_gc_index group by 1 order by 2 desc` });
+      if (action === 'gcWorld') return ok({ budget: await GC.budget(sql, GC.key()), countries: await sql`select country, count(*)::int as total, (count(*) filter (where (d->'coverage'->>'scorecard') = 'true'))::int as cards, (count(*) filter (where (d->'coverage'->>'scorecard') = 'true' and not exists (select 1 from gs_gc_detail x where x.slug = gs_gc_index.slug)))::int as todo from gs_gc_index group by 1 order by 2 desc` });
       if (action === 'gcList') return ok({ rows: await GC.list(sql, b.what, b.country, b.limit) });
       return ok(Object.assign({ ready: !!GC.key() }, await GC.status(sql)));
     }

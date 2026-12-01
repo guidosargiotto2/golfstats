@@ -205,7 +205,7 @@ async function indexAll(sql, runMs) {
 /* ---- bring in the courses GolfCore has with a hole card and we lack (one request each), country by country ---- */
 const EUROPE = ['gb', 'ie', 'es', 'pt', 'fr', 'it', 'de', 'nl', 'be', 'lu', 'ch', 'at', 'dk', 'se', 'no', 'fi', 'is', 'pl', 'cz', 'sk', 'hu', 'si', 'hr', 'gr', 'tr', 'bg', 'ro', 'ee', 'lv', 'lt', 'cy', 'mt', 'rs', 'ba', 'me', 'mk', 'al', 'ad', 'mc', 'li', 'sm', 'je', 'gg', 'im', 'fo', 'ua', 'md'];
 async function importMissing(sql, runMs, reset, scope) {
-  const only = scope === 'europe' ? EUROPE : scope === 'oceania' ? ['nz', 'au'] : null;   // New Zealand first: it fits whole in what is left of the month
+  const only = Array.isArray(scope) && scope.length ? scope : scope === 'europe' ? EUROPE : scope === 'oceania' ? ['nz', 'au'] : null;   // or a list of countries, in the order given   // New Zealand first: it fits whole in what is left of the month
   const k = key(); if (!k) return { error: 'no-golfcore-key' };
   await init(sql); const t0 = Date.now(), out = { added: 0, nodata: 0, existed: 0, requests: 0 };
   const B = await budget(sql, k); out.budget = B; if (B.left != null && B.left <= 0) return Object.assign(out, { capped: true });
@@ -216,7 +216,9 @@ async function importMissing(sql, runMs, reset, scope) {
   while (Date.now() - t0 < runMs) {
     /* a region asked for: its countries in the order given, taking the courses not read yet (no cursor: a course whose card we already fetched is done) */
     const L = only ? await sql`select i.slug, i.country from gs_gc_index i where i.country = any(${only}::text[]) and (i.d->'coverage'->>'scorecard') = 'true'
-        and not exists (select 1 from gs_gc_detail d where d.slug = i.slug) order by array_position(${only}::text[], i.country), i.slug limit 20`
+        and not exists (select 1 from gs_gc_detail d where d.slug = i.slug)
+        and not exists (select 1 from gs_courses c where lower(c.data->>'name') = lower(coalesce(i.d->>'name', '')))   /* a course we already hold by that name costs no request */
+        order by array_position(${only}::text[], i.country), i.slug limit 20`
       : await sql`select i.slug, i.country from gs_gc_index i where i.slug > ${S.last} and i.country <> all(${IMPORT_LATER}::text[]) and (i.d->'coverage'->>'scorecard') = 'true'
         and not exists (select 1 from gs_gc_cmp m where m.slug = i.slug and m.r->>'v' in ('same', 'close', 'par', 'yards')) order by i.slug limit 20`;
     if (!L.length) { out.finished = true; break; }
