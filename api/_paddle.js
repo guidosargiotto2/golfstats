@@ -1,6 +1,6 @@
 // Paddle Billing (merchant of record) for golfers outside Argentina: Paddle charges, handles tax in every country and invoices; Golfimbul never sees a card.
 // Needs PADDLE_API_KEY (server key) and PADDLE_CLIENT_TOKEN (public, used by Paddle.js in the browser). PADDLE_WEBHOOK_SECRET checks notifications.
-// PADDLE_ENV = 'sandbox' to test without real money (default: live). Keys set in Vercel on 30 Nov 2026.
+// PADDLE_ENV = 'sandbox' to test without real money (default: live). Keys set in Vercel on 30 Nov 2026 (client token replaced).
 const crypto = require('crypto');
 const env = () => (process.env.PADDLE_ENV === 'sandbox' ? 'sandbox' : 'production');
 const API = () => (env() === 'sandbox' ? 'https://sandbox-api.paddle.com' : 'https://api.paddle.com');
