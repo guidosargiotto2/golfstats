@@ -82,6 +82,7 @@ section{margin-top:42px;}
 h2{font-family:var(--serif);font-weight:500;font-size:21px;margin:0 0 4px;color:var(--pine);display:flex;align-items:baseline;gap:10px;}
 h2 .n{font-family:var(--cond);font-size:12px;letter-spacing:.2em;color:var(--sand-deep);border:1px solid var(--sand-deep);border-radius:999px;padding:2px 9px;}
 .lead{color:var(--ink-soft);font-size:14.5px;margin:2px 0 20px;max-width:74ch;}
+.chtype.chtg{padding:3px;gap:2px}.chtype.chtg button{border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--pine);padding:4px 12px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}.chtype.chtg button.on{background:var(--pine);color:#fff}
 .chtype{font-family:var(--cond);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pine);background:rgba(216,196,140,.22);border:1px solid rgba(123,146,106,.4);border-radius:999px;padding:4px 12px;display:inline-flex;align-items:center;gap:7px;margin:4px 0 14px;}
 .chtype::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sand-deep);}
 /* ---- SG Explorer ---- */
@@ -2826,8 +2827,9 @@ function filterRounds(rows,range){
    differential of about 1.06·H + 3, and the baseline sits about 5 index points better than scratch, so SG ≈ −1.06·(H + 5).
    Each part's share of the strokes lost is the engine's weight for that part times how many shots the golfer plays in it. */
 function hcpPartsHTML(rows){var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
- var R0=(rows||[]).filter(function(r){return (r.holesPlayed||18)>=18;}).map(function(r){return window.SGVIEW?window.SGVIEW(r,'scratch'):r;}).filter(function(r){return ['ott','app','atg','putt'].every(function(k){return r[k]!=null&&!isNaN(+r[k]);});});
- if(R0.length<8)return '<div class="hpP hpNo"><b>'+T('Your handicap, part by part','Tu hándicap, parte por parte')+'</b><span>'+T('Appears with 8 rounds logged with shots in this range. You have '+R0.length+'.','Aparece con 8 vueltas cargadas con tiros en este rango. Tenés '+R0.length+'.')+'</span></div>';
+ var ALL=(window.ALLROUNDS?window.ALLROUNDS():rows)||rows||[];   /* like a handicap index: your latest 20 rounds, whatever range the page shows */
+ var R0=ALL.filter(function(r){return (r.holesPlayed||18)>=18;}).map(function(r){return window.SGVIEW?window.SGVIEW(r,'scratch'):r;}).filter(function(r){return ['ott','app','atg','putt'].every(function(k){return r[k]!=null&&!isNaN(+r[k]);});}).sort(function(a,b){return (a.date||'')<(b.date||'')?1:-1;}).slice(0,20);
+ if(R0.length<8)return '<div class="hpP hpNo"><b>'+T('Your handicap, part by part','Tu hándicap, parte por parte')+'</b><span>'+T('Appears with 8 rounds logged shot by shot. You have '+R0.length+'.','Aparece con 8 vueltas cargadas tiro por tiro. Tenés '+R0.length+'.')+'</span></div>';
  var K=['ott','app','atg','putt'],N={ott:T('Off the tee','Desde el tee'),app:T('Approach','Approach'),atg:T('Around the green','Alrededor del green'),putt:T('Putting','Putt')};
  var avg={},n={ott:0,app:0,atg:0,putt:0},cn=0;K.forEach(function(k){avg[k]=R0.reduce(function(a,r){return a+(+r[k]);},0)/R0.length;});
  R0.forEach(function(r){try{var w=rawSG(r);if(w&&w.n){K.forEach(function(k){n[k]+=w.n[k]||0;});cn++;}}catch(e){}});
@@ -2848,7 +2850,7 @@ function hcpPartsHTML(rows){var es=window.__LANG==='es',T=function(a,b){return e
  var gap=real!=null?Math.round((Ht-real)*10)/10:null;
  var side='<div class="hpSide"><div class="hpCard best"><span>'+T('Strongest','Lo más fuerte')+'</span><b>'+fmt(H[best])+'</b><em>'+N[best]+'</em></div>'+
    '<div class="hpCard worst"><span>'+T('Weakest','Lo más débil')+'</span><b>'+fmt(H[worst])+'</b><em>'+N[worst]+'</em></div>'+
-   (real!=null?'<div class="hpCard"><span>'+T('Your index','Tu índice')+'</span><b>'+fmt(real)+'</b><em>'+(Math.abs(gap)<0.5?T('your strokes gained agree with it','tus strokes gained coinciden'):gap>0?T('your shots this range play '+Math.abs(gap).toFixed(1)+' worse','tus tiros en este rango juegan '+Math.abs(gap).toFixed(1)+' peor'):T('your shots this range play '+Math.abs(gap).toFixed(1)+' better','tus tiros en este rango juegan '+Math.abs(gap).toFixed(1)+' mejor'))+'</em></div>':'')+'</div>';
+   (real!=null?'<div class="hpCard"><span>'+T('Your index','Tu índice')+'</span><b>'+fmt(real)+'</b><em>'+(Math.abs(gap)<0.5?T('your strokes gained agree with it','tus strokes gained coinciden'):gap>0?T('your last '+R0.length+' rounds play '+Math.abs(gap).toFixed(1)+' worse','tus últimas '+R0.length+' vueltas juegan '+Math.abs(gap).toFixed(1)+' peor'):T('your last '+R0.length+' rounds play '+Math.abs(gap).toFixed(1)+' better','tus últimas '+R0.length+' vueltas juegan '+Math.abs(gap).toFixed(1)+' mejor'))+'</em></div>':'')+'</div>';
  var goalCard='';if(goal!=null){
    if(real!=null&&real<=goal){var nx=Math.round(goal-(goal>=10?3:2));goalCard='<div class="hpCard hpGoalC hit"><span>'+T('Goal reached','Objetivo cumplido')+'</span><b>'+fmt(goal)+'</b><em>'+T('Your index is there. Next step?','Tu índice llegó. ¿Próximo paso?')+'</em><button type="button" class="hpNext" data-next="'+nx+'">'+T('Set '+fmt(nx)+' as my goal','Poner '+fmt(nx)+' como objetivo')+'</button></div>';}
    else{var need=K.map(function(k){return {k:k,g:Math.round((-1.06*(goal+5)*share[k]-avg[k])*10)/10};}).filter(function(x){return x.g>0.05;}).sort(function(a,b){return b.g-a.g;});
@@ -2856,7 +2858,7 @@ function hcpPartsHTML(rows){var es=window.__LANG==='es',T=function(a,b){return e
  side=side.replace(/<\/div>$/,goalCard+'</div>');
  return '<div class="hpP"><div class="hpHd"><b>'+T('Your handicap, part by part','Tu hándicap, parte por parte')+'</b><span>'+T('What your index would be if your whole game played like each part · last ','Qué índice tendrías si todo tu juego fuera como cada parte · últimas ')+R0.length+T(' rounds',' vueltas')+'</span></div>'+
   '<div class="hpBody"><div class="hpMain">'+K.map(function(k){return row(N[k],H[k],k===best?'hpBest':k===worst?'hpWorst':'');}).join('')+row(T('All of it','Todo junto'),Ht,'hpTot')+axis+'</div>'+side+'</div>'+
-  '<p class="hpN">'+T('Lower is better; + means better than scratch. An estimate from strokes gained, not an official handicap.','Menos es mejor; + significa mejor que scratch. Una estimación a partir de strokes gained, no un hándicap oficial.')+'</p></div>';}
+  '<p class="hpN">'+T('Lower is better; + means better than scratch (handicap 0). Built from your strokes gained against the PGA Tour, turned into a handicap. An estimate, not an official index.','Menos es mejor; + significa mejor que scratch (hándicap 0). Sale de tus strokes gained contra el PGA Tour, convertidos a hándicap. Es una estimación, no un índice oficial.')+'</p></div>';}
 /* how many more rounds until the control charts can speak: limits appear at 5 rounds logged with shots, and settle at 12 */
 function xmrProg(){var k=document.getElementById('kpiRange');if(!k||!k.parentNode)return;var host=document.getElementById('xmrProgHost');if(!host){host=document.createElement('div');host.id='xmrProgHost';k.parentNode.insertBefore(host,k);}
  var all=[];try{all=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(r){return (r.holesPlayed||18)>=18;});}catch(e){}
@@ -3152,7 +3154,7 @@ function renderPar(){var el=document.getElementById('panel_par');if(!el)return;e
  el.querySelectorAll('[data-parf]').forEach(function(b){b.onclick=function(){PARF.p=b.getAttribute('data-parf');renderPar();};});}
 
 /* "How to read this chart": the control-chart guide for XmR charts, a CUSUM guide for the CUSUM ones */
-window.CHARTHELP=function(sfx){var g=GROUPS[sfx],k=g&&g.cur;if(k&&CUSUM_METRICS.has(k)){cusumHelp(k);return;}if(window.TWOGOLF)TWOGOLF.modal();};
+window.CHARTHELP=function(sfx){var g=GROUPS[sfx],k=g&&g.cur;if(k&&CUSUM_METRICS.has(k)&&(window.CHMODE||{})[k]!=='xmr'){cusumHelp(k);return;}if(window.TWOGOLF)TWOGOLF.modal();};
 function cusumHelp(key){
  var es=window.__LANG==='es',T=function(a,b){return es?b:a;},nm=TRX(shortLbl(key)).toLowerCase();
  var V=[0,0,.4,0,0,.9,0,.5,1.4,2.3,1.8,2.9,3.8,4.6,0,0,.3,0,0,0],W=520,H=170,mL=34,mR=14,mT=14,mB=26,pw=W-mL-mR,ph=H-mT-mB,hi=5.4,X=function(i){return mL+i*pw/(V.length-1);},Y=function(v){return mT+(hi-v)/hi*ph;},LIM=4.2,SG=13,BR=14;
@@ -3298,9 +3300,14 @@ function drawXmr(sfx){
   document.getElementById('ctrl_'+sfx).querySelectorAll('button[data-k]').forEach(b=>{const ok=has(b.dataset.k);b.disabled=!ok;b.classList.toggle('nodata',!ok);b.title=ok?'':LX('Needs rounds logged shot by shot','Necesita vueltas cargadas tiro por tiro');});
   if(!has(gg.cur)){const f=gg.metrics.find(has);if(f)gg.cur=f;}}
  const base=GROUPS[sfx].cur;let key=base;if(GROUPS[sfx].pct&&PCT_OF[base])key=PCT_OF[base];
- {const ml=document.getElementById('mlbl_'+sfx);if(ml)ml.textContent=CUSUM_METRICS.has(key)?'CUSUM':'XmR';}
+ window.CHMODE=window.CHMODE||{};const cus=CUSUM_METRICS.has(key)&&window.CHMODE[key]!=='xmr';
+ {const ml=document.getElementById('mlbl_'+sfx);if(ml){const box=ml.parentNode;
+   if(CUSUM_METRICS.has(key)){box.classList.add('chtg');box.innerHTML='<span id="mlbl_'+sfx+'" style="display:none"></span><button type="button" data-chm="cusum" class="'+(cus?'on':'')+'">CUSUM</button><button type="button" data-chm="xmr" class="'+(cus?'':'on')+'">XmR</button>';
+     box.querySelectorAll('[data-chm]').forEach(b=>{b.onclick=()=>{window.CHMODE[key]=b.dataset.chm;drawXmr(sfx);};});}
+   else if(box.classList.contains('chtg')){box.classList.remove('chtg');box.innerHTML='<span id="mlbl_'+sfx+'">XmR</span> <span>'+LX('chart','gráfico')+'</span>';}
+   else ml.textContent='XmR';}}
  const RR=R.filter(r=>metrics[key](r)!=null);GROUPR[sfx]=RR;
- if(CUSUM_METRICS.has(key)){ {const c0=document.getElementById('xmr_'+sfx);if(c0)cvInit(c0);} drawCusum(sfx,key); return; }
+ if(cus){ {const c0=document.getElementById('xmr_'+sfx);if(c0)cvInit(c0);} drawCusum(sfx,key); return; }
  if(RR.length<2){
    const cv=document.getElementById('xmr_'+sfx),g=cvInit(cv);
    const mr=document.getElementById('mr_'+sfx),g2=cvInit(mr); if(g2){}
@@ -3384,20 +3391,22 @@ function drawCusum(sfx,key){
    const win=Math.min(20,rem), base=v.slice(start,start+win), mu=mean(base);
    const bmr=[]; for(let i=1;i<base.length;i++)bmr.push(Math.abs(base[i]-base[i-1]));
    let sd=mean(bmr)/1.128; if(!(sd>0))sd=Math.sqrt(Math.max(mu,0.25));
-   const kk=0.5*sd, hh=4*sd; let cp=0, sigAt=-1; const cparr=[];
-   for(let i=start;i<N;i++){ cp=Math.max(0,cp+(v[i]-(mu+kk))); cparr.push(cp); if(cp>hh){sigAt=i;break;} }
-   segs.push({start,end:(sigAt>=0?sigAt:N-1),mu,kk,hh,cp:cparr,sig:sigAt>=0,win});
+   const kk=0.5*sd, hh=4*sd; let cp=0, cn=0, sigAt=-1, dir=0; const cparr=[];
+   for(let i=start;i<N;i++){ cp=Math.max(0,cp+(v[i]-(mu+kk))); cn=mu>0?Math.max(0,cn+((mu-kk)-v[i])):0;   /* up: a worse run; down: a better run (fewer mistakes than usual) */
+     cparr.push(cp>=cn?cp:-cn); if(cp>hh){sigAt=i;dir=1;break;} if(cn>hh){sigAt=i;dir=-1;break;} }
+   segs.push({start,end:(sigAt>=0?sigAt:N-1),mu,kk,hh,cp:cparr,sig:sigAt>=0,dir,win});
    if(sigAt<0) break; start=sigAt+1;
  }
  const CP=new Array(N), upA=new Array(N), loA=new Array(N).fill(0), cenA=new Array(N).fill(0);
- segs.forEach(s=>{ for(let i=s.start;i<=s.end;i++){ CP[i]=rnd(s.cp[i-s.start],2); upA[i]=rnd(s.hh,2); } });
+ segs.forEach(s=>{ for(let i=s.start;i<=s.end;i++){ CP[i]=rnd(s.cp[i-s.start],2); upA[i]=rnd(s.hh,2); loA[i]=rnd(-s.hh,2); } });
  const sigIdx=segs.filter(s=>s.sig).map(s=>s.end), sigSet=new Set(sigIdx);
+ const upIdx=segs.filter(s=>s.sig&&s.dir>0).map(s=>s.end), dnIdx=segs.filter(s=>s.sig&&s.dir<0).map(s=>s.end), dnSet=new Set(dnIdx);
  const breaks=segs.slice(1).map(s=>s.start), brkLabels=breaks.map(()=>LX('new baseline','nueva base'));
- const hi=Math.max(Math.max(...CP), Math.max(...upA), 0.5)*1.08;
- const SIG='#8a63d2';
- const cols=CP.map((c,i)=>sigSet.has(i)?SIG:(c>=upA[i]?F.clay:F.blue));
+ const hi=Math.max(Math.max(...CP), Math.max(...upA), 0.5)*1.08, loV=Math.min(Math.min(...CP), Math.min(...loA), -0.5)*1.08;
+ const SIG='#8a63d2', GOOD='#1f7a4d';
+ const cols=CP.map((c,i)=>dnSet.has(i)?GOOD:sigSet.has(i)?SIG:(c>=upA[i]?F.clay:c<=loA[i]?GOOD:F.blue));
  const pbw=CP.map((c,i)=>sigSet.has(i)?2:0), rad=CP.map((c,i)=>sigSet.has(i)?6:3);
- xmrLine('xmr_'+sfx,{v:CP,cenA,upA,loA,cols,pbc:cols,pbw,rad,lo:0,hi,cnt:true,breaks,brkLabels,key});
+ xmrLine('xmr_'+sfx,{v:CP,cenA,upA,loA,cols,pbc:cols,pbw,rad,lo:loV,hi,cnt:true,breaks,brkLabels,key});
  const gmu=mean(v);
  if(MRSHOW){
    const rhi=Math.max(...v)+1;
@@ -3405,13 +3414,18 @@ function drawCusum(sfx,key){
  }
  const last=segs[segs.length-1];
  const prov = N<20? ' <span style="color:var(--clay)">(provisional, '+N+LX(' rds',' vtas')+')</span>':'';
- setTxt('dnote_'+sfx,LX('CUSUM up / one-sided · re-baselines on signal · stages ','CUSUM ascendente / unilateral · re-basa ante señal · etapas ')+segs.length+LX(' · now target ',' · objetivo actual ')+rnd(last.mu,2)+', k '+rnd(last.kk,2)+', h '+rnd(last.hh,2)+LX(' · baseline R',' · base V')+(last.start+1)+'–'+Math.min(last.start+last.win,N)+prov);
- const howto=LX(' <span style="color:var(--ink-soft)">Read it as a running tab: flat at 0 = normal; climbing = a worse-than-usual run; a purple dot past the red line = a confirmed rise, and the baseline re-sets there.</span>',' <span style="color:var(--ink-soft)">Leelo como una cuenta corriente: plano en 0 = normal; subiendo = una racha peor que lo habitual; un punto violeta pasando la línea roja = una suba confirmada, y la base se reinicia ahí.</span>');
+ setTxt('dnote_'+sfx,LX('CUSUM two-sided (up = worse, down = better) · re-baselines on signal · stages ','CUSUM de dos lados (arriba = peor, abajo = mejor) · re-basa ante señal · etapas ')+segs.length+LX(' · now target ',' · objetivo actual ')+rnd(last.mu,2)+', k '+rnd(last.kk,2)+', h '+rnd(last.hh,2)+LX(' · baseline R',' · base V')+(last.start+1)+'–'+Math.min(last.start+last.win,N)+prov);
+ const howto=LX(' <span style="color:var(--ink-soft)">Read it as a running tab: flat at 0 = your normal; climbing = a worse run; dropping below 0 = a better run. A dot past the red line above (purple) or below (green) confirms it, and the baseline re-sets there.</span>',' <span style="color:var(--ink-soft)">Leelo como una cuenta corriente: plano en 0 = tu normal; subiendo = una racha peor; bajando de 0 = una racha mejor. Un punto que pasa la línea roja de arriba (violeta) o de abajo (verde) lo confirma, y la base se reinicia ahí.</span>');
+ const es=window.__LANG==='es',nm=short.toLowerCase(),rl=a=>a.map(i=>i+1).join(', ');
  if(sigIdx.length){
-   setTxt('expl_'+sfx,(window.__LANG==='es'?('<strong style="font-size:16px">Se reinició '+sigIdx.length+' '+(sigIdx.length>1?'veces':'vez')+'.</strong> '+TRX(short)+': superó su límite en la'+(sigIdx.length>1?'s':'')+' vuelta'+(sigIdx.length>1?'s':'')+' '+sigIdx.map(i=>i+1).join(', ')+' — cada vez un tramo peor pasó a ser la nueva normalidad, y la base se volvió a fijar.'):('<strong style="font-size:16px">Re-set '+sigIdx.length+' time'+(sigIdx.length>1?'s':'')+'.</strong> Your '+short.toLowerCase()+' climbed past its limit at round'+(sigIdx.length>1?'s':'')+' '+sigIdx.map(i=>i+1).join(', ')+' — each time a worse stretch became the new normal, so the baseline re-founded.'))+howto);
-   setTxt('sig_'+sfx,LX('<b>Baseline re-sets:</b> round ','<b>Reinicios de base:</b> vuelta ')+sigIdx.map(i=>i+1).join(', ')+LX(' &nbsp;·&nbsp; the new target is estimated from the rounds after each.',' &nbsp;·&nbsp; el nuevo objetivo se estima con las vueltas posteriores a cada uno.'));
+   const lastSig=segs.filter(s=>s.sig).slice(-1)[0];
+   const head=lastSig.dir<0?(es?'Mejoraste.':'You improved.'):(es?'Empeoró.':'It got worse.');
+   const parts=[];if(dnIdx.length)parts.push(es?('bajó de forma sostenida en la'+(dnIdx.length>1?'s':'')+' vuelta'+(dnIdx.length>1?'s':'')+' '+rl(dnIdx)):('dropped for real at round'+(dnIdx.length>1?'s':'')+' '+rl(dnIdx)));
+   if(upIdx.length)parts.push(es?('subió de forma sostenida en la'+(upIdx.length>1?'s':'')+' vuelta'+(upIdx.length>1?'s':'')+' '+rl(upIdx)):('rose for real at round'+(upIdx.length>1?'s':'')+' '+rl(upIdx)));
+   setTxt('expl_'+sfx,'<strong style="font-size:16px">'+head+'</strong> '+(es?(TRX(short)+': '+parts.join('; ')+'. Cada vez la base se volvió a fijar con las vueltas que siguieron; hoy tu normal es ~'+rnd(last.mu,1)+' por vuelta.'):('Your '+nm+' '+parts.join('; ')+'. Each time the baseline re-set from the rounds that followed; your normal now is ~'+rnd(last.mu,1)+' a round.'))+howto);
+   setTxt('sig_'+sfx,LX('<b>Baseline re-sets:</b> ','<b>Reinicios de base:</b> ')+(dnIdx.length?'<span style="color:#1f7a4d">'+LX('better at round ','mejor en vuelta ')+rl(dnIdx)+'</span>':'')+(dnIdx.length&&upIdx.length?' · ':'')+(upIdx.length?'<span style="color:#8a63d2">'+LX('worse at round ','peor en vuelta ')+rl(upIdx)+'</span>':''));
  } else {
-   setTxt('expl_'+sfx,(window.__LANG==='es'?('<strong style="font-size:16px">Estable.</strong> '+TRX(short)+': nunca se acumuló por encima de su límite — no hizo falta re-basar; tu tasa de ~'+rnd(last.mu,1)+' por vuelta es estable.'):('<strong style="font-size:16px">Holding steady.</strong> Your '+short.toLowerCase()+' never piled up past its limit — no re-baseline needed; your rate of ~'+rnd(last.mu,1)+' a round is stable.'))+howto);
+   setTxt('expl_'+sfx,(es?('<strong style="font-size:16px">Estable.</strong> '+TRX(short)+': ni una racha peor ni una mejor pasó su límite; tu tasa de ~'+rnd(last.mu,1)+' por vuelta es estable.'):('<strong style="font-size:16px">Holding steady.</strong> Your '+nm+': no worse or better run passed its limit; your rate of ~'+rnd(last.mu,1)+' a round is stable.'))+howto);
    setTxt('sig_'+sfx,'<span style="color:var(--ink-soft)">'+LX('No CUSUM signal — one stable baseline.','Sin señal CUSUM — una sola base estable.')+'</span>');
  }
  onbtns();
