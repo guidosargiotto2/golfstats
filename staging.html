@@ -82,6 +82,7 @@ section{margin-top:42px;}
 h2{font-family:var(--serif);font-weight:500;font-size:21px;margin:0 0 4px;color:var(--pine);display:flex;align-items:baseline;gap:10px;}
 h2 .n{font-family:var(--cond);font-size:12px;letter-spacing:.2em;color:var(--sand-deep);border:1px solid var(--sand-deep);border-radius:999px;padding:2px 9px;}
 .lead{color:var(--ink-soft);font-size:14.5px;margin:2px 0 20px;max-width:74ch;}
+.rsDate{border:0;background:none;font:inherit;color:inherit;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.rsDate:hover{color:var(--fairway)}
 .chtype.chtg{padding:3px;gap:2px}.chtype.chtg button{border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--pine);padding:4px 12px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}.chtype.chtg button.on{background:var(--pine);color:#fff}
 .chtype{font-family:var(--cond);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pine);background:rgba(216,196,140,.22);border:1px solid rgba(123,146,106,.4);border-radius:999px;padding:4px 12px;display:inline-flex;align-items:center;gap:7px;margin:4px 0 14px;}
 .chtype::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sand-deep);}
@@ -5346,7 +5347,7 @@ function renderSel(){
  document.getElementById('teeEst').textContent=Y2U(totY)+' '+PROF.units+' · CR '+t.cr+' · Slope '+t.slope+(t.est?' · est.':'');
  var ci=document.getElementById('selChcp');if(ci&&document.activeElement!==ci&&((R.chcp==null||R.chcp==='')||R.chcpAuto)){var sug=suggestChcp();if(sug!=null){R.chcp=String(sug);ci.value=chcpShow(sug);R.chcpAuto=true;}}
  var si=document.getElementById('selScore');if(si&&document.activeElement!==si&&((R.score==null||R.score==='')||R.scoreAuto)){var ssug=suggestScore();if(ssug!=null){R.score=String(ssug);si.value=ssug;R.scoreAuto=true;}}
- const dEl=document.getElementById('selDate');if(dEl){dEl.value=R.date||new Date().toISOString().slice(0,10);if(!dEl.dataset.init){dEl.dataset.init='1';dEl.addEventListener('change',function(){R.date=dEl.value||R.date;save();});}}
+ const dEl=document.getElementById('selDate');if(dEl){dEl.value=R.date||new Date().toISOString().slice(0,10);if(!dEl.dataset.init){dEl.dataset.init='1';dEl.addEventListener('change',function(){R.date=dEl.value||R.date;save();if(window.DUPDATE)window.DUPDATE.note(dEl,R._editId||editRoundId);});}if(window.DUPDATE)window.DUPDATE.note(dEl,R._editId||editRoundId);}
  const d=loadDefault(),isd=d.course===R.course&&d.tee===R.tee,sb=document.getElementById('starBtn');
  sb.classList.toggle('isdef',isd);sb.textContent=isd?'★ default':'☆ set default';
 }
@@ -5814,7 +5815,7 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
  var stp=r.stp!=null?r.stp:null,old=document.getElementById('rsheet');if(old)old.remove();
  var el=document.createElement('div');el.id='rsheet';el.className='lgscope';
  var rev='';try{if(opt.public){if(r._rv)rev=reviewInline(r,[])||'';}else if((r.holesPlayed||18)>=18&&window.REVIEWINLINE)rev=window.REVIEWINLINE(r)||'';}catch(e){rev='';}   /* the round against the player's normal, in full view under the card; the strokes-gained split lives there */
- el.innerHTML=(opt.saved?'<div class="rsSaved">✓ '+T('Round saved. Here is what it says.','Vuelta guardada. Esto es lo que dice.')+'</div>':'')+'<div class="rsIn'+(rev?' hasRev':'')+'"><div class="rsTop">'+(opt.public?'<a class="pgBackB rsX rsBrand" href="/">Golfimbul</a>':'<button type="button" class="pgBackB rsX">← '+T('Back','Volver')+'</button>')+'<div class="rsT"><h2>'+rsE(r.course||'')+'</h2><span>'+(opt.public&&r.name?rsE(r.name)+' · ':'')+rsE(r.date||'')+(r.tee?' · '+rsE(r.tee):'')+(ph!=null?' · '+T('playing hcp ','hcp de juego ')+(ph<0?'+'+(-ph):ph):'')+'</span></div><div class="rsScore"><b>'+(r.score||'·')+'</b>'+(stp!=null?'<small>'+(stp>0?'+':'')+stp+'</small>':'')+'</div></div>'+
+ el.innerHTML=(opt.saved?'<div class="rsSaved">✓ '+T('Round saved. Here is what it says.','Vuelta guardada. Esto es lo que dice.')+'</div>':'')+'<div class="rsIn'+(rev?' hasRev':'')+'"><div class="rsTop">'+(opt.public?'<a class="pgBackB rsX rsBrand" href="/">Golfimbul</a>':'<button type="button" class="pgBackB rsX">← '+T('Back','Volver')+'</button>')+'<div class="rsT"><h2>'+rsE(r.course||'')+'</h2><span>'+(opt.public&&r.name?rsE(r.name)+' · ':'')+(!opt.public&&opt.edit&&r.id&&String(r.id).indexOf('imp')!==0?'<button type="button" class="rsDate" data-rs="date" title="'+T('Change the date','Cambiar la fecha')+'">'+rsE(r.date||'')+' ✎</button>':rsE(r.date||''))+(r.tee?' · '+rsE(r.tee):'')+(ph!=null?' · '+T('playing hcp ','hcp de juego ')+(ph<0?'+'+(-ph):ph):'')+'</span></div><div class="rsScore"><b>'+(r.score||'·')+'</b>'+(stp!=null?'<small>'+(stp>0?'+':'')+stp+'</small>':'')+'</div></div>'+
   (opt.public?'':'<div class="rsActs">'+(opt.edit?'<button type="button" class="rsA" data-rs="edit">✎ '+T('Edit round','Editar vuelta')+'</button>':'')+'<span class="rsShare"><span class="rsShL">'+T('Share','Compartir')+'</span><button type="button" class="rsA rsWa" data-rs="wa">WhatsApp</button><button type="button" class="rsA rsIg" data-rs="ig">Instagram</button><button type="button" class="rsA" data-rs="share">⤴ '+T('Image','Imagen')+'</button><button type="button" class="rsA rsLk" data-rs="link">🔗 '+T('Public link','Link público')+'</button></span></div>')+
   (card?'<div class="rsCard">'+card+'</div>'+(opt.public?'':rsFixLink(r)):'<p class="rsNone">'+T('Imported summary: no hole-by-hole card for this round.','Resumen importado: esta vuelta no tiene tarjeta hoyo por hoyo.')+'</p>')+
   rev+
@@ -5827,7 +5828,7 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
  if(!opt.public)el.querySelector('.rsX').onclick=close;
  var mg=el.querySelector('.rsMoreGo');if(mg)mg.onclick=function(){LOGLVL.apply(mg.getAttribute('data-lvl'));var box=el.querySelector('.rsMore');if(box)box.innerHTML='<div class="rsMoreK">✓ '+(window.__LANG==='es'?'Listo':'Done')+'</div><p>'+(window.__LANG==='es'?'Tu próxima vuelta ya pide los datos nuevos. Lo podés cambiar cuando quieras en Configuración → Carga de vueltas.':'Your next round asks for the new data. You can change it any time in Settings → Round logging.')+'</p>';};
  var ma=el.querySelector('.rsMoreAll');if(ma)ma.onclick=function(e){e.preventDefault();close();if(window.showView)window.showView('profile');setTimeout(function(){try{if(window.PFMODE)window.PFMODE('set');if(window.PGRP)window.PGRP.open('logging');}catch(_){}},300);};
- el.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-rs');if(a==='edit'){close();opt.edit(0);}else if(a==='review'){close();opt.review();}else if(a==='link'&&window.SHARE&&window.SHARE.link)window.SHARE.link(r,b);else if((a==='share'||a==='wa'||a==='ig')&&window.SHARE)window.SHARE.round(r,localStorage.getItem('app-user')||'',{mode:a==='share'?'img':a});};});
+ el.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-rs');if(a==='date'){if(window.DUPDATE)window.DUPDATE.edit(r,function(nd){b.textContent=nd+' ✎';r.date=nd;});}else if(a==='edit'){close();opt.edit(0);}else if(a==='review'){close();opt.review();}else if(a==='link'&&window.SHARE&&window.SHARE.link)window.SHARE.link(r,b);else if((a==='share'||a==='wa'||a==='ig')&&window.SHARE)window.SHARE.round(r,localStorage.getItem('app-user')||'',{mode:a==='share'?'img':a});};});
  if(ic)el.querySelector('.rsCard').onclick=function(ev){var td=ev.target.closest?ev.target.closest('[data-ih]'):null;if(!td)return;var k=+td.getAttribute('data-ih'),box=el.querySelector('.ihShots');if(opt.edit){close();opt.edit(k);return;}if(box)box.innerHTML='<b>'+t('HOLE')+' '+(k+1)+' · '+t('PAR')+' '+ic.pars[k]+'</b> — '+ic.shots[k];};
  el.scrollTop=0;}
 function lgSnap(){try{return JSON.stringify([R.notes||'',R.lesson||'',!!R.tourn,!!R.noHcp,R.holes.map(function(h){return [h.pin||'M',h.teeOv||'',(h.shots||[]).filter(function(x){return x.conf!==false;}).map(function(x){return [x.lie,+x.dist,x.pen||0,x.club||'',x.comp===true?1:x.comp===false?0:'',(x.disp||'')+(x.dispYd!=null?x.dispYd:''),x.read||''];})];})]);}catch(e){return '';}}
@@ -8886,6 +8887,41 @@ window.gsEv=function(ev){try{var k='gs-ev-'+ev;if(sessionStorage.getItem(k))retu
        else{d.querySelector('.pwCard').innerHTML='<h3>'+T('Password changed.','Contraseña cambiada.')+'</h3><p>'+T('Sign in with your username <b>'+E(j.username)+'</b> and the new password.','Entrá con tu usuario <b>'+E(j.username)+'</b> y la contraseña nueva.')+'</p><div class="pwBtns"><button class="pwX">OK</button></div>';}});}
      else m.textContent=j&&j.error==='bad-reset'?T('This link is used or expired. Ask for a new one.','Este link ya se usó o venció. Pedí uno nuevo.'):j&&j.error==='same-as-username'?T('It cannot be your username.','No puede ser tu usuario.'):T('Could not save. Try again.','No se pudo guardar. Probá de nuevo.');}).catch(function(){m.textContent=T('Offline.','Sin conexión.');});};
   },700);});}
+})();
+</script>
+<script>
+/* Round dates: change the date of a logged round, and a note when a date already has a round (rare, not impossible) */
+(function(){
+ var ES=function(){return window.__LANG==='es';},T=function(a,b){return ES()?b:a;};
+ var E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+ function sameDay(date,except){try{return (window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(x){return x&&x.date===date&&(!except||x.id!==except);});}catch(e){return [];}}
+ function line(L){return L.map(function(x){return E(x.course||'')+(x.score?' ('+x.score+')':'');}).join(', ');}
+ function note(input,except){if(!input)return;var p=input.parentNode,n=p.querySelector('.dupNote');var L=input.value?sameDay(input.value,except):[];
+   if(!L.length){if(n)n.remove();return;}
+   if(!n){n=document.createElement('small');n.className='dupNote';n.style.cssText='display:block;margin-top:4px;font:12px/1.35 "Trebuchet MS",sans-serif;color:#9a6a14';p.appendChild(n);}
+   n.textContent=T('You already logged a round on this day: ','Ya cargaste una vuelta este día: ')+line(L).replace(/<[^>]*>/g,'')+'. '+T('Fine if you played twice.','Está bien si jugaste dos veces.');}
+ function edit(r,done){
+   var d=document.createElement('div');d.className='pwWrap';d.style.cssText='position:fixed;inset:0;z-index:9800;display:grid;place-items:center;background:rgba(14,32,22,.6);padding:16px';
+   d.innerHTML='<div style="width:100%;max-width:360px;background:#fffdf7;border-radius:18px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3);font-family:\'Trebuchet MS\',sans-serif;color:#20261f">'+
+     '<h3 style="font:600 21px \'Iowan Old Style\',Georgia,serif;color:#0f3a2c;margin:0 0 6px">'+T('Date of this round','Fecha de esta vuelta')+'</h3>'+
+     '<p style="font-size:13.5px;color:#5c6357;margin:0 0 12px">'+E(r.course||'')+(r.score?' · '+r.score:'')+'</p>'+
+     '<input type="date" class="rdIn" value="'+E(r.date||'')+'" max="'+new Date().toISOString().slice(0,10)+'" style="width:100%;box-sizing:border-box;font:16px \'Trebuchet MS\',sans-serif;border:1.5px solid #e2ddcc;border-radius:11px;padding:10px 12px;background:#f6f2e7">'+
+     '<div class="rdWarn" style="font-size:12.5px;color:#9a6a14;min-height:18px;margin:6px 0 8px"></div>'+
+     '<div style="display:flex;gap:10px"><button type="button" class="rdGo" style="background:linear-gradient(160deg,#1f7a4d,#0f3a2c);color:#fff;border:0;border-radius:11px;padding:10px 18px;font:700 12.5px \'Trebuchet MS\',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">'+T('Save','Guardar')+'</button><button type="button" class="rdX" style="background:none;border:0;color:#5c6357;font:600 13px \'Trebuchet MS\',sans-serif;cursor:pointer">'+T('Cancel','Cancelar')+'</button></div></div>';
+   document.body.appendChild(d);var inp=d.querySelector('.rdIn'),w=d.querySelector('.rdWarn');
+   var chk=function(){var L=inp.value?sameDay(inp.value,r.id):[];w.textContent=L.length?T('You already logged a round on this day: ','Ya cargaste una vuelta este día: ')+line(L).replace(/<[^>]*>/g,'')+'. '+T('Fine if you played twice.','Está bien si jugaste dos veces.'):'';};
+   inp.addEventListener('input',chk);chk();
+   d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.rdX'))d.remove();});
+   d.querySelector('.rdGo').onclick=function(){var nd=inp.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(nd)){w.textContent=T('Pick a date.','Elegí una fecha.');return;}
+     if(nd===r.date){d.remove();return;}
+     var A=window.getLoggedRounds?window.getLoggedRounds():[],hit=false;
+     A=A.map(function(x){if(x&&x.id===r.id){hit=true;return Object.assign({},x,{date:nd,upd:Date.now()});}return x;});
+     if(!hit){w.textContent=T('Could not find this round to change it.','No se encontró esta vuelta para cambiarla.');return;}
+     A.sort(function(a,b){return (a.date||'')<(b.date||'')?-1:(a.date||'')>(b.date||'')?1:0;});
+     if(window.saveLoggedRounds)window.saveLoggedRounds(A);try{if(window.LEDGER)window.LEDGER.render();}catch(e){}
+     d.remove();if(done)done(nd);};
+ }
+ window.DUPDATE={note:note,edit:edit,sameDay:sameDay};
 })();
 </script>
 
