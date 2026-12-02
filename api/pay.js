@@ -98,7 +98,7 @@ module.exports = async (req, res) => {
 
     if (action === 'info') {
       const country = String(req.headers['x-vercel-ip-country'] || '').toUpperCase();
-      return ok({ ready: MP.ready(), currency: MP.currency(), prices: await prices(sql), sub: await mySub(), country,
+      return ok({ coachOff: await L.coachDiscount(sql, me), ready: MP.ready(), currency: MP.currency(), prices: await prices(sql), sub: await mySub(), country,
         stripe: { ready: ST.ready() || PD.ready(), via: PD.ready() ? 'paddle' : 'stripe', currency: PD.ready() ? 'USD' : ST.currency().toUpperCase(), prices: await stPrices(sql) },
         paddle: PD.ready() ? { token: PD.clientToken(), env: PD.env() } : null });
     }
@@ -108,7 +108,7 @@ module.exports = async (req, res) => {
       const plan = String(b.plan || ''), period = b.period === 'year' ? 'year' : 'month';
       if (!PLANS.includes(plan)) return bad(400, 'bad-plan');
       const pr = await stPrices(sql);
-      const t = await PD.transaction({ user: me, plan, period, amount: period === 'year' ? pr[plan] * 10 : pr[plan], currency: 'USD' });
+      const t = await PD.transaction({ user: me, plan, period, amount: Math.round((period === 'year' ? pr[plan] * 10 : pr[plan]) * (1 - ((await L.coachDiscount(sql, me)) || { off: 0 }).off) * 100) / 100, currency: 'USD' });
       return ok({ paddle: { txn: t.id, token: PD.clientToken(), env: PD.env() } });
     }
     if (action === 'checkout' && b.provider === 'stripe') {
@@ -117,7 +117,7 @@ module.exports = async (req, res) => {
       const plan = String(b.plan || ''), period = b.period === 'year' ? 'year' : 'month', email = String(b.email || '').trim().slice(0, 120);
       if (!PLANS.includes(plan)) return bad(400, 'bad-plan');
       const pr = await stPrices(sql), base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'golfimbul.com');
-      const cs = await ST.checkout({ user: me, email: /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) ? email : '', plan, period, amount: period === 'year' ? pr[plan] * 10 : pr[plan],
+      const cs = await ST.checkout({ user: me, email: /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) ? email : '', plan, period, amount: Math.round((period === 'year' ? pr[plan] * 10 : pr[plan]) * (1 - ((await L.coachDiscount(sql, me)) || { off: 0 }).off) * 100) / 100,
         successUrl: base + '/?paid=1&provider=stripe&session_id={CHECKOUT_SESSION_ID}', cancelUrl: base + '/?paidcancel=1' });
       return ok({ url: cs.url, id: cs.id });
     }
@@ -131,7 +131,7 @@ module.exports = async (req, res) => {
       const cur = await mySub();
       if (cur && cur.status === 'authorized' && cur.plan === plan && cur.period === period) return bad(409, 'already');
       const base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'golfimbul.com');
-      const pa = await MP.subscribe({ user: me, email, plan, period, amount: period === 'year' ? pr[plan] * 10 : pr[plan], backUrl: base + '/?paid=1' });
+      const pa = await MP.subscribe({ user: me, email, plan, period, amount: Math.round((period === 'year' ? pr[plan] * 10 : pr[plan]) * (1 - ((await L.coachDiscount(sql, me)) || { off: 0 }).off) * 100) / 100, backUrl: base + '/?paid=1' });
       await store(sql, pa);
       return ok({ url: pa.init_point || pa.sandbox_init_point, id: pa.id });
     }

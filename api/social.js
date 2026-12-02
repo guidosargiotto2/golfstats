@@ -24,8 +24,9 @@ module.exports = async (req, res) => {
     const bad = (code, err) => res.status(code).json({ error: err });
 
     await sql`insert into gs_profiles (username, display) values (${me}, ${L.LEGACY[me] || me}) on conflict (username) do nothing`;
-    const myPlan = await L.effectivePlan(sql, me, ((await sql`select plan from gs_profiles where username = ${me}`)[0] || {}).plan);
-    const needLite = () => L.rank(myPlan) < 1;   // friends, professor link and Statistics are Lite and up
+    const myRow = (await sql`select plan, coach from gs_profiles where username = ${me}`)[0] || {};
+    const myPlan = await L.effectivePlan(sql, me, myRow.plan), isCoach = !!myRow.coach;
+    const needLite = () => L.rank(myPlan) < 1 && !isCoach;   // friends and Statistics are Lite and up; a coach account has the social side free
 
     if (action === 'me') {
       const p = (await sql`select username, display, findable, professor, prof_status, plan, avatar from gs_profiles where username = ${me}`)[0];
@@ -48,7 +49,7 @@ module.exports = async (req, res) => {
       }
       {   /* free Pro until the 8th shot-by-shot round (30 to 60 days) */
         const ts = await L.trialState(sql, me, p.plan);
-        out.trial = ts.on; out.trialRounds = ts.rounds; out.trialNeed = ts.need;
+        out.trial = ts.on; out.coach = isCoach; out.coachOff = await L.coachDiscount(sql, me); out.trialRounds = ts.rounds; out.trialNeed = ts.need;
         out.upgradeFrom = new Date(ts.end || (created.getTime() + L.TRIAL_DAYS * 864e5)).toISOString();
       }
       const rc = await sql`select count(*)::int as n from gs_rounds where username = ${me} and deleted = false`;
@@ -112,8 +113,10 @@ module.exports = async (req, res) => {
       return ok({ friends });
     }
 
-    if (action === 'setProfessor') {
-      if (target && needLite()) return bad(402, 'plan');
+    if (action === 'setCoach') {   // 'I teach golf': a free coach account that sees the students who link to it
+      await sql`update gs_profiles set coach = ${!!b.on} where username = ${me}`; return ok({ coach: !!b.on });
+    }
+    if (action === 'setProfessor') {   /* linking a coach is free on every plan: coaches bring their students */
       if (!target) { await sql`update gs_profiles set professor = null, prof_status = null where username = ${me}`; return ok(); }
       if (!L.validUser(target) || target === me) return bad(400, 'bad-user');
       const t = await sql`select 1 as x from gs_profiles where username = ${target}`;

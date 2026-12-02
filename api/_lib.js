@@ -42,6 +42,7 @@ async function init() {
       await s`create table if not exists gs_rounds (username text not null, id text not null, data jsonb not null, upd bigint not null default 0, deleted boolean not null default false, primary key (username, id))`;
       await s`create table if not exists gs_profiles (username text primary key, display text not null, findable boolean not null default true, professor text, prof_status text)`;
       await s`alter table gs_profiles add column if not exists plan text`;
+      await s`alter table gs_profiles add column if not exists coach boolean not null default false`;   /* a coach account: free, sees linked students */
       await s`alter table gs_profiles add column if not exists about jsonb`;
       await s`alter table gs_profiles add column if not exists prefs jsonb`;
       await s`alter table gs_profiles add column if not exists prefs_upd bigint not null default 0`;
@@ -182,4 +183,10 @@ function fail(res, e) {
   return res.status(500).json({ error: 'server' });
 }
 
-module.exports = { SITE, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
+/* students of a coach get 10% off any plan, as long as the coach has accepted them */
+const COACH_OFF = 0.10;
+async function coachDiscount(sql, user) {
+  const r = await sql`select p.professor, c.display, coalesce(c.coach, false) as coach from gs_profiles p join gs_profiles c on c.username = p.professor where p.username = ${user} and p.prof_status = 'accepted'`;
+  return r.length && r[0].coach ? { off: COACH_OFF, coach: r[0].professor, coachName: r[0].display } : null;
+}
+module.exports = { SITE, COACH_OFF, coachDiscount, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
