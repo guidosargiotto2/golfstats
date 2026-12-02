@@ -1673,6 +1673,21 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 #landing .feat p{font-size:14.5px;line-height:1.55;color:var(--ink);margin:0;}
 #landing .quote{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.6vw,30px);line-height:1.35;color:var(--pine);max-width:820px;margin:0 0 26px;}
 #landing .two{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start;}
+#landing .sub{max-width:820px}
+#landing .effTwo{grid-template-columns:1.1fr .9fr;align-items:center;gap:64px}
+#landing .effList{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:14px}
+#landing .effList li{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}
+#landing .effList b{font-family:var(--serif);font-size:19px;color:var(--pine)}#landing .effList span{font-size:16px;color:var(--ink-soft);line-height:1.5}
+#landing .effCard{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px 20px 16px;box-shadow:0 30px 60px -36px rgba(15,58,44,.55);max-width:420px;justify-self:end;width:100%}
+#landing .effHd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}#landing .effHd b{font-family:var(--serif);font-size:22px;color:var(--pine)}#landing .effHd span{font-size:13px;color:var(--ink-soft);letter-spacing:.06em}
+#landing .effRow{display:grid;grid-template-columns:26px 1fr auto 28px;gap:10px;align-items:center;padding:11px 12px;margin:7px 0;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:15px;opacity:0;animation:effIn 9s infinite}
+#landing .effRow i{font-style:normal;font-weight:700;color:var(--ink-soft);font-size:12px}#landing .effRow em{font-style:normal;font-weight:700;color:var(--pine)}
+#landing .effRow u{text-decoration:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--fairway);color:#fff;font-size:13px;transform:scale(0);animation:effOk 9s infinite}
+#landing .effRow.r2,#landing .effRow.r2 u{animation-delay:.9s}#landing .effRow.r3,#landing .effRow.r3 u{animation-delay:1.8s}#landing .effRow.r4,#landing .effRow.r4 u{animation-delay:2.7s}
+#landing .effFt{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink-soft);opacity:0;animation:effIn 9s 3.6s infinite}#landing .effFt b{font-family:var(--serif);font-size:20px;color:var(--fairway)}
+@keyframes effIn{0%{opacity:0;transform:translateY(8px)}6%,85%{opacity:1;transform:none}95%,100%{opacity:0}}
+@keyframes effOk{0%,7%{transform:scale(0)}11%{transform:scale(1.25)}14%,85%{transform:scale(1)}95%,100%{transform:scale(0)}}
+@media(max-width:900px){#landing .effTwo{grid-template-columns:1fr;gap:30px}#landing .effCard{justify-self:start}}
 #landing .about p{font-size:16px;line-height:1.65;margin:0 0 14px;}
 #landing .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
 #landing .fact{border-left:3px solid var(--sand-deep);padding:6px 0 6px 14px;}
@@ -1788,7 +1803,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 @media(max-width:820px){#landing .lcmp{grid-template-columns:1fr}}
 </style>
 <div class="lnav"><div class="lw"><div class="lbrand"><svg width="30" height="30" viewBox="0 0 116 116" aria-hidden="true" class="gmark"><defs><clipPath id="gmk1"><circle cx="58" cy="58" r="50"/></clipPath></defs><circle cx="58" cy="58" r="50" fill="#fbf6e6"/><g clip-path="url(#gmk1)"><rect x="0" y="30" width="116" height="30" fill="#c2502e" opacity=".07"/><path d="M0 30 H 116 M0 60 H 116" stroke="#c2502e" stroke-width="2.4" stroke-dasharray="4 4"/><polyline points="10,46 20,36 30,52 40,38 50,50 60,40 66,46" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 46 C 74 56 78 72 82 84" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round"/><path d="M0 116 V 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96 V 116 Z" fill="#7aa36a"/><path d="M0 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96" fill="none" stroke="#0f3a2c" stroke-width="2.4"/><path d="M72 100 a 10 10 0 0 1 20 0 Z" fill="#3b2614"/><circle cx="82" cy="90" r="6.4" fill="#fff" stroke="#0f3a2c" stroke-width="2.4"/></g><circle cx="58" cy="58" r="50" fill="none" stroke="#0f3a2c" stroke-width="5"/><circle cx="58" cy="58" r="55" fill="none" stroke="#b89a52" stroke-width="2"/></svg>Golfimbul</div>
- <nav><a class="ll" href="#l-simple" data-l="Effortless|Sin esfuerzo">Effortless</a><a class="ll" href="#l-power" data-l="Method|Método">Method</a><a class="ll" href="#l-strategy" data-l="Strategy|Estrategia">Strategy</a><a class="ll" href="#l-fit" data-l="Is it for you?|¿Es para vos?">Is it for you?</a><a class="ll" href="#l-plans" data-l="Pricing|Precios">Pricing</a><a class="ll" href="#l-about" data-l="About us|Sobre nosotros">About us</a>
+ <nav><a class="ll" href="#l-power" data-l="Method|Método">Method</a><a class="ll" href="#l-simple" data-l="Effortless|Sin esfuerzo">Effortless</a><a class="ll" href="#l-strategy" data-l="Strategy|Estrategia">Strategy</a><a class="ll" href="#l-fit" data-l="Is it for you?|¿Es para vos?">Is it for you?</a><a class="ll" href="#l-plans" data-l="Pricing|Precios">Pricing</a><a class="ll" href="#l-about" data-l="About us|Sobre nosotros">About us</a>
  <button class="lang" id="lLang">ES</button><button class="btn2" data-go="in" data-l="Sign in|Entrar" style="padding:8px 14px;font-size:12px">Sign in</button></nav></div></div>
 
 <div class="lw"><div class="hero">
@@ -1827,12 +1842,6 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
  <p class="quote" data-l="One round proves nothing. A real change leaves a signature, and only Golfimbul knows how to spot it and show it.|Una vuelta no prueba nada. Un cambio real deja una firma, y solo Golfimbul sabe detectarla y mostrártela.">One round proves nothing. A real change leaves a signature, and only Golfimbul knows how to spot it and show it.</p>
 </div></section>
 
-<section class="blk" id="l-simple"><div class="lw rv">
- <div class="kick" data-l="Effortless|Sin esfuerzo">Effortless</div>
- <h2 data-l="Less typing. More truth.|Menos tipeo. Más verdad.">Less typing. More truth.</h2>
- <p class="sub" data-l="Golfimbul predicts each shot from your own history, your bag and the course. You confirm, it learns. A round takes minutes, and every one tells you something true.|Golfimbul predice cada tiro con tu historia, tu bolsa y la cancha. Vos confirmás, aprende. Una vuelta lleva minutos, y cada una te dice algo verdadero.">Golfimbul predicts each shot from your own history, your bag and the course. You confirm, it learns. A round takes minutes, and every one tells you something true.</p>
-</div></section>
-
 <section class="blk" id="l-power"><div class="lw rv">
  <div class="kick" data-l="Method|Método">Method</div>
  <h2 data-l="Signal, not noise.|Señal, no ruido.">Signal, not noise.</h2>
@@ -1853,6 +1862,27 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
   <div class="feat"><h3 data-l="What to practice next|Qué practicar después">What to practice next</h3><p data-l="Not twenty charts. One priority, ranked by strokes on the table. Fix it, watch the chart confirm it, move to the next.|No veinte gráficos. Una prioridad, ordenada por golpes en juego. La arreglás, el gráfico lo confirma, pasás a la siguiente.">Not twenty charts. One priority, ranked by strokes on the table. Fix it, watch the chart confirm it, move to the next.</p></div>
  </div>
 </div></section>
+<section class="blk" id="l-simple"><div class="lw rv two effTwo">
+ <div>
+ <div class="kick" data-l="Effortless|Sin esfuerzo">Effortless</div>
+ <h2 data-l="Less typing. More truth.|Menos tipeo. Más verdad.">Less typing. More truth.</h2>
+ <p class="sub" data-l="Golfimbul predicts each shot from your own history, your bag and the course. You confirm, it learns.|Golfimbul predice cada tiro con tu historia, tu bolsa y la cancha. Vos confirmás, aprende.">Golfimbul predicts each shot from your own history, your bag and the course. You confirm, it learns.</p>
+ <ul class="effList">
+  <li><b data-l="Predicted|Predicho">Predicted</b><span data-l="The next shot is already filled in.|El próximo tiro ya viene completo.">The next shot is already filled in.</span></li>
+  <li><b data-l="One tap|Un toque">One tap</b><span data-l="Right? Confirm. Wrong? Fix one number.|¿Está bien? Confirmás. ¿No? Corregís un número.">Right? Confirm. Wrong? Fix one number.</span></li>
+  <li><b data-l="It adds up|Cierra">It adds up</b><span data-l="Your score is built from your shots, so every number is true.|Tu score se arma con tus tiros, así que cada número es verdadero.">Your score is built from your shots, so every number is true.</span></li>
+ </ul>
+ </div>
+ <div class="effCard" aria-hidden="true">
+  <div class="effHd"><b data-l="Hole 4|Hoyo 4">Hole 4</b><span>Par 4 · 372 yd</span></div>
+  <div class="effRow r1"><i>1</i><span data-l="Tee → fairway|Tee → fairway">Tee → fairway</span><em>128 yd</em><u>✓</u></div>
+  <div class="effRow r2"><i>2</i><span data-l="Approach → green|Approach → green">Approach → green</span><em>18 ft</em><u>✓</u></div>
+  <div class="effRow r3"><i>3</i><span data-l="Putt|Putt">Putt</span><em>2 ft</em><u>✓</u></div>
+  <div class="effRow r4"><i>4</i><span data-l="Putt|Putt">Putt</span><em data-l="holed|adentro">holed</em><u>✓</u></div>
+  <div class="effFt"><span data-l="Predicted · 4 taps|Predicho · 4 toques">Predicted · 4 taps</span><b>Par</b></div>
+ </div>
+</div></section>
+
 <section class="blk" id="l-strategy"><div class="lw rv">
  <div class="kick" data-l="Strategy|Estrategia">Strategy</div>
  <h2 data-l="Every number changes a decision.|Cada número cambia una decisión.">Every number changes a decision.</h2>
