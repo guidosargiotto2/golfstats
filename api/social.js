@@ -518,6 +518,30 @@ module.exports = async (req, res) => {
       let acc = 0; try { acc = (await sql`select count(*)::int as n from gs_access_requests where created >= ${from}`)[0].n; } catch (e) {}
       return ok({ days, ev, access: acc, signups: names.length, round1: sr.filter(r => r.n >= 1).length, round8: sr.filter(r => r.n >= 8).length, paying: paid[0].n });
     }
+    if (action === 'dbCross') {   // admin: GolfCore-imported courses against the courses we already held from other sources, inside our own database (no API calls)
+      if (me !== L.ADMIN) return bad(403, 'admin');
+      const rows = await sql`select code, data->>'name' as name, coalesce(data->'loc'->>'country','') as country, coalesce(data->>'src','') as src, data->'par' as par, data->'tees' as tees from gs_courses where (data->>'empty') is null`;
+      const STOP = new Set(['golf', 'club', 'country', 'cc', 'gc', 'de', 'del', 'la', 'el', 'los', 'las', 'the', 'and', 'y', 'course', 'links', 'campo', 'cancha', 'resort', 'at', 'of', 'g', 'c', 'gcc']);
+      const tok = n => new Set(String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w)));
+      const pj = v => (typeof v === 'string' ? JSON.parse(v) : v);
+      const tees = r => { const T = pj(r.tees) || {}; return Object.keys(T).map(k => ({ k, yds: T[k] && T[k].yds })).filter(t => Array.isArray(t.yds) && t.yds.length === 18 && t.yds.every(y => +y > 0)); };
+      const byC = {}; rows.forEach(r => { const c = r.country.toLowerCase(); (byC[c] = byC[c] || { own: [], gc: [] })[r.src === 'golfcore' ? 'gc' : 'own'].push(Object.assign(r, { t: tok(r.name) })); });
+      const out = { countries: {}, par: [], yards: [] };
+      for (const c of Object.keys(byC)) { const B = byC[c]; if (!B.gc.length) continue;
+        const R = out.countries[c] = { gc: B.gc.length, own: B.own.length, matched: 0, same: 0, close: 0, par: 0, yards: 0, other: 0, noCard: 0 };
+        if (!B.own.length) continue;
+        for (const g of B.gc) { let best = null, bs = 0;
+          for (const o of B.own) { let inter = 0; g.t.forEach(w => { if (o.t.has(w)) inter++; }); const uni = g.t.size + o.t.size - inter; const sc = uni ? inter / uni : 0; if (sc > bs) { bs = sc; best = o; } }
+          if (!best || bs < 0.6) continue; R.matched++;
+          const GT = tees(g), OT = tees(best); if (!GT.length || !OT.length) { R.noCard++; continue; }
+          let m = null; GT.forEach(a => OT.forEach(b => { const ex = a.yds.filter((y, i) => +y === +b.yds[i]).length, df = a.yds.reduce((s0, y, i) => s0 + Math.abs(y - b.yds[i]), 0); if (!m || ex > m.ex || (ex === m.ex && df < m.df)) m = { ex, df, tg: a.k, to: b.k }; }));
+          const gp = pj(g.par) || [], op = pj(best.par) || [], pd = gp.filter((x, i) => op[i] != null && +x !== +op[i]).length;
+          const v = m.ex < 9 ? 'other' : pd ? 'par' : m.df === 0 ? 'same' : m.df <= 60 ? 'close' : 'yards'; R[v]++;
+          if (v === 'par' && out.par.length < 60) out.par.push({ c, gc: g.code + ' ' + g.name, own: best.code + ' ' + best.name, holes: pd });
+          if (v === 'yards' && out.yards.length < 40) out.yards.push({ c, gc: g.code + ' ' + g.name, own: best.code + ' ' + best.name, diff: m.df, tees: m.tg + '/' + m.to }); } }
+      await sql`insert into gs_settings (k, v) values ('dbcross', ${JSON.stringify({ at: Date.now(), countries: out.countries })}) on conflict (k) do update set v = excluded.v`;
+      return ok(out);
+    }
     if (action === 'dgDedupe') {   // admin: the same Digigolf card saved twice under two event names counts once
       if (me !== L.ADMIN) return bad(403, 'admin');
       const H = await sql`select username, rounds from gs_history`; const out = []; const now = Date.now();
