@@ -213,6 +213,12 @@ async function importMissing(sql, runMs, reset, scope) {
   const row = await sql`select v from gs_settings where k = 'gc_imp'`, S = row.length ? JSON.parse(row[0].v) : { last: '', added: 0 };
   if (reset) S.last = '';        // the list grew (more countries indexed): walk it again from the start; courses already brought in are skipped without a request
   let lastReq = 0;
+  /* clubs we already hold, by country, as name-word sets: an index entry that looks like one of them is skipped without a request */
+  const STOPW = new Set(['golf', 'club', 'country', 'cc', 'gc', 'de', 'del', 'la', 'el', 'los', 'las', 'the', 'and', 'y', 'course', 'links', 'campo', 'cancha', 'resort', 'at', 'of', 'g', 'c', 'gcc']);
+  const words = n => new Set(String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w && !STOPW.has(w)));
+  const HELD = {}; const held = async iso2 => { if (HELD[iso2]) return HELD[iso2]; const cn = countryName(iso2);
+    HELD[iso2] = (await sql`select data->>'name' as n from gs_courses where lower(coalesce(data->'loc'->>'country','')) = ${String(cn).toLowerCase()} and coalesce(data->>'src','') <> 'golfcore'`).map(r => words(String(r.n).split(' — ')[0])); return HELD[iso2]; };
+  const looksHeld = async (iso2, name) => { const a = words(name); if (!a.size) return false; for (const b0 of await held(iso2)) { let i = 0; a.forEach(w => { if (b0.has(w)) i++; }); const u = a.size + b0.size - i; if (u && i / u >= 0.8) return true; } return false; };
   while (Date.now() - t0 < runMs) {
     /* a region asked for: its countries in the order given, taking the courses not read yet (no cursor: a course whose card we already fetched is done) */
     const L = only ? await sql`select i.slug, i.country from gs_gc_index i where i.country = any(${only}::text[]) and (i.d->'coverage'->>'scorecard') = 'true'
@@ -223,6 +229,8 @@ async function importMissing(sql, runMs, reset, scope) {
         and not exists (select 1 from gs_gc_cmp m where m.slug = i.slug and m.r->>'v' in ('same', 'close', 'par', 'yards')) order by i.slug limit 20`;
     if (!L.length) { out.finished = true; break; }
     for (const x of L) { if (Date.now() - t0 >= runMs) break;
+      if (only) { const nm = (await sql`select name from gs_gc_index where slug = ${x.slug}`)[0]; if (nm && await looksHeld(x.country, nm.name)) {
+        await sql`insert into gs_gc_detail (slug, d, at) values (${x.slug}, ${JSON.stringify({ skipped: 'held' })}, ${Date.now()}) on conflict (slug) do nothing`; out.skipped = (out.skipped || 0) + 1; continue; } }
       let det = await sql`select d from gs_gc_detail where slug = ${x.slug}`, d = det.length ? pj(det[0].d) : null;
       if (!d) { if (room <= 0) { out.capped = true; break; } room--; const w = GAP_MS - (Date.now() - lastReq); if (w > 0) await sleep(w); lastReq = Date.now(); out.requests++;
         const r = await fetch(BASE + '/courses/' + encodeURIComponent(x.slug), { headers: { Authorization: 'Bearer ' + k, Accept: 'application/json', 'User-Agent': 'Golfimbul/1.0 (+https://golfimbul.com)' } });
