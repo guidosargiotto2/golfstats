@@ -8863,10 +8863,10 @@ body.impOn{padding-bottom:46px}
    o:[['never','Never','Nunca'],['year','A few times a year','Algunas veces al año'],['month','About once a month','Una vez por mes'],['week','Every week or more','Todas las semanas o más']]},
   {k:'recall',q:['After a round, can you remember it shot by shot?','Después de una vuelta, ¿la recordás tiro por tiro?'],h:['Where each shot was played from and roughly how far it was from the hole.','Desde dónde jugaste cada tiro y a qué distancia del hoyo estaba, más o menos.'],
    o:[['all','Every shot','Cada tiro'],['most','Most of it','Casi toda'],['little','Only the score, more or less','Solo el score, más o menos']]},
-  {k:'sit',q:['Will you give it 5 to 10 minutes after each round?','¿Le vas a dar 5 a 10 minutos después de cada vuelta?'],h:['Sitting down to enter the round. It gets faster after the first few.','Sentarte a cargar la vuelta. Se hace más rápido después de las primeras.'],
-   o:[['yes','Yes','Sí'],['no','No','No']]},
   {k:'live',q:['Would you write things down during the round?','¿Anotarías cosas durante la vuelta?'],h:['A few marks on the scorecard, or a few taps on your phone per hole.','Unas marcas en la tarjeta, o unos toques en el teléfono por hoyo.'],
    o:[['yes','Yes, no problem','Sí, sin problema'],['no','No, I just want to play','No, quiero jugar y nada más']]},
+  {k:'sit',q:['Will you give it 5 to 10 minutes after each round?','¿Le vas a dar 5 a 10 minutos después de cada vuelta?'],h:['Sitting down to enter the round. It gets faster after the first few.','Sentarte a cargar la vuelta. Se hace más rápido después de las primeras.'],
+   o:[['yes','Yes','Sí'],['no','No','No']]},
   {k:'budget',q:['What would you spend on golf tech each month?','¿Cuánto gastarías por mes en tecnología para el golf?'],h:['Apps, sensors, GPS. Be honest, it changes the answer.','Apps, sensores, GPS. Sé honesto, cambia la respuesta.'],
    o:[['0','Nothing','Nada'],['lo','Up to US$5','Hasta US$5'],['mid','US$5 to 15','US$5 a 15'],['hi','More than US$15','Más de US$15'],['once','I would rather pay once','Prefiero pagar una vez','No subscriptions','Sin suscripciones']]},
   {k:'style',q:['What do you want from a golf app?','¿Qué querés de una app de golf?'],h:['Pick the one that matters most to you.','Elegí la que más te importa.'],
@@ -8943,10 +8943,10 @@ body.impOn{padding-bottom:46px}
  box.addEventListener('click',function(e){var b=e.target.closest('.fitOpt');
   if(b){var q=Q[i];A[q.k]=b.getAttribute('data-v');if(i===0&&window.gsEv)gsEv('fit_start');box.querySelectorAll('.fitOpt').forEach(function(x){x.classList.toggle('on',x===b);});
     setTimeout(function(){if(q.k==='goal'&&A.goal==='no'){done=true;save();draw();return;}
-      i++;if(Q[i]&&Q[i].k==='live'&&A.sit==='yes'&&A.recall==='all'){A.live=A.live||'';i++;}   /* remembers every shot and will sit down: no need to ask about notes */
+      i++;if(Q[i]&&Q[i].k==='live'&&A.recall==='all'){A.live='';i++;}   /* remembers every shot: no need to ask about writing things down */
       if(i>=Q.length){done=true;save();}draw();},230);return;}
   var a=e.target.closest('[data-fit]');if(!a)return;var k=a.getAttribute('data-fit');
-  if(k==='back'){i=Math.max(0,i-1);if(Q[i].k==='live'&&A.sit==='yes'&&A.recall==='all')i=Math.max(0,i-1);draw();}
+  if(k==='back'){i=Math.max(0,i-1);if(Q[i].k==='live'&&A.recall==='all')i=Math.max(0,i-1);draw();}
   else if(k==='redo'){A={};i=0;done=false;try{localStorage.removeItem('gs-fit');}catch(e){}draw();}
   else if(k==='go'){if(window.gsEv&&!verdict().ours)gsEv('fit_try');var up=document.querySelector('#landing [data-go="up"]');if(up)up.click();}});
  var lb=document.getElementById('lLang');if(lb)lb.addEventListener('click',function(){setTimeout(draw,0);});
