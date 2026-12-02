@@ -79,6 +79,7 @@ h2{font-family:var(--serif);font-weight:500;font-size:21px;margin:0 0 4px;color:
 h2 .n{font-family:var(--cond);font-size:12px;letter-spacing:.2em;color:var(--sand-deep);border:1px solid var(--sand-deep);border-radius:999px;padding:2px 9px;}
 .lead{color:var(--ink-soft);font-size:14.5px;margin:2px 0 20px;max-width:74ch;}
 .rsDate{border:0;background:none;font:inherit;color:inherit;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.rsDate:hover{color:var(--fairway)}
+.benchRow{align-items:center}.benchRow .benchLbl{font-family:var(--cond);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-right:4px}
 .chtype.chtg{padding:3px;gap:2px}.chtype.chtg button{border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--pine);padding:4px 12px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}.chtype.chtg button.on{background:var(--pine);color:#fff}
 .chtype{font-family:var(--cond);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pine);background:rgba(216,196,140,.22);border:1px solid rgba(123,146,106,.4);border-radius:999px;padding:4px 12px;display:inline-flex;align-items:center;gap:7px;margin:4px 0 14px;}
 .chtype::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sand-deep);}
@@ -2166,6 +2167,9 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
     <button data-r="12mo" data-i18n="Last 12 mo">Last 12 mo</button>
     <button data-r="month" data-i18n="This month">This month</button>
   </div>
+  <div class="controls benchRow" id="benchSel" style="margin:4px 0 4px"><span class="benchLbl" data-i18n="Strokes gained vs">Strokes gained vs</span>
+    <button data-b="tour">PGA Tour</button><button data-b="scratch0" data-i18n="Scratch">Scratch</button><button data-b="hcp" data-i18n="My handicap">My handicap</button><button data-b="goal" data-i18n="My goal">My goal</button>
+  </div>
 
   <section id="kpi"><h2><span class="n sn">01</span> <span data-i18n="Stats per round">Stats per round</span></h2>
     <div class="kpis" id="kpis"></div><div id="hcpParts"></div></section>
@@ -2666,6 +2670,8 @@ function toggleMR(){MRSHOW=!MRSHOW;try{localStorage.setItem('golf-mr-show',MRSHO
 buildPanels();
 applyMR();
 document.getElementById('kpiRange').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.r){kpiRange=b.dataset.r;renderAll();}});
+{const bs=document.getElementById('benchSel');if(bs)bs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.b)return;if(b.dataset.b==='goal'&&!(typeof PROF!=='undefined'&&PROF.goalHI!=null&&PROF.goalHI!=='')){alert(LX('Set your goal handicap in Profile → Settings first.','Primero poné tu hándicap objetivo en Perfil → Configuración.'));return;}try{localStorage.setItem('gs-bench',b.dataset.b);}catch(_){}ALL_CACHE_CLEAR();renderAll();});}
+function ALL_CACHE_CLEAR(){try{(window.ALLROUNDS?window.ALLROUNDS():[]).forEach(r=>{delete r._sgv;});}catch(e){}}
 
 /* ---- Live refresh: pull Guido's STATS tab (published CSV) and rebuild in the browser ---- */
 const STATS_CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vTJtwfT8_srDLhn5h65BI-sWUzHMJ3LxBA7YmSvI1_98543A5coKfOp9govqRVM21BS3YVf1DoQ3H9x/pub?gid=463758093&single=true&output=csv';
@@ -2744,7 +2750,7 @@ function renderSGExplorer(){
       <div class="cbar"><i style="${neg?'right:50%':'left:50%'};width:${w/2}%;background:${neg?'var(--clay)':'var(--fairway)'}"></i></div>
     </div>`;};
   document.getElementById('sgCats').innerHTML=cvals.map(tile).join('')+
-    `<div class="sgcat tot"><div class="cl">${LX("Total SG / round","SG total / vuelta")}</div><div class="cv" style="color:${totV<0?'#e8a08a':'#9fd8b4'}">${sgn(totV)}</div><div class="cs">${sgBase()==='hcp'?LX("vs your handicap","vs. tu hándicap"):LX("vs PGA Tour benchmark","vs. referencia PGA Tour")}</div></div>`;
+    `<div class="sgcat tot"><div class="cl">${LX("Total SG / round","SG total / vuelta")}</div><div class="cv" style="color:${totV<0?'#e8a08a':'#9fd8b4'}">${sgn(totV)}</div><div class="cs">${benchLbl()}</div></div>`;
   // ---- practice priorities ----
   const ranked=cvals.slice().sort((a,b)=>a.v-b.v);
   const detail={
@@ -2960,21 +2966,25 @@ function rawSG(r){                                         /* cached per record:
  H.forEach(h=>{const g=E.holeSG(h);o.ott+=g.ott;o.app+=g.app;o.atg+=g.atg;o.putt+=g.putt;o.tot+=g.tot;h.shots.forEach((x,i)=>{n[E.roleOf(h.shots,i,h.par)]++;});});
  Object.keys(o).forEach(k=>o[k]=Math.round(o[k]*100)/100);
  r._raw={sg:o,n:n,holes:H};return r._raw;}
-function sgBase(){return 'scratch';}   /* strokes gained in Statistics always against scratch, for the same reason */
+/* Benchmarks. The engine measures every shot against the PGA Tour (Broadie). Against a golfer of handicap H, a round is
+   worth 1.06·(H+5) strokes more (the same model as the part-by-part handicap card), split by part of the game by how
+   many strokes of each kind there are and how much handicaps differ in each (SGW). 'tour' = raw; 'scratch' H=0; 'hcp' your
+   index at that round; 'goal' your goal handicap. */
+function sgBase(){var b='tour';try{b=localStorage.getItem('gs-bench')||'tour';}catch(e){}if(b==='goal'&&!(typeof PROF!=='undefined'&&PROF.goalHI!=null&&PROF.goalHI!==''&&!isNaN(+PROF.goalHI)))b='hcp';return b;}
+function benchH(r,b){if(b==='scratch0')return 0;if(b==='goal')return +PROF.goalHI;return refHI(r);}
 function refHI(r){if(r.hi!=null&&!isNaN(+r.hi))return +r.hi;const h=window.SGE&&window.SGE.hi();return (h!=null&&h!==''&&!isNaN(+h))?+h:0;}
 function sgView(r,force){
  const raw=rawSG(r);
  let base={ott:r.ott,app:r.app,atg:r.atg,putt:r.putt,sgtot:r.sgtot};
  if(raw)base={ott:raw.sg.ott,app:raw.sg.app,atg:raw.sg.atg,putt:raw.sg.putt,sgtot:raw.sg.tot};   /* phases rebuilt from the shots, so the 'around the green' setting applies to every round */
- if((force||sgBase())!=='hcp'||!r.cr||!r.slope||r.score==null||base.sgtot==null)return Object.assign({},r,base);
- const H=refHI(r),nine=(r.holesPlayed||18)<18;
- const avgDiff=H+3*(50+H)/50;                              /* expected differential for this index (sheet: R15=3, S15=50) */
- const diff=(r.score-(nine?r.cr/2:r.cr))*113/r.slope;
- const adjTot=(nine?avgDiff/2:avgDiff)-diff, A=adjTot-base.sgtot;
+ const f=typeof force==='string'?force:null,b=f==='scratch'||f==='tour'?'tour':(f||sgBase());   /* map(sgView) passes an index: ignore it */
+ if(b==='tour'||base.sgtot==null)return Object.assign({},r,base);
+ const H=benchH(r,b),nine=(r.holesPlayed||18)<18,A=1.06*(H+5)*(nine?0.5:1);
  const n=raw?raw.n:{ott:14,app:24,atg:8,putt:31};
  const den=Object.keys(SGW).reduce((s,k)=>s+SGW[k]*n[k],0)||1, r2=x=>Math.round(x*100)/100;
- const out={};Object.keys(SGW).forEach(k=>{out[k]=r2((base[k]||0)+A*SGW[k]*n[k]/den);});
- out.sgtot=r2(adjTot);return Object.assign({},r,out);}
+ const out={};Object.keys(SGW).forEach(k=>{out[k]=base[k]==null?null:r2(base[k]+A*SGW[k]*n[k]/den);});
+ out.sgtot=r2(base.sgtot+A);return Object.assign({},r,out);}
+function benchLbl(){var b=sgBase();return b==='scratch0'?LX('vs scratch','vs. scratch'):b==='hcp'?LX('vs your handicap','vs. tu hándicap'):b==='goal'?LX('vs your goal handicap','vs. tu hándicap objetivo'):LX('vs PGA Tour','vs. PGA Tour');}
 /* SG-by-distance explorer, rebuilt from every logged / imported shot in range */
 function distFromRounds(rows){
  const E=window.SGE;if(!E)return null;
@@ -3238,7 +3248,7 @@ function renderAll(){
  const ALL0=BASE.concat(CUSTOM),FULL=ALL0.filter(r=>!(r&&r.holesPlayed!=null&&r.holesPlayed<18)).map(sgView),N9=ALL0.length-FULL.length;   /* 9-hole rounds stay out of the charts: a 42 is not a score next to 80s */
  R=filterRounds(FULL,kpiRange);try{renderDisp();}catch(e){}try{renderPar();}catch(e){} const N=R.length, idx=R.map((_,i)=>i+1);
  document.getElementById('customBadge').innerHTML=CUSTOM.length?`<span class="badge">${CUSTOM.length} ${LX('logged here','cargadas acá')}</span>`:'';
- {const rc=document.getElementById('kpiRange');if(rc)rc.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===kpiRange));}
+ {const rc=document.getElementById('kpiRange');if(rc)rc.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===kpiRange));const bsl=document.getElementById('benchSel'),cb=sgBase();if(bsl)bsl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.b===cb));}
  document.getElementById('foot').textContent=PLAYER+' · '+RANGE_LBL[kpiRange]+LX(' · showing ',' · mostrando ')+N+LX(' of ',' de ')+FULL.length+LX(' rounds · SG via Broadie benchmark tables',' vueltas · SG según tablas de referencia de Broadie');
  if(N9){const ft9=document.getElementById('foot');if(ft9)ft9.textContent+=LX(' · '+N9+' nine-hole round'+(N9>1?'s':'')+' not included (see them in Rounds)',' · '+N9+' vuelta'+(N9>1?'s':'')+' de 9 hoyos no incluida'+(N9>1?'s':'')+' (están en Vueltas)');}
  if(N===0){
@@ -4306,7 +4316,7 @@ function prefPull(){if(!localStorage.getItem('gs-token'))return;prefCall({action
    var ch=prefMerge(sv),st=sv._t||{},lt=PROF._t||{},mine=Object.keys(lt).some(function(k){return (+lt[k]||0)>(+st[k]||0);});
    if(ch)prefShow();if(mine)prefPush(true);}).catch(function(){});}
 /* ===== i18n (Stage 1: on-course flow) ===== */
-var I18N_ES={"Club":"Palo","Tournament round":"Vuelta de torneo","Counts for my handicap":"Cuenta para mi hándicap","Not for handicap":"No cuenta para hándicap","Tournament":"Torneo","Dispersion & process":"Dispersión y proceso","Your par line":"Tu línea de par","Every hole is a small production line: the tee shot, the approach, the first putt, the second. A clean par needs every step to work on the same hole. This shows how often each step works, and which one breaks the line most.":"Cada hoyo es una pequeña línea de producción: la salida, el approach, el primer putt, el segundo. Un par limpio necesita que todos los pasos funcionen en el mismo hoyo. Esto muestra cuántas veces funciona cada paso, y cuál corta más la línea.","Where your shots finish and whether you did what you had decided to do. Built only from what you mark on each shot when you log a round.":"Dónde terminan tus tiros y si hiciste lo que habías decidido hacer. Se arma solo con lo que marcás en cada tiro al cargar una vuelta.","Compl.":"Cumpl.","Read":"Lectura","Disp.":"Disp.","My bag":"Mi bolsa","← Profile":"← Perfil","Plans":"Planes","Pricing":"Precios","Approach":"Approach","Around grn":"Juego corto","Copy for sheet":"Copiar para planilla","pen":"pen","Friends":"Amigos","Share":"Compartir","NET SCORE":"SCORE NETO","NET PAR":"PAR NETO","NET STATUS":"ESTADO NETO","thru":"hasta","Circles and squares are against par; NET STATUS is against net par (handicap strokes applied).":"Círculos y cuadrados son contra el par; ESTADO NETO es contra el par neto (con golpes de hándicap).","Cards":"Tarjetas","List":"Lista","Rounds":"Vueltas","Avg score to par":"Score al par prom.","Avg SG total":"SG total prom.","3-putts":"3 putts","Doubles":"Dobles","Bogey par-5":"Bogey en par-5","All":"Todo","Last 20":"Últimas 20","YTD":"Este año","Last 12 mo":"Últimos 12 meses","This month":"Este mes","shot-by-shot strokes gained":"strokes gained tiro a tiro","No rounds in range":"Sin vueltas en el rango",
+var I18N_ES={"Club":"Palo","Tournament round":"Vuelta de torneo","Counts for my handicap":"Cuenta para mi hándicap","Not for handicap":"No cuenta para hándicap","Tournament":"Torneo","Dispersion & process":"Dispersión y proceso","Your par line":"Tu línea de par","Every hole is a small production line: the tee shot, the approach, the first putt, the second. A clean par needs every step to work on the same hole. This shows how often each step works, and which one breaks the line most.":"Cada hoyo es una pequeña línea de producción: la salida, el approach, el primer putt, el segundo. Un par limpio necesita que todos los pasos funcionen en el mismo hoyo. Esto muestra cuántas veces funciona cada paso, y cuál corta más la línea.","Where your shots finish and whether you did what you had decided to do. Built only from what you mark on each shot when you log a round.":"Dónde terminan tus tiros y si hiciste lo que habías decidido hacer. Se arma solo con lo que marcás en cada tiro al cargar una vuelta.","Compl.":"Cumpl.","Read":"Lectura","Disp.":"Disp.","My bag":"Mi bolsa","← Profile":"← Perfil","Plans":"Planes","Pricing":"Precios","Approach":"Approach","Around grn":"Juego corto","Copy for sheet":"Copiar para planilla","pen":"pen","Friends":"Amigos","Share":"Compartir","NET SCORE":"SCORE NETO","NET PAR":"PAR NETO","NET STATUS":"ESTADO NETO","thru":"hasta","Circles and squares are against par; NET STATUS is against net par (handicap strokes applied).":"Círculos y cuadrados son contra el par; ESTADO NETO es contra el par neto (con golpes de hándicap).","Cards":"Tarjetas","List":"Lista","Rounds":"Vueltas","Avg score to par":"Score al par prom.","Avg SG total":"SG total prom.","3-putts":"3 putts","Doubles":"Dobles","Bogey par-5":"Bogey en par-5","All":"Todo","Last 20":"Últimas 20","Strokes gained vs":"Strokes gained vs","Scratch":"Scratch","My handicap":"Mi hándicap","My goal":"Mi objetivo","YTD":"Este año","Last 12 mo":"Últimos 12 meses","This month":"Este mes","shot-by-shot strokes gained":"strokes gained tiro a tiro","No rounds in range":"Sin vueltas en el rango",
  "Log a round":"Cargar vuelta","← Settings":"← Configuración","Profile":"Perfil","Settings":"Configuración","+ Log a round":"+ Cargar vuelta","Rounds":"Vueltas","Profile & settings":"Perfil y configuración","Plan":"Plan","Admin":"Admin","Statistics":"Estadísticas","Round ledger":"Mis vueltas","Profile":"Perfil","Learn":"Aprender","Ideas":"Ideas","Log out":"Salir",
  "Course":"Cancha","Tee":"Tee","Holes":"Hoyos","Score":"Score","Gross score":"Score gross","Playing HCP":"HCP de juego","Date":"Fecha",
  "18 holes":"18 hoyos","Front 9 (1–9)":"Primeros 9 (1–9)","Back 9 (10–18)":"Segundos 9 (10–18)",
