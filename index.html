@@ -3292,9 +3292,12 @@ function xmrLine(cvId,o){ // o:{v,cenA,upA,loA,cols,rad,pbc,pbw,lo,hi,cnt,breaks
   /* limits: none under 5 rounds, drawn faint and dotted ("provisional") from 5 to 11, full from 12 */
   if(!o.noLim){const lc=o.prov?'rgba(194,80,46,.5)':F.clay, ld=o.prov?[1,4]:[4,3];
     step(o.upA,lc,ld,1.3);
-    if(!o.cnt || o.loA.some(x=>x>0)) step(o.loA,lc,ld,1.3);   // hide a count lower limit that just clamps to 0
+    if(o.cusum) step(o.loA,'#1f7a4d',[4,3],1.3);   // CUSUM: the lower line confirms a better run
+    else if(!o.cnt || o.loA.some(x=>x>0)) step(o.loA,lc,ld,1.3);   // hide a count lower limit that just clamps to 0
     if(o.prov){ctx.fillStyle='rgba(194,80,46,.85)';ctx.textAlign='right';ctx.textBaseline='top';ctx.font="600 9px 'Optima',sans-serif";ctx.fillText(LX('provisional limits','límites provisorios'),W-mR-2,mT+1);ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}}
   step(o.cenA,F.inkSoft,[6,4],1.5);
+  if(o.cusum&&o.zones){ctx.save();ctx.textAlign='left';ctx.font="600 10px 'Optima',sans-serif";ctx.textBaseline='top';ctx.fillStyle='rgba(138,99,210,.9)';ctx.fillText('▲ '+o.zones[0],mL+4,mT+2);
+    ctx.textBaseline='bottom';ctx.fillStyle='rgba(31,122,77,.95)';ctx.fillText('▼ '+o.zones[1],mL+4,H-mB-2);ctx.restore();ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}
   if(o.ref!=null){const yr=yOf(o.ref);ctx.strokeStyle='#b8862b';ctx.lineWidth=1.6;ctx.setLineDash([2,2]);ctx.beginPath();ctx.moveTo(mL,yr);ctx.lineTo(W-mR,yr);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#8a6410';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font="700 9px 'Optima',sans-serif";ctx.fillText(LX('Tour avg ','Prom. Tour ')+o.ref,mL+3,yr-2);ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}
   ctx.strokeStyle=F.blue;ctx.lineWidth=2;ctx.beginPath();o.v.forEach((val,i)=>{const x=xOf(i),y=yOf(val);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
   o.v.forEach((val,i)=>{const x=xOf(i),y=yOf(val);ctx.beginPath();ctx.arc(x,y,o.rad[i],0,7);ctx.fillStyle=o.cols[i];ctx.fill(); if(o.pbw[i]){ctx.lineWidth=o.pbw[i];ctx.strokeStyle=o.pbc[i];ctx.stroke();}});
@@ -3415,7 +3418,7 @@ function drawCusum(sfx,key){
  const SIG='#8a63d2', GOOD='#1f7a4d';
  const cols=CP.map((c,i)=>dnSet.has(i)?GOOD:sigSet.has(i)?SIG:(c>=upA[i]?F.clay:c<=loA[i]?GOOD:F.blue));
  const pbw=CP.map((c,i)=>sigSet.has(i)?2:0), rad=CP.map((c,i)=>sigSet.has(i)?6:3);
- xmrLine('xmr_'+sfx,{v:CP,cenA,upA,loA,cols,pbc:cols,pbw,rad,lo:loV,hi,cnt:true,breaks,brkLabels,key});
+ xmrLine('xmr_'+sfx,{v:CP,cenA,upA,loA,cols,pbc:cols,pbw,rad,lo:loV,hi,cnt:true,cusum:true,zones:[LX('more '+short.toLowerCase()+' than your normal','más '+TRX(short).toLowerCase()+' que tu normal'),LX('fewer than your normal','menos que tu normal')],breaks,brkLabels,key});
  const gmu=mean(v);
  if(MRSHOW){
    const rhi=Math.max(...v)+1;
@@ -3424,17 +3427,21 @@ function drawCusum(sfx,key){
  const last=segs[segs.length-1];
  const prov = N<20? ' <span style="color:var(--clay)">(provisional, '+N+LX(' rds',' vtas')+')</span>':'';
  setTxt('dnote_'+sfx,LX('CUSUM two-sided (up = worse, down = better) · re-baselines on signal · stages ','CUSUM de dos lados (arriba = peor, abajo = mejor) · re-basa ante señal · etapas ')+segs.length+LX(' · now target ',' · objetivo actual ')+rnd(last.mu,2)+', k '+rnd(last.kk,2)+', h '+rnd(last.hh,2)+LX(' · baseline R',' · base V')+(last.start+1)+'–'+Math.min(last.start+last.win,N)+prov);
- const howto=LX(' <span style="color:var(--ink-soft)">Read it as a running tab: flat at 0 = your normal; climbing = a worse run; dropping below 0 = a better run. A dot past the red line above (purple) or below (green) confirms it, and the baseline re-sets there.</span>',' <span style="color:var(--ink-soft)">Leelo como una cuenta corriente: plano en 0 = tu normal; subiendo = una racha peor; bajando de 0 = una racha mejor. Un punto que pasa la línea roja de arriba (violeta) o de abajo (verde) lo confirma, y la base se reinicia ahí.</span>');
+ const howto=LX(' <span style="color:var(--ink-soft);display:block;margin-top:6px">This is not a count of 3-putts. It is a running tally against your normal: each round adds how many more you had than usual, or takes away how many fewer. Above 0 = a worse run, below 0 = a better run. Past the red line (above) or the green line (below), the change is confirmed and your normal is re-set.</span>',' <span style="color:var(--ink-soft);display:block;margin-top:6px">No es la cantidad de 3 putts. Es una cuenta contra tu normal: cada vuelta suma cuántos tuviste de más, o resta cuántos de menos. Arriba de 0 = una racha peor, abajo de 0 = una racha mejor. Al pasar la línea roja (arriba) o la verde (abajo), el cambio se confirma y tu normal se vuelve a fijar.</span>').replace(/3-putts|3 putts/g,window.__LANG==='es'?TRX(short).toLowerCase():short.toLowerCase());
  const es=window.__LANG==='es',nm=short.toLowerCase(),rl=a=>a.map(i=>i+1).join(', ');
+ const nowV=CP[N-1]||0,lim=rnd(last.hh,1),runN=(()=>{let k=0;for(let i=N-1;i>=last.start&&v[i]<last.mu;i--)k++;return k;})();
+ const nowTxt=' <span style="display:block;margin-top:6px">'+(nowV<=-0.05?(es?('<b>Ahora:</b> venís con menos '+TRX(short).toLowerCase()+' que tu normal (~'+rnd(last.mu,1)+' por vuelta)'+(runN>1?', '+runN+' vueltas seguidas por debajo':'')+'. La cuenta está en '+rnd(nowV,1)+'; si llega a −'+lim+' se confirma la mejora y tu normal baja.'):('<b>Right now:</b> you are having fewer '+nm+' than your normal (~'+rnd(last.mu,1)+' a round)'+(runN>1?', '+runN+' rounds in a row below it':'')+'. The tally is at '+rnd(nowV,1)+'; at −'+lim+' the improvement is confirmed and your normal drops.'))
+   :nowV>=0.05?(es?('<b>Ahora:</b> venís con más '+TRX(short).toLowerCase()+' que tu normal. La cuenta está en +'+rnd(nowV,1)+'; en +'+lim+' se confirma.'):('<b>Right now:</b> you are having more '+nm+' than your normal. The tally is at +'+rnd(nowV,1)+'; at +'+lim+' it is confirmed.'))
+   :(es?'<b>Ahora:</b> justo en tu normal.':'<b>Right now:</b> right at your normal.'))+'</span>';
  if(sigIdx.length){
    const lastSig=segs.filter(s=>s.sig).slice(-1)[0];
-   const head=lastSig.dir<0?(es?'Mejoraste.':'You improved.'):(es?'Empeoró.':'It got worse.');
+   const head=lastSig.dir<0?(es?'Mejoraste.':'You improved.'):(nowV<=-0.05?(es?'Mejor últimamente, todavía sin confirmar.':'Better lately, not confirmed yet.'):(es?'Empeoró.':'It got worse.'));
    const parts=[];if(dnIdx.length)parts.push(es?('bajó de forma sostenida en la'+(dnIdx.length>1?'s':'')+' vuelta'+(dnIdx.length>1?'s':'')+' '+rl(dnIdx)):('dropped for real at round'+(dnIdx.length>1?'s':'')+' '+rl(dnIdx)));
    if(upIdx.length)parts.push(es?('subió de forma sostenida en la'+(upIdx.length>1?'s':'')+' vuelta'+(upIdx.length>1?'s':'')+' '+rl(upIdx)):('rose for real at round'+(upIdx.length>1?'s':'')+' '+rl(upIdx)));
-   setTxt('expl_'+sfx,'<strong style="font-size:16px">'+head+'</strong> '+(es?(TRX(short)+': '+parts.join('; ')+'. Cada vez la base se volvió a fijar con las vueltas que siguieron; hoy tu normal es ~'+rnd(last.mu,1)+' por vuelta.'):('Your '+nm+' '+parts.join('; ')+'. Each time the baseline re-set from the rounds that followed; your normal now is ~'+rnd(last.mu,1)+' a round.'))+howto);
+   setTxt('expl_'+sfx,'<strong style="font-size:16px">'+head+'</strong> '+(es?(TRX(short)+': '+parts.join('; ')+'. Cada vez la base se volvió a fijar con las vueltas que siguieron; hoy tu normal es ~'+rnd(last.mu,1)+' por vuelta.'):('Your '+nm+' '+parts.join('; ')+'. Each time the baseline re-set from the rounds that followed; your normal now is ~'+rnd(last.mu,1)+' a round.'))+nowTxt+howto);
    setTxt('sig_'+sfx,LX('<b>Baseline re-sets:</b> ','<b>Reinicios de base:</b> ')+(dnIdx.length?'<span style="color:#1f7a4d">'+LX('better at round ','mejor en vuelta ')+rl(dnIdx)+'</span>':'')+(dnIdx.length&&upIdx.length?' · ':'')+(upIdx.length?'<span style="color:#8a63d2">'+LX('worse at round ','peor en vuelta ')+rl(upIdx)+'</span>':''));
  } else {
-   setTxt('expl_'+sfx,(es?('<strong style="font-size:16px">Estable.</strong> '+TRX(short)+': ni una racha peor ni una mejor pasó su límite; tu tasa de ~'+rnd(last.mu,1)+' por vuelta es estable.'):('<strong style="font-size:16px">Holding steady.</strong> Your '+nm+': no worse or better run passed its limit; your rate of ~'+rnd(last.mu,1)+' a round is stable.'))+howto);
+   setTxt('expl_'+sfx,(es?('<strong style="font-size:16px">Estable.</strong> '+TRX(short)+': ni una racha peor ni una mejor pasó su límite; tu tasa de ~'+rnd(last.mu,1)+' por vuelta es estable.'):('<strong style="font-size:16px">Holding steady.</strong> Your '+nm+': no worse or better run passed its limit; your rate of ~'+rnd(last.mu,1)+' a round is stable.'))+nowTxt+howto);
    setTxt('sig_'+sfx,'<span style="color:var(--ink-soft)">'+LX('No CUSUM signal — one stable baseline.','Sin señal CUSUM — una sola base estable.')+'</span>');
  }
  onbtns();
