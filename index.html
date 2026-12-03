@@ -1267,6 +1267,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .trFb{font-size:14.5px;line-height:1.5;min-height:6px}.trTry{background:rgba(216,196,140,.14);border:1px solid var(--line);border-radius:14px;padding:16px}
 .trTryH{font-size:15.5px;line-height:1.5}.trOut{font-size:15px;line-height:1.5}.trMath{font-family:var(--serif);font-size:19px;margin-right:6px}.trMath .pos{color:var(--fairway)}.trMath .neg{color:#c2502e}
 .trRow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.trSm{background:var(--pine);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:700 12.5px var(--cond);cursor:pointer}.trSm.ghost{background:none;color:var(--pine);border:1px solid var(--line)}.trSm:disabled{opacity:.5}
+.trHole{border-radius:16px;margin-top:10px}.trHole .trPin{opacity:0;animation:trPinIn .45s ease forwards}@keyframes trPinIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .trNums{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0 0}.trNums div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.trNums b{display:block;font-family:var(--serif);font-size:26px;color:var(--pine)}.trNums span{font-size:12.5px;color:var(--ink-soft)}
 .trBars{margin:12px 0}.trBar{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;margin:6px 0;font-size:14px}.trBar i{height:12px;border-radius:6px;background:rgba(15,58,44,.07);overflow:hidden;display:block}.trBar i b{display:block;height:100%;background:#d9a441;margin-left:auto}.trBar.w i b{background:#c2502e}.trBar em{font-style:normal;font-weight:700;color:#c2502e;text-align:right}
 .trPrac .trPq{border-bottom:1px dashed var(--line);padding:10px 0}.trPrac .trPq:last-child{border:0}.trPq p{margin:0;font-size:15.5px}
@@ -8805,8 +8806,25 @@ body.impOn{padding-bottom:46px}
  function twoGolfers(){var A=[84,85,86,85,84,86,85,84,86,85],B=[78,92,81,94,76,88,90,79,85,87],W=560,H=170,x=function(i){return 40+i*(W-60)/9;},y=function(s){return 14+(96-s)*(H-28)/22;};
    var ser=function(v,c){return '<path d="'+v.map(function(s,i){return (i?'L':'M')+x(i)+' '+y(s);}).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="2"/>'+v.map(function(s,i){return '<circle cx="'+x(i)+'" cy="'+y(s)+'" r="3.6" fill="'+c+'"/>';}).join('');};
    return '<svg viewBox="0 0 '+W+' '+H+'" class="lnSvg"><path d="M30 '+y(85)+' H'+(W-10)+'" stroke="#9a958a" stroke-dasharray="4 3"/><text x="32" y="'+(y(85)-5)+'" class="lnT" fill="#5c6357">'+T('both average 85','los dos promedian 85')+'</text>'+ser(B,'#c2502e')+ser(A,'#1f7a4d')+'</svg><div class="trLeg"><span><i style="background:#1f7a4d"></i>'+T('Golfer A: 84 to 86','Golfista A: 84 a 86')+'</span><span><i style="background:#c2502e"></i>'+T('Golfer B: 76 to 94','Golfista B: 76 a 94')+'</span></div>';}
- function bigNums(){var P=[[T('Fairway, 150 yd','Fairway, 150 yd'),E('fw',150)],[T('Rough, 150 yd','Rough, 150 yd'),E('rough',150)],[T('Bunker, 20 yd','Bunker, 20 yd'),E('sand',20)],[T('Green, 8 ft','Green, 8 pies'),E('putt',8)],[T('Green, 3 ft','Green, 3 pies'),E('putt',3)]];
-   return '<div class="trNums">'+P.map(function(p){return '<div><b>'+f2(p[1])+'</b><span>'+p[0]+'</span></div>';}).join('')+'</div><p class="trCap">'+T('Expected strokes to hole out, PGA Tour tables.','Golpes esperados para embocar, tablas del PGA Tour.')+'</p>';}
+ function bigNums(){   /* one par 4 seen from above, with the expected strokes to hole out from each spot */
+   var tee=E('tee',400);if(tee==null)tee=3.99;
+   var P=[[60,212,tee,T('Tee, 400 yd','Tee, 400 yd'),'b'],[318,214,E('fw',150),T('Fairway, 150 yd','Fairway, 150 yd'),'b'],[318,112,E('rough',150),T('Rough, 150 yd','Rough, 150 yd'),'t'],[482,126,E('sand',20),T('Bunker, 20 yd','Bunker, 20 yd'),'t'],[520,226,E('putt',8),T('Green, 8 ft','Green, 8 pies'),'b'],[553,196,E('putt',3),T('Green, 3 ft','Green, 3 pies'),'r']];
+   var pin=function(p,i){var x=p[0],y=p[1],up=p[4]!=='b',lx=p[4]==='r'?Math.min(590,x+30):x,ly=p[4]==='r'?y-52:up?y-34:y+40;
+     return '<g class="trPin" style="animation-delay:'+(i*0.12)+'s"><line x1="'+x+'" y1="'+y+'" x2="'+lx+'" y2="'+(up?ly:ly-14)+'" stroke="#0f3a2c" stroke-width="1" opacity=".45"/>'+
+       '<circle cx="'+x+'" cy="'+y+'" r="6" fill="#fff" stroke="#0f3a2c" stroke-width="2.4"/>'+
+       '<rect x="'+(lx-46)+'" y="'+(ly-14)+'" width="92" height="'+(p[4]==='b'?40:40)+'" rx="9" fill="#fffdf7" stroke="#d8c48c" transform="translate(0,'+(up?-26:0)+')"/>'+
+       '<text x="'+lx+'" y="'+(ly+6+(up?-26:0))+'" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="700" fill="#0f3a2c">'+f2(p[2])+'</text>'+
+       '<text x="'+lx+'" y="'+(ly+20+(up?-26:0))+'" text-anchor="middle" font-family="Trebuchet MS,sans-serif" font-size="9.5" fill="#5c6357">'+p[3]+'</text></g>';};
+   return '<svg viewBox="0 0 640 300" class="lnSvg trHole" role="img" aria-label="'+T('A par 4 with the expected strokes from six spots','Un par 4 con los golpes esperados desde seis lugares')+'">'+
+     '<rect x="0" y="0" width="640" height="300" rx="16" fill="#cfe3c6"/>'+
+     '<path d="M20 150 C 120 60, 260 40, 420 70 S 640 120, 630 200 S 520 300, 380 285 S 120 290, 30 250 Z" fill="#b9d6ab"/>'+   /* rough */
+     '<path d="M45 205 C 140 180, 250 175, 360 190 S 470 200, 505 196 L 505 230 C 470 236, 380 238, 300 236 S 130 238, 45 228 Z" fill="#8fc27a"/>'+   /* fairway */
+     '<path d="M40 200 h40 v26 h-40 z" fill="#7db567" stroke="#5f9a4c"/>'+   /* tee box */
+     '<ellipse cx="545" cy="205" rx="58" ry="40" fill="#6fb05a"/><ellipse cx="545" cy="205" rx="58" ry="40" fill="none" stroke="#5b9a47" stroke-width="2"/>'+   /* green */
+     '<path d="M455 118 c 18 -14, 50 -12, 58 4 c 6 14, -18 26, -40 22 c -20 -4, -30 -16, -18 -26 z" fill="#eadcb0" stroke="#d6c38c"/>'+   /* bunker */
+     '<circle cx="560" cy="200" r="3.4" fill="#20261f"/><line x1="560" y1="200" x2="560" y2="172" stroke="#20261f" stroke-width="2"/><path d="M560 172 l -18 5 l 18 5 z" fill="#c2502e"/>'+   /* flag */
+     '<path d="M150 70 c 10 -12, 26 -12, 34 0 c 8 -10, 24 -6, 26 6 c 10 2, 10 16, -2 18 h-56 c -12 -2, -12 -20, -2 -24 z" fill="#5e9a52" opacity=".8"/>'+   /* trees */
+     P.map(pin).join('')+'</svg><p class="trCap">'+T('Expected strokes to hole out from each spot, PGA Tour tables. The worse the spot, the higher the number.','Golpes esperados para embocar desde cada lugar, tablas del PGA Tour. Cuanto peor el lugar, más alto el número.')+'</p>';}
 
  /* ---------- the course ---------- */
  function LESSONS(){return [
