@@ -5836,7 +5836,10 @@ function rsNext(r){var es=window.__LANG==='es',T=function(a,b){return es?b:a;},o
 function rsAnalysis(r,hl,ph){
  var es=window.__LANG==='es',T=function(a,b){return es?b:a;},ins=[],recs=[],depth=0,miss=[];
  var all=[];try{all=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(x){return !(x.date===r.date&&x.score===r.score);}).sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,20);}catch(e){}
- var say=function(icon,txt){ins.push('<li><i>'+icon+'</i><span>'+txt+'</span></li>');};
+ /* only what the golfer cannot read off the card, the review strips or the strokes gained: the score against the usual, the handicap, doubles, the costliest
+    hole, the weakest part and the Tiger 5 count are already in plain sight, so they are not repeated here */
+ var SEEN=/A good day|A rough one|A normal round for you|exactly to your handicap|beat your handicap|over your handicap|Where it got away|Your best golf|The finish hurt|got out of hand|No disasters|The par 5s cost you|Your weakest part|was the costliest|Tiger 5:|Un buen día|Una vuelta difícil|Una vuelta normal|exactamente tu hándicap|ganaste a tu hándicap|sobre tu hándicap|Dónde se escapó|Tu mejor golf|El cierre dolió|se te fueron de las manos|Sin desastres|Los par 5 te costaron|Lo más flojo hoy|fue el más caro/;
+ var say=function(icon,txt){if(SEEN.test(txt))return;ins.push('<li><i>'+icon+'</i><span>'+txt+'</span></li>');};
  var rec=function(){};   /* one round is not a reason to change anything: see rsNext */
  var list=function(a){a=a.map(function(x){return x+1;});return a.length<2?a.join(''):a.slice(0,-1).join(', ')+T(' and ',' y ')+a[a.length-1];};
  var nShots=function(n){n=Math.abs(n);return n+' '+(n===1?T('shot','golpe'):T('shots','golpes'));};
@@ -5921,7 +5924,7 @@ function rsAnalysis(r,hl,ph){
  var lv=[T('Score only','Solo score'),T('Hole by hole','Hoyo por hoyo'),T('Shot by shot','Tiro por tiro'),T('Shots + process','Tiros + proceso')];
  recs=[];try{recs=rsNext(r);}catch(e){recs=[];}   /* no tips from a single round: the verdict against the player's normal, and the pattern across all their rounds */
  return '<div class="rsAn">'+
-  (ins.length?'<ul class="rsIns">'+ins.join('')+'</ul>':'<p class="rsNone">'+T('Not enough data on this round to say anything honest about it.','No hay datos suficientes en esta vuelta para decir algo honesto.')+'</p>')+
+  (ins.length?'<ul class="rsIns">'+ins.join('')+'</ul>':'<p class="rsNone">'+T('Nothing hidden in this round beyond what the card and the strips above already show.','Nada escondido en esta vuelta más allá de lo que ya muestran la tarjeta y las franjas de arriba.')+'</p>')+
   (recs.length?'<h3 class="rsH">'+T('What to take from it','Qué llevarte de esta vuelta')+'</h3><ol class="rsRec">'+recs.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>':'')+
   '<div class="rsDepth"><span>'+T('How much this round tells us','Cuánto nos dice esta vuelta')+'</span><div class="rsDots">'+[0,1,2,3].map(function(k){return '<i class="'+(k<=depth?'on':'')+'" title="'+lv[k]+'"></i>';}).join('')+'</div><b>'+lv[depth]+'</b>'+(miss.length?'<em>'+T('Log ','Cargá ')+miss[0]+T(' and it tells you more.',' y te dice más.')+'</em>':'')+'</div></div>';}
 /* the end of a shared round: who is using Golfimbul, what it is, and how to ask for an account */
