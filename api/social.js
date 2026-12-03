@@ -407,6 +407,19 @@ module.exports = async (req, res) => {
     }
 
     /* ---- club history (Digigolf, with their permission): admin finds a player, reads the cards, saves the rounds to a player's account ---- */
+    if (action === 'dgPlayers') {   // admin: everyone who already has Digigolf rounds, with what an update needs (their name on the cards, last date, course and tee)
+      if (me !== L.ADMIN) return bad(403, 'admin');
+      const H = await sql`select username, rounds from gs_history where rounds::text like '%"src": "digigolf"%' or rounds::text like '%"src":"digigolf"%'`, out = [];
+      for (const h of H) {
+        const a = (typeof h.rounds === 'string' ? JSON.parse(h.rounds) : h.rounds || []).filter(x => x && x.src === 'digigolf' && x.date);
+        if (!a.length) continue;
+        const cnt = {}; a.forEach(x => { const p = String(x.player || '').trim().toUpperCase(); if (p && !/\b[A-ZÑ]-[A-ZÑ]/.test(p)) cnt[p] = (cnt[p] || 0) + 1; });
+        const player = Object.keys(cnt).sort((p, q) => cnt[q] - cnt[p])[0] || '';
+        a.sort((x, y) => x.date < y.date ? -1 : 1); const last = a[a.length - 1];
+        out.push({ user: h.username, player, n: a.length, last: last.date, course: last.course || '', tee: last.tee || '' });
+      }
+      return ok({ players: out.sort((p, q) => p.user < q.user ? -1 : 1) });
+    }
     if (action === 'dgSearch' || action === 'dgCards' || action === 'dgSave') {
       if (me !== L.ADMIN) return bad(403, 'admin');
       const DG = require('./_digigolf');
