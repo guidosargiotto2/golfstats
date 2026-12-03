@@ -3307,7 +3307,8 @@ function cusumHelp(key){
  m.addEventListener('click',function(e){if(e.target===m||e.target.classList.contains('cuX'))close();});document.addEventListener('keydown',kd);}
 
 function renderAll(){
- const ALL0=BASE.concat(CUSTOM),FULL=ALL0.filter(r=>!(r&&r.holesPlayed!=null&&r.holesPlayed<18)).map(sgView),N9=ALL0.length-FULL.length;   /* 9-hole rounds stay out of the charts: a 42 is not a score next to 80s */
+ const ALL0=BASE.filter(r=>!(r&&CUSTOM.some(x=>x&&x.date===r.date&&+x.score===+r.score))).concat(CUSTOM),   /* a round both imported (club card) and logged shot by shot counts once: the logged one */
+      FULL=ALL0.filter(r=>!(r&&r.holesPlayed!=null&&r.holesPlayed<18)).map(sgView),N9=ALL0.length-FULL.length;   /* 9-hole rounds stay out of the charts: a 42 is not a score next to 80s */
  R=filterRounds(FULL,kpiRange);try{renderDisp();}catch(e){}try{renderPar();}catch(e){} const N=R.length, idx=R.map((_,i)=>i+1);
  document.getElementById('customBadge').innerHTML=CUSTOM.length?`<span class="badge">${CUSTOM.length} ${LX('logged here','cargadas acá')}</span>`:'';
  {const rc=document.getElementById('kpiRange');if(rc)rc.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===kpiRange));const bsl=document.getElementById('benchSel'),cb=sgBase();if(bsl)bsl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.b===cb));}
