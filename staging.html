@@ -5933,7 +5933,12 @@ function rsAnalysis(r,hl,ph){
   '<div class="rsDepth"><span>'+T('How much this round tells us','Cuánto nos dice esta vuelta')+'</span><div class="rsDots">'+[0,1,2,3].map(function(k){return '<i class="'+(k<=depth?'on':'')+'" title="'+lv[k]+'"></i>';}).join('')+'</div><b>'+lv[depth]+'</b>'+(miss.length?'<em>'+T('Log ','Cargá ')+miss[0]+T(' and it tells you more.',' y te dice más.')+'</em>':'')+'</div></div>';}
 /* the end of a shared round: who is using Golfimbul, what it is, and how to ask for an account */
 /* under the round: the next logging level, what it adds, and that it is only a little more typing */
-function rsMore(){try{if(typeof LOGLVL==='undefined')return '';var es=window.__LANG==='es',T=function(a,b){return es?b:a;},O=LOGLVL.order,cur=LOGLVL.current()||PROF.logLevel||'ess',i=O.indexOf(cur);
+function rsMore(r){try{if(typeof LOGLVL==='undefined')return '';var es=window.__LANG==='es',T=function(a,b){return es?b:a;},O=LOGLVL.order;
+  /* the level the golfer is really at: their switches (even when mixed, 'custom'), or what this round already holds, whichever is higher */
+  var byProf=(PROF.trackRead||PROF.trackComp)?'ana':(PROF.trackDisp&&(PROF.dispMode||'all')!=='tee')?'plus':PROF.trackClubs?'ply':'ess';
+  var byRound='ess';try{var S=[];(r&&r.holes||[]).forEach(function(h){(h.shots||[]).forEach(function(x){S.push(x);});});
+    if(S.some(function(x){return x.read||x.comp===true||x.comp===false;}))byRound='ana';else if(S.some(function(x){return x.lie!=='tee'&&x.lie!=='putt'&&x.disp;}))byRound='plus';else if(S.some(function(x){return x.club&&x.clubSet!==false;}))byRound='ply';}catch(e){}
+  var cur=[LOGLVL.current()||byProf,byRound].sort(function(a,b){return O.indexOf(b)-O.indexOf(a);})[0],i=O.indexOf(cur);
   if(i<0||i>=O.length-1)return '';var nx=O[i+1],L=LOGLVL.L[nx],add=Math.max(0.5,Math.round((LOGLVL.mins(nx)-LOGLVL.mins(cur))*2)/2),acc=accLvl(nx)-accLvl(cur);
   var gains={ply:T('which club you hit and how far each one really goes, which side you miss your drives, and the real length of every hole','qué palo usaste y cuánto va de verdad cada uno, hacia qué lado fallás los drives, y el largo real de cada hoyo'),
     plus:T('where every approach and short shot finishes against your target: your real dispersion, club by club','dónde termina cada approach y tiro corto respecto de tu objetivo: tu dispersión real, palo por palo'),
@@ -5971,7 +5976,7 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
   (card?'<div class="rsCard">'+card+'</div>'+(opt.public?'':rsFixLink(r)):'<p class="rsNone">'+T('Imported summary: no hole-by-hole card for this round.','Resumen importado: esta vuelta no tiene tarjeta hoyo por hoyo.')+'</p>')+
   rev+(rev?'':rsSG(r))+
   '<h3 class="rsH">'+T('What this round says','Qué dice esta vuelta')+'</h3>'+rsAnalysis(r,hl,ph)+
-  (opt.public?rsCTA(r):rsMore())+
+  (opt.public?rsCTA(r):rsMore(r))+
   ((!opt.public&&(r.notes||r.lesson||r.whyMet))?'<div class="rsNotes">'+(r.lesson?'<div><span>'+T('What I learned','Qué aprendí')+'</span>'+rsE(r.lesson)+'</div>':'')+(r.notes?'<div><span>'+T('Notes','Notas')+'</span>'+rsE(r.notes)+'</div>':'')+(r.whyMet&&window.whyLbl?'<div><span>'+T('Gave you what you play for?','¿Te dio lo que buscás en el golf?')+'</span>'+window.whyLbl(r.whyMet)+'</div>':'')+'</div>':'')+
   '</div>';
  document.body.appendChild(el);document.documentElement.classList.add('rsOpen');
