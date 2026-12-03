@@ -5215,8 +5215,9 @@ function readSel(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3))return '';var es=w
 /* start line (Analyst): on putts of 3 to 15 ft, did it start on your line? Together with where it finished, it tells stroke, read and speed apart */
 function lineBtn(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3&&+s.dist<=15))return '';var v=s.line===true?'y':s.line===false?'n':'',ES=window.__LANG==='es';
  return '<button type="button" class="linebtn'+(v?' '+v:'')+'" data-line="'+hi+':'+si+'" title="'+(ES?'¿Salió por tu línea? Tocá: sí → no → sin respuesta. Si no salió por tu línea es el golpe o la puntería; si salió y se fue de costado, la lectura; si salió y quedó corto o largo, la velocidad.':'Did it start on your line? Tap: yes → no → blank. Off line = stroke or aim; on line but missed left or right = the read; on line but short or long = speed.')+'">'+(ES?'línea ':'line ')+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
-function compBtn(hi,si,s){var v=s.comp===true?'y':s.comp===false?'n':'',ES=window.__LANG==='es';
- return '<button type="button" class="compbtn'+(v?' '+v:'')+'" data-comp="'+hi+':'+si+'" title="'+(ES?'¿Cumpliste tu proceso en este tiro? Tocá: sí → no → sin respuesta':'Did you follow your process on this shot? Tap: yes → no → blank')+'">'+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
+function compBtn(hi,si,s){if(s&&s.comp!==true&&s.comp!==false&&s.conf!==false)s.comp=true;   /* compliance starts at yes: you only mark the shots where you left your process */
+ var v=s.comp===true?'y':s.comp===false?'n':'',ES=window.__LANG==='es';
+ return '<button type="button" class="compbtn'+(v?' '+v:'')+'" data-comp="'+hi+':'+si+'" title="'+(ES?'¿Cumpliste tu proceso en este tiro? Viene en sí; tocá para marcar no':'Did you follow your process on this shot? It starts at yes; tap to mark no')+'">'+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
 function compTot(h){var a=confShots(h).filter(function(s){return s.comp===true||s.comp===false;});if(!a.length)return '';return a.filter(function(s){return s.comp;}).length+'/'+a.length;}
 function renderShots(hi){
  var h=R.holes[hi],body=document.getElementById('lgBody'),html='';
@@ -5420,7 +5421,7 @@ function wire(){
    if(sh.line===true)sh.line=false;else if(sh.line===false)delete sh.line;else sh.line=true;var ES=window.__LANG==='es';
    el.className='linebtn'+(sh.line===true?' y':sh.line===false?' n':'');el.textContent=(ES?'línea ':'line ')+(sh.line===true?'✓':sh.line===false?'✕':'·');save();});});
  document.querySelectorAll('#lgBody button.compbtn').forEach(function(el){el.addEventListener('click',function(){var a=el.getAttribute('data-comp').split(':'),hh=R.holes[+a[0]],sh=hh&&hh.shots[+a[1]];if(!sh)return;
-   if(sh.comp===true)sh.comp=false;else if(sh.comp===false)delete sh.comp;else sh.comp=true;
+   sh.comp=(sh.comp===false);   /* yes ↔ no */
    el.className='compbtn'+(sh.comp===true?' y':sh.comp===false?' n':'');el.textContent=sh.comp===true?'✓':sh.comp===false?'✕':'·';var ct=document.getElementById('compTot');if(ct)ct.textContent=compTot(hh);save();});});
  document.querySelectorAll('#lgBody select.clubsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-club').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;delete sh._ptAuto;if(sh.lie==='putt'){sh.club='Pt';sh.clubSet=true;el.value='Pt';save();return;}sh.club=el.value;sh.clubSet=!!el.value;el.classList.toggle('set',!!el.value);save();});});
  document.querySelectorAll('#lgBody input.lc[data-s]').forEach(function(el){
