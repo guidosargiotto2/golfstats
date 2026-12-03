@@ -2715,7 +2715,7 @@ function toggleMR(){MRSHOW=!MRSHOW;try{localStorage.setItem('golf-mr-show',MRSHO
 buildPanels();
 applyMR();
 document.getElementById('kpiRange').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.r){kpiRange=b.dataset.r;renderAll();}});
-{const bs=document.getElementById('benchSel');if(bs)bs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.b)return;if(b.dataset.b==='goal'&&!(typeof PROF!=='undefined'&&PROF.goalHI!=null&&PROF.goalHI!=='')){alert(LX('Set your goal handicap in Profile → Settings first.','Primero poné tu hándicap objetivo en Perfil → Configuración.'));return;}try{localStorage.setItem('gs-bench',b.dataset.b);}catch(_){}ALL_CACHE_CLEAR();renderAll();});}
+{const bs=document.getElementById('benchSel');if(bs)bs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.b)return;if(b.dataset.b==='goal'&&!(typeof PROF!=='undefined'&&PROF.goalHI!=null&&PROF.goalHI!=='')){alert(LX('Set your goal handicap in Profile → Settings first.','Primero poné tu hándicap objetivo en Perfil → Configuración.'));return;}try{localStorage.setItem('gs-bench::'+(localStorage.getItem('app-user')||''),b.dataset.b);}catch(_){}ALL_CACHE_CLEAR();renderAll();});}
 function ALL_CACHE_CLEAR(){try{(window.ALLROUNDS?window.ALLROUNDS():[]).forEach(r=>{delete r._sgv;});}catch(e){}}
 
 /* ---- Live refresh: pull Guido's STATS tab (published CSV) and rebuild in the browser ---- */
@@ -3015,7 +3015,7 @@ function rawSG(r){                                         /* cached per record:
    worth 1.06·(H+5) strokes more (the same model as the part-by-part handicap card), split by part of the game by how
    many strokes of each kind there are and how much handicaps differ in each (SGW). 'tour' = raw; 'scratch' H=0; 'hcp' your
    index at that round; 'goal' your goal handicap. */
-function sgBase(){var b='tour';try{b=localStorage.getItem('gs-bench')||'tour';}catch(e){}if(b==='goal'&&!(typeof PROF!=='undefined'&&PROF.goalHI!=null&&PROF.goalHI!==''&&!isNaN(+PROF.goalHI)))b='hcp';return b;}
+function sgBase(){var b='tour';try{b=localStorage.getItem('gs-bench::'+(localStorage.getItem('app-user')||''))||'tour';}catch(e){}   /* each account keeps its own benchmark on a shared browser */if(b==='goal'&&!(typeof PROF!=='undefined'&&PROF.goalHI!=null&&PROF.goalHI!==''&&!isNaN(+PROF.goalHI)))b='hcp';return b;}
 function benchH(r,b){if(b==='scratch0')return 0;if(b==='goal')return +PROF.goalHI;return refHI(r);}
 function refHI(r){if(r.hi!=null&&!isNaN(+r.hi))return +r.hi;const h=window.SGE&&window.SGE.hi();return (h!=null&&h!==''&&!isNaN(+h))?+h:0;}
 function sgView(r,force){
