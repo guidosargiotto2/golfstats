@@ -19,7 +19,8 @@ function prompt(ctx) {
 Each shot cell has, on top, where the shot was played from plus the distance to the hole:
 - T tee, F fairway, R rough, ${es ? 'B bunker (sand)' : 'S sand'}, X recovery: distance in ${ctx.units === 'm' ? 'meters' : 'yards'}.
 - G green (a putt): distance in feet.
-- Shot 1 is always the tee shot; often only the number is written (the hole length), or it is left blank.
+- Shot 1 is always the tee shot; its cell comes printed with the hole length, so only club and miss are written there. Use null for its dist.
+- "T" alone in a later row means a shot played again from the tee (after out of bounds): {"lie":"tee","dist":null}.
 ${ctx.comp ? '- A small box in the top-right corner may carry a tick (process followed) or a cross (not followed).\n' : ''}${ctx.club ? `- Bottom-left box: the club. The player's labels and their codes: ${clubs || 'Dr, 3W, 5W, 3H, 4i-9i, PW, GW, SW, LW, Pt'}.\n` : ''}${ctx.disp && ctx.disp !== 'off' ? `- Dispersion box: where the ball finished against the target. ${es
     ? 'I left, D right, C short, L long, CI short-left, CD short-right, LI long-left, LD long-right, a tick = on target.'
     : 'L left, R right, S short, LO long, SL short-left, SR short-right, LL long-left, LR long-right, a tick = on target.'} A number next to it is how far it missed.${ctx.disp === 'tee' ? ' Only the tee shot has this box (left or right).' : ''}\n` : ''}${ctx.read ? `- Read box (putts only): slope and break. ${es
