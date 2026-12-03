@@ -1121,7 +1121,8 @@ html.rsOpen{overflow:hidden}
 #rsheet .rsA{border:1px solid var(--line,#e2ddcc);background:#fff;color:var(--pine,#0f3a2c);border-radius:20px;padding:7px 14px;font-family:var(--cond);font-weight:700;font-size:13px;cursor:pointer;transition:transform .15s,border-color .15s}#rsheet .rsA:hover{transform:translateY(-1px);border-color:var(--pine,#0f3a2c)}
 #rsheet .rsCard{background:#fffdf7;border:1px solid var(--line,#e2ddcc);border-radius:14px;padding:12px;overflow-x:auto}
 #rsheet .rsCard .scTbl td{font-size:15px}
-#rsheet .rvNeed{display:inline-block;margin-left:10px;font-size:12.5px;color:var(--ink-soft);font-weight:400}
+#rsheet .netTog{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:13px;color:var(--ink-soft)}.netTog span{font-family:var(--cond);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--pine)}.netTog button{position:relative;width:40px;height:22px;border-radius:999px;border:0;background:#cfc9b8;cursor:pointer;transition:background .2s;padding:0}.netTog button i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}.netTog button.on{background:var(--fairway,#1f7a4d)}.netTog button.on i{left:21px}.netTog em{font-style:normal}
+.rvNeed{display:inline-block;margin-left:10px;font-size:12.5px;color:var(--ink-soft);font-weight:400}
 .rsH{font-family:var(--serif);color:var(--pine,#0f3a2c);font-size:21px;margin:22px 0 8px}.rsSgB{font-family:var(--cond);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-left:6px}.rsSg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.rsSgR{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;padding:5px 0;font-size:14px}.rsSgR i{position:relative;height:12px;background:linear-gradient(90deg,transparent calc(50% - .5px),#cfc9b8 calc(50% - .5px),#cfc9b8 calc(50% + .5px),transparent calc(50% + .5px))}.rsSgR i b{position:absolute;top:1px;bottom:1px;border-radius:5px}.rsSgR b.n{background:#c2502e}.rsSgR b.p{background:#1f7a4d}.rsSgR em{font-style:normal;font-weight:700;text-align:right}.rsSgR em.n{color:#c2502e}.rsSgR em.p{color:#1f7a4d}.rsSgR.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:700}.rsSgW{margin:8px 0 0;font-size:13.5px;color:var(--ink-soft)}@media(max-width:560px){.rsSgR{grid-template-columns:110px 1fr 52px}}
 #rsheet .rsDepth{display:flex;align-items:center;gap:10px;font-family:var(--cond);font-size:12.5px;color:var(--ink-soft,#5c6357);margin-bottom:10px}
 #rsheet .rsDots{display:flex;gap:4px}#rsheet .rsDots i{width:22px;height:6px;border-radius:3px;background:#e2ddcc}#rsheet .rsDots i.on{background:var(--fairway,#1f7a4d)}#rsheet .rsDepth b{color:var(--pine,#0f3a2c)}
@@ -4906,6 +4907,7 @@ function copyForSheet(){var tsv=lgExportTSV();
  var fb=function(){var ta=document.createElement('textarea');ta.value=tsv;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');}catch(_){}document.body.removeChild(ta);done();};
  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tsv).then(done,fb);}else fb();}catch(e){fb();}
 }
+function STK0(){return !!(parseInt(R.chcp,10)||0);}
 function renderScorecard(){
  var hs=R.hStart,he=R.hEnd,c=COURSES[R.course],sv=document.getElementById('scorecardView');
  function sym(st,sc){ // circle birdie, double eagle, square bogey, 2-square double+
@@ -4969,7 +4971,7 @@ function renderScorecard(){
      var an='';try{an='<h3 class="rsH" style="font-family:var(--serif);font-weight:600;font-size:17px;color:var(--pine);margin:18px 0 6px">'+(es?'Qué dice esta vuelta':'What this round says')+'</h3>'+rsAnalysis(rc,rsHl(rc),rsPH(rc));}catch(e){}
      return rv+an;}catch(e){return '';}})()+
    (function(){var ES=(window.__LANG==='es'),K=[['3P',ES?'3 putts':'3-putt'],['D',ES?'doble bogey':'double bogey'],['P5',ES?'bogey en par 5':'bogey on a par 5'],['B',ES?'bogey con hierro 9 o menos':'bogey with 9-iron or less'],['S',ES?'salvada desperdiciada':'blow-out save']];
-   return '<div class="scHint">'+(ES?'Tocá cualquier hoyo para editarlo.':'Tap any hole to edit it.')+(COURSES[R.course]?' <button type="button" class="cfix" data-cfix="'+R.course+'">'+(ES?'¿Algo mal en la tarjeta?':'Something wrong on the card?')+'</button>':'')+'</div>'+
+   return (STK0()?netTog():'')+'<div class="scHint">'+(ES?'Tocá cualquier hoyo para editarlo.':'Tap any hole to edit it.')+(COURSES[R.course]?' <button type="button" class="cfix" data-cfix="'+R.course+'">'+(ES?'¿Algo mal en la tarjeta?':'Something wrong on the card?')+'</button>':'')+'</div>'+
      '<div class="scLegend"><div class="scLegRow"><span class="scLegT">SG</span><span>'+(ES?'strokes gained por hoyo, contra el PGA Tour (las estadísticas pueden usar otra referencia)':'strokes gained per hole, against the PGA Tour (Statistics can use another benchmark)')+'</span></div>'+
      '<div class="scLegRow"><span class="scLegT">Tiger 5</span>'+K.map(function(k){return '<span class="scKey"><b>'+k[0]+'</b>'+k[1]+'</span>';}).join('')+'</div></div>';})()+
    notesBlk+
@@ -4981,6 +4983,7 @@ function renderScorecard(){
  var nt=document.getElementById('scNotes');if(nt)nt.addEventListener('input',function(){R.notes=nt.value;save();});
  var ls=document.getElementById('scLesson');if(ls)ls.addEventListener('input',function(){R.lesson=ls.value;ls.classList.remove('bad');save();});
  sv.querySelectorAll('[data-sc]').forEach(function(td){td.onclick=function(){scMode=false;gotoHole(+td.getAttribute('data-sc'));};});
+ var ntg=sv.querySelector('[data-netpar]');if(ntg)ntg.onclick=function(){netFlip();render();};
 }
 function renderSetup(){
  var inProg=(R.phase==='play');
@@ -5747,8 +5750,11 @@ function importCard(hl,opt){
  var shots=H.map(function(h){return h.shots.map(function(x){return t(LN[x.lie])+' '+Math.round(x.dist)+(x.lie==='putt'?' ft':'')+(x.pen?' (+'+x.pen+' '+t('pen')+')':'');}).join(' → ');});
  return {html:'<div class="scWrap"><table class="scTbl"><tbody><tr class="scRh">'+rH+'</tr><tr class="scRp">'+rP+'</tr>'+(NR?'<tr class="scRn">'+rN+'</tr>':'')+'<tr class="scRs">'+rS+'</tr><tr class="scRst">'+rSt+'</tr><tr class="scRsg">'+rG+'</tr><tr class="scRt5">'+rT+'</tr></tbody></table></div>'+
    '<div class="sgcats2">'+chip('Off tee',cat.ott)+chip('Approach',cat.app)+chip('Around grn',cat.atg)+chip('Putting',cat.putt)+chip('Total',cat.tot)+'</div>'+
-   '<div class="scHint ihShots">'+t(opt&&opt.editable?'Tap any hole to edit it.':'Tap any hole to see its shots.')+'</div>',shots:shots,pars:H.map(function(h){return h.par;})};
+   '<div class="scHint ihShots">'+t(opt&&opt.editable?'Tap any hole to edit it.':'Tap any hole to see its shots.')+'</div>'+(NR&&opt&&opt.editable?netTog():''),shots:shots,pars:H.map(function(h){return h.par;})};
 }
+/* net par on or off, right on the card (same switch as Settings) */
+function netTog(){var es=window.__LANG==='es',on=PROF.netPar!==false;return '<div class="netTog"><span>'+(es?'Par neto':'Net par')+'</span><button type="button" data-netpar="1" class="'+(on?'on':'')+'" aria-pressed="'+on+'"><i></i></button><em>'+(on?(es?'la tarjeta muestra par neto, score neto y estado neto':'the card shows net par, net score and net status'):(es?'apagado: par scratch en todos lados':'off: scratch par everywhere'))+'</em></div>';}
+function netFlip(){PROF.netPar=(PROF.netPar===false);try{saveProf();}catch(e){}}
 /* ===== round sheet: every round opens full screen — its card and an analysis as deep as its data allows ===== */
 function rsHl(r){if(r.hl)return r.hl;if(!r.holes)return null;var LC={tee:'t',fw:'f',rough:'r',sand:'s',rec:'x',putt:'p'};
  var H=r.holes.filter(function(h){return h&&h.shots&&h.shots.filter(function(x){return x.conf!==false;}).length;});if(!H.length)return null;
@@ -5968,7 +5974,7 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
  var mg=el.querySelector('.rsMoreGo');if(mg)mg.onclick=function(){LOGLVL.apply(mg.getAttribute('data-lvl'));var box=el.querySelector('.rsMore');if(box)box.innerHTML='<div class="rsMoreK">✓ '+(window.__LANG==='es'?'Listo':'Done')+'</div><p>'+(window.__LANG==='es'?'Tu próxima vuelta ya pide los datos nuevos. Lo podés cambiar cuando quieras en Configuración → Carga de vueltas.':'Your next round asks for the new data. You can change it any time in Settings → Round logging.')+'</p>';};
  var ma=el.querySelector('.rsMoreAll');if(ma)ma.onclick=function(e){e.preventDefault();close();if(window.showView)window.showView('profile');setTimeout(function(){try{if(window.PFMODE)window.PFMODE('set');if(window.PGRP)window.PGRP.open('logging');}catch(_){}},300);};
  el.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-rs');if(a==='tee'||a==='ph'){if(window.DUPDATE)window.DUPDATE.field(r,a,function(){close();});}else if(a==='date'){if(window.DUPDATE)window.DUPDATE.edit(r,function(nd){b.textContent=nd+' ✎';r.date=nd;});}else if(a==='edit'){close();opt.edit(0);}else if(a==='review'){close();opt.review();}else if(a==='link'&&window.SHARE&&window.SHARE.link)window.SHARE.link(r,b);else if((a==='share'||a==='wa'||a==='ig')&&window.SHARE)window.SHARE.round(r,localStorage.getItem('app-user')||'',{mode:a==='share'?'img':a});};});
- if(ic)el.querySelector('.rsCard').onclick=function(ev){var td=ev.target.closest?ev.target.closest('[data-ih]'):null;if(!td)return;var k=+td.getAttribute('data-ih'),box=el.querySelector('.ihShots');if(opt.edit){close();opt.edit(k);return;}if(box)box.innerHTML='<b>'+t('HOLE')+' '+(k+1)+' · '+t('PAR')+' '+ic.pars[k]+'</b> — '+ic.shots[k];};
+ if(ic)el.querySelector('.rsCard').onclick=function(ev){if(ev.target.closest&&ev.target.closest('[data-netpar]')){netFlip();var st=el.scrollTop;roundSheet(r,opt);var n2=document.getElementById('rsheet');if(n2)n2.scrollTop=st;return;}var td=ev.target.closest?ev.target.closest('[data-ih]'):null;if(!td)return;var k=+td.getAttribute('data-ih'),box=el.querySelector('.ihShots');if(opt.edit){close();opt.edit(k);return;}if(box)box.innerHTML='<b>'+t('HOLE')+' '+(k+1)+' · '+t('PAR')+' '+ic.pars[k]+'</b> — '+ic.shots[k];};
  el.scrollTop=0;}
 function lgSnap(){try{return JSON.stringify([R.notes||'',R.lesson||'',!!R.tourn,!!R.noHcp,R.holes.map(function(h){return [h.pin||'M',h.teeOv||'',(h.shots||[]).filter(function(x){return x.conf!==false;}).map(function(x){return [x.lie,+x.dist,x.pen||0,x.club||'',x.comp===true?1:x.comp===false?0:'',(x.disp||'')+(x.dispYd!=null?x.dispYd:''),x.read||''];})];})]);}catch(e){return '';}}
 function lgOpenCard(o,hole){if(!o||!o.holes)return;editRoundId=o.id||null;lgLoad(o);R._editId=o.id||null;R._snap=lgSnap();save();lgEntered=true;renderLogged();scMode=false;gotoHole(R.hStart+(hole!=null&&!isNaN(+hole)?Math.max(0,+hole-R.hStart):0));}
