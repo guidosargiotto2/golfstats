@@ -4051,7 +4051,7 @@ function stdYd(course,tee,i){const k=course+'|'+tee+'#'+i;return YOVER[k]!=null?
 const PROFK=LU+'scard-prof-v1';
 const PROF_DEF={name:'',nick:'',units:'yd',hiMode:'both',hiManual:'',homeClub:'',homeCourse:'CGC',defaultTee:'Negras',teeClub:'Driver',driveYd:250,nineIron:140,bogeyX:140,lang:'en',t5mode:'dist',t5x:30,predict:true,netPar:true,atgYd:50,trackClubs:false,trackComp:false,trackDisp:false,dispMode:'all',trackRead:false,logLevel:'',clubShort:{},teeSet:'all',hideRed:false,askedDrive:false,driveFromData:false,tourDone:false};
 function nineIron(){var x=parseInt(PROF.nineIron,10);if(isNaN(x))x=140;return Math.min(200,Math.max(80,x));}
-function bogeyXyd(){var x=parseInt(PROF.bogeyX,10);if(isNaN(x))x=nineIron();return Math.min(150,Math.max(50,x));}
+function bogeyXyd(){return Math.min(150,Math.max(50,nineIron()));}   /* one number: the 9-iron distance set in My game */
 /* average drive in yards — where the predicted second shot is played from */
 function driveYd(){var x=parseInt(PROF.driveYd,10);if(isNaN(x))x=250;return Math.min(400,Math.max(100,x));}
 function t5x(){var x=parseInt(PROF.t5x,10);if(isNaN(x))x=30;return Math.min(50,Math.max(10,x));}
@@ -5527,9 +5527,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
       <option value="dist" ${PROF.t5mode!=='dchip'?'selected':''}>3+ shots from X yards (incl. putts)</option>
       <option value="dchip" ${PROF.t5mode==='dchip'?'selected':''}>Double chip — chipped twice inside X yards</option></select></label>
     <label>Short distance X (yd, 10–50)<input id="pf_t5x" type="number" min="10" max="50" step="5" value="${t5x()}"></label>
-    <div class="hisub2" style="margin-top:8px">Bogey with a 9-iron or less — a dropped shot (bogey+) when your closest approach was within X yards (set X to your 9-iron carry).</div>
-    
-    <label>X — 9-iron-or-less distance (yd, 50–150)<input id="pf_bogeyx" type="number" min="50" max="150" step="5" value="${bogeyXyd()}"></label>
+    <div class="hisub2" style="margin-top:8px">${window.__LANG==='es'?'Bogey con hierro 9 o menos — un bogey o peor cuando tu approach más cercano estuvo a '+bogeyXyd()+' yardas o menos (tu distancia de hierro 9, en Mi juego).':'Bogey with a 9-iron or less — a bogey or worse when your closest approach was within '+bogeyXyd()+' yards (your 9-iron distance, set in My game).'}</div>
   </div>
   <div class="hiblock">
     <div class="hirow"><span>${window.__LANG==='es'?'Nivel de detalle':'Detail level'}</span></div>
@@ -5650,8 +5648,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
  document.getElementById('pf_drive').addEventListener('change',e=>{PROF.driveYd=Math.min(400,Math.max(50,parseInt(e.target.value||'250',10)||250));e.target.value=PROF.driveYd;saveProf();reseedPredicted();render();});
  document.getElementById('pf_t5mode').addEventListener('change',e=>{PROF.t5mode=e.target.value;saveProf();});
  document.getElementById('pf_t5x').addEventListener('change',e=>{PROF.t5x=Math.min(50,Math.max(10,parseInt(e.target.value||'30',10)||30));saveProf();renderProf();});
- document.getElementById('pf_nine').addEventListener('change',e=>{var n=Math.min(250,Math.max(30,parseInt(e.target.value||'140',10)||140));e.target.value=n;PROF.nineIron=n;if(!PROF.bogeyX||PROF.bogeyX==='')PROF.bogeyX=Math.min(150,n);saveProf();renderProf();});
- document.getElementById('pf_bogeyx').addEventListener('change',e=>{PROF.bogeyX=Math.min(150,Math.max(50,parseInt(e.target.value||'140',10)||140));saveProf();renderProf();});
+ document.getElementById('pf_nine').addEventListener('change',e=>{var n=Math.min(250,Math.max(30,parseInt(e.target.value||'140',10)||140));e.target.value=n;PROF.nineIron=n;saveProf();renderProf();});
  document.getElementById('pf_predict').addEventListener('change',e=>{PROF.predict=(e.target.value!=='off');saveProf();try{render();}catch(_){}} );
  
  var prd=document.getElementById('pf_read');if(prd)prd.addEventListener('change',e=>{PROF.trackRead=(e.target.value==='on');saveProf();try{render();}catch(_){}});
@@ -7624,7 +7621,7 @@ const BAG={};
   {k:'bag',t:['My bag','Mi bolsa'],link:'bag',sub:['Your clubs, short names and distances','Tus palos, abreviaturas y distancias']},
   {k:'logging',t:['Round logging','Carga de vueltas'],ids:['pf_level','pf_logest','pf_predict','pf_clubs','pf_disp','pf_read','pf_setup','pf_comp','pf_printcard']},
   {k:'analysis',t:['Scoring & analysis','Score y análisis'],ids:['pf_netpar','pf_sgbase','pf_atg']},
-  {k:'t5',t:["Tiger's 5",'Tiger 5'],ids:['pf_t5mode','pf_t5x','pf_bogeyx']},
+  {k:'t5',t:["Tiger's 5",'Tiger 5'],ids:['pf_t5mode','pf_t5x']},
   {k:'app',t:['App preferences','Preferencias de la app'],ids:['pf_units','pf_lang']},
   {k:'other',t:['Other','Otros'],ids:[]},
   {head:['Account','Cuenta'],forExt:'acctBody'},
