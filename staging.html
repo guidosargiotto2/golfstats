@@ -5628,7 +5628,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
       <option value="both" ${PROF.hiMode==='both'?'selected':''}>Computed, override allowed</option>
       <option value="auto" ${PROF.hiMode==='auto'?'selected':''}>Computed only</option>
       <option value="manual" ${PROF.hiMode==='manual'?'selected':''}>Manual only</option></select></label>
-    ${PROF.hiMode!=='auto'?`<label>Manual index<input id="pf_himan" type="number" step="0.1" value="${PROF.hiManual}" placeholder="e.g. 1.2"></label>`:''}
+    ${PROF.hiMode!=='auto'?`<label>${window.__LANG==='es'?'Índice manual':'Manual index'}<input id="pf_himan" type="text" inputmode="decimal" value="${(PROF.hiManual!==''&&PROF.hiManual!=null&&!isNaN(+PROF.hiManual))?(+PROF.hiManual<0?'+'+(-PROF.hiManual):String(+PROF.hiManual)):''}" placeholder="${window.__LANG==='es'?'ej. 12,4 · plus: +2,7':'e.g. 12.4 · plus: +2.7'}"></label><div class="hisub2">${window.__LANG==='es'?'Un hándicap plus (mejor que scratch) se escribe +2,7: es un índice negativo, y te hace devolver golpes.':'A plus handicap (better than scratch) is written +2.7: it is a negative index, and you give strokes back.'}</div>`:''}
   </div>
   <div class="hiblock" style="display:none" data-hidden="until-fixed">
     <div class="hirow"><span>Import rounds (differentials)</span></div>
@@ -5683,7 +5683,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
  var pnp=document.getElementById('pf_netpar');if(pnp)pnp.addEventListener('change',e=>{PROF.netPar=(e.target.value!=='off');saveProf();try{render();}catch(_){}try{if(typeof draw==='function')draw();}catch(_){}} );
  var plg=document.getElementById('pf_lang');if(plg)plg.addEventListener('change',e=>{setLang(e.target.value);try{renderProf();}catch(_){}});
  document.getElementById('pf_himode').addEventListener('change',e=>{PROF.hiMode=e.target.value;saveProf();renderProf();});
- const man=document.getElementById('pf_himan');if(man)man.addEventListener('input',()=>{PROF.hiManual=man.value;saveProf();});
+ const man=document.getElementById('pf_himan');if(man)man.addEventListener('input',()=>{var t=String(man.value).trim().replace(',','.');if(t===''){PROF.hiManual='';saveProf();return;}var n=parseFloat(t.replace(/^[+-]/,''));if(isNaN(n)||n>54)return;PROF.hiManual=String(/^[+-]/.test(t)?-n:n);saveProf();});   /* +2.7 and -2.7 both mean a plus 2.7 (stored as -2.7) */
  document.getElementById('pf_impbtn').addEventListener('click',()=>{const rows=parseDiffPaste(document.getElementById('pf_imp').value);const n=mergeHist(rows);
    document.getElementById('pf_impmsg').textContent=n?('Imported '+n+' rounds · '+HIST.length+' total · Index now '+(effHI()!=null?effHI():'—')):'No rows recognized — check the format.';if(n)renderProf();});
  document.getElementById('pf_imphbtn').addEventListener('click',()=>{const rows=parseHIPaste(document.getElementById('pf_imph').value);const n=mergeHIH(rows);
@@ -8112,7 +8112,7 @@ const BAG={};
 (function(){function addPM(id){var i=document.getElementById(id);if(!i||i._pm)return;i._pm=1;var b=document.createElement('button');b.type='button';b.className='pmBtn';
    b.textContent='± '+(window.__LANG==='es'?'hándicap plus':'plus handicap');b.onclick=function(){if(id==='selChcp'){var t=String(i.value).trim();if(!t||t==='0')return;i.value=t.charAt(0)==='+'?t.slice(1):'+'+t.replace(/^-/,'');i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));return;}var v=parseFloat(String(i.value).replace(',','.'));if(isNaN(v)||v===0)return;i.value=-v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));};
    i.parentNode.insertBefore(b,i.nextSibling);}
- setInterval(function(){addPM('selChcp');addPM('pf_himan');},1200);})();
+ setInterval(function(){addPM('selChcp');},1200);})();
 </script>
 <div id="rotHint" role="dialog" aria-live="polite"><svg viewBox="0 0 150 150" aria-hidden="true"><g class="rhPhone"><rect x="50" y="22" width="50" height="106" rx="9" fill="none" stroke="#d8c48c" stroke-width="4"/><line x1="67" y1="118" x2="83" y2="118" stroke="#d8c48c" stroke-width="4" stroke-linecap="round"/></g><path d="M22 60 A 56 56 0 0 1 58 16" fill="none" stroke="#5f8a72" stroke-width="3" stroke-linecap="round"/><path d="M58 16 l-11 0 m11 0 l-3 10" fill="none" stroke="#5f8a72" stroke-width="3" stroke-linecap="round"/></svg><h3 id="rhT"></h3><p id="rhP"></p><button type="button" id="rhGo"></button></div>
 <button type="button" id="lgMenuBtn" aria-label="menu">☰</button>
