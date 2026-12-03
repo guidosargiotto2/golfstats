@@ -32,6 +32,7 @@ module.exports = async (req, res) => {
     if (b.kind === 'ev') {
       const EV = ['land', 'fit_start', 'fit_g', 'fit_o', 'fit_n', 'fit_try', 'start', 'signin', 'access'];
       const ev = String(b.ev || ''); if (EV.indexOf(ev) < 0) return res.status(200).json({ ok: true });
+      if (user === L.ADMIN || /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|whatsapp/i.test(String(req.headers['user-agent'] || ''))) return res.status(200).json({ ok: true, skipped: true });   // the founder's own visits and robots do not count
       await sql`create table if not exists gs_events (day text not null, ev text not null, n int not null default 0, primary key (day, ev))`;
       const day = new Date().toISOString().slice(0, 10);
       await sql`insert into gs_events (day, ev, n) values (${day}, ${ev}, 1) on conflict (day, ev) do update set n = least(gs_events.n + 1, 1000000)`;
