@@ -3034,15 +3034,18 @@ function dpCollect(rows){
        app.push({code:s.disp,short:(+s.dist<=atg),club:s.club||'',leave:(s.dispYd!=null&&s.disp!=='ok')?+s.dispYd*3:(s.disp==='ok'?0:null),prox:leave});});});
    if(ry+rn)comp.rounds.push({date:r.date||'',y:ry,n:ry+rn});});
  var PBK=[[0,3],[3,5],[5,10],[10,15],[15,25],[25,40],[40,999]],rd={},pk=PBK.map(function(){return {n:0,holed:0,first:0,three:0,sg:0,lv:0,miss:0,c:{hole:0,szP:0,szS:0,szU:0,past:0,short:0,unk:0}};}),prounds=0;
- (rows||[]).forEach(function(r){if(!r)return;var HS=Array.isArray(r.holes)?r.holes:null;if(!HS&&typeof shotsOf==='function'){try{HS=shotsOf(r);}catch(e){HS=null;}}if(!HS||!HS.length)return;var had=false;
+ (rows||[]).forEach(function(r){if(!r)return;var HS=Array.isArray(r.holes)?r.holes:null;if(!HS&&typeof shotsOf==='function'){try{HS=shotsOf(r);}catch(e){HS=null;}}if(!HS||!HS.length)return;var had=false,bk=[],nP=0;
    HS.forEach(function(h){if(!h||!h.shots)return;var S=h.shots;S.forEach(function(s,i){if(!s||s.lie!=='putt')return;var d=+s.dist,nx=S[i+1],miss=!!(nx&&nx.lie==='putt');had=true;
-     var k=0;while(k<PBK.length-1&&d>PBK[k][1])k++;var o=pk[k];o.n++;
+     var k=0;while(k<PBK.length-1&&d>PBK[k][1])k++;var o=pk[k];o.n++;bk.push([k,s.read||'']);nP++;
      if(E&&E.Estart){try{var g=E.Estart('putt',d)-(miss?E.Estart('putt',+nx.dist):0)-1;if(isFinite(g))o.sg+=g;}catch(e){}}
      if(s.read){var q=rd[s.read]=rd[s.read]||{n:0,sg:0,holed:0};q.n++;if(!miss)q.holed++;if(E&&E.Estart){try{var g2=E.Estart('putt',d)-(miss?E.Estart('putt',+nx.dist):0)-1;if(isFinite(g2))q.sg+=g2;}catch(e){}}}
      if(i===0||S[i-1].lie!=='putt'){o.first++;if(S[i+2]&&S[i+2].lie==='putt')o.three++;}
      if(!miss){o.holed++;o.c.hole++;return;}
      var lv=+nx.dist,code=s.disp||'',dir=/^S/.test(code)?'S':/^G/.test(code)?'P':'';o.miss++;o.lv+=lv;
      if(lv<=3)o.c[dir==='S'?'szS':dir==='P'?'szP':'szU']++;else o.c[dir==='S'?'short':dir==='P'?'past':'unk']++;});});
+   /* other benchmarks: the round's putting shift (same model as the headline numbers) spread over its putts */
+   if(had&&nP&&typeof sgBase==='function'&&sgBase()!=='tour'&&typeof sgView==='function'){try{var a=sgView(r),t=sgView(r,'tour');var adj=(a.putt!=null&&t.putt!=null)?(a.putt-t.putt)/nP:0;
+     if(adj&&isFinite(adj))bk.forEach(function(x){pk[x[0]].sg+=adj;if(x[1]&&rd[x[1]])rd[x[1]].sg+=adj;});}catch(e){}}
    if(had)prounds++;});
  return {rd:rd,pbk:PBK,pk:pk,prounds:prounds,tee:tee,app:app,putts:putts,lag:lag,comp:comp,clubs:clubs,atg:atg};}
 function dpHTML(rows){
@@ -3116,7 +3119,8 @@ function dpHTML(rows){
    /* PGA Tour make rate by distance (ShotLink, widely published), averaged across the band */
    var TMK=[[1,100],[2,99],[3,96],[4,88],[5,77],[6,66],[7,58],[8,50],[9,45],[10,40],[15,23],[20,15],[25,10],[30,7],[40,4],[50,3],[60,2]];
    var mk=function(d){if(d<=1)return 100;for(var i=1;i<TMK.length;i++){if(d<=TMK[i][0]){var a=TMK[i-1],b=TMK[i];return a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0]);}}return 2;};
-   var tourMake=function(k){var r=D.pbk[k];if(!r)return null;var lo=Math.max(1,r[0]),hi=Math.min(r[1]>900?60:r[1],60),n=0,t=0;for(var d=lo;d<=hi;d+=0.5){t+=mk(d);n++;}return n?Math.round(t/n):null;};
+   var isTour=typeof sgBase!=='function'||sgBase()==='tour';
+   var tourMake=function(k){if(!isTour)return null;var r=D.pbk[k];if(!r)return null;var lo=Math.max(1,r[0]),hi=Math.min(r[1]>900?60:r[1],60),n=0,t=0;for(var d=lo;d<=hi;d+=0.5){t+=mk(d);n++;}return n?Math.round(t/n):null;};
    /* the one-line verdict: which length costs most, and is it speed or line */
    var pVerdict=(function(){if(!D.prounds)return '';var w=null;D.pk.forEach(function(o,k){if(o.n>=5){var v=o.sg/D.prounds;if(!w||v<w.v)w={k:k,v:v};}});if(!w||w.v>-0.05)return '';
      var all=grid(D.putts),spd=all.sh+all.lo,lin=all.le+all.ri,why='';
@@ -3125,10 +3129,10 @@ function dpHTML(rows){
      return '<div class="dpVerdict"><b>'+bl(w.k)+'</b> '+T('costs you','te cuesta')+' <b>'+Math.abs(w.v).toFixed(2)+'</b> '+T('a round, more than any other length.','por vuelta, más que cualquier otro largo.')+why+'</div>';})();
    var SEG=[['hole',T('Holed','Embocado'),'#1f7a4d'],['szP',T('Past, inside 3 ft','Pasado, a menos de 3 ft'),'#57a97f'],['szS',T('Short, inside 3 ft','Corto, a menos de 3 ft'),'#9ccdb1'],['szU',T('Inside 3 ft, side not marked','A menos de 3 ft, sin marcar'),'#c9d8cc'],['past',T('Past, over 3 ft','Pasado, más de 3 ft'),'#c2502e'],['short',T('Short, over 3 ft','Corto, más de 3 ft'),'#d9a441'],['unk',T('Over 3 ft, not marked','Más de 3 ft, sin marcar'),'#b9b4a3']];
    var marked=D.pk.reduce(function(a,o){return a+o.c.szP+o.c.szS+o.c.past+o.c.short;},0);
-   var tbl='<div class="frscroll"><table class="dpTbl"><thead><tr><th>'+T('Distance','Distancia')+'</th><th>Putts</th><th>'+T('Holed','Embocados')+'</th><th title="'+T('Share a PGA Tour player holes from that distance','Porcentaje que emboca un jugador del PGA Tour desde esa distancia')+'">Tour</th><th>'+T('3-putt','3 putts')+'</th><th>'+T('SG per putt','SG por putt')+'</th><th>'+T('SG per round','SG por vuelta')+'</th><th>'+T('Avg leave','Te dejás')+'</th></tr></thead><tbody>'+
-     D.pk.map(function(o,k){var tm=tourMake(k);if(!o.n)return '<tr class="z"><td>'+bl(k)+'</td><td>0</td><td>·</td><td>'+(tm!=null?tm+'%':'·')+'</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>';var sp=o.sg/o.n,sr=D.prounds?o.sg/D.prounds:0;
-       return '<tr><td>'+bl(k)+'</td><td>'+o.n+'</td><td class="'+(tm!=null&&pct(o.holed,o.n)<tm-5?'neg':'')+'">'+pct(o.holed,o.n)+'% <small>'+o.holed+'</small></td><td class="tourc">'+(tm!=null?tm+'%':'·')+'</td><td>'+(o.first?pct(o.three,o.first)+'%':'·')+'</td><td class="'+(sp<0?'neg':'pos')+'">'+fs(sp)+'</td><td class="'+(sr<0?'neg':'pos')+'">'+fs(sr)+'</td><td>'+(o.miss?(o.lv/o.miss).toFixed(1)+' ft':'·')+'</td></tr>';}).join('')+
-     '<tr class="tot"><td>'+T('All','Todos')+'</td><td>'+ptot+'</td><td>'+pct(holedAll,ptot)+'% <small>'+holedAll+'</small></td><td></td><td></td><td class="'+(sgAll<0?'neg':'pos')+'">'+(ptot?fs(sgAll/ptot):'·')+'</td><td class="'+(sgAll<0?'neg':'pos')+'">'+(D.prounds?fs(sgAll/D.prounds):'·')+'</td><td></td></tr></tbody></table></div>';
+   var tbl='<div class="frscroll"><table class="dpTbl"><thead><tr><th>'+T('Distance','Distancia')+'</th><th>Putts</th><th>'+T('Holed','Embocados')+'</th>'+(isTour?'<th title="'+T('Share a PGA Tour player holes from that distance','Porcentaje que emboca un jugador del PGA Tour desde esa distancia')+'">Tour</th>':'')+'<th>'+T('3-putt','3 putts')+'</th><th>'+T('SG per putt','SG por putt')+'</th><th>'+T('SG per round','SG por vuelta')+'</th><th>'+T('Avg leave','Te dejás')+'</th></tr></thead><tbody>'+
+     D.pk.map(function(o,k){var tm=tourMake(k);if(!o.n)return '<tr class="z"><td>'+bl(k)+'</td><td>0</td><td>·</td>'+(isTour?'<td>'+(tm!=null?tm+'%':'·')+'</td>':'')+'<td>·</td><td>·</td><td>·</td><td>·</td></tr>';var sp=o.sg/o.n,sr=D.prounds?o.sg/D.prounds:0;
+       return '<tr><td>'+bl(k)+'</td><td>'+o.n+'</td><td class="'+(tm!=null&&pct(o.holed,o.n)<tm-5?'neg':'')+'">'+pct(o.holed,o.n)+'% <small>'+o.holed+'</small></td>'+(isTour?'<td class="tourc">'+(tm!=null?tm+'%':'·')+'</td>':'')+'<td>'+(o.first?pct(o.three,o.first)+'%':'·')+'</td><td class="'+(sp<0?'neg':'pos')+'">'+fs(sp)+'</td><td class="'+(sr<0?'neg':'pos')+'">'+fs(sr)+'</td><td>'+(o.miss?(o.lv/o.miss).toFixed(1)+' ft':'·')+'</td></tr>';}).join('')+
+     '<tr class="tot"><td>'+T('All','Todos')+'</td><td>'+ptot+'</td><td>'+pct(holedAll,ptot)+'% <small>'+holedAll+'</small></td>'+(isTour?'<td></td>':'')+'<td></td><td class="'+(sgAll<0?'neg':'pos')+'">'+(ptot?fs(sgAll/ptot):'·')+'</td><td class="'+(sgAll<0?'neg':'pos')+'">'+(D.prounds?fs(sgAll/D.prounds):'·')+'</td><td></td></tr></tbody></table></div>';
    var mxAbs=Math.max.apply(null,D.pk.map(function(o){return D.prounds?Math.abs(o.sg/D.prounds):0;}).concat([0.05]));
    var sgBars='<div class="dpSg">'+D.pk.map(function(o,k){var v=D.prounds?o.sg/D.prounds:0,hh=o.n?Math.max(3,Math.abs(v)/mxAbs*46):0;
        return '<div class="dpSgC" title="'+bl(k)+' · '+fs(v)+'"><div class="up">'+(v>=0&&o.n?'<i class="pos" style="height:'+hh.toFixed(0)+'px"></i>':'')+'</div><div class="dn">'+(v<0?'<i class="neg" style="height:'+hh.toFixed(0)+'px"></i>':'')+'</div><b class="'+(v<0?'neg':'pos')+'">'+(o.n?fs(v):'·')+'</b><span>'+bl(k).replace(' ft','')+'</span></div>';}).join('')+'</div>';
@@ -3412,7 +3416,7 @@ function drawXmr(sfx){
  let lo=Math.min(Math.min(...v),...S.segs.map(g=>g.l),last.m-3.3*sgLast);
  let hi=Math.max(Math.max(...v),...S.segs.map(g=>g.u),last.m+3.3*sgLast);
  const pad=(hi-lo)*0.05;lo-=pad;hi+=pad;if(cnt&&lo<0)lo=0;
- const ref=TOURAVG[key];
+ const ref=(typeof sgBase==='function'&&sgBase()!=='tour')?null:TOURAVG[key];   /* the tour line only when you measure against the tour */
  if(ref!=null){if(ref<lo)lo=ref-(hi-lo)*0.06;if(ref>hi)hi=ref+(hi-lo)*0.06;}
  if(!isFinite(lo)||!isFinite(hi)||hi<=lo){lo=Math.min(...v)-1;hi=Math.max(...v)+1;}
  const SIG='#8a63d2', SIGB='#4a3aa7';
