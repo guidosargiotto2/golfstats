@@ -6066,7 +6066,12 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
     :h.par===5?[{lie:'tee',dist:y,pen:0,conf:true},{lie:'fw',dist:Math.max(150,y-280),pen:0,conf:true},{lie:(i%3?'fw':'rough'),dist:70,pen:0,conf:true},{lie:'putt',dist:14,pen:0,conf:true},{lie:'putt',dist:2,pen:0,conf:true}]
     :[{lie:'tee',dist:y,pen:0,conf:true},{lie:(i%2?'fw':'rough'),dist:Math.max(60,y-275),pen:0,conf:true},{lie:'putt',dist:(i%4===0?9:20),pen:0,conf:true}].concat(i%4===0?[]:[{lie:'putt',dist:2,pen:0,conf:true}]);
    h.done=true;h._sank=false;}
-  R.notes='';R.lesson='';scMode=true;render();}catch(e){}},tourArm:function(){try{if(R._tour&&confShots(R.holes[R.cur]).length<=1){teeArmed=true;render();}}catch(e){}},needTour:function(){return !PROF.tourDone;},setTourDone:function(){PROF.tourDone=true;saveProf();}};
+  R.notes='';R.lesson='';scMode=true;render();}catch(e){}},tourArm:function(){try{if(R._tour&&confShots(R.holes[R.cur]).length<=1){teeArmed=true;render();}}catch(e){}},needTour:function(){   /* the tour opens by itself once, on a brand-new account; after that only from the Tour button */
+   var u=localStorage.getItem('app-user')||'';if(localStorage.getItem('gs-tour-shown-'+u)||PROF.tourDone)return false;
+   var hasLogged=window.getLoggedRounds&&window.getLoggedRounds().length,hasImport=(typeof PLAYERS!=='undefined'&&PLAYERS[u]&&PLAYERS[u].length);
+   if(hasLogged||hasImport){try{localStorage.setItem('gs-tour-shown-'+u,'1');}catch(e){}return false;}   /* an existing player on a new device: never again */
+   return true;},
+ setTourDone:function(){var u=localStorage.getItem('app-user')||'';try{localStorage.setItem('gs-tour-shown-'+u,'1');}catch(e){}PROF.tourDone=true;saveProf();}};
 
 
 })();
@@ -7659,7 +7664,7 @@ const BAG={};
    if(localStorage.getItem('gs-ob-tour')){localStorage.removeItem('gs-ob-tour');setTimeout(function(){if(window.TOUR)window.TOUR.start();},900);}
    var tries=0;(function wait(){tries++;var L=document.getElementById('landing'),ov=document.getElementById('loginOverlay');
      var hidden=function(e){return !e||getComputedStyle(e).display==='none';};
-     if(window.OBOARD.pending&&localStorage.getItem('app-user')&&hidden(L)&&hidden(ov)){window.OBOARD.pending=false;window.__onbAfterTour=true;try{window.PROF.askedDrive=true;window.saveProf();}catch(e){}if(window.TOUR&&window.TOUR.start)setTimeout(window.TOUR.start,300);else if(window.showView)window.showView('profile');return;}   /* new players: the tour first, then the setup in Profile */   /* setup happens in Profile, guided by the strip on top */
+     if(window.OBOARD.pending&&localStorage.getItem('app-user')&&hidden(L)&&hidden(ov)){window.OBOARD.pending=false;window.__onbAfterTour=true;try{window.PROF.askedDrive=true;window.saveProf();}catch(e){}var tOk=!(window.LGR&&window.LGR.needTour)||window.LGR.needTour();if(tOk&&window.TOUR&&window.TOUR.start){try{window.LGR.setTourDone();}catch(e){}setTimeout(window.TOUR.start,300);}else if(window.showView)window.showView('profile');return;}   /* new players: the tour first, then the setup in Profile */   /* setup happens in Profile, guided by the strip on top */
      if(tries<60)setTimeout(wait,500);})();
    var pv=null;if(pv&&!document.getElementById('obRedo')){var b=document.createElement('button');b.id='obRedo';b.type='button';b.className='pf_btn frgrey';b.style.cssText='float:right;padding:6px 12px;font-size:11px;margin-top:6px';
      b.textContent=window.__LANG==='es'?'Repetir preguntas iniciales':'Redo setup questions';b.onclick=function(){window.OBOARD.open({name:localStorage.getItem('app-user')||''});};
