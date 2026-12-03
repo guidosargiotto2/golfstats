@@ -14,7 +14,7 @@ const READ = ['DL', 'D', 'DR', 'L', 'F', 'R', 'UL', 'U', 'UR'];
 function prompt(ctx) {
   const es = ctx.lang === 'es';
   const clubs = (ctx.clubs || []).slice(0, 20).map(c => `${c.label} = ${c.code}`).join(', ');
-  return `You are reading a photo of a golf scorecard filled in by hand. It is a Golfimbul card: A4, portrait, two tables (holes 1-9 on top, 10-18 below). Columns are holes. Rows are "Shot 1" to "Shot ${ctx.rows || 8}", then "Score" and "Pen". The card is written in ${es ? 'Spanish' : 'English'}.
+  return `You are reading a photo of a golf scorecard filled in by hand. It is a Golfimbul card: A4, portrait, two tables (holes 1-9 on top, 10-18 below). Columns are holes. Rows are "Shot 1" to "Shot ${ctx.rows || 8}", then "Score". The card is written in ${es ? 'Spanish' : 'English'}.
 
 Each shot cell has, on top, where the shot was played from plus the distance to the hole:
 - T tee, F fairway, R rough, ${es ? 'B bunker (sand)' : 'S sand'}, X recovery: distance in ${ctx.units === 'm' ? 'meters' : 'yards'}.
@@ -25,11 +25,12 @@ ${ctx.comp ? '- A small box in the top-right corner may carry a tick (process fo
     : 'L left, R right, S short, LO long, SL short-left, SR short-right, LL long-left, LR long-right, a tick = on target.'} A number next to it is how far it missed.${ctx.disp === 'tee' ? ' Only the tee shot has this box (left or right).' : ''}\n` : ''}${ctx.read ? `- Read box (putts only): slope and break. ${es
     ? 'S uphill, B downhill, I breaks left, D breaks right (BI = downhill, breaking left); a dash = flat and straight.'
     : 'U uphill, D downhill, L breaks left, R breaks right (DL = downhill, breaking left); a dash = flat and straight.'}\n` : ''}
-Empty shot rows mean the hole was finished with fewer shots. "Score" is the strokes on the hole; "Pen" is penalty strokes on the hole.
+Empty shot rows mean the hole was finished with fewer shots. "Score" is the strokes on the hole.
+A shot cell holding only "P" is a penalty stroke, not a shot: return it as {"lie":"pen","n":1}; "2P" is {"lie":"pen","n":2}. Example, out of bounds off the tee: Shot 1 "371" (with its miss), Shot 2 "P", Shot 3 "T371".
 The header may have Player, Course, Date, Tees and Playing handicap, printed or handwritten.
 
 Return ONLY a JSON object, no prose, in this exact shape:
-{"date":"YYYY-MM-DD or null","course":"text or null","tee":"text or null","holes":[{"n":1,"score":4,"pen":0,"unsure":false,"shots":[{"lie":"tee|fw|rough|sand|rec|putt","dist":372,"club":"code or null","disp":"ok|L|R|S|G|SL|SR|GL|GR or null","dispYd":null,"read":"DL|D|DR|L|F|R|UL|U|UR or null","comp":true,"unsure":false}]}]}
+{"date":"YYYY-MM-DD or null","course":"text or null","tee":"text or null","holes":[{"n":1,"score":4,"pen":0,"unsure":false,"shots":[{"lie":"tee|fw|rough|sand|rec|putt|pen","dist":372,"club":"code or null","disp":"ok|L|R|S|G|SL|SR|GL|GR or null","dispYd":null,"read":"DL|D|DR|L|F|R|UL|U|UR or null","comp":true,"unsure":false}]}]}
 
 Rules:
 - Use the codes above exactly: long is "G" in disp (so long-left is "GL"); flat and straight read is "F"; comp is true for a tick, false for a cross, null if empty.
@@ -49,7 +50,10 @@ function clean(j) {
   const seen = {};
   (Array.isArray(j.holes) ? j.holes : []).slice(0, 18).forEach(h => {
     const n = num(h && h.n, 1, 18); if (!n || seen[n]) return; seen[n] = 1;
-    const shots = (Array.isArray(h.shots) ? h.shots : []).slice(0, 14).map((s, i) => {
+    const raw = (Array.isArray(h.shots) ? h.shots : []).slice(0, 16), shots0 = [];
+    /* a P row is a penalty stroke: it goes on the shot before it, the way the logger keeps penalties */
+    raw.forEach(s => { if (s && (s.lie === 'pen' || /^\s*\d?\s*P\s*$/i.test(String(s.dist || '')))) { const k = num(s.n, 1, 2) || 1, prev = shots0[shots0.length - 1]; if (prev) prev.__pen = (prev.__pen || 0) + k; } else shots0.push(s); });
+    const shots = shots0.slice(0, 14).map((s, i) => {
       if (!s) return null;
       const lie = LIES.includes(s.lie) ? s.lie : (i === 0 ? 'tee' : null); if (!lie) return null;
       const o = { lie, dist: num(s.dist, 1, lie === 'putt' ? 150 : 700) };
@@ -58,10 +62,11 @@ function clean(j) {
       const dy = num(s.dispYd, 1, 150); if (dy && o.disp && o.disp !== 'ok') o.dispYd = dy;
       if (lie === 'putt' && READ.includes(s.read)) o.read = s.read;
       if (s.comp === true || s.comp === false) o.comp = s.comp;
+      if (s.__pen) o.pen = s.__pen;
       if (s.unsure || (o.dist == null && i > 0)) o.unsure = true;
       return o;
     }).filter(Boolean);
-    out.holes.push({ n, score: num(h.score, 1, 20), pen: num(h.pen, 0, 9) || 0, unsure: !!h.unsure, shots });
+    out.holes.push({ n, score: num(h.score, 1, 20), pen: shots.reduce((t, x) => t + (x && x.pen || 0), 0), unsure: !!h.unsure, shots });
   });
   out.holes.sort((a, b) => a.n - b.n);
   return out;

@@ -4252,7 +4252,7 @@ function cardSampleRound(S,N,es,CC,YD){var par=CC?CC.par:[4,5,4,3,4,4,4,3,4,3,4,
      else if(t===4){sh.push({d:'R22',c:'GW',x:L.LO,k:'✓'});put(5);}
      else if(t===7){put(14,'S');put(3);}
      else{put(t===1?28:16);put(2);}}
-   var pen=plan[i].pen||0;if(pen&&sh[0])sh[0].p=pen;sh=sh.slice(0,N);return {sh:sh,score:sh.length+pen,pen:pen};});}
+   var pen=plan[i].pen||0;if(pen)sh.splice(1,0,{d:'P'});sh=sh.slice(0,N);return {sh:sh,score:sh.length,pen:pen};});}
 function cardDoc(lv){
  var es=window.__LANG==='es',hi=cardHI(),N=cardRows(hi),S=cardSpec(lv||cardLevelNow()),T=function(a,b){return es?b:a;},O=cardOpt(),CC=O?COURSES[O.ck]:null,YD=O?CC.tees[O.tee].yds:null;
  var two=S.club||S.disp!=='off'||S.read;   /* a second line under each shot */
@@ -4262,13 +4262,13 @@ function cardDoc(lv){
  /* one shot cell: distance on top (+ a ✓✕ box), below it the boxes this level asks for */
  var SMP=CARD_SAMPLE?cardSampleRound(S,N,es,CC,YD):null;
  var cell=function(k,hj){var e=SMP&&SMP[hj]&&SMP[hj].sh[k-1];
-   if(e){var tp='<span class="exv">'+e.d+'</span>'+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'')+'<span class="pbx'+(S.comp?' w':'')+(e.p?' exk':'')+'">'+(e.p?'+'+e.p:'P')+'</span>';if(!two)return tp;var bb=[];
+   if(e){var tp='<span class="exv">'+e.d+'</span>'+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'')+'';if(e.d==='P')return '<span class="exv">P</span>';if(!two)return tp;var bb=[];
      if(S.club)bb.push('<span class="bx w2 exh">'+e.c+'</span>');
      if(S.disp==='tee'){if(k===1)bb.push('<span class="bx exh">'+(e.x==='✓'?'':e.x)+'</span>');}
      else if(S.disp!=='off'){var sx=(e.d.charAt(0)==='G'&&S.disp!=='all')?'':e.x;bb.push('<span class="bx exh">'+(sx||'')+'</span>');}
      if(S.read&&k>1)bb.push('<span class="bx rd exh">'+(e.r||'')+'</span>');
      return tp+'<div class="b">'+bb.join('')+'</div>';}
-   var top=(S.comp?'<span class="cbx">✓✕</span>':'')+'<span class="pbx'+(S.comp?' w':'')+'">P</span>';
+   var top=(S.comp?'<span class="cbx">✓✕</span>':'');
    if(!two)return top;var b=[];
    if(S.club)b.push('<span class="bx w2">'+(k===1?T('club','palo'):'')+'</span>');
    if(S.disp==='tee'){if(k===1)b.push('<span class="bx">'+T('L/R','I/D')+'</span>');}
@@ -4301,17 +4301,17 @@ function cardDoc(lv){
  if(S.disp==='tee')lines.push('<b>'+T('L/R','I/D')+'</b>: '+T('only on the tee shot, when it missed the fairway: L left or R right.','solo en la salida, si falló el fairway: I izquierda o D derecha.'));
  else if(S.disp!=='off')lines.push('<b>Disp</b>: '+T('where it finished against your target','dónde terminó respecto de tu objetivo')+' — '+T('<b>L</b> left · <b>R</b> right · <b>S</b> short · <b>LO</b> long · <b>SL</b> short-left · <b>SR</b> short-right · <b>LL</b> long-left · <b>LR</b> long-right · <b>✓</b> on target','<b>I</b> izquierda · <b>D</b> derecha · <b>C</b> corto · <b>L</b> largo · <b>CI</b> corto-izq. · <b>CD</b> corto-der. · <b>LI</b> largo-izq. · <b>LD</b> largo-der. · <b>✓</b> al objetivo')+(S.disp==='all'?T(', missed putts too.',', también putts errados.'):T(' (not on putts).',' (no en putts).')));
  if(S.read)lines.push('<b>'+T('Read','Lect.')+'</b>: '+T('putts over 3 ft: uphill U / downhill D, break L or R (e.g. DL); – flat and straight.','putts de más de 3 pies: subida S / bajada B, caída I o D (ej. BI = bajada, de izquierda a derecha); – plano y recto.'));
- var EX=[{d:'371',c:'D',x:T('R','D'),k:'✓',p:1},{d:'R140',c:'PW',x:T('SR','CD'),k:'✕'},{d:T('S15','B15'),c:'SW',x:'LO',k:'✓'},{d:'G8',c:'P',x:T('LO','L'),r:T('DL','BI'),k:'✓'},{d:'G2',c:'P',k:'✓'}];
+ var EX=[{d:'371',c:'D',x:T('R','D'),k:'✓'},{d:'P'},{d:'R140',c:'PW',x:T('SR','CD'),k:'✕'},{d:T('S15','B15'),c:'SW',x:'LO',k:'✓'},{d:'G8',c:'P',x:T('LO','L'),r:T('DL','BI'),k:'✓'},{d:'G2',c:'P',k:'✓'}];
  if(es)EX[2].x='L';
- var exCell=function(e,k){var top='<span class="exv">'+e.d+'</span>'+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'')+'<span class="pbx'+(S.comp?' w':'')+(e.p?' exk':'')+'">'+(e.p?'+'+e.p:'P')+'</span>';if(!two)return top;var b=[];
+ var exCell=function(e,k){var top='<span class="exv">'+e.d+'</span>'+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'')+'';if(e.d==='P')return '<span class="exv">P</span>';if(!two)return top;var b=[];
    if(S.club)b.push('<span class="bx w2 exh">'+e.c+'</span>');
    if(S.disp==='tee'){if(k===0)b.push('<span class="bx exh">'+e.x+'</span>');}
-   else if(S.disp!=='off'){var show=e.x&&(k<3||S.disp==='all');b.push('<span class="bx exh">'+(show?e.x:'')+'</span>');}
+   else if(S.disp!=='off'){var show=e.x&&(k<4||S.disp==='all');b.push('<span class="bx exh">'+(show?e.x:'')+'</span>');}
    if(S.read&&k>0)b.push('<span class="bx rd exh">'+(e.r||'')+'</span>');
    return top+'<div class="b">'+b.join('')+'</div>';};
  var example='<table class="ex"><tr class="hd"><th class="lb"></th><th>'+T('Example · hole 9, par 4','Ejemplo · hoyo 9, par 4')+'</th></tr>'+EX.map(function(e,k){return '<tr class="sh'+(two?' two':'')+'"><td class="lb">'+T('Shot','Tiro')+' '+(k+1)+'</td><td>'+exCell(e,k)+'</td></tr>';}).join('')+'<tr class="ft sc"><td class="lb">Score</td><td><span class="exv">6</span></td></tr></table>'+
    '<p class="exn">'+T('Drive right into the penalty area: 1 penalty stroke, drop in the rough at 140. Approach short-right into the bunker, out long to 8 ft, two putts: 6, a double bogey.','Salida a la derecha al área de penalidad: 1 golpe de penalidad, drop en el rough a 140. Approach corto a la derecha al bunker, salida larga a 8 pies, dos putts: 6, doble bogey.')+'</p>';
- lines.push('<b>P</b>: '+T('penalty strokes on that shot (+1, +2).','golpes de penalidad en ese tiro (+1, +2).'));
+ lines.push('<b>P</b>: '+T('a penalty stroke takes its own row. Out of bounds: shot 1 the drive (with its miss), shot 2 <b>P</b>, shot 3 <b>T371</b>.','un golpe de penalidad ocupa su propia fila. Fuera de límites: tiro 1 el drive (con su error), tiro 2 <b>P</b>, tiro 3 <b>T371</b>.'));
  return '<!doctype html><html><head><meta charset="utf-8"><title>'+cardName(S)+'</title><style>'+css+'</style></head><body>'+
   '<div class="top"><h1>Golfimbul</h1><span class="lvl">'+T('Printed','Impresa')+' '+new Date().toLocaleDateString(es?'es-AR':'en-GB',{day:'numeric',month:'short',year:'numeric'})+' · '+N+' '+T('shot rows','filas de tiros')+'</span></div>'+
   (SMP?'<div class="smpTag">'+T('EXAMPLE · how a round is written in','EJEMPLO · cómo se completa una vuelta')+'</div>':'')+
@@ -6056,11 +6056,11 @@ function scanBuild(card,o){var c=COURSES[o.ck],t=c.tees[o.tee],by={},bad=[];(car
  var last=0;Object.keys(by).forEach(function(n){if(by[n].shots&&by[n].shots.length)last=Math.max(last,+n);});var N=(last&&last<=9)?9:18,holes=[];
  for(var i=0;i<N;i++){var par=c.par[i],yd=t.yds[i],h=by[i+1];
    if(!h||!h.shots||!h.shots.length){holes.push({par:par,yd:yd,shots:[]});bad.push({i:i,why:'empty'});continue;}
-   var why='',shots=h.shots.map(function(x,k){var putt=x.lie==='putt',s={lie:k===0?'tee':x.lie,dist:x.dist==null?(k===0?yd:0):(putt?x.dist:U2Y(x.dist)),pen:0};
+   var why='',shots=h.shots.map(function(x,k){var putt=x.lie==='putt',s={lie:k===0?'tee':x.lie,dist:x.dist==null?(k===0?yd:0):(putt?x.dist:U2Y(x.dist)),pen:x.pen||0};
      if(k===0&&(!s.dist||Math.abs(s.dist-yd)>60))s.dist=s.dist||yd;
      if(x.club){s.club=x.club;s.clubSet=true;}if(x.disp)s.disp=x.disp;if(x.dispYd)s.dispYd=U2Y(x.dispYd);if(x.read)s.read=x.read;if(x.comp===true||x.comp===false)s.comp=x.comp;
      if(x.unsure||!s.dist)why='unsure';return s;});
-   if(h.pen>0){shots[0].pen=h.pen;why=why||'pen';}
+   if(h.pen>0&&!shots.some(function(z){return z.pen;})){shots[0].pen=h.pen;why=why||'pen';}
    if(h.unsure)why='unsure';
    if(h.score!=null&&h.score!==shots.length+(h.pen||0))why='score';
    holes.push({par:par,yd:yd,shots:shots});if(why)bad.push({i:i,why:why,score:h.score});}
