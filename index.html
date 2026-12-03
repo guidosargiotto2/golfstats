@@ -11,6 +11,9 @@
  var k=msg+'|'+line;if(seen[k])return;seen[k]=1;sent++;var h={'Content-Type':'application/json'},t=localStorage.getItem('gs-token');if(t)h.Authorization='Bearer '+t;
  fetch('/api/log',{method:'POST',headers:h,keepalive:true,body:JSON.stringify({kind:'error',msg:msg,src:src,line:line||0,col:col||0,stack:String(stack||'').slice(0,1500),url:location.pathname+location.hash})}).catch(function(){});}catch(e){}}
  window.addEventListener('error',function(e){if(e&&e.message)send(e.message,e.filename,e.lineno,e.colno,e.error&&e.error.stack);});
+ var lastAct='';document.addEventListener('click',function(e){try{var el=e.target.closest('button,a,[data-v],[data-open],[data-rs],td,label')||e.target;lastAct=(el.tagName||'')+(el.id?'#'+el.id:'')+(el.className&&typeof el.className==='string'?'.'+el.className.split(' ')[0]:'')+' "'+String(el.textContent||'').trim().slice(0,30)+'"';}catch(_){}} ,true);
+ try{var fz=0;new PerformanceObserver(function(l){l.getEntries().forEach(function(en){if(en.duration<1500||fz>=3)return;fz++;var v='';try{var vs=document.querySelectorAll('[id^="view-"]');for(var i=0;i<vs.length;i++){if(vs[i].style.display!=='none'&&vs[i].offsetParent!==null){v=vs[i].id;break;}}}catch(_){}
+   send('Freeze '+(en.duration/1000).toFixed(1)+'s in '+(v||'?')+' after '+(lastAct||'load'),'freeze',0,0,'w='+window.innerWidth+' ua='+navigator.userAgent.slice(0,120));});}).observe({type:'longtask',buffered:true});}catch(_){}
  window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;send('Unhandled: '+(r&&r.message?r.message:String(r)),'',0,0,r&&r.stack);});
  window.__report=send;})();</script>
 <script>/* ?lang=es or ?lang=en in a shared link sets the language of the landing and sign-in screens */try{var _lm=location.search.match(/[?&]lang=(es|en)\b/);if(_lm){localStorage.setItem('gs-land-lang',_lm[1]);localStorage.setItem('gs-link-lang',_lm[1]);}var _ll=localStorage.getItem('gs-link-lang'),_u=localStorage.getItem('app-user');if(_ll&&_u){var _k=_u+'::scard-prof-v1',_P=JSON.parse(localStorage.getItem(_k)||'{}');if(_P.lang!==_ll){_P.lang=_ll;_P._upd=Date.now();localStorage.setItem(_k,JSON.stringify(_P));}localStorage.removeItem('gs-link-lang');}}catch(e){}</script>
@@ -3756,7 +3759,9 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
 
 /* init — fully self-contained, native canvas charts (no external libraries) */
 renderTabs(); fillForm(); renderNav(); renderHole(); updateLive(); renderAll();
-window.addEventListener('resize',()=>{try{renderAll();}catch(e){}});
+/* resize: phones fire it on every scroll (the address bar), and a window drag fires dozens. Redraw once it settles, only when the
+   width really changed, and only if Statistics is on screen (it redraws itself when opened) */
+(function(){var t=null,lw=window.innerWidth;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){var w=window.innerWidth;if(Math.abs(w-lw)<40)return;lw=w;var v=document.getElementById('view-stats');if(v&&v.style.display==='none'){window.__statsDirty=true;return;}try{renderAll();}catch(e){}},300);});})();
 </script>
 <script>
 (function(){
@@ -6203,6 +6208,7 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
    if(v==='friends'&&window.FRIENDS)window.FRIENDS.render();
    if(v==='plans'&&window.PLANS)window.PLANS.render('');
    if(v==='bag'&&window.BAGVIEW)window.BAGVIEW.render();
+   if(v==='stats'&&window.__statsDirty){window.__statsDirty=false;setTimeout(function(){try{renderAll();}catch(e){}},30);}   /* resized while away */
    if(v==='profile'&&window.BAGVIEW)window.BAGVIEW.entry();
    if(v==='stats'){try{renderAll();renderTabs();}catch(e){}setTimeout(function(){var n=0;document.querySelectorAll('#view-stats .n.sn').forEach(function(x){var sec=x.closest('section')||x.parentNode;if(sec&&sec.offsetParent!==null){n++;x.textContent=(n<10?'0':'')+n;}});},60);}   /* sections numbered in the order they show, skipping hidden ones */
    if(window.applyI18n)window.applyI18n();
