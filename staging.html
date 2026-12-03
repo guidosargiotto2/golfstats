@@ -2939,7 +2939,7 @@ function hcpPartsHTML(rows){var es=window.__LANG==='es',T=function(a,b){return e
  if(!cn)n={ott:14,app:24,atg:8,putt:31};
  var W={ott:1.85,app:1.45,atg:1.15,putt:0.45},den=K.reduce(function(a,k){return a+W[k]*n[k];},0)||1,share={};K.forEach(function(k){share[k]=W[k]*n[k]/den;});
  var hOf=function(sg,sh){return (-sg/sh)/1.06-5;},tot=K.reduce(function(a,k){return a+avg[k];},0),H={};K.forEach(function(k){H[k]=hOf(avg[k],share[k]);});var Ht=hOf(tot,1);
- var fmt=function(h){var v=Math.round(h*10)/10;return v<0?'+'+Math.abs(v).toFixed(1):v.toFixed(1);};
+ var fmt=function(h){var v=Math.round(h*10)/10;return v.toFixed(1);};   /* an index as the golfer reads it: -2.7, not +2.7 */
  var real=null;try{real=playerHI();}catch(e){}real=(real!=null&&real!==''&&!isNaN(+real))?+real:null;
  /* the scale fits the numbers: a little room either side, never a long empty stretch */
  var goal=(typeof PROF!=='undefined'&&PROF.goalHI!=null&&PROF.goalHI!==''&&!isNaN(+PROF.goalHI))?+PROF.goalHI:null;
@@ -2949,7 +2949,7 @@ function hcpPartsHTML(rows){var es=window.__LANG==='es',T=function(a,b){return e
  var order=K.slice().sort(function(a,b){return H[a]-H[b];}),best=order[0],worst=order[3];
  var grid='<span class="hpGrid">'+ticks.map(function(t){return '<i style="left:'+X(t).toFixed(1)+'%"'+(t===0?' class="z"':'')+'></i>';}).join('')+(real!=null?'<i class="hpIdx" style="left:'+X(real).toFixed(1)+'%"></i>':'')+(goal!=null?'<i class="hpGoal" style="left:'+X(goal).toFixed(1)+'%"></i>':'')+'</span>';
  var row=function(lbl,h,cls){return '<div class="hpR'+(cls?' '+cls:'')+'"><span class="hpL">'+lbl+'</span><span class="hpBar">'+grid+'<i class="hpDot" style="left:'+X(h).toFixed(1)+'%"></i></span><b class="hpV">'+fmt(h)+'</b></div>';};
- var axis='<div class="hpR hpAx"><span></span><span class="hpBar hpAxB">'+ticks.map(function(t){return '<em style="left:'+X(t).toFixed(1)+'%">'+(t<0?'+'+(-t):t)+'</em>';}).join('')+(real!=null?'<em class="hpIdxL" style="left:'+X(real).toFixed(1)+'%">'+T('your index','tu índice')+'</em>':'')+(goal!=null?'<em class="hpGoalL" style="left:'+X(goal).toFixed(1)+'%">'+T('goal','objetivo')+'</em>':'')+'</span><span></span></div>';
+ var axis='<div class="hpR hpAx"><span></span><span class="hpBar hpAxB">'+ticks.map(function(t){return '<em style="left:'+X(t).toFixed(1)+'%">'+t+'</em>';}).join('')+(real!=null?'<em class="hpIdxL" style="left:'+X(real).toFixed(1)+'%">'+T('your index','tu índice')+'</em>':'')+(goal!=null?'<em class="hpGoalL" style="left:'+X(goal).toFixed(1)+'%">'+T('goal','objetivo')+'</em>':'')+'</span><span></span></div>';
  var gap=real!=null?Math.round((Ht-real)*10)/10:null;
  var side='<div class="hpSide"><div class="hpCard best"><span>'+T('Strongest','Lo más fuerte')+'</span><b>'+fmt(H[best])+'</b><em>'+N[best]+'</em></div>'+
    '<div class="hpCard worst"><span>'+T('Weakest','Lo más débil')+'</span><b>'+fmt(H[worst])+'</b><em>'+N[worst]+'</em></div>'+
@@ -2961,7 +2961,7 @@ function hcpPartsHTML(rows){var es=window.__LANG==='es',T=function(a,b){return e
  side=goalCard?'<div class="hpSide">'+goalCard+'</div>':'';   /* strongest, weakest and the index are already on the bars: only the goal stays beside them */
  return '<div class="hpP"><div class="hpHd"><b>'+T('Your handicap, part by part','Tu hándicap, parte por parte')+'</b><span>'+T('What your index would be if your whole game played like each part · last ','Qué índice tendrías si todo tu juego fuera como cada parte · últimas ')+R0.length+T(' rounds',' vueltas')+'</span></div>'+
   '<div class="hpBody'+(side?'':' hpOne')+'"><div class="hpMain"><div class="hpR hpColH"><span></span><b>'+T('Handicap by your shots','Hándicap según tus tiros')+'</b></div>'+K.map(function(k){return row(N[k],H[k],k===best?'hpBest':k===worst?'hpWorst':'');}).join('')+row(T('All of it','Todo junto'),Ht,'hpTot')+axis+'</div>'+side+'</div>'+
-  '<p class="hpN">'+T('Lower is better; + means better than scratch (handicap 0). Built from your strokes gained against the PGA Tour, turned into a handicap. An estimate, not an official index.','Menos es mejor; + significa mejor que scratch (hándicap 0). Sale de tus strokes gained contra el PGA Tour, convertidos a hándicap. Es una estimación, no un índice oficial.')+'</p></div>';}
+  '<p class="hpN">'+T('Lower is better; below 0 means better than scratch. Built from your strokes gained against the PGA Tour, turned into a handicap. An estimate, not an official index.','Menos es mejor; debajo de 0 es mejor que scratch. Sale de tus strokes gained contra el PGA Tour, convertidos a hándicap. Es una estimación, no un índice oficial.')+'</p></div>';}
 /* how many more rounds until the control charts can speak: limits appear at 5 rounds logged with shots, and settle at 12 */
 function xmrProg(){var k=document.getElementById('kpiRange');if(!k||!k.parentNode)return;var host=document.getElementById('xmrProgHost');if(!host){host=document.createElement('div');host.id='xmrProgHost';k.parentNode.insertBefore(host,k);}
  var all=[];try{all=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(r){return (r.holesPlayed||18)>=18;});}catch(e){}
@@ -4232,8 +4232,8 @@ function cardInfoHTML(lv){var es=window.__LANG==='es',hi=cardHI(),n=cardRows(hi)
  if(S.comp)bits.push(es?'✓ / ✕ de cumplimiento':'✓ / ✕ compliance');if(S.club)bits.push(es?'palo':'club');
  if(S.disp==='tee')bits.push(es?'fallo de la salida':'tee-shot miss');else if(S.disp==='app')bits.push(es?'dispersión de cada tiro':'dispersion on every shot');else if(S.disp==='all')bits.push(es?'dispersión, también en putts':'dispersion, putts included');
  if(S.read)bits.push(es?'lectura del putt':'putt read');
- return (es?'<b>'+n+' filas de tiros por hoyo</b>'+(hi!=null?' para tu índice '+(hi<0?'+'+(-hi):hi):' (sin índice cargado)')+'. Cada tiro: desde dónde y distancia'+(bits.length?'; además: '+bits.join(', '):'')+'.'
-            :'<b>'+n+' shot rows per hole</b>'+(hi!=null?' for your index of '+(hi<0?'+'+(-hi):hi):' (no index yet)')+'. Each shot: where from and distance'+(bits.length?'; also: '+bits.join(', '):'')+'.');}
+ return (es?'<b>'+n+' filas de tiros por hoyo</b>'+(hi!=null?' para tu índice '+hi:' (sin índice cargado)')+'. Cada tiro: desde dónde y distancia'+(bits.length?'; además: '+bits.join(', '):'')+'.'
+            :'<b>'+n+' shot rows per hole</b>'+(hi!=null?' for your index of '+hi:' (no index yet)')+'. Each shot: where from and distance'+(bits.length?'; also: '+bits.join(', '):'')+'.');}
 /* course printed on the card: home course by default, any favorite, or blank */
 function cardCourseDef(){var h=PROF.homeCourse;return (h&&COURSES[h])?h+'|'+teeFor(h,PROF.defaultTee):'';}
 function cardOpt(){var v=(PROF.cardCourse!==undefined&&PROF.cardCourse!==null)?PROF.cardCourse:cardCourseDef(),p=String(v||'').split('|');
@@ -5628,7 +5628,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
       <option value="both" ${PROF.hiMode==='both'?'selected':''}>Computed, override allowed</option>
       <option value="auto" ${PROF.hiMode==='auto'?'selected':''}>Computed only</option>
       <option value="manual" ${PROF.hiMode==='manual'?'selected':''}>Manual only</option></select></label>
-    ${PROF.hiMode!=='auto'?`<label>${window.__LANG==='es'?'Índice manual':'Manual index'}<input id="pf_himan" type="text" inputmode="decimal" value="${(PROF.hiManual!==''&&PROF.hiManual!=null&&!isNaN(+PROF.hiManual))?(+PROF.hiManual<0?'+'+(-PROF.hiManual):String(+PROF.hiManual)):''}" placeholder="${window.__LANG==='es'?'ej. 12,4 · plus: +2,7':'e.g. 12.4 · plus: +2.7'}"></label><div class="hisub2">${window.__LANG==='es'?'Un hándicap plus (mejor que scratch) se escribe +2,7: es un índice negativo, y te hace devolver golpes.':'A plus handicap (better than scratch) is written +2.7: it is a negative index, and you give strokes back.'}</div>`:''}
+    ${PROF.hiMode!=='auto'?`<label>${window.__LANG==='es'?'Índice manual':'Manual index'}<input id="pf_himan" type="text" inputmode="decimal" value="${(PROF.hiManual!==''&&PROF.hiManual!=null&&!isNaN(+PROF.hiManual))?String(+PROF.hiManual):''}" placeholder="${window.__LANG==='es'?'ej. 12,4 o -2,7':'e.g. 12.4 or -2.7'}"></label>`:''}
   </div>
   <div class="hiblock" style="display:none" data-hidden="until-fixed">
     <div class="hirow"><span>Import rounds (differentials)</span></div>
@@ -5683,7 +5683,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
  var pnp=document.getElementById('pf_netpar');if(pnp)pnp.addEventListener('change',e=>{PROF.netPar=(e.target.value!=='off');saveProf();try{render();}catch(_){}try{if(typeof draw==='function')draw();}catch(_){}} );
  var plg=document.getElementById('pf_lang');if(plg)plg.addEventListener('change',e=>{setLang(e.target.value);try{renderProf();}catch(_){}});
  document.getElementById('pf_himode').addEventListener('change',e=>{PROF.hiMode=e.target.value;saveProf();renderProf();});
- const man=document.getElementById('pf_himan');if(man)man.addEventListener('input',()=>{var t=String(man.value).trim().replace(',','.');if(t===''){PROF.hiManual='';saveProf();return;}var n=parseFloat(t.replace(/^[+-]/,''));if(isNaN(n)||n>54)return;PROF.hiManual=String(/^[+-]/.test(t)?-n:n);saveProf();});   /* +2.7 and -2.7 both mean a plus 2.7 (stored as -2.7) */
+ const man=document.getElementById('pf_himan');if(man)man.addEventListener('input',()=>{var t=String(man.value).trim().replace(',','.');if(t===''){PROF.hiManual='';saveProf();return;}var n=parseFloat(t);if(isNaN(n)||n>54||n<-10)return;PROF.hiManual=String(n);saveProf();});   /* the index as the golfer has it: -2.7 is -2.7 */
  document.getElementById('pf_impbtn').addEventListener('click',()=>{const rows=parseDiffPaste(document.getElementById('pf_imp').value);const n=mergeHist(rows);
    document.getElementById('pf_impmsg').textContent=n?('Imported '+n+' rounds · '+HIST.length+' total · Index now '+(effHI()!=null?effHI():'—')):'No rows recognized — check the format.';if(n)renderProf();});
  document.getElementById('pf_imphbtn').addEventListener('click',()=>{const rows=parseHIPaste(document.getElementById('pf_imph').value);const n=mergeHIH(rows);
@@ -8110,9 +8110,9 @@ const BAG={};
 <script>
 /* phones: the number keypad has no minus, so plus handicaps (entered as negative) get a ± button */
 (function(){function addPM(id){var i=document.getElementById(id);if(!i||i._pm)return;i._pm=1;var b=document.createElement('button');b.type='button';b.className='pmBtn';
-   b.textContent='± '+(window.__LANG==='es'?'hándicap plus':'plus handicap');b.onclick=function(){if(id==='selChcp'){var t=String(i.value).trim();if(!t||t==='0')return;i.value=t.charAt(0)==='+'?t.slice(1):'+'+t.replace(/^-/,'');i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));return;}var v=parseFloat(String(i.value).replace(',','.'));if(isNaN(v)||v===0)return;i.value=-v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));};
+   b.textContent=id==='pf_himan'?'− / +':'± '+(window.__LANG==='es'?'hándicap plus':'plus handicap');b.onclick=function(){if(id==='selChcp'){var t=String(i.value).trim();if(!t||t==='0')return;i.value=t.charAt(0)==='+'?t.slice(1):'+'+t.replace(/^-/,'');i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));return;}var v=parseFloat(String(i.value).replace(',','.'));if(isNaN(v)||v===0)return;i.value=-v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));};
    i.parentNode.insertBefore(b,i.nextSibling);}
- setInterval(function(){addPM('selChcp');},1200);})();
+ setInterval(function(){addPM('selChcp');addPM('pf_himan');},1200);})();
 </script>
 <div id="rotHint" role="dialog" aria-live="polite"><svg viewBox="0 0 150 150" aria-hidden="true"><g class="rhPhone"><rect x="50" y="22" width="50" height="106" rx="9" fill="none" stroke="#d8c48c" stroke-width="4"/><line x1="67" y1="118" x2="83" y2="118" stroke="#d8c48c" stroke-width="4" stroke-linecap="round"/></g><path d="M22 60 A 56 56 0 0 1 58 16" fill="none" stroke="#5f8a72" stroke-width="3" stroke-linecap="round"/><path d="M58 16 l-11 0 m11 0 l-3 10" fill="none" stroke="#5f8a72" stroke-width="3" stroke-linecap="round"/></svg><h3 id="rhT"></h3><p id="rhP"></p><button type="button" id="rhGo"></button></div>
 <button type="button" id="lgMenuBtn" aria-label="menu">☰</button>
