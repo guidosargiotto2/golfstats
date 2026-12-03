@@ -407,16 +407,24 @@ module.exports = async (req, res) => {
     }
 
     /* ---- club history (Digigolf, with their permission): admin finds a player, reads the cards, saves the rounds to a player's account ---- */
+    if (action === 'dgName') {   // admin: the player's name as Digigolf prints it, remembered for the next update
+      if (me !== L.ADMIN) return bad(403, 'admin');
+      const u = String(b.user || '').toLowerCase(), n = String(b.name || '').trim().toUpperCase().slice(0, 80); if (!L.validUser(u)) return bad(400, 'bad-user');
+      const r = await sql`select v from gs_settings where k = 'dg_names'`, NM = r.length ? JSON.parse(r[0].v) : {}; if (n) NM[u] = n; else delete NM[u];
+      await sql`insert into gs_settings (k, v) values ('dg_names', ${JSON.stringify(NM)}) on conflict (k) do update set v = excluded.v`; return ok({ name: n });
+    }
     if (action === 'dgPlayers') {   // admin: everyone who already has Digigolf rounds, with what an update needs (their name on the cards, last date, course and tee)
       if (me !== L.ADMIN) return bad(403, 'admin');
       const H = await sql`select username, rounds from gs_history where rounds::text like '%"src": "digigolf"%' or rounds::text like '%"src":"digigolf"%'`, out = [];
+      const nm = await sql`select v from gs_settings where k = 'dg_names'`, NM = nm.length ? JSON.parse(nm[0].v) : {};
+      const pr = await sql`select username, display from gs_profiles where username = any(${H.map(h => h.username)}::text[])`, DS = {}; pr.forEach(p => { DS[p.username] = p.display; });
       for (const h of H) {
         const a = (typeof h.rounds === 'string' ? JSON.parse(h.rounds) : h.rounds || []).filter(x => x && x.src === 'digigolf' && x.date);
         if (!a.length) continue;
         const cnt = {}; a.forEach(x => { const p = String(x.player || '').trim().toUpperCase(); if (p && !/\b[A-ZÑ]-[A-ZÑ]/.test(p)) cnt[p] = (cnt[p] || 0) + 1; });
         const player = Object.keys(cnt).sort((p, q) => cnt[q] - cnt[p])[0] || '';
         a.sort((x, y) => x.date < y.date ? -1 : 1); const last = a[a.length - 1];
-        out.push({ user: h.username, player, n: a.length, last: last.date, course: last.course || '', tee: last.tee || '' });
+        out.push({ user: h.username, player: NM[h.username] || player || String(DS[h.username] || '').toUpperCase(), saved: !!(NM[h.username] || player), n: a.length, last: last.date, course: last.course || '', tee: last.tee || '' });
       }
       return ok({ players: out.sort((p, q) => p.user < q.user ? -1 : 1) });
     }
