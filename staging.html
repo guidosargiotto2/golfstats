@@ -2562,6 +2562,7 @@ function segLimits(v,count){
  while(stageOK && guard++<60){
    const s=shiftIndex(v,foundFrom,searchFrom,N,count);
    if(!s){ segs.push(mk(v,dispStart,N-1,foundFrom,Math.min(foundFrom+19,N-1),count)); break; }
+   if(s.type!=='out'&&s.at-dispStart<6){searchFrom=s.at+1;if(searchFrom>N-1){segs.push(mk(v,dispStart,N-1,foundFrom,Math.min(foundFrom+19,N-1),count));break;}continue;}   /* a stage needs at least 6 rounds of its own: a pattern that starts sooner is not split off (it would leave a stage of 1 or 2 rounds with meaningless limits) */
    if(s.type==='out')outs.push(s);   /* a round beyond the limits is a signal like any other: it re-founds the baseline too (user choice) */
    const o=s.at, w=s.type==='out'?o:Math.max(dispStart,o-1);   /* a run, trend or zone signal is the new process already: its new limits are drawn from the first point of the signal, so they show over it. A single point outside keeps the old limits on itself */
    if(N-o < 2){   // every signal re-founds at once (user choice); only a signal on the very last round waits one round, since one point gives no range — hold the old limits, flag the signal as a watch, don't draw shaky new limits
