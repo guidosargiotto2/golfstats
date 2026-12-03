@@ -4756,7 +4756,7 @@ function reviewParts(rec,all){
  var vOf=function(x,k){var v=SGK[k]?sgOf(x)[k]:x[k];if(k==='stpNet'&&(v==null||isNaN(v))&&x.stp!=null){var p=phOf(x);if(p!=null)v=(+x.stp)-p;}return v;};
  M.forEach(function(m){var k=m[0],today=vOf(rec,k);if(today==null||isNaN(today))return;if(m[4]&&phOf(rec)==null)return;
    if(k==='mtot'&&rec.t5part)return;var hv=(k==='mtot'?prev.filter(function(x){return !x.t5part;}):prev).map(function(x){return vOf(x,k);}).filter(function(v){return v!=null&&!isNaN(v);});var row={m:m,today:+today};
-   if(enough&&hv.length>=8){
+   if(enough&&hv.length>=(SGK[k]?7:8)){   /* strokes gained: 7 earlier shot-by-shot rounds + today = the same 8 rounds the control charts ask for */
      /* the same limits as the control charts: the current stage, i.e. the rounds since this number last changed */
      var CNT={putts:1,p3:1,db:1,pen:1,fw:1,gir:1,mtot:1},done0=false;
      if(typeof window.segLimits==='function'){try{var S=window.segLimits(hv,!!CNT[k]),g=S.segs[S.segs.length-1];if(g&&isFinite(g.u)&&isFinite(g.l)){var cur=hv.slice(g.start);row.typ=med(cur.length?cur:hv);row.avg=g.m;row.sd=(g.mrb/1.128)||0;row.lo=g.l;row.hi=g.u;row.n=cur.length;done0=true;}}catch(e){}}
@@ -4766,7 +4766,7 @@ function reviewParts(rec,all){
      if(out){var good=(out==='down')===(m[2]===1);row.v=good?'sigB':'sigW';(good?better:worse).push(m[1].toLowerCase());}
      else{var z=row.sd>0?(row.today-row.avg)/row.sd:0;if(m[2]===1)z=-z;row.z=z;   /* positive = better than your average */
        row.v=z>2?'b3':z>1?'b2':z>0.25?'b1':z>=-0.25?'avg':z>=-1?'w1':z>=-2?'w2':'w3';   /* within a quarter of a sigma = on your average */}}
-   if(enough&&row.avg==null){if(!SGK[k])return;row.need=Math.max(1,8-hv.length);}   /* too little history of its own: left out, except strokes gained, which says how many shot-by-shot rounds it still needs */
+   if(enough&&row.avg==null){if(!SGK[k])return;row.need=Math.max(1,7-hv.length);}   /* too little history of its own: left out, except strokes gained, which says how many shot-by-shot rounds it still needs */
    rows.push(row);});
  var list=function(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+T(' and ',' y ')+a[a.length-1];};
  var head,lead;
