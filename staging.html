@@ -3084,7 +3084,7 @@ function dpCollect(rows){
      S.forEach(function(s,i){if(!s)return;var nx=S[i+1];
        if(s.comp===true||s.comp===false){var sg=null;if(E&&E.Estart){try{sg=E.Estart(s.lie,+s.dist)-(nx?E.Estart(nx.lie,+nx.dist):0)-1-(s.pen||0);}catch(e){sg=null;}}
          if(s.comp){comp.y++;ry++;if(sg!=null&&isFinite(sg))comp.sgY+=sg;}else{comp.n++;rn++;if(sg!=null&&isFinite(sg))comp.sgN+=sg;}}
-       if(s.lie==='putt'){if(+s.dist>=25&&(i===0||S[i-1].lie!=='putt')){var lv=(nx&&nx.lie==='putt')?+nx.dist:0;lag.n++;lag.sum+=lv;if(lv<=6)lag.in6++;if(S[i+2]&&S[i+2].lie==='putt')lag.three++;}
+       if(s.lie==='putt'){if(+s.dist>=20&&(i===0||S[i-1].lie!=='putt')){var lv=(nx&&nx.lie==='putt')?+nx.dist:0;lag.n++;lag.sum+=lv;if(lv<=6)lag.in6++;if(S[i+2]&&S[i+2].lie==='putt')lag.three++;}
          if(s.disp&&s.disp!=='ok'&&nx&&nx.lie==='putt')putts.push({code:s.disp,len:+s.dist,leave:+nx.dist});return;}
        if(i===0&&s.lie==='tee'&&h.par!==3){if(!nx)return;tee.n++;
          if(nx.lie==='fw'||nx.lie==='putt'){tee.fw++;return;}
@@ -3095,7 +3095,7 @@ function dpCollect(rows){
        if(s.club)clubs[s.club]=(clubs[s.club]||0)+1;
        app.push({code:s.disp,short:(+s.dist<=atg),club:s.club||'',leave:(s.dispYd!=null&&s.disp!=='ok')?+s.dispYd*3:(s.disp==='ok'?0:null),prox:leave});});});
    if(ry+rn)comp.rounds.push({date:r.date||'',y:ry,n:ry+rn});});
- var PBK=[[0,3],[3,5],[5,10],[10,15],[15,25],[25,40],[40,999]],rd={},pk=PBK.map(function(){return {n:0,holed:0,first:0,three:0,sg:0,lv:0,miss:0,c:{hole:0,szP:0,szS:0,szU:0,past:0,short:0,unk:0}};}),prounds=0,ln={n:0,on:0,off:0,read:0,speed:0,holedOn:0},spz={n:0,zone:0,short:0,long:0};
+ var PBK=[[0,3],[3,5],[5,10],[10,15],[15,20],[20,40],[40,999]],rd={},pk=PBK.map(function(){return {n:0,holed:0,first:0,three:0,sg:0,lv:0,miss:0,c:{hole:0,szP:0,szS:0,szU:0,past:0,short:0,unk:0}};}),prounds=0,ln={n:0,on:0,off:0,read:0,speed:0,holedOn:0},spz={n:0,zone:0,short:0,long:0};
  (rows||[]).forEach(function(r){if(!r)return;var HS=Array.isArray(r.holes)?r.holes:null;if(!HS&&typeof shotsOf==='function'){try{HS=shotsOf(r);}catch(e){HS=null;}}if(!HS||!HS.length)return;var had=false,bk=[],nP=0;
    HS.forEach(function(h){if(!h||!h.shots)return;var S=h.shots;S.forEach(function(s,i){if(!s||s.lie!=='putt')return;var d=+s.dist,nx=S[i+1],miss=!!(nx&&nx.lie==='putt');had=true;
      var k=0;while(k<PBK.length-1&&d>PBK[k][1])k++;var o=pk[k];o.n++;bk.push([k,s.read||'']);nP++;
@@ -3175,7 +3175,7 @@ function dpHTML(rows){
       :'<p class="dpMute">'+T('No shots match these filters.','Ningún tiro coincide con estos filtros.')+'</p>')+'</div>';}
  /* ---- missed putts ---- */
  if(D.putts.length||D.lag.n||ptot){var lg=D.lag;
-   var PB={all:[0,999],s:[0,9.99],m:[10,24.99],l:[25,999]},pr=PB[DPF.putt]||PB.all,PA=D.putts.filter(function(x){return x.len>=pr[0]&&x.len<=pr[1];});
+   var PB={all:[0,999],s:[0,9.99],m:[10,19.99],l:[20,999]},pr=PB[DPF.putt]||PB.all,PA=D.putts.filter(function(x){return x.len>=pr[0]&&x.len<=pr[1];});
    var g=grid(PA,'<div class="dpCell hole" title="'+T('The hole','El hoyo')+'"><b>◯</b></div>'),pm=g.N;
    var pb=function(k,tx){return '<button type="button" data-dpputt="'+k+'"'+(DPF.putt===k?' class="on"':'')+'>'+tx+'</button>';};
    var fs=function(x){return (x>0?'+':'')+x.toFixed(2);},bl=function(k){var r=D.pbk[k];return r[1]>900?r[0]+'+ ft':r[0]+'–'+r[1]+' ft';};
@@ -3228,10 +3228,10 @@ function dpHTML(rows){
        (worst&&worst.v<-0.03?'<p class="dpRead">'+T('Your most expensive putt: '+RN[worst.k]+' ('+fs(worst.v)+' strokes each).','Tu putt más caro: '+RN[worst.k]+' ('+fs(worst.v)+' golpes cada uno).')+'</p>':'')+
        '<p class="dpMute">'+T('Strokes gained per putt for each kind of putt. A verdict appears once a cell has '+MIN+' putts.','Golpes ganados por putt para cada tipo de putt. El veredicto aparece cuando una celda tiene '+MIN+' putts.')+'</p></div>';}
    h+='<div class="dpBlock"><h3>'+T('Putting — lag and misses','Putt — aproximación y errores')+'</h3>'+
-     (lg.n?'<div class="dpKpis" style="margin-bottom:14px"><div><span>'+T('Lag putts — first putt from 25 ft or more','Putts de aproximación — primer putt desde 25 ft o más')+'</span><b>'+(lg.sum/lg.n).toFixed(1)+' ft</b><small>'+T('average leave','promedio que te dejás')+' · '+lg.n+' putts</small></div>'+
+     (lg.n?'<div class="dpKpis" style="margin-bottom:14px"><div><span>'+T('Lag putts — first putt from 20 ft or more','Putts de aproximación — primer putt desde 20 ft o más')+'</span><b>'+(lg.sum/lg.n).toFixed(1)+' ft</b><small>'+T('average leave','promedio que te dejás')+' · '+lg.n+' putts</small></div>'+
        '<div><span>'+T('Left inside 6 ft','Dejados a menos de 6 ft')+'</span><b>'+(lg.n>=MIN?pct(lg.in6,lg.n)+'%':lg.in6+'/'+lg.n)+'</b><small>'+T('includes the ones holed','incluye los embocados')+'</small></div>'+
        '<div><span>'+T('3-putts from there','3 putts desde ahí')+'</span><b class="'+(lg.three?'neg':'pos')+'">'+(lg.n>=MIN?pct(lg.three,lg.n)+'%':lg.three+'/'+lg.n)+'</b><small>'+T('of your lag putts','de tus putts de aproximación')+'</small></div></div>':'')+
-     '<div class="controls dpCtl">'+pb('all',T('All','Todos'))+pb('s',T('Under 10 ft','Menos de 10 ft'))+pb('m','10–25 ft')+pb('l',T('Over 25 ft','Más de 25 ft'))+'</div>'+
+     '<div class="controls dpCtl">'+pb('all',T('All','Todos'))+pb('s',T('Under 10 ft','Menos de 10 ft'))+pb('m','10–20 ft')+pb('l',T('Over 20 ft','Más de 20 ft'))+'</div>'+
      (pm?g.html+'<div class="dpFacts"><span><b>'+pm+'</b> '+T('missed putts marked','putts errados marcados')+'</span><span><b>'+g.sh+'</b> '+T('short','cortos')+' · <b>'+g.lo+'</b> '+T('long','largos')+'</span><span><b>'+g.le+'</b> '+T('left','izquierda')+' · <b>'+g.ri+'</b> '+T('right','derecha')+'</span></div>'+
        (pm<MIN?'<p class="dpMute">'+T('Counts only for now: percentages appear from '+MIN+' putts.','Por ahora solo cantidades: los porcentajes aparecen desde '+MIN+' putts.')+'</p>':
         (g.sh>=pm*0.6?'<p class="dpRead">'+T('Most of your misses finish short ('+pct(g.sh,pm)+'%). A putt that never reaches the hole never goes in: that is pace, not line.','La mayoría de tus errores quedan cortos ('+pct(g.sh,pm)+'%). Un putt que no llega nunca entra: es velocidad, no línea.')+'</p>':
