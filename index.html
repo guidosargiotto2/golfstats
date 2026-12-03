@@ -4954,10 +4954,16 @@ function renderScorecard(){
    '<tr class="scRh">'+rowsHole+'</tr><tr class="scRp">'+rowsPar+'</tr>'+(netOn?'<tr class="scRp">'+rowsNP+'</tr>':'')+'<tr class="scRs">'+rowsSc+'</tr><tr class="scRst">'+(netOn?rowsSt.replace('>'+t('STATUS')+'<','>'+t('NET STATUS')+'<'):rowsSt)+'</tr><tr class="scRsg">'+rowsSg+'</tr><tr class="scRt5">'+rowsT5+'</tr></tbody></table></div>'+
    (netOn?'<div class="scHint">'+t('Circles and squares are against par; NET STATUS is against net par (handicap strokes applied).')+'</div>':'')+
    catRow+
-   ((R._editId&&R._editId!=='dup')?(function(){try{var all=window.ALLROUNDS?window.ALLROUNDS():(window.getLoggedRounds?window.getLoggedRounds():[]),rc=all.filter(function(x){return x.id===R._editId;})[0];return rc?reviewInline(rc,all):'';}catch(e){return '';}})():'')+
+   (function(){try{   /* the report is built from the round as it is now (with your edits), not from the last saved copy */
+     var all=window.ALLROUNDS?window.ALLROUNDS():(window.getLoggedRounds?window.getLoggedRounds():[]),rr=roundRecord(),ed=R._editId&&R._editId!=='dup';
+     if(ed)rr.id=R._editId;var old=ed?all.filter(function(x){return x.id===R._editId;})[0]:null,rc=old?Object.assign({},old,rr):rr,all2=ed?all.map(function(x){return x.id===R._editId?rc:x;}):all.concat([rc]);
+     var act=R.holes.slice(R.hStart,R.hEnd),fin=act.length&&act.every(function(h){return h.done;});if(!ed&&!fin)return '';
+     var es=window.__LANG==='es',rv='';try{rv=(rc.holesPlayed||18)>=18?reviewInline(rc,all2)||'':'';}catch(e){}
+     var an='';try{an='<h3 class="rsH" style="font-family:var(--serif);font-weight:600;font-size:17px;color:var(--pine);margin:18px 0 6px">'+(es?'Qué dice esta vuelta':'What this round says')+'</h3>'+rsAnalysis(rc,rsHl(rc),rsPH(rc));}catch(e){}
+     return rv+an;}catch(e){return '';}})()+
    (function(){var ES=(window.__LANG==='es'),K=[['3P',ES?'3 putts':'3-putt'],['D',ES?'doble bogey':'double bogey'],['P5',ES?'bogey en par 5':'bogey on a par 5'],['B',ES?'bogey con hierro 9 o menos':'bogey with 9-iron or less'],['S',ES?'salvada desperdiciada':'blow-out save']];
    return '<div class="scHint">'+(ES?'Tocá cualquier hoyo para editarlo.':'Tap any hole to edit it.')+(COURSES[R.course]?' <button type="button" class="cfix" data-cfix="'+R.course+'">'+(ES?'¿Algo mal en la tarjeta?':'Something wrong on the card?')+'</button>':'')+'</div>'+
-     '<div class="scLegend"><div class="scLegRow"><span class="scLegT">SG</span><span>'+(ES?'strokes gained por hoyo, contra el PGA Tour':'strokes gained per hole, against the PGA Tour')+'</span></div>'+
+     '<div class="scLegend"><div class="scLegRow"><span class="scLegT">SG</span><span>'+(ES?'strokes gained por hoyo, contra el PGA Tour (las estadísticas pueden usar otra referencia)':'strokes gained per hole, against the PGA Tour (Statistics can use another benchmark)')+'</span></div>'+
      '<div class="scLegRow"><span class="scLegT">Tiger 5</span>'+K.map(function(k){return '<span class="scKey"><b>'+k[0]+'</b>'+k[1]+'</span>';}).join('')+'</div></div>';})()+
    notesBlk+
    '<div class="scActs"><button class="ghost" id="btnCopySheet">⎘ '+t('Copy for sheet')+'</button> <button class="ghost" id="btnShareCard">⤴ '+t('Share')+'</button></div>';
