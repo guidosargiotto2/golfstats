@@ -66,6 +66,8 @@ async function init() {
       await s`create table if not exists gs_errors (key text primary key, msg text not null, src text, line int, stack text, url text, ua text, users jsonb not null default '[]', n int not null default 1, first bigint not null, last bigint not null, done boolean not null default false)`;   // app and server errors, grouped
       await s`create table if not exists gs_withdrawals (code text primary key, username text, name text not null, email text not null, detail text, cancelled boolean not null default false, status text not null default 'new', created bigint not null)`;   // botón de arrepentimiento
       await s`create table if not exists gs_subs (id text primary key, username text not null, plan text not null, period text not null default 'month', status text not null, amount numeric, currency text, next_date bigint, paid_until bigint not null default 0, created bigint not null, upd bigint not null)`;   // Mercado Pago subscriptions
+      await s`alter table gs_subs add column if not exists pause_until bigint`;   /* winter pause: billing stops until this date */
+      await s`alter table gs_subs add column if not exists last_pause bigint`;
       await s`create table if not exists gs_shares (id text primary key, username text not null, data jsonb not null, created bigint not null)`;   // a round the golfer chose to share as a public link
       await s`create table if not exists gs_drafts (username text primary key, data jsonb not null, upd bigint not null default 0)`;   // the round in progress, so it survives a closed laptop or another device
       await s`create table if not exists gs_history (username text primary key, rounds jsonb not null, src text, upd bigint not null default 0)`;
@@ -106,8 +108,9 @@ async function effectivePlan(sql, user, plan) {
   const tp = (t.length && t[0].paid) ? (t[0].plan === 'pro' ? 'pro' : (t[0].plan === 'plus' ? 'plus' : 'lite')) : 'free';
   /* a Mercado Pago subscription: active, or cancelled but still inside the period already paid */
   let sp = 'free';
-  try { const s = await sql`select plan, status, paid_until from gs_subs where username = ${user} order by upd desc limit 1`;
-    if (s.length && (s[0].status === 'authorized' || Number(s[0].paid_until) > Date.now()) && ['lite', 'plus', 'pro'].includes(s[0].plan)) sp = s[0].plan; } catch (e) {}
+  try { const s = await sql`select plan, status, paid_until, pause_until from gs_subs where username = ${user} order by upd desc limit 1`;
+    if (s.length && (s[0].status === 'authorized' || Number(s[0].paid_until) > Date.now()) && ['lite', 'plus', 'pro'].includes(s[0].plan)) sp = s[0].plan; 
+    else if (s.length && Number(s[0].pause_until) > Date.now()) sp = 'lite';   /* paused for the winter: everything logged stays readable, charts included */ } catch (e) {}
   const best = [p, tp, sp].sort((a, b) => rank(b) - rank(a))[0];
   return best;
 }

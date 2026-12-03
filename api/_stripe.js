@@ -46,6 +46,8 @@ function checkout({ user, email, plan, period, amount, successUrl, cancelUrl }) 
 }
 const session = id => call('GET', '/checkout/sessions/' + encodeURIComponent(id));
 const sub = id => call('GET', '/subscriptions/' + encodeURIComponent(id));
+const pauseUntil = (id, unix) => call('POST', '/subscriptions/' + encodeURIComponent(id), { pause_collection: { behavior: 'void', resumes_at: String(unix) } });
+const resumeNow = id => call('POST', '/subscriptions/' + encodeURIComponent(id), { pause_collection: '' });
 const cancelAtEnd = id => call('POST', '/subscriptions/' + encodeURIComponent(id), { cancel_at_period_end: 'true' });
 
 // Stripe-Signature: "t=…,v1=…" = HMAC-SHA256 of "<t>.<raw body>" with the endpoint's signing secret; reject anything older than 5 minutes
@@ -68,4 +70,4 @@ function shape(s) {
     amount: price && price.unit_amount != null ? price.unit_amount / 100 : null, currency: price ? String(price.currency || '').toUpperCase() : '' };
 }
 
-module.exports = { ready, currency, checkout, session, sub, cancelAtEnd, verify, shape, NAMES };
+module.exports = { pauseUntil, resumeNow, ready, currency, checkout, session, sub, cancelAtEnd, verify, shape, NAMES };

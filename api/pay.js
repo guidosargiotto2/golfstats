@@ -94,7 +94,7 @@ module.exports = async (req, res) => {
     const b = L.body(req), action = String(b.action || '');
     const ok = x => res.status(200).json(Object.assign({ ok: true }, x || {}));
     const bad = (c, e) => res.status(c).json({ error: e });
-    const mySub = async () => { const r = await sql`select id, plan, period, status, amount, currency, next_date, paid_until from gs_subs where username = ${me} order by upd desc limit 1`; return r.length ? r[0] : null; };
+    const mySub = async () => { const r = await sql`select id, plan, period, status, amount, currency, next_date, paid_until, pause_until, last_pause from gs_subs where username = ${me} order by upd desc limit 1`; return r.length ? r[0] : null; };
 
     if (action === 'info') {
       const country = String(req.headers['x-vercel-ip-country'] || '').toUpperCase();
@@ -161,6 +161,28 @@ module.exports = async (req, res) => {
       return ok({ sub: await mySub() });
     }
 
+    if (action === 'pause') {   // winter pause: up to 4 months, once a year; billing stops after the period already paid, then restarts by itself
+      if (L.isImp(req)) return bad(403, 'impersonating');
+      const s = await mySub(); if (!s || s.status !== 'authorized') return bad(404, 'no-active');
+      if (Number(s.pause_until) > Date.now()) return bad(409, 'already-paused');
+      if (Number(s.last_pause) > Date.now() - 365 * 864e5) return bad(409, 'once-a-year');
+      const months = Math.max(1, Math.min(4, parseInt(b.months, 10) || 0)); if (!months) return bad(400, 'months');
+      const from = Math.max(Date.now(), Number(s.paid_until) || Number(s.next_date) || Date.now()), until = from + Math.round(months * 30.44 * 864e5);
+      if (/^pdl:/.test(s.id)) await PD.pauseUntil(s.id.slice(4), new Date(until).toISOString());
+      else if (/^sub_/.test(s.id)) await ST.pauseUntil(s.id, Math.floor(until / 1000));
+      else { if (!MP.ready()) return bad(503, 'not-ready'); await MP.pause(s.id); try { await store(sql, await MP.get(s.id)); } catch (e) {} }
+      await sql`update gs_subs set pause_until = ${until}, last_pause = ${Date.now()}, upd = ${Date.now()} where id = ${s.id}`;
+      return ok({ sub: await mySub(), from, until });
+    }
+    if (action === 'resume') {   // back early from a winter pause
+      if (L.isImp(req)) return bad(403, 'impersonating');
+      const s = await mySub(); if (!s || !(Number(s.pause_until) > Date.now())) return bad(404, 'not-paused');
+      if (/^pdl:/.test(s.id)) await PD.resumeNow(s.id.slice(4));
+      else if (/^sub_/.test(s.id)) await ST.resumeNow(s.id);
+      else { if (!MP.ready()) return bad(503, 'not-ready'); await MP.resume(s.id); try { await store(sql, await MP.get(s.id)); } catch (e) {} }
+      await sql`update gs_subs set pause_until = 0, upd = ${Date.now()} where id = ${s.id}`;
+      return ok({ sub: await mySub() });
+    }
     if (action === 'cancel') {
       if (L.isImp(req)) return bad(403, 'impersonating');
       const s = await mySub(); if (!s || s.status !== 'authorized') return bad(404, 'no-active');   /* any provider: a golfer can always stop paying */

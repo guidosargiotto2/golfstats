@@ -33,6 +33,8 @@ async function subscribe({ user, email, plan, period, amount, backUrl }) {
 }
 const get = id => call('GET', '/preapproval/' + encodeURIComponent(id));
 const cancel = id => call('PUT', '/preapproval/' + encodeURIComponent(id), { status: 'cancelled' });
+const pause = id => call('PUT', '/preapproval/' + encodeURIComponent(id), { status: 'paused' });
+const resume = id => call('PUT', '/preapproval/' + encodeURIComponent(id), { status: 'authorized' });
 
 // Mercado Pago signs each notification: x-signature "ts=…,v1=…" = HMAC-SHA256 of "id:<data.id>;request-id:<x-request-id>;ts:<ts>;"
 function signed(req, dataId) {
@@ -46,4 +48,4 @@ function signed(req, dataId) {
   try { return crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(parts.v1)); } catch (e) { return false; }
 }
 
-module.exports = { ready, currency, subscribe, get, cancel, signed, PLAN_NAMES };
+module.exports = { ready, currency, subscribe, get, cancel, pause, resume, signed, PLAN_NAMES };

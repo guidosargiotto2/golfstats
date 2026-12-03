@@ -34,6 +34,8 @@ function transaction({ user, email, plan, period, amount, currency }) {
 }
 const txn = id => call('GET', '/transactions/' + encodeURIComponent(id));
 const sub = id => call('GET', '/subscriptions/' + encodeURIComponent(id));
+const pauseUntil = (id, iso) => call('POST', '/subscriptions/' + encodeURIComponent(id) + '/pause', { effective_from: 'next_billing_period', resume_at: iso });
+const resumeNow = id => call('POST', '/subscriptions/' + encodeURIComponent(id) + '/resume', { effective_from: 'immediately' });
 const cancelAtEnd = id => call('POST', '/subscriptions/' + encodeURIComponent(id) + '/cancel', { effective_from: 'next_billing_period' });
 
 // Paddle-Signature: "ts=…;h1=…" = HMAC-SHA256 of "<ts>:<raw body>" with the notification destination's secret key
@@ -56,4 +58,4 @@ function shape(s) {
     amount: price && price.unit_price ? Number(price.unit_price.amount) / 100 : null, currency: price && price.unit_price ? price.unit_price.currency_code : '' };
 }
 
-module.exports = { ready, clientToken, env, transaction, txn, sub, cancelAtEnd, verify, shape, NAMES };
+module.exports = { pauseUntil, resumeNow, ready, clientToken, env, transaction, txn, sub, cancelAtEnd, verify, shape, NAMES };
