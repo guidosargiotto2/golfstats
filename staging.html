@@ -1054,7 +1054,9 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .lgscope select.readsel{width:50px;margin-left:4px;border:1px dashed var(--line);border-radius:7px;background:transparent;font-family:var(--cond);font-weight:700;font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 9px;-webkit-appearance:none;appearance:none;overflow:hidden;white-space:nowrap;text-overflow:clip;cursor:pointer;}
 .lgscope select.readsel.set{border:1.5px solid var(--pine);background:#fff;color:var(--pine);}
 .lgscope table.nocomp thead th:nth-child(13),.lgscope table.nocomp td.compc{display:none;}
-.lgscope button.compbtn{width:34px;height:30px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--ink-soft);font-size:16px;font-weight:800;line-height:1;cursor:pointer;padding:0;transition:transform .12s,background .15s,border-color .15s;}
+.lgscope button.dpLine{background:#fff;border:1px solid var(--line);border-left:3px solid var(--fairway);border-radius:10px;padding:10px 14px;margin:10px 0}.dpLineH{font-size:15px}.dpLineH b{font-family:var(--serif);font-size:22px;color:var(--fairway)}.dpLineH span{color:var(--ink-soft);font-size:13px}
+.linebtn{margin-left:4px;height:28px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--ink-soft);font:700 11.5px var(--cond);padding:0 7px;cursor:pointer;white-space:nowrap}.linebtn.y{border-style:solid;border-color:var(--fairway);color:var(--fairway);background:rgba(31,122,77,.08)}.linebtn.n{border-style:solid;border-color:#c2502e;color:#c2502e;background:rgba(194,80,46,.07)}
+.compbtn{width:34px;height:30px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--ink-soft);font-size:16px;font-weight:800;line-height:1;cursor:pointer;padding:0;transition:transform .12s,background .15s,border-color .15s;}
 .lgscope button.compbtn:active{transform:scale(.88);}
 .lgscope button.compbtn.y{background:#e3f1e6;border:1.5px solid #2e7d4f;color:#1f7a4d;}
 .lgscope button.compbtn.n{background:#f8e4df;border:1.5px solid #b5452f;color:#b5452f;}
@@ -3092,10 +3094,11 @@ function dpCollect(rows){
        if(s.club)clubs[s.club]=(clubs[s.club]||0)+1;
        app.push({code:s.disp,short:(+s.dist<=atg),club:s.club||'',leave:(s.dispYd!=null&&s.disp!=='ok')?+s.dispYd*3:(s.disp==='ok'?0:null),prox:leave});});});
    if(ry+rn)comp.rounds.push({date:r.date||'',y:ry,n:ry+rn});});
- var PBK=[[0,3],[3,5],[5,10],[10,15],[15,25],[25,40],[40,999]],rd={},pk=PBK.map(function(){return {n:0,holed:0,first:0,three:0,sg:0,lv:0,miss:0,c:{hole:0,szP:0,szS:0,szU:0,past:0,short:0,unk:0}};}),prounds=0;
+ var PBK=[[0,3],[3,5],[5,10],[10,15],[15,25],[25,40],[40,999]],rd={},pk=PBK.map(function(){return {n:0,holed:0,first:0,three:0,sg:0,lv:0,miss:0,c:{hole:0,szP:0,szS:0,szU:0,past:0,short:0,unk:0}};}),prounds=0,ln={n:0,on:0,off:0,read:0,speed:0,holedOn:0};
  (rows||[]).forEach(function(r){if(!r)return;var HS=Array.isArray(r.holes)?r.holes:null;if(!HS&&typeof shotsOf==='function'){try{HS=shotsOf(r);}catch(e){HS=null;}}if(!HS||!HS.length)return;var had=false,bk=[],nP=0;
    HS.forEach(function(h){if(!h||!h.shots)return;var S=h.shots;S.forEach(function(s,i){if(!s||s.lie!=='putt')return;var d=+s.dist,nx=S[i+1],miss=!!(nx&&nx.lie==='putt');had=true;
      var k=0;while(k<PBK.length-1&&d>PBK[k][1])k++;var o=pk[k];o.n++;bk.push([k,s.read||'']);nP++;
+     if(s.line===true||s.line===false){ln.n++;if(s.line){ln.on++;if(!miss)ln.holedOn++;}if(miss){var cc=String(s.disp||'');if(s.line===false)ln.off++;else if(/^(S|C|G|LO)$/.test(cc))ln.speed++;else if(/L|R|I|D/.test(cc))ln.read++;}}
      if(E&&E.Estart){try{var g=E.Estart('putt',d)-(miss?E.Estart('putt',+nx.dist):0)-1;if(isFinite(g))o.sg+=g;}catch(e){}}
      if(s.read){var q=rd[s.read]=rd[s.read]||{n:0,sg:0,holed:0};q.n++;if(!miss)q.holed++;if(E&&E.Estart){try{var g2=E.Estart('putt',d)-(miss?E.Estart('putt',+nx.dist):0)-1;if(isFinite(g2))q.sg+=g2;}catch(e){}}}
      if(i===0||S[i-1].lie!=='putt'){o.first++;if(S[i+2]&&S[i+2].lie==='putt')o.three++;}
@@ -3106,7 +3109,7 @@ function dpCollect(rows){
    if(had&&nP&&typeof sgBase==='function'&&sgBase()!=='tour'&&typeof sgView==='function'){try{var a=sgView(r),t=sgView(r,'tour');var adj=(a.putt!=null&&t.putt!=null)?(a.putt-t.putt)/nP:0;
      if(adj&&isFinite(adj))bk.forEach(function(x){pk[x[0]].sg+=adj;if(x[1]&&rd[x[1]])rd[x[1]].sg+=adj;});}catch(e){}}
    if(had)prounds++;});
- return {rd:rd,pbk:PBK,pk:pk,prounds:prounds,tee:tee,app:app,putts:putts,lag:lag,comp:comp,clubs:clubs,atg:atg};}
+ return {rd:rd,ln:ln,pbk:PBK,pk:pk,prounds:prounds,tee:tee,app:app,putts:putts,lag:lag,comp:comp,clubs:clubs,atg:atg};}
 function dpHTML(rows){
  var es=window.__LANG==='es',T=function(a,b){return es?b:a;},D=dpCollect(rows),t=D.tee,MIN=10;
  var avg=function(a){return a.length?Math.round(a.reduce(function(x,y){return x+y;},0)/a.length):null;};
@@ -3199,7 +3202,10 @@ function dpHTML(rows){
      '<div class="dpLeg">'+SEG.map(function(g){return '<span><i style="background:'+g[2]+'"></i>'+g[1]+'</span>';}).join('')+'</div>';
    h+='<div class="dpBlock"><h3>'+T('Putting — by distance','Putt — por distancia')+'</h3>'+
      (ptot?'<p class="dpMute" style="margin:0 0 10px">'+ptot+' putts · '+D.prounds+' '+T('rounds with shot-by-shot data','vueltas con datos tiro a tiro')+'</p>'+
-       pVerdict+'<h4 class="dpH4">'+T('Strokes gained per round, by putt length','Golpes ganados por vuelta, según el largo del putt')+'</h4>'+sgBars+tbl+
+       pVerdict+(function(){var L=D.ln;if(!L||L.n<10)return '';var pc=Math.round(100*L.on/L.n),mt=L.off+L.read+L.speed;
+         return '<div class="dpLine"><div class="dpLineH"><b>'+pc+'%</b> '+T('of your putts from 3 to 15 ft started on your line','de tus putts de 3 a 15 pies salieron por tu línea')+' <span>('+L.on+'/'+L.n+')</span></div>'+
+           '<p class="dpMute" style="margin:4px 0 0">'+T('That is the putt you control: a putt that starts on your line at your speed is made, whether it drops or not.','Ese es el putt que controlás: un putt que sale por tu línea a tu velocidad está bien pegado, entre o no.')+(mt>=3?' '+T('Of the misses: <b>'+L.off+'</b> off line (stroke or aim), <b>'+L.read+'</b> on line but misread, <b>'+L.speed+'</b> on line but wrong speed.','De los errados: <b>'+L.off+'</b> fuera de línea (golpe o puntería), <b>'+L.read+'</b> por tu línea pero mal leídos, <b>'+L.speed+'</b> por tu línea pero con mala velocidad.'):'')+'</p></div>';})()+
+       '<h4 class="dpH4">'+T('Strokes gained per round, by putt length','Golpes ganados por vuelta, según el largo del putt')+'</h4>'+sgBars+tbl+
        '<h4 class="dpH4">'+T('Speed — where each putt stopped','Velocidad — dónde paró cada putt')+'</h4>'+speed+
        '<p class="dpMute">'+T('The figure on the right is the share holed or left inside 3 ft.','El número a la derecha es el porcentaje embocado o dejado a menos de 3 ft.')+(marked?'':' '+T('Short or past only shows on putts where you marked it when logging.','Corto o pasado solo aparece en los putts donde lo marcaste al cargar.'))+'</p>':'')+'</div>';
    var rdN=Object.keys(D.rd).reduce(function(a,k){return a+D.rd[k].n;},0);
@@ -5201,6 +5207,9 @@ var READ_LBL={DL:['DL','Downhill, left-to-right','BI','Bajada, de izquierda a de
 function readSel(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3))return '';var es=window.__LANG==='es'?2:0,codes=['DL','D','DR','L','F','R','UL','U','UR'],cur=READ_LBL[s.read]?s.read:'';
  return '<select class="readsel'+(cur?' set':'')+'" data-read="'+hi+':'+si+'" title="'+(cur?READ_LBL[cur][es+1]:(es?'Lectura: pendiente y caída del putt':'Read: slope and break of the putt'))+'"><option value="">'+(es?'lect.':'read')+'</option>'+
    codes.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+READ_LBL[c][es]+'\u2003\u2003\u2003'+READ_LBL[c][es+1]+'</option>';}).join('')+'</select>';}
+/* start line (Analyst): on putts of 3 to 15 ft, did it start on your line? Together with where it finished, it tells stroke, read and speed apart */
+function lineBtn(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3&&+s.dist<=15))return '';var v=s.line===true?'y':s.line===false?'n':'',ES=window.__LANG==='es';
+ return '<button type="button" class="linebtn'+(v?' '+v:'')+'" data-line="'+hi+':'+si+'" title="'+(ES?'¿Salió por tu línea? Tocá: sí → no → sin respuesta. Si no salió por tu línea es el golpe o la puntería; si salió y se fue de costado, la lectura; si salió y quedó corto o largo, la velocidad.':'Did it start on your line? Tap: yes → no → blank. Off line = stroke or aim; on line but missed left or right = the read; on line but short or long = speed.')+'">'+(ES?'línea ':'line ')+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
 function compBtn(hi,si,s){var v=s.comp===true?'y':s.comp===false?'n':'',ES=window.__LANG==='es';
  return '<button type="button" class="compbtn'+(v?' '+v:'')+'" data-comp="'+hi+':'+si+'" title="'+(ES?'¿Cumpliste tu proceso en este tiro? Tocá: sí → no → sin respuesta':'Did you follow your process on this shot? Tap: yes → no → blank')+'">'+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
 function compTot(h){var a=confShots(h).filter(function(s){return s.comp===true||s.comp===false;});if(!a.length)return '';return a.filter(function(s){return s.comp;}).length+'/'+a.length;}
@@ -5226,7 +5235,7 @@ function renderShots(hi){
      '<td class="shd" title="'+(window.__LANG==='es'?'Cuánto recorrió el tiro (calculado)':'How far the shot went (worked out)')+'">'+shotLen(h,si)+'</td>'+
      '<td class="sgc '+(sgv==null?'':(sgv<0?'sg-neg':'sg-pos'))+'">'+(sgv==null?'·':fmt(sgv))+'</td>'+
      '<td class="clubc">'+(CLB?clubSel(hi,si,s):'')+'</td>'+
-     '<td class="dispc">'+(PROF.trackDisp?dispSel(hi,si,s):'')+(PROF.trackRead?readSel(hi,si,s):'')+'</td>'+
+     '<td class="dispc">'+(PROF.trackDisp?dispSel(hi,si,s):'')+(PROF.trackRead?readSel(hi,si,s)+lineBtn(hi,si,s):'')+'</td>'+
      '<td class="compc">'+(CMP?compBtn(hi,si,s):'')+'</td>'+
      '<td class="rm"><button class="insbtn" data-ins="'+hi+':'+si+'" title="insert a shot below this one">+</button>'+(locked?'':'<button data-del="'+hi+':'+si+'" title="delete">×</button>')+'</td></tr>';
  });
@@ -5402,6 +5411,9 @@ function wire(){
    delete sh.dispAuto;sh._ydMan=true;var v=parseFloat(el.value);if(isFinite(v)&&v>=0){sh.dispYd=U2Y(Math.min(150,Math.round(v)));}else{delete sh.dispYd;el.value='';}save();});
    });
  wireExtras();
+ document.querySelectorAll('#lgBody button.linebtn').forEach(function(el){el.addEventListener('click',function(){var a=el.getAttribute('data-line').split(':'),sh=R.holes[+a[0]]&&R.holes[+a[0]].shots[+a[1]];if(!sh)return;
+   if(sh.line===true)sh.line=false;else if(sh.line===false)delete sh.line;else sh.line=true;var ES=window.__LANG==='es';
+   el.className='linebtn'+(sh.line===true?' y':sh.line===false?' n':'');el.textContent=(ES?'línea ':'line ')+(sh.line===true?'✓':sh.line===false?'✕':'·');save();});});
  document.querySelectorAll('#lgBody button.compbtn').forEach(function(el){el.addEventListener('click',function(){var a=el.getAttribute('data-comp').split(':'),hh=R.holes[+a[0]],sh=hh&&hh.shots[+a[1]];if(!sh)return;
    if(sh.comp===true)sh.comp=false;else if(sh.comp===false)delete sh.comp;else sh.comp=true;
    el.className='compbtn'+(sh.comp===true?' y':sh.comp===false?' n':'');el.textContent=sh.comp===true?'✓':sh.comp===false?'✕':'·';var ct=document.getElementById('compTot');if(ct)ct.textContent=compTot(hh);save();});});
@@ -5955,6 +5967,11 @@ function rsAnalysis(r,hl,ph){
    var tee=dsp.filter(function(o){return o.k===0&&(o.x.disp==='L'||o.x.disp==='R'||o.x.disp==='I'||o.x.disp==='D');});
    if(tee.length>=3){var L=tee.filter(function(o){return /^(L|I)$/.test(o.x.disp);}).length,Rr=tee.length-L;say('↔',T('Tee misses: <b>'+L+' left, '+Rr+' right</b>. ','Salidas falladas: <b>'+L+' a la izquierda, '+Rr+' a la derecha</b>. ')+(Math.max(L,Rr)>=2*Math.max(1,Math.min(L,Rr))?T('One side dominates: aim away from it and play the miss you own.','Domina un lado: apuntá lejos de ese lado y jugá el error que tenés.'):T('Misses both ways: that is a contact or tempo issue, not aim.','Fallos a los dos lados: es contacto o ritmo, no puntería.')));}
    var app=dsp.filter(function(o){return o.k>0&&o.x.lie!=='putt';}),sh2=app.filter(function(o){return /^(S|C)/.test(o.x.disp);}).length,lo=app.filter(function(o){return /^(LO|L[IDLR]?$)/.test(o.x.disp)&&o.x.disp!=='L'||o.x.disp==='LO';}).length;
+   /* start line: off line = stroke or aim; on line and missed to the side = the read; on line and short or long = speed */
+   var LN={stroke:0,read:0,speed:0,n:0};(r.holes||[]).forEach(function(h){var S=(h.shots||[]).filter(function(x){return x.conf!==false;});S.forEach(function(x,k){if(x.lie!=='putt'||!(x.line===true||x.line===false)||!(S[k+1]&&S[k+1].lie==='putt'))return;LN.n++;var c=String(x.disp||'');
+     if(x.line===false)LN.stroke++;else if(/^(S|C|G|LO)$/.test(c))LN.speed++;else if(/L|R|I|D/.test(c))LN.read++;});});
+   if(LN.n>=3){var top=[['stroke',T('the stroke or the aim (it did not start on your line)','el golpe o la puntería (no salió por tu línea)')],['read',T('the read (it started on line and still missed to the side)','la lectura (salió por tu línea y se fue de costado)')],['speed',T('speed (on line, but short or long)','la velocidad (por tu línea, pero corto o largo)')]].sort(function(a,b){return LN[b[0]]-LN[a[0]];})[0];
+     say('◎',T('Start line on <b>'+LN.n+' missed putts</b>: '+LN.stroke+' off line, '+LN.read+' misread, '+LN.speed+' speed. Most came from <b>'+top[1]+'</b>.','Línea de salida en <b>'+LN.n+' putts errados</b>: '+LN.stroke+' fuera de línea, '+LN.read+' mal leídos, '+LN.speed+' de velocidad. La mayoría vino de <b>'+top[1]+'</b>.'));}
    /* missed putts: short or past (speed), left or right (line) */
    var PM=[];(r.holes||[]).forEach(function(h){var S=(h.shots||[]).filter(function(x){return x.conf!==false;});S.forEach(function(x,k){if(x.lie==='putt'&&x.disp&&x.disp!=='ok'&&S[k+1]&&S[k+1].lie==='putt')PM.push(String(x.disp));});});
    if(PM.length>=3){var pS=PM.filter(function(c){return /^S|^C/.test(c);}).length,pG=PM.filter(function(c){return /^G|^LO/.test(c);}).length,pL=PM.filter(function(c){return /L$|I$|^L$|^I$/.test(c)&&!/^LO$/.test(c);}).length,pR=PM.filter(function(c){return /R$|D$/.test(c);}).length;
