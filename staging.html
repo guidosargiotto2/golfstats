@@ -7092,8 +7092,10 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
      if(mode==='ig'){
        if(canFile){navigator.share({files:[f]}).catch(function(e){if(!e||e.name!=='AbortError')save(blob);});return;}   /* phone: pick Instagram in the share sheet */
        save(blob);hint(T('<b>Story image saved.</b> Send it to your phone, open Instagram → Your story → choose the image.','<b>Imagen para historia guardada.</b> Pasala al teléfono, abrí Instagram → Tu historia → elegí la imagen.'));return;}
-     if(canFile){navigator.share({files:[f],title:'Golfimbul',text:txt}).catch(function(e){if(!e||e.name!=='AbortError')save(blob);});return;}
-     save(blob);},'image/png');
+     /* Image: on a computer it downloads straight away; only a phone opens the share sheet */
+     var touch=false;try{touch=matchMedia('(pointer:coarse)').matches&&/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);}catch(e){}
+     if(touch&&canFile){navigator.share({files:[f],title:'Golfimbul',text:txt}).catch(function(e){if(!e||e.name!=='AbortError')save(blob);});return;}
+     save(blob);hint(T('<b>Image downloaded</b> ('+fname+'). Find it in your Downloads folder.','<b>Imagen descargada</b> ('+fname+'). La encontrás en tu carpeta de Descargas.'));},'image/png');
  }
  /* the round in one message, as a golfer would tell it */
  function roundText(r){var stp=(r.stp!=null)?r.stp:((r.score!=null&&r.par!=null)?r.score-r.par:null),sv=function(v){return v==null?'':(v===0?'E':(v>0?'+':'')+v);};
