@@ -5551,7 +5551,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
     <div id="pf_acc">${accHTML()}</div>
     <div class="hisub">${window.__LANG==='es'?'Recomendado según tu hándicap, si tomás clases, cuánto tiempo jugás, cuánto recordás de tus vueltas y si cargarías durante la vuelta. Strokes gained, predicción y cumplimiento están en todos los niveles. Es solo un punto de partida: abajo podés cambiar cada opción.':'Recommended from your handicap, whether you take lessons, how much you play, how well you remember your rounds and whether you would log during the round. Strokes gained, prediction and compliance are in every level. It is only a starting point: you can change each option below.'}</div>
   </div>
-  <div class="hiblock">
+  <div class="hiblock" style="display:none" data-moved="log-page">
     <div class="hirow"><span>${window.__LANG==='es'?'Tarjeta para la cancha':'Scorecard for the course'}</span></div>
     <div class="hisub" style="margin:0">${window.__LANG==='es'?'Una tarjeta tiro por tiro para imprimir y llevar en el bolsillo: sirve para cualquier cancha, con tantas filas por hoyo como suele necesitar tu hándicap y los casilleros de tu nivel de detalle. Anotás en la cancha, sin teléfono, y cargás después.':'A shot-by-shot card to print and carry in your pocket: it works on any course, with as many rows per hole as your handicap usually needs and the boxes of your detail level. Note it on the course, phone in the bag, and log it afterwards.'}</div>
     ${cardLvlSel()}
