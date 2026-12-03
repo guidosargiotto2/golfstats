@@ -2938,7 +2938,7 @@ function hcpPartsHTML(rows){var es=window.__LANG==='es',T=function(a,b){return e
  var avg={},n={ott:0,app:0,atg:0,putt:0},cn=0;K.forEach(function(k){avg[k]=R0.reduce(function(a,r){return a+(+r[k]);},0)/R0.length;});
  R0.forEach(function(r){try{var w=rawSG(r);if(w&&w.n){K.forEach(function(k){n[k]+=w.n[k]||0;});cn++;}}catch(e){}});
  if(!cn)n={ott:14,app:24,atg:8,putt:31};
- var W={ott:1.85,app:1.45,atg:1.15,putt:0.45},den=K.reduce(function(a,k){return a+W[k]*n[k];},0)||1,share={};K.forEach(function(k){share[k]=W[k]*n[k]/den;});
+ var hLvl=(function(){var t=K.reduce(function(a,k){return a+avg[k];},0);return (-t)/1.06-5;})(),share=window.SGSHARE?window.SGSHARE(hLvl):{ott:.27,app:.39,atg:.18,putt:.16};   /* split by part of the game from Arccos data, at the golfer's level */
  var hOf=function(sg,sh){return (-sg/sh)/1.06-5;},tot=K.reduce(function(a,k){return a+avg[k];},0),H={};K.forEach(function(k){H[k]=hOf(avg[k],share[k]);});var Ht=hOf(tot,1);
  var fmt=function(h){var v=Math.round(h*10)/10;return v.toFixed(1);};   /* an index as the golfer reads it: -2.7, not +2.7 */
  var real=null;try{real=playerHI();}catch(e){}real=(real!=null&&real!==''&&!isNaN(+real))?+real:null;
@@ -2962,7 +2962,7 @@ function hcpPartsHTML(rows){var es=window.__LANG==='es',T=function(a,b){return e
  side=goalCard?'<div class="hpSide">'+goalCard+'</div>':'';   /* strongest, weakest and the index are already on the bars: only the goal stays beside them */
  return '<div class="hpP"><div class="hpHd"><b>'+T('Your handicap, part by part','Tu hándicap, parte por parte')+'</b><span>'+T('What your index would be if your whole game played like each part · last ','Qué índice tendrías si todo tu juego fuera como cada parte · últimas ')+R0.length+T(' rounds',' vueltas')+'</span></div>'+
   '<div class="hpBody'+(side?'':' hpOne')+'"><div class="hpMain"><div class="hpR hpColH"><span></span><b>'+T('Handicap by your shots','Hándicap según tus tiros')+'</b></div>'+K.map(function(k){return row(N[k],H[k],k===best?'hpBest':k===worst?'hpWorst':'');}).join('')+row(T('All of it','Todo junto'),Ht,'hpTot')+axis+'</div>'+side+'</div>'+
-  '<p class="hpN">'+T('Lower is better; below 0 means better than scratch. Built from your strokes gained against the PGA Tour, turned into a handicap. An estimate, not an official index.','Menos es mejor; debajo de 0 es mejor que scratch. Sale de tus strokes gained contra el PGA Tour, convertidos a hándicap. Es una estimación, no un índice oficial.')+'</p></div>';}
+  '<p class="hpN">'+T('Lower is better; below 0 means better than scratch. Built from your strokes gained against the PGA Tour, turned into a handicap; the split by part of the game follows Arccos data (329,000 rounds): approach about 39%, tee 24–29%, short game about 18%, putting 14–20% depending on level. An estimate, not an official index.','Menos es mejor; debajo de 0 es mejor que scratch. Sale de tus strokes gained contra el PGA Tour, convertidos a hándicap; el reparto por parte del juego sigue datos de Arccos (329.000 vueltas): approach cerca del 39%, salida 24–29%, juego corto cerca del 18%, putt 14–20% según el nivel. Es una estimación, no un índice oficial.')+'</p></div>';}
 /* how many more rounds until the control charts can speak: limits appear at 5 rounds logged with shots, and settle at 12 */
 function xmrProg(){var k=document.getElementById('kpiRange');if(!k||!k.parentNode)return;var host=document.getElementById('xmrProgHost');if(!host){host=document.createElement('div');host.id='xmrProgHost';k.parentNode.insertBefore(host,k);}
  var all=[];try{all=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(r){return (r.holesPlayed||18)>=18;});}catch(e){}
@@ -3007,7 +3007,13 @@ function renderKpis(){try{xmrProg();}catch(e){}try{var hp=document.getElementByI
 }
 
 /* ===== Strokes gained: raw (vs scratch) or vs your handicap (same formula as the spreadsheet) ===== */
-const SGW={ott:1.85,app:1.45,atg:1.15,putt:0.45};          /* weighting of the handicap-vs-pro difference by phase */
+const SGW={ott:1.85,app:1.45,atg:1.15,putt:0.45};          /* (kept for reference; replaced by SGSHARE below) */
+/* how the strokes between handicap levels split by part of the game, from Arccos data (329,000 rounds of golfers with verified
+   handicaps, MyGolfSpy 2026): approach 38-40% at every level; tee 29% for single digits down to 24% around 20; putting 14% for single
+   digits up to about 20% for high handicaps; short game the rest (~17-18%). Broadie's research says the same: long game about two thirds,
+   putting about 15%. Between 6 and 20 the shares are interpolated. */
+function SGSHARE(H){var lo={ott:.29,app:.39,atg:.18,putt:.14},hi={ott:.24,app:.39,atg:.17,putt:.20},t=Math.max(0,Math.min(1,((+H||0)-6)/14)),o={};Object.keys(lo).forEach(function(k){o[k]=lo[k]+(hi[k]-lo[k])*t;});var s=o.ott+o.app+o.atg+o.putt;Object.keys(o).forEach(function(k){o[k]/=s;});return o;}
+window.SGSHARE=SGSHARE;
 function shotsOf(r){
  if(r.hl){const LM={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};return r.hl.map(a=>{const sh=[],re=/([tfrsxp])([\d.]+)(\**)/g;let m;while((m=re.exec(a[2])))sh.push({lie:LM[m[1]],dist:+m[2],pen:m[3].length});return {par:a[0],shots:sh};});}
  if(r.holes)return r.holes.filter(h=>h&&h.shots&&h.shots.length).map(h=>({par:h.par,shots:h.shots.map(x=>({lie:x.lie,dist:+x.dist,pen:x.pen||0}))}));
@@ -3037,8 +3043,8 @@ function sgView(r,force){
  if(b==='tour'||base.sgtot==null)return Object.assign({},r,base);
  const H=benchH(r,b),nine=(r.holesPlayed||18)<18,A=1.06*(H+5)*(nine?0.5:1);
  const n=raw?raw.n:{ott:14,app:24,atg:8,putt:31};
- const den=Object.keys(SGW).reduce((s,k)=>s+SGW[k]*n[k],0)||1, r2=x=>Math.round(x*100)/100;
- const out={};Object.keys(SGW).forEach(k=>{out[k]=base[k]==null?null:r2(base[k]+A*SGW[k]*n[k]/den);});
+ const SH=SGSHARE(H), r2=x=>Math.round(x*100)/100;
+ const out={};Object.keys(SH).forEach(k=>{out[k]=base[k]==null?null:r2(base[k]+A*SH[k]);});
  out.sgtot=r2(base.sgtot+A);return Object.assign({},r,out);}
 function benchLbl(){var b=sgBase();return b==='scratch0'?LX('vs scratch','vs. scratch'):b==='hcp'?LX('vs your handicap','vs. tu hándicap'):b==='goal'?LX('vs your goal handicap','vs. tu hándicap objetivo'):LX('vs PGA Tour','vs. PGA Tour');}
 /* SG-by-distance explorer, rebuilt from every logged / imported shot in range */
