@@ -530,6 +530,13 @@ module.exports = async (req, res) => {
       }
       return ok({ list: await sql`select r.id, r.who, r.username, r.contact, r.status, r.expires, r.created, p.display from gs_resets r left join gs_profiles p on p.username = r.username where r.status <> 'old' or r.created > ${Date.now() - 30 * 864e5} order by r.created desc limit 60` });
     }
+    if (action === 'funnelReset') {   // admin: start the anonymous visit and test counts again from zero (accounts, rounds and payments are untouched)
+      if (me !== L.ADMIN) return bad(403, 'admin');
+      await sql`create table if not exists gs_events (day text not null, ev text not null, n int not null default 0, primary key (day, ev))`;
+      const r = await sql`delete from gs_events returning n`; const now = Date.now();
+      await sql`insert into gs_audit (at, admin, target, what) values (${now}, ${me}, ${'*'}, ${'funnel counts reset (' + r.reduce((t, x) => t + Number(x.n || 0), 0) + ' events)'})`;
+      return ok({ removed: r.length });
+    }
     if (action === 'funnel') {   // admin: where people drop, last N days (anonymous counters + what the database already knows)
       if (me !== L.ADMIN) return bad(403, 'admin');
       const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 30)), from = new Date(Date.now() - days * 864e5), fromDay = from.toISOString().slice(0, 10);
