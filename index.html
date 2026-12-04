@@ -9773,7 +9773,7 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
    if(k==='showhid'){ST.showHid=!!el.checked;return render();}
    if(k==='hide'||k==='show')return api('drillHide',{id:id,hidden:k==='hide'}).then(function(){loadDrills(render);});
    if(k==='del'){if(!confirm(BASEBY[id]?T('Go back to the built-in version?','¿Volver a la versión de fábrica?'):T('Delete this for everyone?','¿Borrar esto para todos?')))return;return api('drillDelete',{id:id}).then(function(){loadDrills(render);});}}
- var goalOf=function(d,lv){var g=T(d.g[0],d.g[1]);if(d.gv)g=g.replace('{g}',d.gv[Math.max(1,Math.min(3,lv||2))-1]);return g;};
+ var goalOf=function(d,lv){var g=T(d.g[0],d.g[1]);if(d.gv){var n=d.gv[Math.max(1,Math.min(3,lv||2))-1];if(n===0&&/^\{g\} (\S+) (or fewer|o menos)/.test(g))g=g.replace(/^\{g\} (\S+) (or fewer|o menos)/,T('No $1','Sin $1'));g=g.replace('{g}',n);}return g;};
  var titleOf=function(d){return T(d.t[0],d.t[1]);},howOf=function(d){return T(d.h[0],d.h[1]);};
  /* ---------- the golfer's situation, from their rounds ---------- */
  function situation(rounds){
@@ -9786,7 +9786,9 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
    /* counts per round */
    var p3=av('p3'),db=av('db'),bp5=av('bp5'),f150=av('f150'),fx=av('fx'),pen=av('pen'),fw=av('fw'),gir=av('gir'),dist=av('dist');
    if(p3!=null&&p3>=[2.5,1.8,1][lv])put('p.3p',p3,f1(p3)+' three-putts a round over your last '+n+' rounds.',f1(p3)+' tres putts por vuelta en tus últimas '+n+' vueltas.');
-   if(db!=null&&db>=[3.5,2,1][lv])put('c.db',db*1.1,f1(db)+' double bogeys or worse a round. Each one costs more than a stroke.',f1(db)+' dobles bogeys o peor por vuelta. Cada uno cuesta más de un golpe.');
+   if(db!=null&&db>=[3.5,2,1][lv]){var eh=stp!=null?stp/18:0.2,f2=function(x){return (Math.round(x*100)/100).toFixed(2).replace(/0$/,'');},more=eh>0.005;
+     put('c.db',db*1.1,f1(db)+' double bogeys or worse a round. You average '+(eh>=0?'+':'−')+f2(Math.abs(eh))+' a hole, so a bogey loses '+f2(1-eh)+' and a double loses '+f2(2-eh)+': '+(more?'more than twice as much':'twice as much')+'.',
+       f1(db)+' dobles bogeys o peor por vuelta. Promediás '+(eh>=0?'+':'−')+f2(Math.abs(eh))+' por hoyo, así que un bogey pierde '+f2(1-eh)+' y un doble pierde '+f2(2-eh)+': '+(more?'más del doble':'el doble')+'.');}
    if(bp5!=null&&bp5>=[2,1.2,0.6][lv])put('c.bp5',bp5,f1(bp5)+' bogeys or worse on par 5s a round.',f1(bp5)+' bogeys o peor en par 5 por vuelta.');
    if(f150!=null&&f150>=[3,2,1.2][lv])put('a.wedge',f150*0.8,f1(f150)+' bogeys a round with a scoring club in your hands.',f1(f150)+' bogeys por vuelta con un palo de score en la mano.');
    if(fx!=null&&fx>=[3,2,1.2][lv])put('s.fx',fx*0.8,f1(fx)+' blown easy saves a round: three or more to get down from close.',f1(fx)+' salvadas fáciles perdidas por vuelta: tres o más para embocar desde cerca.');
