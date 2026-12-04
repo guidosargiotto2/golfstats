@@ -1,7 +1,7 @@
 {
   "name": "Golfimbul — every shot, the truth",
   "short_name": "Golfimbul",
-  "description": "Log every shot of your round and see the truth about your game: strokes gained, Tiger 5 and control charts.",
+  "description": "Golfimbul is a golf improvement tool. It reads your rounds to find where you lose strokes, tells you what to work on, and proves whether it worked. Pro is free until your 8th round.",
   "id": "/",
   "start_url": "/?source=pwa",
   "scope": "/",
