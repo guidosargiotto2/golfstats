@@ -356,9 +356,10 @@ module.exports = async (req, res) => {
       return ok({ tasks: rows.map(cleanTask) });
     }
     if (action === 'taskSave') {   // create or edit (coach)
-      const u = target;
-      if (!(await isCoachOf(u))) return bad(403, 'not-your-student');
+      const u = target || me, self = u === me;   // a player can add homework for themselves (from the drill library)
+      if (!self && !(await isCoachOf(u))) return bad(403, 'not-your-student');
       const kind = b.kind === 'challenge' ? 'challenge' : 'practice';
+      const drill = /^[a-z0-9_.-]{1,40}$/i.test(String((b.target || {}).drill || '')) ? String(b.target.drill) : '';
       const title = String(b.title || '').trim().slice(0, 120);
       if (title.length < 3) return bad(400, 'title');
       const detail = String(b.detail || '').trim().slice(0, 1000);
@@ -371,7 +372,7 @@ module.exports = async (req, res) => {
         tg = { metric: t.metric, op: t.op === 'ge' ? 'ge' : 'le', value: +t.value, rounds: Math.min(20, Math.max(1, parseInt(t.rounds, 10) || 5)), from: /^\d{4}-\d{2}-\d{2}$/.test(String(t.from || '')) ? t.from : new Date().toISOString().slice(0, 10) };
       } else {
         const pw = parseInt((b.target || {}).perWeek, 10);
-        tg = { perWeek: isNaN(pw) ? 0 : Math.min(14, Math.max(0, pw)) };
+        tg = { perWeek: isNaN(pw) ? 0 : Math.min(14, Math.max(0, pw)) }; if (drill) tg.drill = drill;
       }
       const upd = Date.now();
       if (b.id) {
@@ -385,9 +386,9 @@ module.exports = async (req, res) => {
       return ok({ id });
     }
     if (action === 'taskStatus' || action === 'taskLog') {
-      const r = await sql`select username, log from gs_tasks where id = ${String(b.id || '')}`;
+      const r = await sql`select username, coach, log from gs_tasks where id = ${String(b.id || '')}`;
       if (!r.length) return bad(404, 'no-task');
-      const owner = r[0].username, coach = await isCoachOf(owner);
+      const owner = r[0].username, coach = (await isCoachOf(owner)) || (owner === me && r[0].coach === me);   // homework you gave yourself is yours to drop or delete
       if (owner !== me && !coach) return bad(403, 'forbidden');
       if (action === 'taskStatus') {
         const st = String(b.status || '');
