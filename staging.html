@@ -6895,8 +6895,8 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
    var all=[];FEED.forEach(function(f){(f.rounds||[]).forEach(function(r){all.push({n:f.name,av:f.avatar,r:r});});});
    all.sort(function(a,b){return (a.r.date||'')<(b.r.date||'')?1:-1;});all=all.slice(0,12);
    if(!all.length)return '';
-   return sec(T('Latest rounds from friends','Últimas vueltas de amigos'),all.map(function(o){var r=o.r;
-     return '<div class="frrow"><span class="frd">'+esc(r.date||'')+'</span><b class="frwho">'+avatarHTML(o.av,o.n,22)+esc(o.n)+'</b><span class="frc">'+esc(r.course||'')+'</span><span class="frs">'+(r.score!=null?r.score:'·')+(r.stp!=null?' <small>('+(r.stp>0?'+':'')+r.stp+')</small>':'')+'</span><span class="'+((r.sgtot!=null&&r.sgtot<0)?'sg-neg':'sg-pos')+'">SG '+sgn(num(r.sgtot),2)+'</span><span class="frt5">T5 '+(r.mtot!=null?r.mtot:'·')+'</span></div>';}).join(''));
+   return '<details class="frsec frFold"><summary><h3>'+T('Latest rounds from friends','Últimas vueltas de amigos')+' <small>'+all.length+'</small></h3></summary>'+all.map(function(o){var r=o.r;
+     return '<div class="frrow"><span class="frd">'+esc(r.date||'')+'</span><b class="frwho">'+avatarHTML(o.av,o.n,22)+esc(o.n)+'</b><span class="frc">'+esc(r.course||'')+'</span><span class="frs">'+(r.score!=null?r.score:'·')+(r.stp!=null?' <small>('+(r.stp>0?'+':'')+r.stp+')</small>':'')+'</span><span class="'+((r.sgtot!=null&&r.sgtot<0)?'sg-neg':'sg-pos')+'">SG '+sgn(num(r.sgtot),2)+'</span><span class="frt5">T5 '+(r.mtot!=null?r.mtot:'·')+'</span></div>';}).join('')+'</details>';
  }
  function findHTML(){
    return sec(T('Find players','Buscar jugadores'),'<div class="frline"><input id="frQ" placeholder="'+T('Name or username','Nombre o usuario')+'" autocapitalize="none"><button class="pf_btn" id="frGo">'+T('Search','Buscar')+'</button></div><div id="frRes"></div>',
@@ -9495,6 +9495,7 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
 })();
 </script>
 <style>
+.frFold>summary{cursor:pointer;list-style:none;display:flex;align-items:center}.frFold>summary::-webkit-details-marker{display:none}.frFold>summary h3{margin:0;flex:1}.frFold>summary h3 small{font-family:var(--cond);font-size:12px;background:rgba(15,58,44,.08);border-radius:9px;padding:1px 8px;margin-left:6px;vertical-align:3px;color:var(--ink-soft)}.frFold>summary:after{content:'▸';font-family:var(--cond);color:var(--sand-deep);font-size:15px}.frFold[open]>summary:after{content:'▾'}.frFold[open]>summary{margin-bottom:10px}
 .prWrap{max-width:1180px;margin:0 auto;padding:6px 4px 70px}
 .prHero{display:flex;gap:24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;padding:20px 26px;border-radius:22px;color:#f6f2e7;background:radial-gradient(120% 140% at 0% 0%,#1f7a4d 0%,#0f3a2c 55%,#0a2a20 100%);position:relative;overflow:hidden}
 .prHero:after{content:'';position:absolute;right:-60px;top:-80px;width:300px;height:300px;border-radius:50%;border:38px solid rgba(216,196,140,.13)}
