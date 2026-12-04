@@ -6482,7 +6482,7 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
    sec.classList.add('sec','col');
    var h=sec.querySelector('h2'); if(!h)return;
    var c=document.createElement('span'); c.className='caret'; c.textContent='▸'; h.appendChild(c);
-   h.addEventListener('click',function(){var closed=sec.classList.toggle('col'); c.textContent=closed?'▸':'▾'; if(!closed){try{window.dispatchEvent(new Event('resize'));}catch(e){}}});
+   h.addEventListener('click',function(){var closed=sec.classList.toggle('col'); c.textContent=closed?'▸':'▾'; if(!closed){try{renderAll();}catch(e){}}});   /* a section just opened: its charts are drawn now that they have a size */
  })(secs[i]);}
 })();
 
@@ -9426,6 +9426,193 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
    var d=document.createElement('i');d.className='hiIc';d.setAttribute('aria-hidden','true');d.innerHTML='<svg viewBox="0 0 26 26">'+I[k]+'</svg>';r.insertBefore(d,r.firstChild);});}
  var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(paint,120);}).observe(document.documentElement,{childList:true,subtree:true});paint();
 })();
+</script>
+<style>
+#view-stats[data-st="tab"]>section,#view-stats[data-st="detail"]>section:not(.stShow){display:none!important}
+#view-stats[data-st="detail"]>section.stShow{display:block!important}
+#stHost{margin:10px 0 6px}
+.stTabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1.5px solid var(--pine);padding:0 2px;scrollbar-width:none}.stTabs::-webkit-scrollbar{display:none}
+.stTabs button{flex:none;background:none;border:0;border-radius:10px 10px 0 0;padding:10px 15px 9px;font:700 12.5px var(--cond);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.stTabs button:hover{background:rgba(15,58,44,.05);color:var(--pine)}.stTabs button.on{background:var(--pine);color:#fff}
+.stTabs button em{font-style:normal;display:inline-block;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#b3541e;color:#fff;font-size:10.5px;margin-left:6px;text-align:center;letter-spacing:0}
+#stBack button{margin:12px 0 0;background:none;border:1px solid var(--line);border-radius:999px;padding:7px 15px;font:700 12.5px var(--cond);color:var(--pine);cursor:pointer}
+.stAtt{margin:16px 0 4px;border:1px solid #e3c9a4;border-left:4px solid #b3541e;background:#fffaf1;border-radius:12px;padding:13px 16px}
+.stAtt.ok{border-color:var(--line);border-left-color:var(--fairway);background:var(--paper)}
+.stAttH{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--pine)}.stAttH em{font-style:normal;font-family:var(--cond);font-size:12px;background:#b3541e;color:#fff;border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.stAttP{margin:5px 0 0;font-size:14.5px;color:var(--ink-soft)}
+.stAR{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);margin-top:8px}.stAR.z{opacity:.6}
+.stAR b{font-size:15px;color:var(--pine)}.stAT{font-size:13.5px;color:var(--ink-soft);line-height:1.45;margin-top:2px}
+.stATag{font-family:var(--cond);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:4px}
+.stABtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.stABtns button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:700 11.5px var(--cond);color:var(--pine);cursor:pointer}
+.stDot{flex:none;display:inline-block;width:11px;height:11px;border-radius:50%;margin-top:4px}
+.stWrong{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink-soft)}.stWrong s{color:#b3541e}
+.stGrp{margin-top:18px}.stGrp h4{font-family:var(--cond);font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px}
+.stGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.stTile{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stTile:hover,.stTile:focus-visible{transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,58,44,.1);border-color:var(--sand-deep);outline:none}
+.stTile.fl{border-color:#d9c3a0}.stTH{display:flex;align-items:center;gap:7px;font-family:var(--cond);font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}.stTH span{flex:1;min-width:0}.stTH .stDot{margin-top:0}
+.stQ{flex:none;width:19px;height:19px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink-soft);font:700 11px var(--cond);cursor:pointer;padding:0;line-height:1}
+.stTV{display:flex;align-items:baseline;gap:9px}.stTV b{font-family:var(--serif);font-size:27px;color:var(--pine);line-height:1.1}.stTile.big .stTV b{font-size:34px}.stTV em{font-style:normal;font-size:12px;color:var(--ink-soft)}
+.stSpk{width:100%;height:42px;display:block}.stNeed{font-size:12px;color:var(--ink-soft);padding:8px 0 6px}.stTF{font-size:12px;font-weight:700;line-height:1.3}
+.stJump,.stMore{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}.stMore span{font-family:var(--cond);font-size:11.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);margin-right:4px}
+.stJump button,.stMore button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font:700 12.5px var(--cond);color:var(--pine);cursor:pointer}.stJump button:hover,.stMore button:hover{border-color:var(--pine)}
+.stJump em{font-style:normal;background:#b3541e;color:#fff;border-radius:9px;padding:0 6px;font-size:10.5px;margin-left:4px}
+.stLeg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0 8px;font-size:12px;color:var(--ink-soft)}.stLeg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.stLegN{flex-basis:100%}
+.stProgTop{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.stProgTop>div{flex:1 1 160px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.stProgTop span{display:block;font-family:var(--cond);font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}.stProgTop b{font-family:var(--serif);font-size:32px;color:var(--pine)}.stProgTop em{font-style:normal;font-size:13px;color:var(--ink-soft);margin-left:8px}
+.stProgP{font-size:14.5px;line-height:1.55;color:var(--ink-soft);margin:12px 0 4px;max-width:820px}
+.stStg{margin-top:14px}.stStg h4{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--pine);margin:0 0 6px}
+.stStgR{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.stStgR>i{font-style:normal;color:#b9b4a3}.stStgR>div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:92px}
+.stStgR b{display:block;font-family:var(--serif);font-size:20px;color:var(--pine)}.stStgR span,.stStgR em{display:block;font-style:normal;font-size:11.5px;color:var(--ink-soft)}
+.stStgR .up{border-left:3px solid #1b4f7a}.stStgR .dn{border-left:3px solid #b3541e}.stStgR .cur{box-shadow:0 0 0 2px rgba(15,58,44,.14)}
+.stInfo{position:fixed;inset:0;z-index:9700;background:rgba(14,32,22,.55);display:grid;place-items:center;padding:16px}
+.stInfoB{position:relative;width:100%;max-width:480px;max-height:88vh;overflow:auto;background:#fffdf7;border-radius:18px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.stInfoX{position:absolute;top:12px;right:14px;background:none;border:0;font-size:16px;color:var(--ink-soft);cursor:pointer}.stInfoK{font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--sand-deep)}
+.stInfoB h3{font-family:var(--serif);font-size:22px;color:var(--pine);margin:4px 0 10px}.stInfoB dt{font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-top:10px}.stInfoB dd{margin:2px 0 0;font-size:14.5px;line-height:1.5}
+.stInfoGo{margin-top:16px;background:var(--pine);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:700 12.5px var(--cond);cursor:pointer}
+@media(max-width:640px){.stGrid{grid-template-columns:1fr 1fr;gap:8px}.stTV b{font-size:22px}.stTile.big .stTV b{font-size:26px}.stAR{grid-template-columns:14px 1fr}.stABtns{grid-column:2;justify-content:flex-start}}
+</style>
+<script>
+/* ===== Statistics, organized: an overview that answers "is everything OK?", one tab per part of the game, a progress tab,
+   and every signal from the control charts surfaced in one list (after N. Desbarats, Practical Dashboards) ===== */
+(function(){
+ var es=function(){return window.__LANG==='es';},T=function(a,b){return es()?b:a;};
+ var E=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+ var view=document.getElementById('view-stats'),bench=document.getElementById('benchSel');if(!view||!bench)return;
+ /* name, [what it is, how it is counted, why it matters] */
+ var M={
+  'Score to par':[['Score to par','Score al par'],['Your gross score against the course par.','Tu score gross contra el par de la cancha.'],['Strokes minus par, 18-hole rounds.','Golpes menos par, vueltas de 18 hoyos.'],['The result of everything else. It moves last.','El resultado de todo lo demás. Es lo último que se mueve.']],
+  'SG: Total':[['Strokes gained: total','Strokes gained: total'],['Strokes won or lost per round against the benchmark you chose.','Golpes ganados o perdidos por vuelta contra la referencia que elegiste.'],['Sum of the four parts: tee, approach, around the green, putting.','Suma de las cuatro partes: salida, approach, alrededor del green, putt.'],['Score with the course difficulty taken out: the fairest single number for your game.','El score sin la dificultad de la cancha: el número más justo de tu juego.']],
+  'SG: Tee-to-green':[['Strokes gained: tee to green','Strokes gained: tee a green'],['Everything except putting.','Todo menos el putt.'],['Tee + approach + around the green.','Salida + approach + alrededor del green.'],['Separates ball striking from putting.','Separa el juego largo del putt.']],
+  'SG: Off tee':[['Strokes gained: off the tee','Strokes gained: salida'],['What your tee shots on par 4s and 5s win or lose.','Lo que ganan o pierden tus salidas en par 4 y 5.'],['Expected strokes before the tee shot, minus after it, minus one. Distance and trouble both count.','Golpes esperados antes de la salida, menos después, menos uno. Cuentan distancia y problemas.'],['A long drive in play is worth more than a fairway hit short.','Un drive largo en juego vale más que un fairway corto.']],
+  'SG: Approach':[['Strokes gained: approach','Strokes gained: approach'],['Shots to the green from outside short-game range.','Tiros al green desde fuera del juego corto.'],['Expected strokes before minus after, minus one, on every approach.','Golpes esperados antes menos después, menos uno, en cada approach.'],['The part that separates handicaps the most: about 40% of the gap between levels.','La parte que más separa hándicaps: cerca del 40% de la diferencia entre niveles.']],
+  'SG: Around green':[['Strokes gained: around the green','Strokes gained: alrededor del green'],['Chips, pitches and bunker shots near the green.','Chips, pitches y bunkers cerca del green.'],['Expected strokes before minus after, minus one.','Golpes esperados antes menos después, menos uno.'],['Turns missed greens into pars, or into doubles.','Convierte greens errados en pares, o en dobles.']],
+  'SG: Putting':[['Strokes gained: putting','Strokes gained: putt'],['What your putting wins or loses, given how far each putt started.','Lo que gana o pierde tu putt, según desde dónde arrancó cada uno.'],['Expected putts from each distance minus the putts you took.','Putts esperados desde cada distancia menos los que hiciste.'],['Fair to good ball strikers: 30 putts from far away can be better than 28 from close.','Justo con quien pega bien: 30 putts de lejos pueden ser mejores que 28 de cerca.']],
+  'Mistakes: total':[["Tiger 5: total","Tiger 5: total"],['The five avoidable mistakes, added up per round.','Los cinco errores evitables, sumados por vuelta.'],['3-putts + doubles + bogeys on par 5 + bogeys with 9-iron or less + blown easy saves.','3 putts + dobles + bogeys en par 5 + bogeys con hierro 9 o menos + salvadas fáciles perdidas.'],['Strokes given away with no bad luck involved. Fewer gifts, lower scores.','Golpes regalados sin mala suerte. Menos regalos, mejor score.']],
+  'Mistakes: 3-putts':[['3-putts','3 putts'],['Greens where you took three putts or more.','Greens donde hiciste tres putts o más.'],['Count per round.','Cantidad por vuelta.'],['Mostly speed on long putts, or misses from short range.','Casi siempre velocidad en putts largos, o fallos de cerca.']],
+  'Mistakes: double bogeys':[['Double bogeys or worse','Dobles bogeys o peor'],['Holes at two over par or more.','Hoyos con dos sobre el par o más.'],['Count per round.','Cantidad por vuelta.'],['One of these undoes three good holes.','Uno de estos deshace tres hoyos buenos.']],
+  'Mistakes: bogey par-5':[['Bogeys on par 5s','Bogeys en par 5'],['Par 5s played in bogey or worse.','Par 5 jugados en bogey o peor.'],['Count per round.','Cantidad por vuelta.'],['The holes with the most room for error.','Los hoyos con más margen de error.']],
+  'Mistakes: 3+ from 150':[['Bogey with 9-iron or less','Bogey con hierro 9 o menos'],['A bogey or worse when your approach was inside your 9-iron distance.','Un bogey o peor cuando tu approach estaba dentro de tu distancia de hierro 9.'],['Count per round. The distance is set in Settings.','Cantidad por vuelta. La distancia se ajusta en Configuración.'],['A scoring club in your hands and still a bogey.','Un palo para hacer score en la mano y aun así un bogey.']],
+  'Mistakes: 3+ from 40':[['Blown easy saves','Salvadas fáciles perdidas'],['Three or more strokes to hole out from close to the green.','Tres o más golpes para embocar desde cerca del green.'],['Count per round.','Cantidad por vuelta.'],['The cheapest strokes to get back.','Los golpes más baratos de recuperar.']],
+  'Fairways / round':[['Fairways hit','Fairways'],['Tee shots on par 4s and 5s that finished in the fairway.','Salidas en par 4 y 5 que quedaron en el fairway.'],['Count per round.','Cantidad por vuelta.'],['Read it with strokes gained off the tee: a fairway says nothing about distance.','Leelo junto al strokes gained de salida: un fairway no dice nada de la distancia.']],
+  'Tee shot distance':[['Tee shot distance','Distancia de salida'],['Average length of your tee shots on par 4s and 5s.','Largo promedio de tus salidas en par 4 y 5.'],['Hole length minus the distance left, in yards.','Largo del hoyo menos lo que quedó, en yardas.'],['Distance is worth strokes at every level.','La distancia vale golpes en todos los niveles.']],
+  'Penalties / round':[['Penalty strokes','Golpes de penalidad'],['Penalty strokes per round.','Golpes de penalidad por vuelta.'],['Count per round.','Cantidad por vuelta.'],['Each one is a full stroke, usually from a decision, not a swing.','Cada uno es un golpe entero, casi siempre por una decisión, no por un swing.']],
+  'Greens / round':[['Greens in regulation','Greens en regulación'],['Greens reached in par minus two strokes.','Greens alcanzados en par menos dos golpes.'],['Count per round.','Cantidad por vuelta.'],['The traditional stat that tracks scoring best.','La estadística tradicional que mejor sigue al score.']],
+  'Scrambling %':[['Scrambling','Scrambling'],['How often you still make par after missing the green.','Cada cuánto hacés par igual después de errar el green.'],['Pars or better divided by greens missed.','Pares o mejor dividido por greens errados.'],['Mixes short game and putting: read both.','Mezcla juego corto y putt: mirá los dos.']],
+  'Short-game proximity (ft)':[['Short-game proximity','Proximidad del juego corto'],['How far from the hole your greenside shots finish.','A qué distancia del hoyo terminan tus tiros de alrededor del green.'],['Average feet left after each short shot.','Promedio de pies que quedan después de cada tiro corto.'],['Closer leaves mean more one-putts.','Dejarla más cerca son más putts de uno.']],
+  'Greenside inside 6 ft %':[['Greenside shots inside 6 ft','Tiros cortos a menos de 6 pies'],['Share of short shots left inside 6 feet.','Porcentaje de tiros cortos dejados a menos de 6 pies.'],['Shots inside 6 ft divided by short shots.','Tiros a menos de 6 pies dividido por tiros cortos.'],['Inside 6 feet you hole most of them.','A menos de 6 pies embocás la mayoría.']],
+  'Greenside outside 15 ft %':[['Greenside shots outside 15 ft','Tiros cortos a más de 15 pies'],['Share of short shots left outside 15 feet.','Porcentaje de tiros cortos dejados a más de 15 pies.'],['Shots outside 15 ft divided by short shots.','Tiros a más de 15 pies dividido por tiros cortos.'],['These are the ones that become bogeys.','Estos son los que se vuelven bogeys.']],
+  'Putts / round':[['Putts','Putts'],['Putts per round.','Putts por vuelta.'],['Count per round.','Cantidad por vuelta.'],['Depends on how many greens you hit and from where: prefer strokes gained putting.','Depende de cuántos greens agarrás y desde dónde: mejor mirar strokes gained de putt.']],
+  'Putts per GIR':[['Putts per green in regulation','Putts por green en regulación'],['Putts taken on the greens you hit in regulation.','Putts en los greens que agarraste en regulación.'],['Putts on those greens divided by greens hit.','Putts en esos greens dividido por greens agarrados.'],['Removes the chip-and-one-putt effect from putts per round.','Saca el efecto del chip y un putt de los putts por vuelta.']],
+  'Bogey avoidance %':[['Bogeys or worse','Bogeys o peor'],['Share of holes played over par.','Porcentaje de hoyos jugados sobre el par.'],['Bogeys and worse divided by 18.','Bogeys y peores dividido por 18.'],['Scoring is mostly avoiding these, not making birdies.','El score es sobre todo evitar estos, no hacer birdies.']],
+  'Birdies / round':[['Birdies','Birdies'],['Birdies or better per round.','Birdies o mejor por vuelta.'],['Count per round.','Cantidad por vuelta.'],['Comes from approach play more than from putting.','Vienen más del approach que del putt.']]
+ };
+ var AREAS={
+  score:[['Scoring','Scoring'],['Score to par','SG: Total','Mistakes: total','Mistakes: double bogeys','Mistakes: bogey par-5','Bogey avoidance %','Birdies / round']],
+  tee:[['Tee','Salida'],['SG: Off tee','Fairways / round','Tee shot distance','Penalties / round']],
+  app:[['Approach','Approach'],['SG: Approach','Greens / round','Mistakes: 3+ from 150']],
+  short:[['Short game','Juego corto'],['SG: Around green','Scrambling %','Short-game proximity (ft)','Greenside inside 6 ft %','Greenside outside 15 ft %','Mistakes: 3+ from 40']],
+  putt:[['Putting','Putt'],['SG: Putting','Putts / round','Putts per GIR','Mistakes: 3-putts']]
+ };
+ var HOME=['Score to par','SG: Total','Mistakes: total','SG: Off tee','SG: Approach','SG: Around green','SG: Putting','Putts / round'];
+ var TABS=[['home',['Overview','Resumen']],['score',AREAS.score[0]],['tee',AREAS.tee[0]],['app',AREAS.app[0]],['short',AREAS.short[0]],['putt',AREAS.putt[0]],['prog',['Progress','Progreso']],['all',['All charts','Todos los gráficos']]];
+ var areaOf=function(k){for(var a in AREAS)if(AREAS[a][1].indexOf(k)>=0)return a;return 'score';};
+ var name=function(k){return M[k]?T(M[k][0][0],M[k][0][1]):k;};
+ var user=function(){return localStorage.getItem('app-user')||'';};
+ var ST={tab:'home',back:null};try{var s0=sessionStorage.getItem('gs-sttab');if(s0&&TABS.some(function(t){return t[0]===s0;}))ST.tab=s0;}catch(e){}
+ /* snooze: "I am working on this" greys a flag for 30 days */
+ var snz=function(){try{return JSON.parse(localStorage.getItem('gs-snooze::'+user()))||{};}catch(e){return {};}};
+ var snoozed=function(k){var u=snz()[k];return !!(u&&u>=new Date().toISOString().slice(0,10));};
+ var setSnz=function(k,on){var o=snz();if(on){var d=new Date();d.setDate(d.getDate()+30);o[k]=d.toISOString().slice(0,10);}else delete o[k];try{localStorage.setItem('gs-snooze::'+user(),JSON.stringify(o));}catch(e){}};
+ var fmt=function(k,x){if(x==null||isNaN(x))return '·';var sg=/^SG: |^Score to par/.test(k),pc=/%/.test(k),d=/^SG: /.test(k)?2:(k==='Tee shot distance'?0:1),t=(+x).toFixed(d);if(d===1)t=t.replace(/\.0$/,'');return (sg&&x>0?'+':'')+t+(pc?'%':'');};
+ /* one metric through the pipeline: values in the chosen range, stages and limits from the control chart, then a flag only when something really happened */
+ function evalM(k){var f=metrics[k];if(!f)return null;var v=[],d=[];(R||[]).forEach(function(r){var x;try{x=f(r);}catch(e){x=null;}if(x!=null&&!isNaN(x)){v.push(+x);d.push(r.date||'');}});
+   var o={k:k,v:v,d:d,n:v.length,flag:null};if(v.length<8){o.need=8-v.length;o.avg=v.length?v.reduce(function(a,b){return a+b;},0)/v.length:null;return o;}
+   var S;try{S=segLimits(v,isCount(k));}catch(e){return o;}var g=S.segs[S.segs.length-1],p=S.segs.length>1?S.segs[S.segs.length-2]:null,N=v.length,low=lowerBetter(k);
+   o.S=S;o.g=g;o.avg=g.m;o.lo=g.l;o.hi=g.u;
+   var sig=S.signals.filter(function(s){return !s.pending;}),ls=sig[sig.length-1];
+   if(p&&ls&&ls.type!=='out'&&g.start>=N-8&&Math.abs(g.m-p.m)>1e-9){var good=(g.m<p.m)===low;
+     o.flag={lvl:2,good:good,t:good?T('Your game changed for the better','Tu juego cambió para mejor'):T('Your game changed for the worse','Tu juego cambió para peor'),
+       m:T('From '+fmt(k,p.m)+' to '+fmt(k,g.m)+' a round since '+(d[g.start]||''),'De '+fmt(k,p.m)+' a '+fmt(k,g.m)+' por vuelta desde '+(d[g.start]||''))};}
+   else{for(var i=N-1;i>=Math.max(0,N-3);i--){var sg=S.segOf(i);if(v[i]>sg.u||v[i]<sg.l){var gd=(v[i]<sg.l)===low;
+       o.flag={lvl:1,good:gd,t:gd?T('A round better than your normal range','Una vuelta mejor que tu rango normal'):T('A round outside your normal range','Una vuelta fuera de tu rango normal'),
+         m:T(fmt(k,v[i])+' on '+(d[i]||'')+' (your limits: '+fmt(k,sg.l)+' to '+fmt(k,sg.u)+'). Find what was different.',fmt(k,v[i])+' el '+(d[i]||'')+' (tus límites: '+fmt(k,sg.l)+' a '+fmt(k,sg.u)+'). Buscá qué fue distinto.')};break;}}}
+   return o;}
+ var COL={g2:'#1b4f7a',g1:'#5b9bc9',b1:'#e09a3e',b2:'#b3541e',z:'#b9b4a3'};
+ var fcol=function(o){if(!o||!o.flag)return null;if(snoozed(o.k))return COL.z;return o.flag.good?(o.flag.lvl===2?COL.g2:COL.g1):(o.flag.lvl===2?COL.b2:COL.b1);};
+ function spark(o){var v=o.v.slice(-30),off=o.v.length-v.length,W=200,H=42;if(v.length<2)return '';var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);if(o.g){lo=Math.min(lo,o.g.l);hi=Math.max(hi,o.g.u);}var rg=(hi-lo)||1,x=function(i){return 4+i*(W-12)/(v.length-1);},y=function(q){return 4+(hi-q)/rg*(H-8);};
+   var band='',cen='';if(o.S){o.S.segs.forEach(function(g){var a=Math.max(g.start-off,0),b=g.end-off;if(b<0)return;cen+='<path d="M'+x(a).toFixed(1)+' '+y(g.m).toFixed(1)+' H'+x(b).toFixed(1)+'" stroke="#0f3a2c" stroke-width="1" stroke-dasharray="3 2" opacity=".55"/>';
+       band+='<rect x="'+x(a).toFixed(1)+'" y="'+y(g.u).toFixed(1)+'" width="'+Math.max(1,x(b)-x(a)).toFixed(1)+'" height="'+Math.max(1,y(g.l)-y(g.u)).toFixed(1)+'" fill="#e9e2cd" opacity=".55"/>';});}
+   var c=fcol(o)||'#0f3a2c';
+   return '<svg viewBox="0 0 '+W+' '+H+'" class="stSpk" aria-hidden="true">'+band+cen+'<path d="'+v.map(function(q,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(q).toFixed(1);}).join(' ')+'" fill="none" stroke="#7c8a84" stroke-width="1.3"/><circle cx="'+x(v.length-1).toFixed(1)+'" cy="'+y(v[v.length-1]).toFixed(1)+'" r="3.4" fill="'+c+'" stroke="#fff" stroke-width="1"/></svg>';}
+ function tile(o,big){if(!o)return '';var c=fcol(o),k=o.k;
+   return '<div class="stTile'+(big?' big':'')+(o.flag&&!snoozed(k)?' fl':'')+'" data-open="'+E(k)+'" tabindex="0" role="button">'+
+     '<div class="stTH"><span>'+E(name(k))+'</span>'+(c?'<i class="stDot" style="background:'+c+'" title="'+E(o.flag.t)+'"></i>':'')+'<button type="button" class="stQ" data-info="'+E(k)+'" aria-label="'+T('About this number','Sobre este número')+'">?</button></div>'+
+     '<div class="stTV"><b>'+fmt(k,o.avg)+'</b>'+(o.n?'<em>'+T('last ','última ')+fmt(k,o.v[o.n-1])+'</em>':'')+'</div>'+
+     (o.need?'<div class="stNeed">'+(o.n?T(o.need+' more round'+(o.need>1?'s':'')+' for its limits','faltan '+o.need+' vuelta'+(o.need>1?'s':'')+' para sus límites'):T('no data in this range','sin datos en este rango'))+'</div>':spark(o))+
+     (o.flag?'<div class="stTF" style="color:'+c+'">'+E(o.flag.t)+(snoozed(k)?' · '+T('snoozed','en pausa'):'')+'</div>':'')+'</div>';}
+ var CACHE={};
+ function ev(k){return CACHE[k]||(CACHE[k]=evalM(k));}
+ function attention(keys,scope){var all=keys.map(ev).filter(function(o){return o&&o.flag;}),act=all.filter(function(o){return !snoozed(o.k);}),zz=all.filter(function(o){return snoozed(o.k);});
+   act.sort(function(a,b){return (a.flag.good-b.flag.good)||(b.flag.lvl-a.flag.lvl);});
+   var row=function(o){var z=snoozed(o.k);return '<div class="stAR'+(z?' z':'')+'"><i class="stDot" style="background:'+fcol(o)+'"></i><div><b>'+E(name(o.k))+'</b> <span class="stATag">'+E(T(AREAS[areaOf(o.k)][0][0],AREAS[areaOf(o.k)][0][1]))+'</span><div class="stAT">'+E(o.flag.t)+'. '+E(o.flag.m)+'</div></div>'+
+     '<span class="stABtns"><button type="button" data-open="'+E(o.k)+'">'+T('See chart','Ver gráfico')+'</button><button type="button" data-snz="'+E(o.k)+'" title="'+T('Grey this out for 30 days: you already know and are working on it','Ponelo en gris 30 días: ya lo sabés y lo estás trabajando')+'">'+(z?T('Wake','Reactivar'):T('Snooze','Pausar'))+'</button></span></div>';};
+   var bad=wrong();
+   return '<div class="stAtt'+(act.length?'':' ok')+'"><div class="stAttH">'+(act.length?T('Needs your attention','Necesita tu atención')+' <em>'+act.length+'</em>':'✓ '+T('Nothing needs your attention','Nada necesita tu atención'))+'</div>'+
+     (act.length?act.map(row).join(''):'<p class="stAttP">'+T('Every number'+(scope?' here':'')+' is inside your normal range. No signal, nothing to fix: keep playing your game.','Todos los números'+(scope?' de acá':'')+' están dentro de tu rango normal. Sin señales, nada que corregir: seguí jugando tu juego.')+'</p>')+
+     (zz.length?'<div class="stAttZ">'+zz.map(row).join('')+'</div>':'')+
+     (bad.length&&!scope?'<div class="stWrong">'+bad.map(function(b){return '<div><s>'+E(b[1])+'</s> '+E(b[0])+' · '+T('this looks wrong: open the round and check it','esto parece un error: abrí la vuelta y revisala')+'</div>';}).join('')+'</div>':'')+'</div>';}
+ /* obviously wrong data is shown as wrong, never averaged in silence */
+ function wrong(){var out=[];(R||[]).slice(-20).forEach(function(r){if((r.holesPlayed||18)<18)return;if(r.score!=null&&(r.score<55||r.score>150))out.push([r.date||'',T('score ','score ')+r.score]);else if(r.putts!=null&&(r.putts<15||r.putts>55))out.push([r.date||'',r.putts+' putts']);});return out.slice(0,3);}
+ var legend=function(){return '<div class="stLeg"><span><i style="background:'+COL.b2+'"></i>'+T('changed for the worse','cambió para peor')+'</span><span><i style="background:'+COL.b1+'"></i>'+T('a round outside, bad side','una vuelta afuera, lado malo')+'</span><span><i style="background:'+COL.g1+'"></i>'+T('a round outside, good side','una vuelta afuera, lado bueno')+'</span><span><i style="background:'+COL.g2+'"></i>'+T('changed for the better','cambió para mejor')+'</span><span><i style="background:'+COL.z+'"></i>'+T('snoozed','en pausa')+'</span><span class="stLegN">'+T('No dot = inside your normal range. Flags come from your control charts.','Sin punto = dentro de tu rango normal. Las marcas salen de tus gráficos de control.')+'</span></div>';};
+ var allKeys=function(){var a=[];for(var x in AREAS)a=a.concat(AREAS[x][1]);return a;};
+ function homeHTML(){var grp=function(t,keys,big){return '<div class="stGrp"><h4>'+t+'</h4><div class="stGrid">'+keys.map(function(k){return tile(ev(k),big);}).join('')+'</div></div>';};
+   return attention(allKeys(),false)+grp(T('Your game','Tu juego'),HOME.slice(0,3),true)+grp(T('Part by part','Parte por parte'),HOME.slice(3,7),false)+
+     '<div class="stJump">'+['score','tee','app','short','putt'].map(function(a){var n=AREAS[a][1].map(ev).filter(function(o){return o&&o.flag&&!snoozed(o.k);}).length;return '<button type="button" data-tab="'+a+'">'+T(AREAS[a][0][0],AREAS[a][0][1])+(n?' <em>'+n+'</em>':'')+' →</button>';}).join('')+'</div>'+legend();}
+ var MORE={score:[['sec_par',['Your par line','Tu línea de par']],['drivers',['What drives your score','Qué mueve tu score']],['t5',["Tiger 5 by round","Tiger 5 por vuelta"]],['sec_dp',['Process compliance','Cumplimiento del proceso']]],tee:[['sec_dp',['Where your tee shots miss','Hacia dónde fallan tus salidas']],['sgdist',['Strokes gained by distance','Strokes gained por distancia']]],app:[['sgdist',['Strokes gained by distance and lie','Strokes gained por distancia y lie']],['sec_dp',['Approach dispersion','Dispersión de approach']]],short:[['sec_dp',['Short-game dispersion','Dispersión del juego corto']],['sgdist',['Strokes gained by distance','Strokes gained por distancia']]],putt:[['sec_dp',['Putting by distance, speed zone and start line','Putt por distancia, zona de velocidad y línea']],['sgdist',['Putting strokes gained by first-putt distance','Strokes gained de putt por distancia']]]};
+ function areaHTML(a){var A=AREAS[a];return attention(A[1],true)+'<div class="stGrp"><h4>'+T(A[0][0],A[0][1])+'</h4><div class="stGrid">'+A[1].map(function(k,i){return tile(ev(k),i===0);}).join('')+'</div></div>'+
+   '<div class="stMore"><span>'+T('Go deeper','Más detalle')+'</span>'+(MORE[a]||[]).map(function(m){return '<button type="button" data-sec="'+m[0]+'">'+T(m[1][0],m[1][1])+' →</button>';}).join('')+'</div>'+legend();}
+ function progHTML(){var st=function(k){var o=ev(k);if(!o||!o.S)return '';var low=lowerBetter(k),L=o.S.segs;return '<div class="stStg"><h4>'+E(name(k))+'</h4><div class="stStgR">'+L.map(function(g,i){var p=i?L[i-1]:null,dir=p?((g.m<p.m)===low?'up':'dn'):'';return '<div class="'+dir+(i===L.length-1?' cur':'')+'"><b>'+fmt(k,g.m)+'</b><span>'+T('rounds ','vueltas ')+(g.start+1)+'–'+(g.end+1)+'</span><em>'+E((o.d[g.start]||'').slice(0,7))+'</em></div>';}).join('<i>→</i>')+'</div></div>';};
+   var hi=null;try{hi=window.playerHI();}catch(e){}var goal=null;try{goal=(typeof PROF!=='undefined'&&PROF.goalHI!=null&&PROF.goalHI!=='')?+PROF.goalHI:null;}catch(e){}
+   return '<div class="stProgTop"><div><span>'+T('Your index','Tu índice')+'</span><b>'+(hi!=null&&!isNaN(+hi)?(+hi).toFixed(1):'·')+'</b></div><div><span>'+T('Your goal','Tu objetivo')+'</span><b>'+(goal!=null&&!isNaN(goal)?goal.toFixed(1):'·')+'</b>'+(goal==null?'<em>'+T('Set it in Profile → Settings','Ponelo en Perfil → Configuración')+'</em>':(hi!=null&&+hi<=goal?'<em>'+T('reached','cumplido')+'</em>':(hi!=null?'<em>'+(+hi-goal).toFixed(1)+T(' to go',' por bajar')+'</em>':'')))+'</div></div>'+
+     '<p class="stProgP">'+T('Progress is a change of stage, not a good round. Each box below is a stage of your game: the average you held until the control chart proved it changed. Review this once a month, not after every round.','El progreso es un cambio de etapa, no una buena vuelta. Cada caja es una etapa de tu juego: el promedio que sostuviste hasta que el gráfico de control probó que cambió. Mirá esto una vez por mes, no después de cada vuelta.')+'</p>'+
+     st('Score to par')+st('SG: Total')+st('Mistakes: total')+'<div id="stHcpSlot"></div>';}
+ function infoModal(k){var o=ev(k),m=M[k];if(!m)return;var d=document.createElement('div');d.className='stInfo';
+   d.innerHTML='<div class="stInfoB"><button type="button" class="stInfoX" aria-label="close">✕</button><div class="stInfoK">'+T(AREAS[areaOf(k)][0][0],AREAS[areaOf(k)][0][1])+'</div><h3>'+E(name(k))+'</h3>'+
+     '<dl><dt>'+T('What it is','Qué es')+'</dt><dd>'+E(T(m[1][0],m[1][1]))+'</dd><dt>'+T('How it is counted','Cómo se cuenta')+'</dt><dd>'+E(T(m[2][0],m[2][1]))+'</dd><dt>'+T('Why it matters','Por qué importa')+'</dt><dd>'+E(T(m[3][0],m[3][1]))+'</dd>'+
+     (o&&o.g?'<dt>'+T('Your normal range now','Tu rango normal ahora')+'</dt><dd><b>'+fmt(k,o.g.l)+'</b> '+T('to','a')+' <b>'+fmt(k,o.g.u)+'</b>, '+T('average','promedio')+' <b>'+fmt(k,o.g.m)+'</b> · '+(o.g.end-o.g.start+1)+T(' rounds in this stage. Inside it, a round needs no explanation.',' vueltas en esta etapa. Adentro, una vuelta no necesita explicación.')+'</dd>':'')+
+     '<dt>'+T('Better is','Mejor es')+'</dt><dd>'+(lowerBetter(k)?T('lower','más bajo'):T('higher','más alto'))+'</dd></dl><button type="button" class="stInfoGo" data-open="'+E(k)+'">'+T('Open its control chart','Abrir su gráfico de control')+' →</button></div>';
+   document.body.appendChild(d);d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.stInfoX')){d.remove();return;}var g=e.target.closest('[data-open]');if(g){d.remove();openMetric(g.getAttribute('data-open'));}});}
+ var secOf=function(id){if(id==='t5')return document.getElementById('panel_t5').closest('section');if(id==='drivers')return document.getElementById('driversChart').closest('section');return document.getElementById(id);};
+ function showSec(sec){view.querySelectorAll(':scope > section.stShow').forEach(function(s){s.classList.remove('stShow');});if(!sec)return;sec.classList.add('stShow');sec.classList.remove('col');var c=sec.querySelector('h2 .caret');if(c)c.textContent='▾';}
+ function openMetric(k){var sfx=null;for(var g in GROUPS)if(GROUPS[g].metrics.indexOf(k)>=0)sfx=g;if(!sfx)return;GROUPS[sfx].cur=k;GROUPS[sfx].pct=false;ST.back=ST.tab==='detail'?ST.back:ST.tab;ST.tab='detail';ST.sec=document.getElementById('panel_'+sfx).closest('section');ST.anchor='panel_'+sfx;apply(true);}
+ function openSec(id){var s=secOf(id);if(!s)return;ST.back=ST.tab==='detail'?ST.back:ST.tab;ST.tab='detail';ST.sec=s;ST.anchor=null;apply(true);}
+ var host=document.createElement('div');host.id='stHost';host.innerHTML='<div class="stTabs" id="stTabs" role="tablist"></div><div id="stBack"></div><div id="stBody"></div>';bench.parentNode.insertBefore(host,bench.nextSibling);
+ var tabsEl=host.querySelector('#stTabs'),body=host.querySelector('#stBody'),backEl=host.querySelector('#stBack'),hcp=document.getElementById('hcpParts'),hcpHome=hcp?hcp.parentNode:null;
+ function paint(){CACHE={};var cur=ST.tab==='detail'?ST.back:ST.tab;
+   var cnt=function(a){return AREAS[a]?AREAS[a][1].map(ev).filter(function(o){return o&&o.flag&&!snoozed(o.k);}).length:0;};
+   tabsEl.innerHTML=TABS.map(function(t){var n=cnt(t[0]);return '<button type="button" role="tab" data-tab="'+t[0]+'" class="'+(t[0]===cur?'on':'')+'">'+T(t[1][0],t[1][1])+(n?'<em>'+n+'</em>':'')+'</button>';}).join('');
+   view.setAttribute('data-st',ST.tab==='all'?'all':ST.tab==='detail'?'detail':'tab');
+   if(hcp&&hcp.parentNode!==hcpHome&&ST.tab!=='prog')hcpHome.appendChild(hcp);
+   if(ST.tab==='detail'){var bn=TABS.filter(function(t){return t[0]===ST.back;})[0];backEl.innerHTML='<button type="button" data-tab="'+ST.back+'">← '+T('Back to ','Volver a ')+(bn?T(bn[1][0],bn[1][1]):'')+'</button>';body.innerHTML='';showSec(ST.sec);return;}
+   backEl.innerHTML='';showSec(null);
+   if(ST.tab==='all'){body.innerHTML='';return;}
+   if(!(R||[]).length){body.innerHTML='';return;}
+   body.innerHTML=ST.tab==='home'?homeHTML():ST.tab==='prog'?progHTML():areaHTML(ST.tab);
+   if(ST.tab==='prog'&&hcp){var sl=document.getElementById('stHcpSlot');if(sl)sl.appendChild(hcp);}}
+ var raw=window.renderAll,busy=false;
+ function apply(redraw){try{sessionStorage.setItem('gs-sttab',ST.tab==='detail'?ST.back:ST.tab);}catch(e){}paint();
+   if(redraw&&typeof raw==='function'){setTimeout(function(){try{window.renderAll();}catch(e){}if(ST.tab==='detail'){var a=ST.anchor?document.getElementById(ST.anchor):ST.sec;if(a)try{a.scrollIntoView({block:ST.anchor?'center':'start'});}catch(e){}}else window.scrollTo(0,0);},30);}}
+ if(typeof raw==='function'){window.renderAll=renderAll=function(){var r;try{r=raw.apply(this,arguments);}finally{try{paint();}catch(e){}}return r;};}
+ host.addEventListener('click',function(e){var q=e.target.closest('[data-info]');if(q){e.stopPropagation();infoModal(q.getAttribute('data-info'));return;}
+   var z=e.target.closest('[data-snz]');if(z){var k=z.getAttribute('data-snz');setSnz(k,!snoozed(k));paint();return;}
+   var t=e.target.closest('[data-tab]');if(t){ST.tab=t.getAttribute('data-tab');apply(ST.tab==='all'||ST.tab==='prog');if(ST.tab!=='all')window.scrollTo(0,0);return;}
+   var s=e.target.closest('[data-sec]');if(s){openSec(s.getAttribute('data-sec'));return;}
+   var o=e.target.closest('[data-open]');if(o){openMetric(o.getAttribute('data-open'));}});
+ host.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('stTile')){e.preventDefault();openMetric(e.target.getAttribute('data-open'));}});
+ window.STATSNAV={paint:paint,open:openMetric,tab:function(t){ST.tab=t;apply(true);},eval:evalM};
+ try{paint();}catch(e){}
+})();
+
 </script>
 
 <style id="v2">
