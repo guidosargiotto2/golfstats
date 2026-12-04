@@ -2294,19 +2294,25 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
   </section>
 
   <section id="sec_dp">
-    <h2><span class="n sn">07</span> <span data-i18n="Dispersion & process">Dispersion &amp; process</span></h2>
-    <p class="lead" data-i18n="Where your shots finish and whether you did what you had decided to do. Built only from what you mark on each shot when you log a round.">Where your shots finish and whether you did what you had decided to do. Built only from what you mark on each shot when you log a round.</p>
+    <h2><span class="n sn">07</span> <span data-i18n="Dispersion">Dispersion</span></h2>
+    <p class="lead" data-i18n="Where your shots finish against your target: tee shots, approaches, short game and putts. Built from the misses you mark when you log a round.">Where your shots finish against your target: tee shots, approaches, short game and putts. Built from the misses you mark when you log a round.</p>
     <div class="card" id="panel_dp"></div>
   </section>
 
+  <section id="sec_cp">
+    <h2><span class="n sn">08</span> <span data-i18n="Process compliance">Process compliance</span></h2>
+    <p class="lead" data-i18n="Whether you did what you had decided to do, shot by shot. Process, not result: a shot hit the way you planned counts, wherever it finished.">Whether you did what you had decided to do, shot by shot. Process, not result: a shot hit the way you planned counts, wherever it finished.</p>
+    <div class="card" id="panel_cp"></div>
+  </section>
+
   <section>
-    <h2><span class="n sn">08</span> <span data-i18n="What drives your score">What drives your score</span></h2>
+    <h2><span class="n sn">09</span> <span data-i18n="What drives your score">What drives your score</span></h2>
     <div id="driversHead" style="margin:0 0 16px;padding:14px 16px;background:rgba(216,196,140,.16);border-left:3px solid var(--sand-deep);border-radius:0 10px 10px 0;font-size:15px;line-height:1.55;color:var(--ink)"></div>
     <div class="card"><div class="chartbox" style="height:420px"><canvas id="driversChart" role="img" aria-label="Correlation of each stat with score to par"></canvas></div></div>
   </section>
 
   <section>
-    <h2><span class="n sn">09</span> <span data-i18n="Scoring trend">Scoring trend</span></h2>
+    <h2><span class="n sn">10</span> <span data-i18n="Scoring trend">Scoring trend</span></h2>
     <p class="lead" style="font-size:16.5px;max-width:none;line-height:1.6">Everything above adds up to this — your score to par, round by round, on control-chart footing. Below zero is the goal; lower is better, so a point below the lower limit is a breakthrough round and one above the upper limit is a blow-up. Whenever a signal fires the limits recalculate, so each stable stretch is judged against its own baseline.</p>
     <div class="controls" id="ctrl_sc" style="display:none"></div>
     <div class="card" id="panel_sc"></div>
@@ -3250,7 +3256,7 @@ function dpHTML(rows){
  /* ---- process compliance ---- */
  var c=D.comp,ct=c.y+c.n;
  if(ct){var f=function(x){return (x>0?'+':'')+x.toFixed(2);},sy=c.y?c.sgY/c.y:null,sn=c.n?c.sgN/c.n:null;
-   h+='<div class="dpBlock"><h3>'+T('Process compliance','Cumplimiento del proceso')+'</h3>'+
+   h+='<div class="dpBlock dpComp"><h3>'+T('Process compliance','Cumplimiento del proceso')+'</h3>'+
      '<div class="dpKpis"><div><span>'+T('Followed your process','Cumpliste tu proceso')+'</span><b>'+pct(c.y,ct)+'%</b><small>'+c.y+' / '+ct+' '+T('shots answered','tiros respondidos')+'</small></div>'+
        '<div><span>'+T('Strokes gained per shot — ✓','Golpes ganados por tiro — ✓')+'</span><b class="'+(sy==null?'':sy<0?'neg':'pos')+'">'+(sy==null?'—':f(sy))+'</b><small>'+c.y+' '+T('shots','tiros')+'</small></div>'+
        '<div><span>'+T('Strokes gained per shot — ✕','Golpes ganados por tiro — ✕')+'</span><b class="'+(sn==null?'':sn<0?'neg':'pos')+'">'+(sn==null?'—':f(sn))+'</b><small>'+c.n+' '+T('shots','tiros')+'</small></div></div>'+
@@ -3259,6 +3265,7 @@ function dpHTML(rows){
      '<p class="dpMute">'+T('Compliance % per round, oldest to newest.','Cumplimiento % por vuelta, de la más antigua a la más reciente.')+'</p></div>';}
  return h;}
 function renderDisp(){var el=document.getElementById('panel_dp');if(!el)return;el.innerHTML=dpHTML(R);
+ {var cp=document.getElementById('panel_cp'),cb=el.querySelector('.dpComp');if(cp){cp.innerHTML='';if(cb){var h3=cb.querySelector('h3');if(h3)h3.remove();cp.appendChild(cb);}else cp.innerHTML='<p class="dpMute">'+LX('Nothing yet. Switch on process compliance in Settings (Analyst level) and mark each shot when you log a round.','Todavía nada. Activá el cumplimiento del proceso en Configuración (nivel Analista) y marcá cada tiro al cargar una vuelta.')+'</p>';if(!el.children.length)el.innerHTML='<p class="dpMute">'+LX('Nothing yet. Mark where your shots miss when you log a round.','Todavía nada. Marcá hacia dónde fallan tus tiros al cargar una vuelta.')+'</p>';}}
  el.querySelectorAll('[data-dpputt]').forEach(function(b){b.onclick=function(){DPF.putt=b.getAttribute('data-dpputt');renderDisp();};});
  el.querySelectorAll('[data-dpseg]').forEach(function(b){b.onclick=function(){DPF.seg=b.getAttribute('data-dpseg');renderDisp();};});
  var cs=el.querySelector('#dpClub');if(cs)cs.onchange=function(){DPF.club=cs.value;renderDisp();};}
@@ -4426,7 +4433,7 @@ function prefPull(){if(!localStorage.getItem('gs-token'))return;prefCall({action
    var ch=prefMerge(sv),st=sv._t||{},lt=PROF._t||{},mine=Object.keys(lt).some(function(k){return (+lt[k]||0)>(+st[k]||0);});
    if(ch)prefShow();if(mine)prefPush(true);}).catch(function(){});}
 /* ===== i18n (Stage 1: on-course flow) ===== */
-var I18N_ES={"Club":"Palo","Tournament round":"Vuelta de torneo","Counts for my handicap":"Cuenta para mi hándicap","Not for handicap":"No cuenta para hándicap","Tournament":"Torneo","Dispersion & process":"Dispersión y proceso","Your par line":"Tu línea de par","Every hole is a small production line: the tee shot, the approach, the first putt, the second. A clean par needs every step to work on the same hole. This shows how often each step works, and which one breaks the line most.":"Cada hoyo es una pequeña línea de producción: la salida, el approach, el primer putt, el segundo. Un par limpio necesita que todos los pasos funcionen en el mismo hoyo. Esto muestra cuántas veces funciona cada paso, y cuál corta más la línea.","Where your shots finish and whether you did what you had decided to do. Built only from what you mark on each shot when you log a round.":"Dónde terminan tus tiros y si hiciste lo que habías decidido hacer. Se arma solo con lo que marcás en cada tiro al cargar una vuelta.","Compl.":"Cumpl.","Read":"Lectura","Disp.":"Disp.","My bag":"Mi bolsa","← Profile":"← Perfil","Plans":"Planes","Pricing":"Precios","Approach":"Approach","Around grn":"Juego corto","Copy for sheet":"Copiar para planilla","pen":"pen","Friends":"Amigos","Share":"Compartir","NET SCORE":"SCORE NETO","NET PAR":"PAR NETO","NET STATUS":"ESTADO NETO","thru":"hasta","Circles and squares are against par; NET STATUS is against net par (handicap strokes applied).":"Círculos y cuadrados son contra el par; ESTADO NETO es contra el par neto (con golpes de hándicap).","Cards":"Tarjetas","List":"Lista","Rounds":"Vueltas","Avg score to par":"Score al par prom.","Avg SG total":"SG total prom.","3-putts":"3 putts","Doubles":"Dobles","Bogey par-5":"Bogey en par-5","All":"Todo","Last 20":"Últimas 20","Strokes gained vs":"Strokes gained vs","Scratch":"Scratch","My handicap":"Mi hándicap","My goal":"Mi objetivo","YTD":"Este año","Last 12 mo":"Últimos 12 meses","This month":"Este mes","shot-by-shot strokes gained":"strokes gained tiro a tiro","No rounds in range":"Sin vueltas en el rango",
+var I18N_ES={"Dispersion":"Dispersión","Where your shots finish against your target: tee shots, approaches, short game and putts. Built from the misses you mark when you log a round.":"Dónde terminan tus tiros respecto de tu objetivo: salidas, approaches, juego corto y putts. Sale de los errores que marcás al cargar una vuelta.","Whether you did what you had decided to do, shot by shot. Process, not result: a shot hit the way you planned counts, wherever it finished.":"Si hiciste lo que habías decidido hacer, tiro por tiro. Proceso, no resultado: un tiro pegado como lo planeaste cuenta, termine donde termine.","Club":"Palo","Tournament round":"Vuelta de torneo","Counts for my handicap":"Cuenta para mi hándicap","Not for handicap":"No cuenta para hándicap","Tournament":"Torneo","Dispersion & process":"Dispersión y proceso","Your par line":"Tu línea de par","Every hole is a small production line: the tee shot, the approach, the first putt, the second. A clean par needs every step to work on the same hole. This shows how often each step works, and which one breaks the line most.":"Cada hoyo es una pequeña línea de producción: la salida, el approach, el primer putt, el segundo. Un par limpio necesita que todos los pasos funcionen en el mismo hoyo. Esto muestra cuántas veces funciona cada paso, y cuál corta más la línea.","Where your shots finish and whether you did what you had decided to do. Built only from what you mark on each shot when you log a round.":"Dónde terminan tus tiros y si hiciste lo que habías decidido hacer. Se arma solo con lo que marcás en cada tiro al cargar una vuelta.","Compl.":"Cumpl.","Read":"Lectura","Disp.":"Disp.","My bag":"Mi bolsa","← Profile":"← Perfil","Plans":"Planes","Pricing":"Precios","Approach":"Approach","Around grn":"Juego corto","Copy for sheet":"Copiar para planilla","pen":"pen","Friends":"Amigos","Share":"Compartir","NET SCORE":"SCORE NETO","NET PAR":"PAR NETO","NET STATUS":"ESTADO NETO","thru":"hasta","Circles and squares are against par; NET STATUS is against net par (handicap strokes applied).":"Círculos y cuadrados son contra el par; ESTADO NETO es contra el par neto (con golpes de hándicap).","Cards":"Tarjetas","List":"Lista","Rounds":"Vueltas","Avg score to par":"Score al par prom.","Avg SG total":"SG total prom.","3-putts":"3 putts","Doubles":"Dobles","Bogey par-5":"Bogey en par-5","All":"Todo","Last 20":"Últimas 20","Strokes gained vs":"Strokes gained vs","Scratch":"Scratch","My handicap":"Mi hándicap","My goal":"Mi objetivo","YTD":"Este año","Last 12 mo":"Últimos 12 meses","This month":"Este mes","shot-by-shot strokes gained":"strokes gained tiro a tiro","No rounds in range":"Sin vueltas en el rango",
  "Log a round":"Cargar vuelta","← Settings":"← Configuración","Profile":"Perfil","Settings":"Configuración","+ Log a round":"+ Cargar vuelta","Rounds":"Vueltas","Profile & settings":"Perfil y configuración","Plan":"Plan","Admin":"Admin","Statistics":"Estadísticas","Round ledger":"Mis vueltas","Profile":"Perfil","Learn":"Aprender","Ideas":"Ideas","Log out":"Salir",
  "Course":"Cancha","Tee":"Tee","Holes":"Hoyos","Score":"Score","Gross score":"Score gross","Playing HCP":"HCP de juego","Date":"Fecha",
  "18 holes":"18 hoyos","Front 9 (1–9)":"Primeros 9 (1–9)","Back 9 (10–18)":"Segundos 9 (10–18)",
@@ -9523,7 +9530,7 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
   putt:[['Putting','Putt'],['SG: Putting','Putts / round','Putts per GIR','Mistakes: 3-putts']]
  };
  var HOME=['Score to par','SG: Total','Mistakes: total','SG: Off tee','SG: Approach','SG: Around green','SG: Putting','Putts / round'];
- var TABS=[['home',['Overview','Resumen']],['score',AREAS.score[0]],['tee',AREAS.tee[0]],['app',AREAS.app[0]],['short',AREAS.short[0]],['putt',AREAS.putt[0]],['prog',['Progress','Progreso']],['all',['All charts','Todos los gráficos']]];
+ var TABS=[['home',['Overview','Resumen']],['score',AREAS.score[0]],['tee',AREAS.tee[0]],['app',AREAS.app[0]],['short',AREAS.short[0]],['putt',AREAS.putt[0]],['proc',['Process','Proceso']],['prog',['Progress','Progreso']],['all',['All charts','Todos los gráficos']]];
  var areaOf=function(k){for(var a in AREAS)if(AREAS[a][1].indexOf(k)>=0)return a;return 'score';};
  var name=function(k){return M[k]?T(M[k][0][0],M[k][0][1]):k;};
  var user=function(){return localStorage.getItem('app-user')||'';};
@@ -9577,7 +9584,7 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
  function homeHTML(){var grp=function(t,keys,big){return '<div class="stGrp"><h4>'+t+'</h4><div class="stGrid">'+keys.map(function(k){return tile(ev(k),big);}).join('')+'</div></div>';};
    return attention(allKeys(),false)+grp(T('Your game','Tu juego'),HOME.slice(0,3),true)+grp(T('Part by part','Parte por parte'),HOME.slice(3,7),false)+
      '<div class="stJump">'+['score','tee','app','short','putt'].map(function(a){var n=AREAS[a][1].map(ev).filter(function(o){return o&&o.flag&&!snoozed(o.k);}).length;return '<button type="button" data-tab="'+a+'">'+T(AREAS[a][0][0],AREAS[a][0][1])+(n?' <em>'+n+'</em>':'')+' →</button>';}).join('')+'</div>'+legend();}
- var MORE={score:[['sec_par',['Your par line','Tu línea de par']],['drivers',['What drives your score','Qué mueve tu score']],['t5',["Tiger 5 by round","Tiger 5 por vuelta"]],['sec_dp',['Process compliance','Cumplimiento del proceso']]],tee:[['sec_dp',['Where your tee shots miss','Hacia dónde fallan tus salidas']],['sgdist',['Strokes gained by distance','Strokes gained por distancia']]],app:[['sgdist',['Strokes gained by distance and lie','Strokes gained por distancia y lie']],['sec_dp',['Approach dispersion','Dispersión de approach']]],short:[['sec_dp',['Short-game dispersion','Dispersión del juego corto']],['sgdist',['Strokes gained by distance','Strokes gained por distancia']]],putt:[['sec_dp',['Putting by distance, speed zone and start line','Putt por distancia, zona de velocidad y línea']],['sgdist',['Putting strokes gained by first-putt distance','Strokes gained de putt por distancia']]]};
+ var MORE={score:[['sec_par',['Your par line','Tu línea de par']],['drivers',['What drives your score','Qué mueve tu score']],['t5',["Tiger 5 by round","Tiger 5 por vuelta"]],['sec_cp',['Process compliance','Cumplimiento del proceso']]],tee:[['sec_dp',['Where your tee shots miss','Hacia dónde fallan tus salidas']],['sgdist',['Strokes gained by distance','Strokes gained por distancia']]],app:[['sgdist',['Strokes gained by distance and lie','Strokes gained por distancia y lie']],['sec_dp',['Approach dispersion','Dispersión de approach']]],short:[['sec_dp',['Short-game dispersion','Dispersión del juego corto']],['sgdist',['Strokes gained by distance','Strokes gained por distancia']]],putt:[['sec_dp',['Putting by distance, speed zone and start line','Putt por distancia, zona de velocidad y línea']],['sgdist',['Putting strokes gained by first-putt distance','Strokes gained de putt por distancia']]]};
  function areaHTML(a){var A=AREAS[a];return attention(A[1],true)+'<div class="stGrp"><h4>'+T(A[0][0],A[0][1])+'</h4><div class="stGrid">'+A[1].map(function(k,i){return tile(ev(k),i===0);}).join('')+'</div></div>'+
    '<div class="stMore"><span>'+T('Go deeper','Más detalle')+'</span>'+(MORE[a]||[]).map(function(m){return '<button type="button" data-sec="'+m[0]+'">'+T(m[1][0],m[1][1])+' →</button>';}).join('')+'</div>'+legend();}
  function progHTML(){var st=function(k){var o=ev(k);if(!o||!o.S)return '';var low=lowerBetter(k),L=o.S.segs;return '<div class="stStg"><h4>'+E(name(k))+'</h4><div class="stStgR">'+L.map(function(g,i){var p=i?L[i-1]:null,dir=p?((g.m<p.m)===low?'up':'dn'):'';return '<div class="'+dir+(i===L.length-1?' cur':'')+'"><b>'+fmt(k,g.m)+'</b><span>'+T('rounds ','vueltas ')+(g.start+1)+'–'+(g.end+1)+'</span><em>'+E((o.d[g.start]||'').slice(0,7))+'</em></div>';}).join('<i>→</i>')+'</div></div>';};
@@ -9600,7 +9607,8 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
  function paint(){CACHE={};var cur=ST.tab==='detail'?ST.back:ST.tab;
    var cnt=function(a){return AREAS[a]?AREAS[a][1].map(ev).filter(function(o){return o&&o.flag&&!snoozed(o.k);}).length:0;};
    tabsEl.innerHTML=TABS.map(function(t){var n=cnt(t[0]);return '<button type="button" role="tab" data-tab="'+t[0]+'" class="'+(t[0]===cur?'on':'')+'">'+T(t[1][0],t[1][1])+(n?'<em>'+n+'</em>':'')+'</button>';}).join('');
-   view.setAttribute('data-st',ST.tab==='all'?'all':ST.tab==='detail'?'detail':'tab');
+   view.setAttribute('data-st',ST.tab==='all'?'all':(ST.tab==='detail'||ST.tab==='proc')?'detail':'tab');
+   if(ST.tab==='proc'){if(hcp&&hcp.parentNode!==hcpHome)hcpHome.appendChild(hcp);backEl.innerHTML='';body.innerHTML='';showSec(document.getElementById('sec_cp'));return;}
    if(hcp&&hcp.parentNode!==hcpHome&&ST.tab!=='prog')hcpHome.appendChild(hcp);
    if(ST.tab==='detail'){var bn=TABS.filter(function(t){return t[0]===ST.back;})[0];backEl.innerHTML='<button type="button" data-tab="'+ST.back+'">← '+T('Back to ','Volver a ')+(bn?T(bn[1][0],bn[1][1]):'')+'</button>';body.innerHTML='';showSec(ST.sec);return;}
    backEl.innerHTML='';showSec(null);
@@ -9614,7 +9622,7 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
  if(typeof raw==='function'){window.renderAll=renderAll=function(){var r;try{r=raw.apply(this,arguments);}finally{try{paint();}catch(e){}}return r;};}
  host.addEventListener('click',function(e){var q=e.target.closest('[data-info]');if(q){e.stopPropagation();infoModal(q.getAttribute('data-info'));return;}
    var z=e.target.closest('[data-snz]');if(z){var k=z.getAttribute('data-snz');setSnz(k,!snoozed(k));paint();return;}
-   var t=e.target.closest('[data-tab]');if(t){ST.tab=t.getAttribute('data-tab');apply(ST.tab==='all'||ST.tab==='prog');if(ST.tab!=='all')window.scrollTo(0,0);return;}
+   var t=e.target.closest('[data-tab]');if(t){ST.tab=t.getAttribute('data-tab');apply(ST.tab==='all'||ST.tab==='prog'||ST.tab==='proc');if(ST.tab!=='all')window.scrollTo(0,0);return;}
    var s=e.target.closest('[data-sec]');if(s){openSec(s.getAttribute('data-sec'));return;}
    var o=e.target.closest('[data-open]');if(o){openMetric(o.getAttribute('data-open'));}});
  host.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('stTile')){e.preventDefault();openMetric(e.target.getAttribute('data-open'));}});
