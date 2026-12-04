@@ -7184,7 +7184,13 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
      c.textAlign='left';var yy0=960,ph=(r.ph!=null&&r.ph!==''&&!isNaN(+r.ph))?Math.round(+r.ph):null;
      if(ph!=null&&r.score!=null){var net=r.score-ph,vp=(r.par!=null)?net-r.par:null;c.fillStyle=ink;c.font="500 34px "+SER;
        c.fillText(T('Net ','Neto ')+net+(vp!=null?'  ('+(vp===0?T('level with your par','igual a tu par'):(vp>0?'+':'')+vp+T(' against your par',' contra tu par'))+')':'')+'  ·  '+T('playing handicap ','hándicap de juego ')+(ph<0?'+'+(-ph):ph),70,yy0);yy0+=58;}
-     try{var HS=Array.isArray(r.holes)?r.holes:null;if(HS&&HS.length>=18&&HS.every(function(x){return x&&+x.card>0;})){var s9=function(a,b){var t=0;for(var q=a;q<b;q++)t+=+HS[q].card;return t;};c.fillStyle=soft;c.font="500 30px "+CON;c.fillText(T('Front nine ','Ida ')+s9(0,9)+'   ·   '+T('Back nine ','Vuelta ')+s9(9,18),70,yy0);}}catch(e){}
+     try{var HS=Array.isArray(r.holes)?r.holes:null;if(HS&&HS.length>=18&&HS.every(function(x){return x&&+x.card>0;})){var s9=function(a,b){var t=0;for(var q=a;q<b;q++)t+=+HS[q].card;return t;};c.fillStyle=soft;c.font="500 30px "+CON;c.fillText(T('Front nine ','Ida ')+s9(0,9)+'   ·   '+T('Back nine ','Vuelta ')+s9(9,18),70,yy0);
+       if(!r.lesson){   /* the card itself, hole by hole: green under par, clay for a double or worse */
+         var gx=70,gw=(W-140)/9,gy=1150;[0,9].forEach(function(st,row){for(var q=0;q<9;q++){var hh=HS[st+q],d=+hh.card-(+hh.par),cx=gx+gw*q+gw/2,cy=gy+row*96;
+           c.textAlign='center';c.font="600 20px "+CON;c.fillStyle=soft;c.fillText(String(st+q+1),cx,cy-34);
+           if(d<0){c.strokeStyle=fair;c.lineWidth=3;c.beginPath();c.arc(cx,cy-6,27,0,Math.PI*2);c.stroke();}else if(d>=2){c.strokeStyle=clay;c.lineWidth=3;c.strokeRect(cx-26,cy-32,52,52);}
+           c.font="700 34px "+SER;c.fillStyle=d<0?fair:d>=2?clay:ink;c.fillText(String(hh.card),cx,cy+6);}});c.textAlign='left';}
+       }}catch(e){}
    }else{
    c.fillStyle=pine;c.font="700 30px "+CON;c.fillText(T('STROKES GAINED','STROKES GAINED'),70,672);
    var cats=[[T('Off the tee','Desde el tee'),r.ott],['Approach',r.app],[T('Around the green','Alrededor del green'),r.atg],[T('Putting','Putt'),r.putt],['Total',r.sgtot]];
