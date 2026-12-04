@@ -424,7 +424,7 @@ module.exports = async (req, res) => {
         const cnt = {}; a.forEach(x => { const p = String(x.player || '').trim().toUpperCase(); if (p && !/\b[A-ZÑ]-[A-ZÑ]/.test(p)) cnt[p] = (cnt[p] || 0) + 1; });
         const player = Object.keys(cnt).sort((p, q) => cnt[q] - cnt[p])[0] || '';
         a.sort((x, y) => x.date < y.date ? -1 : 1); const last = a[a.length - 1];
-        out.push({ user: h.username, player: NM[h.username] || player || String(DS[h.username] || '').toUpperCase(), saved: !!(NM[h.username] || player), n: a.length, last: last.date, course: last.course || '', tee: last.tee || '' });
+        out.push({ user: h.username, player: NM[h.username] || player || String(DS[h.username] || '').toUpperCase(), saved: !!(NM[h.username] || player), n: a.length, last: last.date, lastScores: a.filter(x => x.date === last.date).map(x => Number(x.score)), course: last.course || '', tee: last.tee || '' });
       }
       return ok({ players: out.sort((p, q) => p.user < q.user ? -1 : 1) });
     }
