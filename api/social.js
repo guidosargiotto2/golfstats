@@ -349,6 +349,27 @@ module.exports = async (req, res) => {
       return r.length > 0;
     };
     const cleanTask = t => ({ id: t.id, username: t.username, coach: t.coach, coachName: t.coach_name || t.coach, kind: t.kind, title: t.title, detail: t.detail || '', due: t.due || '', target: typeof t.target === 'string' ? JSON.parse(t.target) : (t.target || null), log: typeof t.log === 'string' ? JSON.parse(t.log) : (t.log || []), status: t.status, created: t.created, upd: Number(t.upd) });
+    /* the library of drills and ideas: the founder's edits (removed, changed, added) sit over the built-in list */
+    if (action === 'drillList' || action === 'drillSave' || action === 'drillHide' || action === 'drillDelete') {
+      const r0 = await sql`select v from gs_settings where k = 'drills'`; let S = {}; try { S = r0.length ? JSON.parse(r0[0].v) : {}; } catch (e) { S = {}; }
+      const hidden = Array.isArray(S.hidden) ? S.hidden : [], custom = S.custom && typeof S.custom === 'object' ? S.custom : {};
+      if (action === 'drillList') return ok({ hidden, custom, admin: me === L.ADMIN });
+      if (me !== L.ADMIN) return bad(403, 'admin');
+      const idOk = x => /^[a-z0-9_-]{2,40}$/i.test(String(x || ''));
+      const put = async () => { await sql`insert into gs_settings (k, v) values ('drills', ${JSON.stringify({ hidden, custom })}) on conflict (k) do update set v = excluded.v`; return ok({ hidden, custom, admin: true }); };
+      if (action === 'drillHide') { const id = String(b.id || ''); if (!idOk(id)) return bad(400, 'bad-id'); const i = hidden.indexOf(id); if (b.hidden && i < 0) hidden.push(id); if (!b.hidden && i >= 0) hidden.splice(i, 1); return put(); }
+      if (action === 'drillDelete') { const id = String(b.id || ''); if (!idOk(id)) return bad(400, 'bad-id'); delete custom[id]; const i = hidden.indexOf(id); if (i >= 0) hidden.splice(i, 1); return put(); }
+      const d = b.drill || {}, two = (x, n) => Array.isArray(x) && x.length === 2 && x.every(y => typeof y === 'string' && y.length <= n);
+      if (!idOk(d.id)) return bad(400, 'bad-id');
+      if (!['putt', 'short', 'app', 'tee', 'score', 'mind'].includes(d.a) || !['green', 'chip', 'range', 'course', 'home'].includes(d.pl) || !['drill', 'target', 'strat', 'mind'].includes(d.k)) return bad(400, 'bad-drill');
+      if (!two(d.t, 120) || !two(d.h, 1500) || !two(d.g, 300) || d.t[0].length < 3 || d.h[0].length < 10) return bad(400, 'bad-text');
+      const c = Array.isArray(d.c) ? d.c.filter(x => /^[a-z]\.[a-zA-Z0-9]{1,12}$/.test(String(x))).slice(0, 12) : []; if (!c.length) return bad(400, 'bad-cond');
+      const gv = Array.isArray(d.gv) && d.gv.length === 3 && d.gv.every(x => typeof x === 'number' && isFinite(x)) ? d.gv : null;
+      const o = { id: d.id, k: d.k, a: d.a, pl: d.pl, mn: Math.max(0, Math.min(600, parseInt(d.mn, 10) || 0)), lv: Math.max(0, Math.min(3, parseInt(d.lv, 10) || 0)), p: Number(d.p) || 0, c, t: d.t, h: d.h, g: d.g, gv };
+      for (const k of ['im', 'oc', 'mt']) if (two(d[k], 300) && d[k][0]) o[k] = d[k];
+      if (Object.keys(custom).length >= 2000 && !custom[d.id]) return bad(400, 'too-many');
+      custom[d.id] = o; return put();
+    }
     if (action === 'taskList') {
       const u = target || me;
       if (u !== me && !(await isCoachOf(u))) return bad(403, 'not-your-student');
