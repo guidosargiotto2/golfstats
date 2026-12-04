@@ -7175,6 +7175,17 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
    c.font="500 24px "+CON;c.fillText(t5,W-70,560);c.textAlign='left';
    /* strokes gained bars */
    c.fillStyle=line;c.fillRect(70,610,W-140,2);
+   var hasSG=[r.ott,r.app,r.atg,r.putt,r.sgtot].some(function(x){return typeof x==='number';});
+   if(!hasSG){   /* a club scorecard has no shots: show what the card does say, not empty strokes-gained rows */
+     c.fillStyle=pine;c.font="700 30px "+CON;c.fillText(T('THE CARD','LA TARJETA'),70,672);
+     var hp=r.holesPlayed||18,bi=+r.bir||0,bo=+r.bog||0,dd=+r.dbl||0,pa=Math.max(0,hp-bi-bo-dd);
+     var cols=r.bog!=null?[[bi,T('BIRDIES','BIRDIES'),fair],[pa,T('PARS','PARES'),ink],[bo,T('BOGEYS','BOGEYS'),soft],[dd,T('DOUBLES +','DOBLES +'),clay]]:[],cw=(W-140)/4;
+     cols.forEach(function(k,i){var cx=70+cw*i+cw/2;c.textAlign='center';c.fillStyle=k[2];c.font="700 120px "+SER;c.fillText(String(k[0]),cx,830);c.font="600 24px "+CON;c.fillStyle=soft;c.fillText(k[1],cx,876);});
+     c.textAlign='left';var yy0=960,ph=(r.ph!=null&&r.ph!==''&&!isNaN(+r.ph))?Math.round(+r.ph):null;
+     if(ph!=null&&r.score!=null){var net=r.score-ph,vp=(r.par!=null)?net-r.par:null;c.fillStyle=ink;c.font="500 34px "+SER;
+       c.fillText(T('Net ','Neto ')+net+(vp!=null?'  ('+(vp===0?T('level with your par','igual a tu par'):(vp>0?'+':'')+vp+T(' against your par',' contra tu par'))+')':'')+'  ·  '+T('playing handicap ','hándicap de juego ')+(ph<0?'+'+(-ph):ph),70,yy0);yy0+=58;}
+     try{var HS=Array.isArray(r.holes)?r.holes:null;if(HS&&HS.length>=18&&HS.every(function(x){return x&&+x.card>0;})){var s9=function(a,b){var t=0;for(var q=a;q<b;q++)t+=+HS[q].card;return t;};c.fillStyle=soft;c.font="500 30px "+CON;c.fillText(T('Front nine ','Ida ')+s9(0,9)+'   ·   '+T('Back nine ','Vuelta ')+s9(9,18),70,yy0);}}catch(e){}
+   }else{
    c.fillStyle=pine;c.font="700 30px "+CON;c.fillText(T('STROKES GAINED','STROKES GAINED'),70,672);
    var cats=[[T('Off the tee','Desde el tee'),r.ott],['Approach',r.app],[T('Around the green','Alrededor del green'),r.atg],[T('Putting','Putt'),r.putt],['Total',r.sgtot]];
    var mx=Math.max.apply(null,cats.map(function(x){return Math.abs(+x[1]||0);}).concat([1])),x0=560,half=380,y=735;
@@ -7184,6 +7195,7 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
      if(v!=null){var w=Math.max(3,Math.abs(v)/mx*half*0.92);c.fillStyle=v<0?clay:fair;if(tot)c.globalAlpha=1;else c.globalAlpha=.85;c.fillRect(v<0?x0-w:x0,y-18,w,36);c.globalAlpha=1;
        c.font="700 30px "+CON;c.fillStyle=v<0?clay:fair;c.textAlign=v<0?'left':'right';c.fillText((v>0?'+':'')+v.toFixed(2),v<0?x0+14:x0-14,y+11);}
      y+=tot?0:78;if(i===3){c.fillStyle=line;c.fillRect(70,y-40,W-140,2);y+=4;}});
+   }
    c.textAlign='left';
    /* lesson */
    var ly=1120;c.fillStyle=line;c.fillRect(70,ly-50,W-140,2);
@@ -7191,7 +7203,7 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
      c.fillStyle=ink;c.font="italic 500 34px "+SER;var words=String(r.lesson).split(/\s+/),ln='',yy=ly+52,n=0;
      for(var i=0;i<words.length&&n<3;i++){var tst=ln?ln+' '+words[i]:words[i];if(c.measureText(tst).width>W-140&&ln){c.fillText(n===2&&i<words.length?ln+'…':ln,70,yy);yy+=46;n++;ln=words[i];}else ln=tst;}
      if(n<3&&ln)c.fillText(ln,70,yy);}
-   else{c.fillStyle=soft;c.font="500 28px "+CON;c.fillText('FW '+(r.fw!=null?r.fw:'·')+'   ·   GIR '+(r.gir!=null?r.gir:'·')+'   ·   '+T('Putts','Putts')+' '+(r.putts!=null?r.putts:'·')+'   ·   '+T('Penalties','Penalidades')+' '+(r.pen!=null?r.pen:'·'),70,ly+20);}
+   else if([r.fw,r.gir,r.putts,r.pen].some(function(x){return x!=null;})){c.fillStyle=soft;c.font="500 28px "+CON;c.fillText('FW '+(r.fw!=null?r.fw:'·')+'   ·   GIR '+(r.gir!=null?r.gir:'·')+'   ·   '+T('Putts','Putts')+' '+(r.putts!=null?r.putts:'·')+'   ·   '+T('Penalties','Penalidades')+' '+(r.pen!=null?r.pen:'·'),70,ly+20);}
    c.fillStyle=pine;c.fillRect(0,H-56,W,56);c.fillStyle='rgba(255,255,255,.8)';c.font="600 22px "+CON;c.textAlign='center';c.fillText('golfimbul.com',W/2,H-20);c.textAlign='left';
    var mode=opt.mode||'img',txt=roundText(r);
    /* Instagram story: the same card on a 9:16 page, so it fills the screen */
