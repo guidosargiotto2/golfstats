@@ -9219,10 +9219,9 @@ body.impOn{padding-bottom:46px}
        f.innerHTML='<button type="button" class="wdX" aria-label="close">✕</button><h3>'+T('Request received','Pedido recibido')+'</h3><p>'+T('Your request code is','Tu código de pedido es')+'</p><div class="wdCode">'+j.code+'</div><p>'+(j.cancelled?T('Your subscription is already canceled. We will refund your payment and write to you at ','Tu suscripción ya está cancelada. Te vamos a devolver el pago y te escribimos a '):T('We will cancel what you asked and write to you at ','Vamos a cancelar lo que pediste y te escribimos a '))+v('email').replace(/[<>&"]/g,'')+'.</p><p class="wdSmall">'+T('Keep this code. Questions: write to Guido through Ideas in Golfimbul.','Guardá este código. Dudas: escribile a Guido desde Ideas en Golfimbul.')+'</p>';
        f.querySelector('.wdX').onclick=close;}).catch(function(){b.disabled=false;msg.textContent=T('No connection. Try again.','Sin conexión. Probá de nuevo.');});};}
  window.WITHDRAW={open:open};
- /* always one click away: in the landing footer, the account menu and Golfimbul's own footer line */
+ /* always one click away, without shouting: in the landing footer and Golfimbul's own footer line */
  function mount(){
    var lf=document.querySelector('footer .lw');if(lf&&!lf.querySelector('.wdLink')){var a=document.createElement('a');a.href='#';a.className='wdLink';a.style.color='inherit';a.textContent=T('Botón de arrepentimiento','Botón de arrepentimiento');a.onclick=function(e){e.preventDefault();open();};lf.appendChild(document.createTextNode(' · '));lf.appendChild(a);}
-   var dd=document.getElementById('acctDd');if(dd&&!dd.querySelector('.wdLink')){var bt=document.createElement('button');bt.type='button';bt.className='wdLink';bt.setAttribute('role','menuitem');bt.textContent='Botón de arrepentimiento';bt.onclick=function(){open();};dd.appendChild(bt);}
    if(!document.getElementById('appFoot')){var ft=document.createElement('div');ft.id='appFoot';ft.innerHTML='<a href="/terms">'+T('Terms','Términos')+'</a> · <a href="/privacy">'+T('Privacy','Privacidad')+'</a> · <a href="#" class="wdLink">Botón de arrepentimiento</a>';ft.querySelector('.wdLink').onclick=function(e){e.preventDefault();open();};document.body.appendChild(ft);}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
