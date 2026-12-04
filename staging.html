@@ -8532,7 +8532,15 @@ window.IMPMAP=(function(){
      window.addEventListener('message',onMsg);
      }
    });}
- window.DGIMP={mount:mount};
+ /* the same reading and saving, for card lists gathered outside the button (admin tools) */
+ function ingest(p,rows){var cs=window.COURSES||{},ck=Object.keys(cs).filter(function(k){return String(cs[k].name||'').toLowerCase()===String(p.course||'').toLowerCase();})[0]||'CGC',cards={},hrefs=(rows||[]).map(function(r){return r.href;}),k=0;
+   return (function rd(){if(k>=hrefs.length)return Promise.resolve();return api('dgCards',{hrefs:hrefs.slice(k,k+15)}).then(function(j){(j&&j.cards||[]).forEach(function(c){cards[c.href]=c;});k+=15;return rd();});})().then(function(){
+     var hs=rows.map(function(r){var c=cards[r.href];return c&&c.hcp;}).filter(function(x){return x!=null;}).sort(function(a,b){return a-b;}),med=hs.length?hs[Math.floor(hs.length/2)]:null,pick=[],seen={},skipped=0;
+     rows.forEach(function(r){var c=cards[r.href];if(!c||c.err||!c.sc||c.sc.length!==18||!c.par){skipped++;return;}if(flags(r,c,med).length){skipped++;return;}var rds=(c.rds&&c.rds.length)?c.rds:[{n:1,sc:c.sc}];
+       rds.forEach(function(rd){if(!rd.sc||rd.sc.length!==18)return;var key=rd.sc.join('');if(seen[key])return;seen[key]=1;pick.push(toRound(r,c,ck,p.tee||'Azules',rd,rds.length>1));});});
+     if(!pick.length)return {user:p.user,added:0,skipped:skipped};
+     return api('dgSave',{user:p.user,rounds:pick}).then(function(sv){return {user:p.user,added:sv&&sv.ok?sv.added:0,saved:sv&&sv.saved,skipped:skipped,err:sv&&!sv.ok?sv.error:null};});});}
+ window.DGIMP={mount:mount,ingest:ingest};
  /* every player: load their imported club history into their rounds */
  function load(){var u=localStorage.getItem('app-user');if(!tok()||!u||window.__histFor===u)return;window.__histFor=u;var K='gs-hist::'+u,c={};try{c=JSON.parse(localStorage.getItem(K))||{};}catch(e){}
    api('myHistory',{upd:c.upd||0}).then(function(j){if(!j||!j.ok||j.same)return;
