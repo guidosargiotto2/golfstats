@@ -10175,6 +10175,33 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
 })();
 
 </script>
+<script>
+/* ===== FREEZEWATCH: when the page stops answering, a worker (which keeps running) reports where it was: the last click, the screen, and the function it was inside ===== */
+(function(){try{
+ if(!window.Worker||!window.Blob||!window.URL)return;
+ var src='var last=Date.now(),I={},sent=0;onmessage=function(e){var d=e.data;if(d.beat)last=Date.now();for(var k in d)I[k]=d[k];};'+
+  'setInterval(function(){var d=Date.now()-last;if(d<3000){sent=0;return;}if(d>6000&&d<45000&&!sent&&I.vis){sent=1;'+
+  'fetch(I.u,{method:"POST",headers:{"Content-Type":"application/json","Authorization":I.tk?"Bearer "+I.tk:""},body:JSON.stringify({kind:"error",msg:"Page froze in "+(I.f||"(unknown)")+" · screen "+(I.v||"?"),src:"freeze",line:0,'+
+  'stack:"last action: "+(I.a||"-")+"\\ninside: "+(I.f||"-")+"\\nscreen: "+(I.v||"-")+"\\nrounds: "+(I.n||0)+"\\nfrozen for at least "+Math.round(d/1000)+" s",url:I.p||""})}).catch(function(){});}},1000);';
+ var w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+ var view=function(){var a=document.querySelector('#tabnav button.on');return (a&&a.dataset.v)||'';};
+ var base=function(){var n=0;try{n=(window.ALLROUNDS?window.ALLROUNDS():[]).length;}catch(e){}return {u:location.origin+'/api/log',tk:localStorage.getItem('gs-token')||'',p:location.pathname,n:n,v:view()+(document.getElementById('view-stats')&&document.getElementById('view-stats').getAttribute('data-st')?' / stats tab '+document.getElementById('view-stats').getAttribute('data-st'):''),vis:document.visibilityState==='visible'};};
+ var beat=function(){var b=base();b.beat=1;b.f='';w.postMessage(b);};
+ beat();setInterval(beat,1000);
+ document.addEventListener('visibilitychange',function(){var b=base();b.beat=1;w.postMessage(b);});
+ var desc=function(t){if(!t||!t.tagName)return '';var d=t.tagName.toLowerCase()+(t.id?'#'+t.id:'');[].slice.call(t.attributes||[]).forEach(function(a){if(/^data-/.test(a.name))d+=' '+a.name+'='+String(a.value).slice(0,30);});return (d+' "'+String(t.textContent||t.value||'').trim().replace(/\s+/g,' ').slice(0,40)+'"').slice(0,200);};
+ ['click','change','input','keydown'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target&&e.target.closest?(e.target.closest('button,a,summary,select,input,textarea,[data-v]')||e.target):e.target;w.postMessage({a:ev+' '+desc(t)+' @'+new Date().toISOString().slice(11,19),v:base().v});},true);});
+ /* global functions say when they start, so a freeze names the one that never came back */
+ var depth=0,stack=[],posts=0;setInterval(function(){posts=0;},1000);
+ var wrapAll=function(){Object.keys(window).forEach(function(k){var f;try{f=window[k];}catch(e){return;}
+   if(typeof f!=='function'||f.__fw||k.length<4||/^[A-Z_$]/.test(k)||/^(on|webkit|moz)/.test(k)||Object.keys(f).length||/\[native code\]/.test(Function.prototype.toString.call(f))||/^\s*class\b/.test(Function.prototype.toString.call(f)))return;
+   var g=function(){stack.push(k);if(stack.length<=3&&posts<150){posts++;try{w.postMessage({f:stack.join(' > ')});}catch(e){}}
+     try{return f.apply(this,arguments);}finally{stack.pop();if(!stack.length&&posts<150){posts++;try{w.postMessage({f:''});}catch(e){}}}};
+   g.__fw=1;try{window[k]=g;}catch(e){}});};
+ var later=function(){setTimeout(wrapAll,2500);};if(document.readyState==='complete')later();else window.addEventListener('load',later);
+ window.FREEZEWATCH={test:function(ms){var t=Date.now();while(Date.now()-t<(ms||8000)){}}};
+}catch(e){}})();
+</script>
 
 <style id="v2">
 /* Golfimbul — design layer v2 ("clubhouse ledger"). Loaded only by /staging.
