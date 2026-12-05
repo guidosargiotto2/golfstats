@@ -21,7 +21,7 @@ const LEGACY = { guido: 'Guido', manuel: 'Manuel', nicolas: 'Nicolas', diego: 'D
 /* test accounts: first login with password = username (then forced change), but they are normal new users — trial, plans, onboarding — not founders */
 const TESTERS = { test1: 'Test One', test2: 'Test Two' };
 /* golfers the founder invited by name: first login with password = username (then a forced change), then a normal new account — free month on Pro, onboarding */
-const INVITED = { rodolfo: 'Rodolfo', segundo: 'Segundo' };
+const INVITED = { rodolfo: 'Rodolfo', segundo: 'Segundo', agustin: 'Agustín' };
 const FIRST = Object.assign({}, LEGACY, TESTERS, INVITED);
 const ADMIN = 'guido';
 
