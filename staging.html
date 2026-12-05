@@ -1432,7 +1432,20 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
  body.lgPlaying #holeView .holeadj .teechips{flex-wrap:wrap}
  body.lgPlaying #holeView .holeadj .hpin{padding:4px 5px!important;font-size:9.5px!important}
  body.lgPlaying #holeView .holeadj .pindot{width:6px;height:6px;margin-right:3px}
- body.lgPlaying .lgscope #lgTable th{font-size:9px!important;letter-spacing:0!important;padding-left:1px!important;padding-right:1px!important;overflow:hidden;text-overflow:clip}
+ body.lgPlaying .lgscope #lgTable th{font-size:8.5px!important;letter-spacing:0!important;padding-left:1px!important;padding-right:1px!important;overflow:hidden;text-overflow:clip}
+ /* sideways there is little width: the table fits the screen, the lie columns get the room and the narrow ones give it */
+ body.lgPlaying .lgscope .lgtablewrap table{min-width:0!important}
+ body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(1){width:22px}
+ body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(8){width:40px}
+ body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(9){width:40px}
+ body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(10){width:42px}
+ body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(11){width:50px}
+ body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(12){width:60px}
+ body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(13),body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(14){width:42px}
+ body.lgPlaying .lgscope input.lc{min-width:0!important}
+ body.lgPlaying .lgscope td.liec{padding:2px 1px}
+ body.lgPlaying .lgscope .lgtablewrap tbody td{font-size:13px}
+ body.lgPlaying .lgscope .lgtablewrap select{font-size:12px;padding:4px 1px;max-width:100%}
 }
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in Golfimbul.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
@@ -5137,7 +5150,7 @@ function renderHoleBar(hi){
    hdt=fin?(scw(gd,hstr)+((PROF.netPar&&nd!==gd)?' · '+t('Net')+' '+scw(nd,0).toLowerCase():'')):(ES_?'en juego':'in play');}
  var tees=COURSES[R.course]?COURSES[R.course].tees:{},curTee=h.teeOv||R.markers||R.tee,teeKeys=teeList(R.course,[curTee,R.tee],true),pin=h.pin||'M';
  var teeSel=teeKeys.length>1?('<span class="ha" title="'+(window.__LANG==='es'?'Dónde estaban las marcas hoy en este hoyo. Cambia el largo del hoyo para los strokes gained; tu hándicap sigue usando el tee de la vuelta.':'Where the markers were set on this hole today. It changes the hole length used for strokes gained; your handicap still uses the round\'s tee.')+'">'+t('Marker position')+' <span class="teechips">'+teeKeys.map(function(k){return '<button type="button" class="teechip'+(k===curTee?' on':'')+'" data-hatee="'+hi+'" data-tk="'+k+'" style="'+teeStyle(R.course,k)+'">'+teeEN(R.course,k)+'</button>';}).join('')+'</span></span>'):'';
- var pinSeg='<span class="ha">'+t('Pin')+' <span class="haseg">'+
+ var pinSeg='<span class="ha">'+(window.__LANG==='es'?'Posición de bandera':'Pin position')+' <span class="haseg">'+
    '<button class="hpin'+(pin==='F'?' on':'')+'" style="'+pinBtn(R.course,'F',pin==='F').st+'" data-hpin="'+hi+':F" title="'+t('Flag at the front: takes 10 yards off the hole. Change the distance if it is further forward.').replace('10',pinYd(R.course))+'">'+pinBtn(R.course,'F',pin==='F').dot+t('Front')+'</button>'+
    '<button class="hpin'+(pin==='M'?' on':'')+'" style="'+pinBtn(R.course,'M',pin==='M').st+'" data-hpin="'+hi+':M" title="'+t('Flag in the middle: the distance stays as on the card.')+'">'+pinBtn(R.course,'M',pin==='M').dot+t('Mid')+'</button>'+
    '<button class="hpin'+(pin==='B'?' on':'')+'" style="'+pinBtn(R.course,'B',pin==='B').st+'" data-hpin="'+hi+':B" title="'+t('Flag at the back: adds 10 yards to the hole. Change the distance if it is further back.').replace('10',pinYd(R.course))+'">'+pinBtn(R.course,'B',pin==='B').dot+t('Back')+'</button></span></span>';
@@ -5343,8 +5356,11 @@ function totals(){
 var entryBusy=false,lgToastT=null,teeArmed=false,bkLast={el:null,t:0},lastCell=null;
 document.addEventListener('focusin',function(e){var t=e.target;if(t&&t.matches&&t.matches('#lgBody input.lc, #lgBody input.p'))lastCell=t;});
 /* the phone's "✓ Next shot": the same as pressing Enter twice on the shot being typed (or once on the tee) */
-function tapEnter(){var el=(lastCell&&document.body.contains(lastCell))?lastCell:(document.querySelector('#lgBody tr.entry input.lc.on')||document.querySelector('#lgBody tr.entry input.lc'));
- if(!el)return;var tr=el.closest('tr');if(tr&&tr.classList.contains('entry'))el.dataset.stage='editing';
+function tapEnter(){var el=(lastCell&&document.body.contains(lastCell))?lastCell:(document.querySelector('#lgBody tr.entry input.lc.on')||document.querySelector('#lgBody tr.entry input.lc')||document.querySelector('#lgBody input[data-ydtee]'));
+ if(!el)return;
+ /* on a touch screen there is no keyboard walk through markers and flag: Next shot on the tee row accepts them as they stand */
+ if(el.dataset.ydtee!=null){var h0=R.holes[+el.dataset.ydtee];if(h0&&!h0.pinSet)h0.pinSet=true;}
+ var tr=el.closest('tr');if(tr&&tr.classList.contains('entry'))el.dataset.stage='editing';
  el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));}
 function lgToast(html){var el=document.getElementById('lgToast');if(!el)return;el.innerHTML=html;el.style.display='block';requestAnimationFrame(function(){el.classList.add('show');});clearTimeout(lgToastT);lgToastT=setTimeout(function(){el.classList.remove('show');setTimeout(function(){el.style.display='none';},350);},3600);}
 /* fresh hole → land the cursor on the tee-shot cell first (Tab cycles tee, Enter moves to the predicted shot) */
