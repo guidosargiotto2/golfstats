@@ -1510,10 +1510,10 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 @media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
  body.lgPlaying #holeView .holeacts:not(:has(.finish)) .nextshot{grid-column:1 / -1}
  /* markers and pin position line up: one column of labels, one of chips, every chip the same width */
- body.lgPlaying #holeView .holeadj{flex-direction:column;align-items:stretch;gap:7px}
- body.lgPlaying #holeView .holeadj .ha{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:6px}
- body.lgPlaying #holeView .holeadj .teechips,body.lgPlaying #holeView .holeadj .haseg{display:flex;flex-wrap:wrap;gap:6px}
- body.lgPlaying #holeView .holeadj .teechip,body.lgPlaying #holeView .holeadj .hpin,body.lgPlaying #holeView .holeadj .hpin:first-child{min-width:70px;text-align:center;padding:6px 8px;box-sizing:border-box}
+ body.lgPlaying #holeView .holeadj{flex-direction:column;align-items:stretch;gap:7px;margin-right:-36px}
+ body.lgPlaying #holeView .holeadj .ha{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:6px}
+ body.lgPlaying #holeView .holeadj .teechips,body.lgPlaying #holeView .holeadj .haseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ body.lgPlaying #holeView .holeadj .teechip,body.lgPlaying #holeView .holeadj .hpin,body.lgPlaying #holeView .holeadj .hpin:first-child{min-width:0;width:100%;text-align:center;padding:6px 4px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  body.lgPlaying #holeView .holedots{gap:4px}
  body.lgPlaying #holeView .hdot{width:26px;height:26px;font-size:11.5px}
  body.lgPlaying #holeView .holenav .navb{padding:6px 8px;font-size:11px}
