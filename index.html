@@ -1396,6 +1396,31 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
  #view-log #holeView .holeacts .inshint{font-size:12px;line-height:1.55}
 }
 @media (orientation:portrait) and (max-width:600px) and (pointer:coarse){body.lgPlaying:not(.rotOk) #rotHint{display:flex}}
+/* a phone held upright while playing: the shot table gets the screen. The site menu and the course bar step aside (☰ brings the menu back, and with it Cancel round),
+   the hole panel is compact and no longer floats over the table, the headings stay put while the shots scroll, and Next shot / Next hole sit side by side at the bottom */
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
+ body.lgPlaying:not(.lgNavOpen) .tabnav{display:none}
+ body.lgPlaying #lgMenuBtn{display:flex;position:fixed;right:10px;top:10px;z-index:60;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper,#fffdf7);color:var(--pine);align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 12px rgba(15,58,44,.2)}
+ body.lgPlaying.lgNavOpen #lgMenuBtn{top:auto;bottom:74px}
+ body.lgPlaying #view-log .wrap{padding:0 6px}
+ body.lgPlaying #view-log .bar{display:none}
+ body.lgPlaying #demoBar,body.lgPlaying #hwSlot,body.lgPlaying #appFoot{display:none}
+ body.lgPlaying #holeView{display:flex;flex-direction:column;height:100dvh;padding-top:6px;box-sizing:border-box}
+ body.lgPlaying.lgNavOpen #holeView{height:calc(100dvh - 96px)}
+ body.lgPlaying #holeView .holebar{position:static;flex:none;margin:0;padding:8px 46px 8px 10px}
+ body.lgPlaying #holeView .holebar .hn{font-size:18px}
+ body.lgPlaying #holeView .holebar .limchip{display:none}
+ body.lgPlaying #holeView .holeadj{margin-top:6px;padding-top:6px;gap:6px}
+ body.lgPlaying #holeView .holenav{flex:none;padding:4px 0}
+ body.lgPlaying #holeView .lgtablewrap{flex:1 1 auto;min-height:0;max-height:none;margin:6px 0 0}
+ body.lgPlaying #holeView .holeacts{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
+ body.lgPlaying #holeView .predhint,body.lgPlaying #holeView .inshint{display:none}
+ body.lgPlaying #holeView .nextshot{margin:0;width:auto;padding:13px 6px;font-size:13px}
+ body.lgPlaying #holeView .actbtns{display:contents}
+ body.lgPlaying #holeView .actbtns button{width:auto;margin:0!important;padding:13px 6px!important;font-size:13px!important}
+ body.lgPlaying #holeView .cancelbtn{display:none}
+ body.lgPlaying.lgNavOpen #holeView .cancelbtn{display:block;grid-column:1 / -1;order:9}
+}
 @media (orientation:landscape) and (max-height:540px) and (pointer:coarse){
  body.lgPlaying:not(.lgNavOpen) .tabnav{display:none}
  body.lgPlaying #lgMenuBtn{display:flex;position:fixed;right:8px;bottom:8px;z-index:60;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper,#fffdf7);color:var(--pine);align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 12px rgba(15,58,44,.2)}
