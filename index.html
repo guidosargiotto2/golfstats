@@ -394,6 +394,8 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 .lgscope .teechip:not(.on):hover{transform:translateY(-1px);}
 .lgscope .holeadj .teechips{gap:6px;}
 .lgscope .holeadj .teechip{padding:5px 11px;font-size:12px;border-radius:8px;}
+.lgscope .holeadj .hpin,.lgscope .holeadj .hpin:first-child{padding:5px 11px;font-size:12px;border-radius:8px;}
+.lgscope .holeadj .haseg{gap:6px;}
 .lgscope tr.shot.entry input.lc.on{background:rgba(201,154,30,.12);border-color:rgba(201,154,30,.5);color:var(--amber);font-weight:700;}
 .lgscope tr.shot.entry{background:rgba(201,154,30,.05);}
 .lgscope td .lcx{color:var(--line);font-family:var(--cond);}
@@ -485,7 +487,12 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 .lgscope .haseg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;}
 .lgscope .hpin{border:none;background:var(--paper);color:var(--ink-soft);font-family:var(--cond);font-weight:700;font-size:11px;padding:6px 10px;cursor:pointer;border-left:1px solid var(--line);}
 .lgscope .hpin:first-child{border-left:none;}
-.lgscope .hpin.on{background:var(--sand);color:var(--pine);box-shadow:inset 0 0 0 2.5px var(--pine);position:relative;z-index:1;}
+.lgscope .hpin.on{background:var(--sand);color:var(--pine);}
+/* pin positions look and measure exactly like the marker chips */
+.lgscope .haseg{display:flex;gap:8px;flex-wrap:wrap;border:0;border-radius:0;overflow:visible;}
+.lgscope .hpin,.lgscope .hpin:first-child{font-family:var(--sans);font-size:14px;font-weight:600;border:2px solid transparent;border-radius:10px;padding:10px 16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);transition:transform .15s,box-shadow .15s;}
+.lgscope .hpin.on{transform:translateY(-1px);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--pine),0 3px 10px rgba(0,0,0,.18);}
+.lgscope .hpin:focus,.lgscope .hpin:focus-visible{outline:none;}
 .lgscope .pindot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;border:1px solid rgba(0,0,0,.25);vertical-align:middle;}
 /* ===== hole actions ===== */
 .lgscope .holeacts{display:flex;flex-direction:column;gap:10px;padding:12px 2px 4px;}
@@ -1422,11 +1429,12 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
  body.lgPlaying #holeView .holeadj .ha{display:flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:.06em;white-space:nowrap}
  body.lgPlaying #holeView .holeadj .teechips{display:flex;gap:3px;flex-wrap:nowrap}
  body.lgPlaying #holeView .holeadj .teechip{font-size:10.5px!important;padding:3px 7px!important;min-width:0}
- body.lgPlaying #holeView .holeadj .hpin{font-size:10px!important;padding:4px 6px!important;white-space:nowrap}
+ body.lgPlaying #holeView .holeadj .hpin{white-space:nowrap}
  body.lgPlaying #holeView .holeadj .haseg{flex-wrap:nowrap}
  body.lgPlaying #holeView .holeadj .ha{flex-direction:column;align-items:flex-start;gap:3px}
  body.lgPlaying #holeView .holeadj .teechips{flex-wrap:wrap}
- body.lgPlaying #holeView .holeadj .hpin{padding:4px 5px!important;font-size:9.5px!important}
+ body.lgPlaying #holeView .holeadj .hpin{padding:3px 7px!important;font-size:10.5px!important;border-radius:8px}
+ body.lgPlaying #holeView .holeadj .haseg{gap:3px;flex-wrap:wrap}
  body.lgPlaying #holeView .holeadj .pindot{width:6px;height:6px;margin-right:3px}
  body.lgPlaying .lgscope #lgTable th{font-size:8.5px!important;letter-spacing:0!important;padding-left:1px!important;padding-right:1px!important;overflow:hidden;text-overflow:clip}
  /* sideways there is little width: the table fits the screen, the lie columns get the room and the narrow ones give it */
@@ -5125,7 +5133,7 @@ function pinCfgCourse(){var c=window.__pinCfg||PROF.homeCourse||'CGC';return COU
 /* pin flag colors live in the course database (COURSES[x].pins) — not a player setting */
 function pinColName(course,pos){var C0=COURSES[course];if(!C0||!C0.pins||!(C0.pinsOk||course==='CGC'))return 'none';return C0.pins[pos]||'none';}
 function pinBtn(course,pos,on){var hx=PINHEX[pinColName(course,pos)];if(!hx)return {st:'',dot:''};
- return {st:'background:'+hx[0]+';color:'+hx[1]+';'+(on?'box-shadow:inset 0 0 0 2.5px #0f3a2c,inset 0 0 0 4.5px #fff;font-weight:800;':'opacity:.78;'),dot:''};}   /* each position wears its flag colour; the chosen one is solid and outlined, the others faded */
+ return {st:'background:'+hx[0]+';color:'+hx[1]+';',dot:''};}   /* each position wears its flag colour; the chosen one is solid and outlined, the others faded */
 function teeStyle(course,tee){var c=teeColor(course,tee);return 'background:'+c.bg+';color:'+c.fg+';border-color:'+c.bd+';';}
 /* the upper limit of your gross score (current stage), so a bad day still has a line not to cross */
 var LIMW={k:null,v:null};
