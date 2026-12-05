@@ -5125,7 +5125,7 @@ function pinCfgCourse(){var c=window.__pinCfg||PROF.homeCourse||'CGC';return COU
 /* pin flag colors live in the course database (COURSES[x].pins) — not a player setting */
 function pinColName(course,pos){var C0=COURSES[course];if(!C0||!C0.pins||!(C0.pinsOk||course==='CGC'))return 'none';return C0.pins[pos]||'none';}
 function pinBtn(course,pos,on){var hx=PINHEX[pinColName(course,pos)];if(!hx)return {st:'',dot:''};
- return {st:'background:'+hx[0]+';color:'+hx[1]+';'+(on?'':'opacity:.5;'),dot:''};}   /* each position wears its flag colour; the chosen one is solid and outlined, the others faded */
+ return {st:'background:'+hx[0]+';color:'+hx[1]+';'+(on?'box-shadow:inset 0 0 0 2.5px #0f3a2c,inset 0 0 0 4.5px #fff;font-weight:800;':'opacity:.78;'),dot:''};}   /* each position wears its flag colour; the chosen one is solid and outlined, the others faded */
 function teeStyle(course,tee){var c=teeColor(course,tee);return 'background:'+c.bg+';color:'+c.fg+';border-color:'+c.bd+';';}
 /* the upper limit of your gross score (current stage), so a bad day still has a line not to cross */
 var LIMW={k:null,v:null};
