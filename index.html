@@ -5951,8 +5951,8 @@ function scoreCard(pars,hs,ph,courseName){if(!pars||!hs||pars.length!==hs.length
  if(hs.length>9){seg(0,9,t('OUT'));seg(9,hs.length,t('IN'));var gp=G.tot-(NB?GN:G.par);rH+='<td class="scTotH scGrand">'+t('TOT')+'</td>';rP+='<td class="scTotH scGrand">'+G.par+'</td>';rS+='<td class="scTotH scGrand">'+G.tot+'</td>';rSt+='<td class="scTotH scGrand">'+(gp>0?'+'+gp:(gp===0?'E':gp))+'</td>';rT+='<td class="scTotH scGrand">'+G.t5+'</td>';if(hasNet)rN+='<td class="scTotH scGrand">'+GN+'</td>';}
  else seg(0,hs.length,t('OUT'));
  var es=window.__LANG==='es';
- var net=G.tot-(GN-G.par),phs=(ph<0?'+'+(-ph):ph),netNote=hasNet?(es?' Par neto con hándicap de juego '+phs+' (score neto '+net+').':' Net par with playing handicap '+phs+' (net score '+net+').'):'';
- return '<div class="scWrap"><table class="scTbl"><tbody><tr class="scRh">'+rH+'</tr><tr class="scRp">'+rP+'</tr>'+(hasNet?'<tr class="scRn">'+rN+'</tr>':'')+'<tr class="scRs">'+rS+'</tr><tr class="scRst">'+rSt+'</tr><tr class="scRt5">'+rT+'</tr></tbody></table></div><div class="scHint">'+(es?'Tarjeta del portal del club: score por hoyo, sin tiros. Tiger 5: D = doble bogey o peor, P5 = bogey o peor en par 5.':'Club portal scorecard: score per hole, no shots. Tiger 5: D = double bogey or worse, P5 = bogey or worse on a par 5.')+netNote+'</div>';}
+ var net=G.tot-(GN-G.par),phs=(ph<0?'+'+(-ph):ph),netNote=NB?(es?' Par neto con hándicap de juego '+phs+' (score neto '+net+').':' Net par with playing handicap '+phs+' (net score '+net+').'):'';
+ return '<div class="scWrap"><table class="scTbl"><tbody><tr class="scRh">'+rH+'</tr><tr class="scRp">'+rP+'</tr>'+(NB?'<tr class="scRn">'+rN+'</tr>':'')+'<tr class="scRs">'+rS+'</tr><tr class="scRst">'+rSt+'</tr><tr class="scRt5">'+rT+'</tr></tbody></table></div><div class="scHint">'+(es?'Tarjeta del portal del club: score por hoyo, sin tiros. Tiger 5: D = doble bogey o peor, P5 = bogey o peor en par 5.':'Club portal scorecard: score per hole, no shots. Tiger 5: D = double bogey or worse, P5 = bogey or worse on a par 5.')+netNote+'</div>';}
 function netRow(ph,courseName){var SI=null;try{var ck=Object.keys(COURSES).filter(function(k){return COURSES[k].name===courseName;})[0];if(ck&&COURSES[ck].hcp&&COURSES[ck].hcp.length===18)SI=COURSES[ck].hcp;}catch(e){}
  if(SI==null||ph==null||isNaN(+ph))return null;var h=Math.round(+ph);return function(i){var si=SI[i];if(h>=0)return Math.floor(h/18)+(si<=h%18?1:0);return (si>18+h)?-1:0;};}
 function importCard(hl,opt){
@@ -5980,7 +5980,7 @@ function importCard(hl,opt){
  } else seg(0,H.length,t('OUT'));
  var chip=function(l,v){return '<span class="sgcat"><span class="sgcatL">'+t(l)+'</span><b class="'+(v<0?'sg-neg':'sg-pos')+'">'+fmt(v)+'</b></span>';};
  var shots=H.map(function(h){return h.shots.map(function(x){return t(LN[x.lie])+' '+Math.round(x.dist)+(x.lie==='putt'?' ft':'')+(x.pen?' (+'+x.pen+' '+t('pen')+')':'');}).join(' → ');});
- return {html:'<div class="scWrap"><table class="scTbl"><tbody><tr class="scRh">'+rH+'</tr><tr class="scRp">'+rP+'</tr>'+(NR?'<tr class="scRn">'+rN+'</tr>':'')+'<tr class="scRs">'+rS+'</tr><tr class="scRst">'+rSt+'</tr><tr class="scRsg">'+rG+'</tr><tr class="scRt5">'+rT+'</tr></tbody></table></div>'+
+ return {html:'<div class="scWrap"><table class="scTbl"><tbody><tr class="scRh">'+rH+'</tr><tr class="scRp">'+rP+'</tr>'+(NB?'<tr class="scRn">'+rN+'</tr>':'')+'<tr class="scRs">'+rS+'</tr><tr class="scRst">'+rSt+'</tr><tr class="scRsg">'+rG+'</tr><tr class="scRt5">'+rT+'</tr></tbody></table></div>'+
    '<div class="sgcats2">'+chip('Off tee',cat.ott)+chip('Approach',cat.app)+chip('Around grn',cat.atg)+chip('Putting',cat.putt)+chip('Total',cat.tot)+'</div>'+
    '<div class="scHint ihShots">'+t(opt&&opt.editable?'Tap any hole to edit it.':'Tap any hole to see its shots.')+'</div>'+(NR&&opt&&opt.editable?netTog():''),shots:shots,pars:H.map(function(h){return h.par;})};
 }
