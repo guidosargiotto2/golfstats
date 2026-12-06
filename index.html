@@ -988,6 +988,30 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 #scorecardView:has(.rvS[aria-label="Strokes gained"]) .sgCatBlk{display:none}
 .ledrow.ledIP{border:1.5px solid #c9981f;background:#fffaf0}.ledIPb{display:inline-block;font:700 11px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:#a3760f;margin-right:10px}
 .lgscope .scLessonBox{margin:16px 0 10px;background:#0f3a2c;border-radius:16px;padding:16px 18px}.lgscope .scLessonBox label{display:block;font:600 21px var(--serif);color:#fff;margin:0}.lgscope .scLessonBox p{margin:3px 0 10px;font-size:13.5px;color:#cfd8cf}.lgscope .scLessonBox textarea{width:100%;box-sizing:border-box;border:2px solid #d8c48c;border-radius:12px;background:#fffdf7;padding:12px 14px;font:italic 18px/1.45 var(--serif);color:var(--ink);resize:vertical;min-height:84px}.lgscope .scLessonBox textarea.bad{border-color:#e07a5f;box-shadow:0 0 0 3px rgba(224,122,95,.35)}
+/* ===== the mini scorecard that replaces the hole dots ===== */
+.lgscope .mcWrap{flex:1;min-width:0;overflow-x:auto}
+.lgscope table.mc{border-collapse:collapse;width:100%;font-family:var(--cond);font-variant-numeric:tabular-nums;background:var(--paper,#fffdf7);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lgscope table.mc th,.lgscope table.mc td{text-align:center;padding:4px 2px;font-size:13px;border-bottom:1px solid var(--line);cursor:pointer;min-width:26px}
+.lgscope table.mc thead th{font-size:12px;color:var(--ink-soft);font-weight:700;background:#f4efe2}
+.lgscope table.mc .mcL{text-align:left;padding-left:10px;font:700 10.5px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);cursor:default;white-space:nowrap;background:#f4efe2}
+.lgscope table.mc .mcTot{background:#ebe5d5;font-weight:700;color:var(--pine)}
+.lgscope table.mc .mcGr{background:var(--pine);color:#fff}
+.lgscope table.mc th.mcTot{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.lgscope table.mc .mcCur{background:var(--pine)!important;color:#fff!important}
+.lgscope table.mc .mcCur i{color:#fff!important;border-color:#fff!important}
+.lgscope table.mc tr:last-child td{border-bottom:0}
+.lgscope table.mc .mcT{font-size:11.5px;color:var(--ink-soft)}
+.lgscope table.mc i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;font-weight:700;color:var(--ink);box-sizing:border-box}
+.lgscope table.mc i.mcN{color:#c9c3b0;font-weight:400}
+.lgscope table.mc i.mcB{border:1.5px solid #1f7a4d;border-radius:50%;color:#1f7a4d}
+.lgscope table.mc i.mcE{border:3px double #1f7a4d;border-radius:50%;color:#1f7a4d}
+.lgscope table.mc i.mcG{border:1.5px solid #c2502e;color:#c2502e}
+.lgscope table.mc i.mcD{border:3px double #c2502e;color:#c2502e}
+.lgscope table.mc i.mcIp{background:#c9981f;color:#fff;border-radius:6px}
+.lgscope .mcSw{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 7px;font:700 11px var(--cond);color:var(--pine);cursor:pointer;white-space:nowrap}
+@media (pointer:fine){.lgscope #holenav .navb{display:none}}   /* on a computer the card is the navigation */
+/* the course, tee and date are already in the header: the save bar keeps only its buttons */
+#view-log .savebar #snote{display:none!important}#view-log .savebar{justify-content:flex-end}
 .rvInline{margin:20px 0 6px;padding:16px 18px;border-radius:14px;background:#fffdf7;border:1px solid var(--line)}
 .rvInline .rvKick{font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sand-deep)}
 .rvInline h3{font-family:var(--serif);font-weight:600;font-size:20px;color:var(--pine);margin:4px 0 6px}
@@ -1530,7 +1554,11 @@ html.rsPublic #rsheet .rsDepth{display:none}
 .lgscope .savedchip.flash{animation:svFlash 1.1s ease}
 @keyframes svFlash{0%{background:#1f7a4d;color:#fff;transform:scale(1.12)}100%{background:rgba(31,122,77,.08);color:#1f7a4d;transform:none}}
 @media (orientation:landscape) and (max-height:540px) and (pointer:coarse){
- body.lgPlaying #holeView{grid-template-columns:minmax(0,1fr) 188px!important;column-gap:6px!important}
+ body.lgPlaying #holeView{grid-template-columns:minmax(0,1fr) 232px!important;column-gap:6px!important}
+ body.lgPlaying #holeView .holenav .navb{display:none}
+ body.lgPlaying .lgscope table.mc th,body.lgPlaying .lgscope table.mc td{font-size:11px;padding:2px 1px;min-width:0}
+ body.lgPlaying .lgscope table.mc i{width:18px;height:18px}
+ body.lgPlaying .lgscope table.mc .mcL{padding-left:4px;font-size:9px;letter-spacing:.02em}
  /* the hole panel was sticky: as soon as the page moved a few pixels it slid over Prev / Next. Sideways it sits in the column like everything else */
  body.lgPlaying #holeView .holebar{position:static!important;top:auto!important}
  body.lgPlaying #holeView .holenav{margin:0;position:static}
@@ -5493,17 +5521,42 @@ function renderHoleActs(hi){
  var ES=(window.__LANG==='es');
  var TOUCH=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
  el.innerHTML=(h.done?'':(TOUCH?'<button type="button" class="nextshot" id="btnNextShot">✓ '+(ES?'Siguiente tiro':'Next shot')+'</button><span class="predhint">'+(predOn?(ES?'Fila ámbar = tiro previsto. Tocá <b>✓ Siguiente tiro</b> para aceptarlo, o escribí la distancia bajo el lie real.':'Amber row = predicted shot. Tap <b>✓ Next shot</b> to accept it, or type the distance under the real lie first.'):(ES?'Escribí la distancia bajo el lie y tocá <b>✓ Siguiente tiro</b>.':'Type the distance under the lie, then tap <b>✓ Next shot</b>.'))+'</span>':(predOn?'<span class="predhint">'+(ES?'Fila ámbar = tiro siguiente previsto. Presioná <b>Enter</b> para aceptarlo, o escribí el lie y la distancia reales.':'Amber row = predicted next shot. Press <b>Enter</b> to accept it, or type the real lie &amp; distance.')+'</span>':'<span class="predhint">'+(ES?'Cargá cada tiro: escribí la distancia bajo el lie desde donde se jugó.':'Enter each shot: type the distance under the lie it was played from.')+'</span>')))+
-   '<div class="actbtns" style="justify-content:flex-end"><button class="cancelbtn" id="btnCancelHole" type="button">'+t('Cancel round')+'</button><button class="finish" id="btnHoled">'+((h.done&&R.holes.slice(R.hStart,R.hEnd).every(function(x){return x.done;})&&hi>=R.hEnd-1)?(ES?'Ver tarjeta →':'Scorecard →'):t('Next hole →'))+'</button>'+((R.holes.slice(R.hStart,R.hEnd).every(function(x){return x.done;})&&hi<R.hEnd-1)?'<span class="scbreak"></span><button class="scfull" id="btnScorecard" type="button">▦ '+(ES?'Ver tarjeta':'Scorecard')+'</button>':'')+'</div>'+
+   '<div class="actbtns" style="justify-content:flex-end"><button class="cancelbtn" id="btnCancelHole" type="button">'+t('Cancel round')+'</button><button class="finish" id="btnHoled">'+((h.done&&R.holes.slice(R.hStart,R.hEnd).every(function(x){return x.done;})&&hi>=R.hEnd-1)?(ES?'Ver tarjeta →':'Scorecard →'):t('Next hole →'))+'</button>'+'</div>'+
    '<details class="inshint"><summary>'+(ES?'Atajos de teclado':'Keyboard shortcuts')+'</summary>'+(ES?'Tocá <b>+</b> en cualquier fila para agregar un tiro debajo. Teclado: <b>Tab</b> en el tee = cambiar tee · <b>Tab</b> en una fila = categoría siguiente · <b>Enter</b> = tiro siguiente · <b>↑↓</b> = moverse entre tiros · <b>Esc</b> = embocado · <b>→</b> después de la última celda = palo, dispersión, cumplimiento (escribí el código, <b>S</b>/<b>N</b>, <b>Enter</b> = siguiente) · <b>Supr</b>, o <b>Backspace</b> con la celda ya vacía = borrar tiro (borrar el 2º/3er putt asume que lo embocaste).':'Tap <b>+</b> on any row to add a shot below it. Keyboard: <b>Tab</b> on the tee = cycle tee · <b>Tab</b> in a row = next category · <b>Enter</b> = next shot · <b>↑↓</b> = move between shots · <b>Esc</b> = holed it · <b>→</b> past the last cell = club, dispersion, compliance (type the code, <b>Y</b>/<b>N</b>, <b>Enter</b> = next) · <b>Del</b>, or <b>Backspace</b> on an already empty cell = remove shot (deleting a 2nd/3rd putt assumes you sank it).')+'</details>';
 }
 function renderHoleNav(hi){
- var act=R.holes.slice(R.hStart,R.hEnd),done=act.filter(function(h){return h.done;}).length,count=R.hEnd-R.hStart,allDone=done===count;
+ /* the scorecard itself is the hole picker: tap a hole and it opens below. Computer: all eighteen with Out, In and Total.
+    Phone: the nine being played, with a switch to the other nine */
+ var ES=window.__LANG==='es',phone=lgTouch(),a=R.hStart,b=R.hEnd,full=(b-a)===18;
+ var st=function(h){var cs=confShots(h);if(h.done)return {s:holeSG(holeView(h)).strokes,k:'done'};if(cs.length>1||(confShots(h).length>=1&&R.cur===R.holes.indexOf(h)&&cs.length>1))return {s:holeSGlive(h).strokes,k:'ip'};return {s:null,k:'todo'};};
+ var sym=function(d,s,k){if(s==null)return '<i class="mcN">·</i>';var c=k==='ip'?'mcIp':d<=-2?'mcE':d===-1?'mcB':d===1?'mcG':d>=2?'mcD':'mcP';return '<i class="'+c+'">'+s+'</i>';};
+ var nineOf=function(i){return (i-a)<9?0:1;};
+ if(R._nineView==null||R._navHole!==hi){R._nineView=nineOf(hi);R._navHole=hi;}
+ var segs=full?[[a,a+9,t('OUT')],[a+9,b,t('IN')]]:[[a,b,'TOT']];
+ if(phone&&full)segs=[segs[R._nineView]];
+ var rH='',rP='',rS='',rT='',run=0,runNP=0,anyNet=false,G={p:0,s:0,np:0,n:0};
+ /* the status runs over every played hole of the round, also those on the nine not shown */
+ var runAt={};for(var q=a;q<b;q++){var hq=R.holes[q],sq=st(hq);if(sq.k==='done'){run+=sq.s;runNP+=netParOf(q);}runAt[q]=sq.k==='done'?run-runNP:null;}
+ segs.forEach(function(sg){var P=0,S=0,NP=0,n=0;
+   for(var i=sg[0];i<sg[1];i++){var h=R.holes[i],o=st(h),np=netParOf(i),cur=i===hi?' mcCur':'';if(np!==h.par)anyNet=true;
+     rH+='<th class="mcH'+cur+'" data-goto="'+i+'">'+(i+1)+'</th>';rP+='<td class="'+cur.trim()+'" data-goto="'+i+'">'+h.par+'</td>';
+     rS+='<td class="mcS'+cur+'" data-goto="'+i+'">'+sym(o.s!=null?o.s-h.par:0,o.s,o.k)+'</td>';
+     var rv=runAt[i];rT+='<td class="mcT'+cur+'" data-goto="'+i+'">'+(rv==null?'':(rv>0?'+'+rv:rv===0?'E':rv))+'</td>';
+     P+=h.par;NP+=np;if(o.k==='done'){S+=o.s;n++;}}
+   var tp=n?S-0:null;rH+='<th class="mcTot" data-mcsc="1">'+sg[2]+'</th>';rP+='<td class="mcTot">'+P+'</td>';rS+='<td class="mcTot">'+(n?S:'')+'</td>';rT+='<td class="mcTot"></td>';G.p+=P;G.s+=S;G.np+=NP;G.n+=n;});
+ if(full&&!phone){rH+='<th class="mcTot mcGr" data-mcsc="1">'+t('TOT')+'</th>';rP+='<td class="mcTot mcGr">'+G.p+'</td>';rS+='<td class="mcTot mcGr">'+(G.n?G.s:'')+'</td>';var gl=run-runNP;rT+='<td class="mcTot mcGr">'+(G.n?(gl>0?'+'+gl:gl===0?'E':gl):'')+'</td>';}
+ else{var gl2=run-runNP;rT=rT.replace(/<td class="mcTot"><\/td>$/,'<td class="mcTot">'+(G.n?(gl2>0?'+'+gl2:gl2===0?'E':gl2):'')+'</td>');}
+ var sw=(phone&&full)?'<button type="button" class="mcSw" data-mcsw="1">'+(R._nineView?(ES?'◀ Ida':'◀ Out'):(ES?'Vuelta ▶':'In ▶'))+'</button>':'';
+ var stLbl=(PROF.netPar&&anyNet)?(ES?'Estado':'Status'):(ES?'Estado':'Status');
  document.getElementById('holenav').innerHTML=
    '<button class="navb" id="btnPrev"'+(hi<=R.hStart?' disabled':'')+'>◀ '+t('Prev')+'</button>'+
-   '<div class="prog"><div class="holedots">'+act.map(function(h,k){var i=R.hStart+k,st=h.done?'done':(i===hi||confShots(h).length>1)?'play':'todo';return '<button type="button" class="hdot '+st+(i===hi?' cur':'')+'" data-goto="'+i+'" title="'+t('Hole')+' '+(i+1)+'">'+(i+1)+'</button>';}).join('')+'</div>'+'</div>'+
+   '<div class="prog mcWrap"><table class="mc"><thead><tr><th class="mcL">'+(sw||t('HOLE'))+'</th>'+rH+'</tr></thead><tbody><tr><td class="mcL">'+t('PAR')+'</td>'+rP+'</tr><tr><td class="mcL">'+t('SCORE')+'</td>'+rS+'</tr><tr><td class="mcL">'+stLbl+'</td>'+rT+'</tr></tbody></table></div>'+
    '<button class="navb" id="btnNext"'+(hi>=R.hEnd-1?' disabled':'')+'>'+t('Next')+' ▶</button>';
  var bsc=document.getElementById('btnScorecard');if(bsc)bsc.onclick=function(){scMode=true;render();};
- document.querySelectorAll('#holenav .hdot').forEach(function(b){b.onclick=function(){var g=+b.getAttribute('data-goto');if(g!==R.cur){scMode=false;gotoHole(g);}};});
+ var nav=document.getElementById('holenav');
+ nav.querySelectorAll('[data-goto]').forEach(function(c){c.onclick=function(){var g=+c.getAttribute('data-goto');if(g!==R.cur){scMode=false;gotoHole(g);}};});
+ nav.querySelectorAll('[data-mcsc]').forEach(function(c){c.onclick=function(){scMode=true;render();};c.title=ES?'Ver la tarjeta completa':'Open the full scorecard';});
+ var swb=nav.querySelector('[data-mcsw]');if(swb)swb.onclick=function(e){e.stopPropagation();R._nineView=R._nineView?0:1;renderHoleNav(hi);};
 }
 function totals(){
  var done=R.holes.slice(R.hStart,R.hEnd).filter(function(h){return h.done;});
@@ -5711,7 +5764,7 @@ function wire(){
 }
 document.getElementById('lgSaveBtn').onclick=()=>{
  if(DEMO_ON){lgToast(window.__LANG==='es'?'Esta es la <b>vuelta de demostración</b> — no se guarda. Salí de la demo para cargar la tuya.':'This is the <b>demo round</b> — it is not saved. Exit the demo to log your own.');return;}
- if(!(R.lesson&&R.lesson.trim())){lgToast('Add <b>What I learned</b> before saving — one takeaway from the round.');var ls=document.getElementById('scLesson');if(ls){ls.classList.add('bad');ls.focus();ls.scrollIntoView({block:'center',behavior:'smooth'});}return;}
+ if(!(R.lesson&&R.lesson.trim())){lgToast(window.__LANG==='es'?'Agregá <b>Qué aprendí</b> antes de guardar: un aprendizaje de la vuelta.':'Add <b>What I learned</b> before saving — one takeaway from the round.');if(!document.getElementById('scLesson')){scMode=true;render();}var ls=document.getElementById('scLesson');if(ls){ls.classList.add('bad');ls.focus();ls.scrollIntoView({block:'center',behavior:'smooth'});}return;}
  var hS=R.hStart!=null?R.hStart:0,hE=R.hEnd!=null?R.hEnd:18,nine=(hE-hS)===9;
  R.holes.forEach((h,i)=>{if(i<hS||i>=hE)return;if(!(h.shots&&h.shots.length))return;const key=pkey(R.course,R.tee,i);const prev=PROFILE[key]||{n:0,shots:[],pos:{}};const n=prev.n||0;const pshots=prev.shots||[];
    const merged=h.shots.map((s,j)=>{const p=pshots[j];const dist=(p&&p.lie===s.lie)?Math.round((p.dist*n+s.dist)/(n+1)):s.dist;return{lie:s.lie,dist,pen:s.pen||0};});
