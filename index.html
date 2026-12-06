@@ -5285,7 +5285,7 @@ function renderHoleBar(hi){
         :'<div class="holeadj">'+teeSel+pinSeg+'</div>'));
   var ao=document.querySelector('#holebar [data-adjopen]');if(ao)ao.onclick=function(){h._adjOpen=true;render();};
  document.querySelectorAll('[data-hatee][data-tk]').forEach(function(b){b.onclick=function(){h.teeOv=b.getAttribute('data-tk');recomputeHoleYd(hi);render();var pf=document.querySelector('[data-hpin="'+hi+':'+(R.holes[hi].pin||'M')+'"]');if(pf)pf.focus();};});   /* markers chosen → cursor on the flag as it stands (middle unless changed): Enter keeps it */
- document.querySelectorAll('[data-hpin]').forEach(function(b){b.onclick=function(){var a=b.dataset.hpin.split(':');h.pin=a[1];h.pinSet=true;recomputeHoleYd(hi);render();var tc=document.querySelector('input[data-ydtee="'+hi+'"]');if(tc){tc.focus();if(tc.select)tc.select();}};   /* flag confirmed → cursor on the tee cell */
+ document.querySelectorAll('[data-hpin]').forEach(function(b){b.onclick=function(){var a=b.dataset.hpin.split(':');h.pin=a[1];h.pinSet=true;recomputeHoleYd(hi);render();if(lgTouch()){lgStay();return;}var tc=document.querySelector('input[data-ydtee="'+hi+'"]');if(tc){tc.focus();if(tc.select)tc.select();}};   /* on a phone the tee distance does not take the cursor: that would open the number pad */   /* flag confirmed → cursor on the tee cell */
    b.onkeydown=function(e){if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'&&e.key!=='Tab')return;var O=['F','M','B'],k=O.indexOf(b.dataset.hpin.split(':')[1]),n=O[(k+((e.key==='ArrowLeft'||(e.key==='Tab'&&e.shiftKey))?2:1))%3],nb=document.querySelector('[data-hpin="'+hi+':'+n+'"]');if(nb){e.preventDefault();h.pin=n;recomputeHoleYd(hi);render();var nf=document.querySelector('[data-hpin="'+hi+':'+n+'"]');if(nf)nf.focus();}};});   /* Tab or the arrows move the flag itself, like Tab moves the markers; Enter confirms it */
 }
 function pinYd(c){var m=PROF.pinYdC||{},v=(c&&m[c]!=null)?+m[c]:(PROF.pinYd!=null?+PROF.pinYd:10);return isNaN(v)?10:Math.max(0,Math.min(40,Math.round(v)));}
@@ -6318,7 +6318,7 @@ function lgPractice(level){
  if(l){PROF.predict=true;PROF.trackComp=(level==='comp');PROF.trackClubs=l.clubs;PROF.trackRead=l.read;PROF.trackDisp=l.disp!=='off';if(l.disp!=='off')PROF.dispMode=l.disp;PROF.puttMode=l.putt||'off';if(level==='ply')PROF.trackDisp=false;}   /* practice: Player shows the club only; the dispersion column arrives with Player+ */
  document.body.classList.add('lgPractising');   /* one hole only: no hole menu, no next hole, no cancel */
  lgEntered=true;scMode=false;gotoHole(PR_HI);render();
- var _h=R.holes[PR_HI];if(!_h.teeOv&&_h.shots.length===1)setTimeout(function(){try{var ti=document.querySelector('[data-ydtee="'+PR_HI+'"]');if(ti){ti.focus();ti.select();}}catch(e){}},350);
+ var _h=R.holes[PR_HI];if(!lgTouch()&&!_h.teeOv&&_h.shots.length===1)setTimeout(function(){try{var ti=document.querySelector('[data-ydtee="'+PR_HI+'"]');if(ti){ti.focus();ti.select();}}catch(e){}},350);
  try{var wrap=document.querySelector('#lgTable');if(wrap)wrap.scrollIntoView({block:'center'});}catch(e){}
 }
 function lgPracticeEnd(){
