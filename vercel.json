@@ -72,5 +72,12 @@
       "source": "/r/:id",
       "destination": "/api/r?id=:id"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/install",
+      "destination": "/?install=1",
+      "permanent": false
+    }
   ]
 }
