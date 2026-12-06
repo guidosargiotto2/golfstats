@@ -4881,7 +4881,7 @@ function predictNext(hi){
 function delShot(hb,sb){var h=R.holes[hb];if(sb==null||sb<=0||sb>=h.shots.length)return;
  var cur=h.shots[sb],priorPutt=(cur.lie==='putt'&&sb>0&&h.shots[sb-1]&&h.shots[sb-1].lie==='putt');
  h.shots.splice(sb,1);h.done=false;scMode=false;h._sank=!!priorPutt;render();focusEntry();}
-function gotoHole(i){R.cur=Math.max(R.hStart,Math.min(R.hEnd-1,i));var h=R.holes[R.cur];if(!h.done&&confShots(h).length===0)h.shots=[{lie:'tee',dist:h.yd,pen:0,conf:true}];h._sank=false;teeArmed=confShots(h).length>1||!!h._armed||(!!h.pinSet&&!R._tour);render();if(teeArmed&&!h.done)focusEntry();else focusTee();}   /* back on a hole whose tee was already confirmed: the predicted row is there again */
+function gotoHole(i){R.cur=Math.max(R.hStart,Math.min(R.hEnd-1,i));var h=R.holes[R.cur];if(!h.done&&confShots(h).length===0)h.shots=[{lie:'tee',dist:h.yd,pen:0,conf:true}];h._sank=false;teeArmed=confShots(h).length>1||!!h._armed||(!!h.pinSet&&!R._tour)||(lgTouch()&&!R._tour);render();   /* on a phone the predicted second shot is there on arrival: no tap just to see it */if(teeArmed&&!h.done)focusEntry();else focusTee();}   /* back on a hole whose tee was already confirmed: the predicted row is there again */
 /* Golfimbul's own question box (instead of the browser's): a title, an optional line, buttons; the main one has the focus, Esc = the main one */
 function lgAsk(title,line,btns){var old=document.getElementById('lgAsk');if(old)old.remove();var m=document.createElement('div');m.id='lgAsk';
  m.innerHTML='<div class="laBox" role="dialog" aria-modal="true"><h3>'+title+'</h3>'+(line?'<p>'+line+'</p>':'')+'<div class="laB">'+btns.map(function(b,i){return '<button type="button" data-la="'+i+'"'+(b.main?' class="main"':'')+'>'+b.t+'</button>';}).join('')+'</div></div>';
@@ -4907,7 +4907,7 @@ document.addEventListener('input',function(e){var el=e.target;if(!el||!el.matche
   if(b){b.textContent=window.__LANG==='es'?'Sin señal · todo se guarda en este teléfono y se sube cuando vuelva':'No signal · everything is saved on this phone and goes up when it is back';b.style.display=off?'':'none';}}
  window.addEventListener('offline',paint);window.addEventListener('online',paint);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();})();
 function lgWarnRow(msg){var tb=document.getElementById('lgBody');if(!tb)return;var o=tb.querySelector('tr.lgWarnRow');if(o)o.remove();
- var tr=document.createElement('tr');tr.className='lgWarnRow';var ncol=0;try{document.querySelectorAll('#lgTable thead th').forEach(function(th){if(getComputedStyle(th).display!=='none')ncol++;});}catch(e){}tr.innerHTML='<td colspan="'+(ncol||13)+'"><span>⚠</span> '+msg+'</td>';   /* span only the columns on screen, or the table loses its widths */tb.appendChild(tr);}
+ var tr=document.createElement('tr');tr.className='lgWarnRow';var ncol=0;try{document.querySelectorAll('#lgTable thead th').forEach(function(th){if(getComputedStyle(th).display!=='none')ncol++;});}catch(e){}tr.innerHTML='<td colspan="'+(ncol||13)+'"><div class="lgWarnIn"><span>⚠</span> '+msg+'</div></td>';   /* span only the columns on screen, or the table loses its widths */tb.appendChild(tr);}
 function lgCancelAsk(go){var e=window.__LANG==='es';lgAsk(e?'¿Cancelar la vuelta?':'Cancel the round?',e?'Se descarta todo lo cargado.':'Everything entered is discarded.',[{t:e?'Seguir cargando':'Keep logging',main:true},{t:e?'Cancelar la vuelta':'Cancel round',fn:go}]);}
 function finishHole(adv){var h=R.holes[R.cur];
  /* a distance typed in the next-shot row but not confirmed with Enter is still a shot: finishing the hole keeps it */
@@ -5365,7 +5365,8 @@ function clubOptional(){try{return !!(R._editId||editRoundId)||(R.date&&R.date<n
 function clubSel(hi,si,s){
  if(s&&s.lie!=='putt'&&s.club==='Pt'&&(s._ptAuto||!/^(fw|rough)$/.test(s.lie)||(+s.dist||0)>15)){delete s.club;delete s._ptAuto;s.clubSet=false;}   /* moved off the green: the putter goes with it (a putter from off the green only within 15 yards, and only if you pick it) */
  if(s&&s.lie==='putt'){if(s.club!=='Pt'||!s.clubSet)s._ptAuto=true;s.club='Pt';s.clubSet=true;return '<select class="clubsel set pt" data-club="'+hi+':'+si+'" title="'+(window.__LANG==='es'?'En el green, solo putter':'On the green: putter only')+'"><option value="Pt" selected>'+clubLbl('Pt')+'</option></select>';}
- var OPT=clubOptional()||(PROF.predict===false&&s.lie!=='putt'),L=myClubs(),cur=OPT?((s.clubSet||clubOptional())?(s.club||''):''):(s.club||predictClub(hi,si,s));if(OPT&&!s.clubSet&&!clubOptional()&&s.club)delete s.club;if(!OPT&&!s.clubSet&&cur&&s.club!==cur)s.club=cur;
+ var teeDrv=si===0&&s.lie==='tee'&&R.holes[hi]&&R.holes[hi].par!==3;   /* the tee shot of a par 4 or 5 comes as the driver even in a round from another day: it is the one club nobody has to remember */
+ var OPT=(clubOptional()&&!teeDrv)||(PROF.predict===false&&s.lie!=='putt'),L=myClubs(),cur=OPT?((s.clubSet||clubOptional())?(s.club||''):''):(s.club||predictClub(hi,si,s));if(OPT&&!s.clubSet&&!clubOptional()&&s.club)delete s.club;if(!OPT&&!s.clubSet&&cur&&s.club!==cur)s.club=cur;
  var opts=L.map(function(x){return x.c;});if(cur&&opts.indexOf(cur)<0)opts.push(cur);if(OPT)opts.unshift('');
  return '<select class="clubsel'+(s.clubSet?' set':'')+'" data-club="'+hi+':'+si+'" title="'+(s.clubSet?'':'predicted — change if needed')+'">'+opts.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+(c?clubLbl(c):'–')+'</option>';}).join('')+'</select>';}
 /* ===== compliance per shot: did you follow your process? yes / no / not answered ===== */
@@ -8917,6 +8918,9 @@ window.IMPMAP=(function(){
 <style id="wideUse">
 .lgscope #lgBody tr.lgWarnRow td{background:#fbefe9;color:#8f3418;font-family:var(--cond);font-weight:700;font-size:13.5px;text-align:left;padding:9px 14px;border-top:1px solid #f0cfc7}
 .lgscope #lgBody tr.lgWarnRow td span{margin-right:4px}
+.lgscope #lgBody tr.lgWarnRow td{white-space:normal}
+.lgscope .lgtablewrap,.lgscope .lgWarnIn{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.lgscope .lgWarnIn{position:sticky;left:10px;display:inline-block;max-width:min(100%,calc(100vw - 48px));white-space:normal;line-height:1.4}
 .lgscope select.clubsel.needClub{outline:2px solid #c2502e;outline-offset:1px;background:#fbefe9}
 #lgAsk{position:fixed;inset:0;z-index:10080;background:rgba(15,30,22,.38);display:flex;align-items:center;justify-content:center;padding:16px;animation:laIn .15s ease}
 @keyframes laIn{from{opacity:0}to{opacity:1}}
