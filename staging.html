@@ -939,7 +939,9 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .lgscope .limchip.bad{border-color:var(--clay);color:#fff;background:var(--clay)}
 .lgscope .cardchip{font-family:var(--cond);font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;border:1.5px dashed var(--sand-deep,#b89a52);color:#8a6a1e;border-radius:999px;padding:3px 10px}
 .lgscope .cardchip.ok{border-style:solid;border-color:var(--fairway);color:var(--fairway)}
-#parCard .pcActs{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+#parCard .pcActs{display:flex;justify-content:flex-end;align-items:stretch;gap:10px;flex-wrap:nowrap;margin-top:12px}
+#parCard .pcActs button{white-space:nowrap}
+@media (max-width:600px){#parCard .pcActs{gap:6px}#parCard .pcActs button{padding:13px 10px!important;font-size:12px!important;letter-spacing:.03em!important}#parCard .pcGo{flex:1 1 auto}}   /* phone: the three on one line */
 #parCard .pcBack{margin-right:auto;border:1.5px solid var(--line);background:transparent;color:var(--pine);border-radius:11px;padding:12px 18px;font-family:var(--cond);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;cursor:pointer}
 #parCard .pcCancel{border:none;background:var(--clay);color:#fff;border-radius:11px;padding:13px 20px;font-family:var(--cond);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;cursor:pointer}
 #parCard .pcGo{border:none;border-radius:11px;padding:13px 24px;font-family:var(--cond);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px;color:#fff;background:linear-gradient(160deg,var(--fairway),var(--pine));cursor:pointer}
@@ -5148,7 +5150,7 @@ function showParCard(go){
    '<div class="pcWrap">'+tables+'</div>'+
    '<p class="pcOpt"><b>'+T('Optional:','Opcional:')+'</b> '+T('type your gross score on each hole now. Then log the shots whenever you like; Golfimbul checks every hole adds up.','escribí ahora tu score gross de cada hoyo. Después cargá los tiros cuando quieras; Golfimbul controla que cada hoyo coincida.')+' <span class="pcSum"></span></p>'+
    '<div class="pcLegend"><span><i style="border:1.6px solid var(--pine);border-radius:50%;box-shadow:0 0 0 1.5px #fffdf7,0 0 0 2.8px var(--pine)"></i>'+T('Eagle or better','Águila o mejor')+'</span><span><i style="border:1.6px solid var(--pine);border-radius:50%"></i>'+T('Birdie','Birdie')+'</span><span><i style="border:1.6px solid var(--line)"></i>'+T('Your par','Tu par')+'</span><span><i style="border:1.6px solid var(--clay)"></i>'+T('Bogey','Bogey')+'</span><span><i style="border:1.6px solid var(--clay);box-shadow:0 0 0 1.5px #fffdf7,0 0 0 2.8px var(--clay)"></i>'+T('Double or worse','Doble o peor')+'</span><span>'+T('— all against your par','— todo contra tu par')+'</span></div>'+
-   '<div class="pcActs"><button type="button" class="pcBack">← '+T('Back','Atrás')+'</button><button type="button" class="pcCancel">'+T('Cancel round','Cancelar vuelta')+'</button><button type="button" class="pcGo">'+T('Log the shots, hole '+(a+1),'Cargar los tiros, hoyo '+(a+1))+' →</button></div></div>';
+   '<div class="pcActs"><button type="button" class="pcBack">← '+T('Back','Atrás')+'</button><button type="button" class="pcCancel">'+T('Cancel round','Cancelar vuelta')+'</button><button type="button" class="pcGo">'+T('Log the shots','Cargar los tiros')+' →</button></div></div>';
  document.body.appendChild(ov);
  var big=ov.querySelector('.pcBig'),run=par,tot={o:0,i:0},timer=null,k=a,fin=false;
  var fill=function(i,anim){var hh=R.holes[i],st=noSI?0:(sr[i]||0),xc=ov.querySelector('[data-x="'+i+'"]'),mc=ov.querySelector('[data-m="'+i+'"]');
