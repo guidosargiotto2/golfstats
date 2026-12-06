@@ -3936,7 +3936,7 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
        '<div class="ledR"><span class="ledsc">'+r.score+' <small>('+stp+')</small></span>'+
        '<span class="ledsg '+((sg!=null&&sg<0)?'sg-neg':'sg-pos')+'">SG '+(sg!=null?fmt(sg):'·')+'</span>'+
        '<span class="ledsrc '+(o.src==='logged'?'lg':'im')+'">'+T(o.src)+'</span>'+
-       ((o.src==='logged'||r.putts!=null)?'<span class="ledshare ledrev" data-rv="1" title="'+(window.__LANG==='es'?'Esta vuelta contra tu normalidad':'This round against your normal')+'">◎ '+(window.__LANG==='es'?'Revisión':'Review')+'</span>':'')+
+       /* no separate Review: the scorecard already holds the round against your normal */
        '<span class="ledshare" data-sh="1" title="WhatsApp · PNG">⤴ '+T('Share')+'</span>'+
        '<span class="ledgo">'+((card||icard||r.hs)?T('Scorecard'):T('Details'))+' ⤢</span></div>'+
        '<div class="leddet" id="leddet_'+i+'" style="display:none"></div></div>';
