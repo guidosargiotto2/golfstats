@@ -6242,8 +6242,8 @@ function rsMore(r){try{if(typeof LOGLVL==='undefined')return '';var es=window.__
    '<div class="rsMoreS"><span>≈ +'+add+' min '+T('per round','por vuelta')+'</span>'+(acc>0?'<span>+'+acc+'% '+T('accuracy','precisión')+'</span>':'')+'</div>'+
    '<button type="button" class="rsMoreGo" data-lvl="'+nx+'">'+T('Switch to ','Pasar a ')+L.n[es?1:0]+' →</button> <a href="#" class="rsMoreAll">'+T('See all levels','Ver todos los niveles')+'</a></div>';}catch(e){return '';}}
 function rsCTA(r){var es=window.__LANG==='es',T=function(a,b){return es?b:a;},n=rsE(r.name||T('This golfer','Este golfista'));
- return '<div class="rsCTA"><h3>'+T(n+' is getting better on purpose. Your turn?',n+' está mejorando a propósito. ¿Te sumás?')+'</h3>'+
-  '<p>'+T('Golfimbul finds where your strokes are hiding, tells you the one thing to work on, and proves it when you get better. No guessing. No swing tips.','Golfimbul encuentra dónde se esconden tus golpes, te dice la única cosa en la que trabajar, y te lo demuestra cuando mejorás. Sin adivinar. Sin tips de swing.')+'</p>'+
+ return '<div class="rsCTA"><h3>'+T(n+' is using Golfimbul to improve. Will you stay behind?',n+' usa Golfimbul para mejorar. ¿Te vas a quedar atrás?')+'</h3>'+
+  '<p>'+T('Golfimbul shows your baseline, and how to improve.','Golfimbul te muestra tu punto de partida, y cómo mejorar.')+'</p>'+
   '<a class="rsGo" href="/?join=1">'+T('I want in →','Quiero entrar →')+'</a><small>'+T('Free until your 8th round. Opening to a few golfers at a time.','Gratis hasta tu 8.ª vuelta. Se abre a pocos golfistas por vez.')+'</small></div>';}
 function rsE(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* a quiet way to say the course data on a card is wrong: the same small form as "help complete this course", for that one course */
