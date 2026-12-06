@@ -1505,6 +1505,13 @@ html.rsPublic #rsheet .rsDepth{display:none}
  /* the hole panel was sticky: as soon as the page moved a few pixels it slid over Prev / Next. Sideways it sits in the column like everything else */
  body.lgPlaying #holeView .holebar{position:static!important;top:auto!important}
  body.lgPlaying #holeView .holenav{margin:0;position:static}
+ /* the right column has to fit a phone's height: smaller Prev / Next, Cancel round behind the menu, and the menu button up in the corner instead of on top of Next hole */
+ body.lgPlaying #lgMenuBtn{top:6px!important;bottom:auto!important;right:6px!important;width:30px!important;height:30px!important;font-size:14px!important}
+ body.lgPlaying #holeView .holebar{padding-right:40px!important}
+ body.lgPlaying #holeView .holenav{padding:4px 0!important}
+ body.lgPlaying #holeView .holenav .navb{padding:7px 4px!important;font-size:12px!important;min-height:0!important;height:auto!important}
+ body.lgPlaying #holeView .holeacts{padding:2px 0 6px!important}
+ body.lgPlaying:not(.lgNavOpen) #holeView .cancelbtn{display:none!important}
  body.lgPlaying #view-log .wrap{padding:0 3px 4px!important}
  body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(1){width:20px}
  body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(8){width:32px}
