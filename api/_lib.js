@@ -70,6 +70,7 @@ async function init() {
       await s`alter table gs_subs add column if not exists last_pause bigint`;
       await s`create table if not exists gs_shares (id text primary key, username text not null, data jsonb not null, created bigint not null)`;   // a round the golfer chose to share as a public link
       await s`create table if not exists gs_drafts (username text primary key, data jsonb not null, upd bigint not null default 0)`;   // the round in progress, so it survives a closed laptop or another device
+      await s`create table if not exists gs_draft_dead (username text not null, rid text not null, at bigint not null, primary key (username, rid))`;   // rounds the player cancelled: no tab or device may bring them back
       await s`create table if not exists gs_history (username text primary key, rounds jsonb not null, src text, upd bigint not null default 0)`;
       await s`alter table gs_history add column if not exists extra jsonb`;   // a player's own bag and per-hole tendencies, kept with their history
       await s`create table if not exists gs_identities (provider text not null, sub text not null, username text not null, email text, created timestamptz default now(), primary key (provider, sub))`;

@@ -266,10 +266,12 @@ module.exports = async (req, res) => {
       return ok({ id, url: L.SITE + '/r/' + id });
     }
     if (action === 'draftGet' || action === 'draftSet' || action === 'draftClear') {   // the player's own round in progress
-      if (action === 'draftGet') { const r = await sql`select data, upd from gs_drafts where username = ${me}`; return ok({ draft: r.length ? r[0].data : null, upd: r.length ? Number(r[0].upd) : 0 }); }
-      if (action === 'draftClear') { await sql`delete from gs_drafts where username = ${me}`; return ok({}); }
+      const ridOf = x => x ? String(x._rid || ('L' + (x.date || '') + '|' + (x.course || '') + '|' + (x.tee || ''))).slice(0, 80) : '';   // a cancelled round stays cancelled on every device
+      if (action === 'draftGet') { const r = await sql`select data, upd from gs_drafts where username = ${me}`; const dd = (await sql`select rid from gs_draft_dead where username = ${me} order by at desc limit 50`).map(x => x.rid); let draft = r.length ? r[0].data : null; if (draft && dd.includes(ridOf(draft))) { await sql`delete from gs_drafts where username = ${me}`; draft = null; } return ok({ draft, upd: draft ? Number(r[0].upd) : 0, dead: dd }); }
+      if (action === 'draftClear') { const rid = String(b.rid || '').slice(0, 80); if (rid) await sql`insert into gs_draft_dead (username, rid, at) values (${me}, ${rid}, ${Date.now()}) on conflict do nothing`; await sql`delete from gs_drafts where username = ${me}`; return ok({}); }
       const d = b.data, upd = Number(b.upd) || Date.now();
       if (!d || typeof d !== 'object' || !Array.isArray(d.holes)) return bad(400, 'bad-draft');
+      if ((await sql`select 1 from gs_draft_dead where username = ${me} and rid = ${ridOf(d)}`).length) return ok({ dead: true });
       const js = JSON.stringify(d); if (js.length > 400000) return bad(413, 'too-big');
       await sql`insert into gs_drafts (username, data, upd) values (${me}, ${js}::jsonb, ${upd}) on conflict (username) do update set data = excluded.data, upd = excluded.upd where gs_drafts.upd <= excluded.upd`;
       return ok({ upd });

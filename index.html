@@ -4786,7 +4786,7 @@ function predictHole(course,tee,i,par,yd){const p=PROFILE[pkey(course,tee,i)];
  if(p&&p.shots&&p.shots.length)return p.shots.map(x=>({lie:x.lie,dist:x.dist,pen:x.pen||0,conf:false}));
  return seedHole(par,yd);}
 function newRound(course,tee,markers){const c=COURSES[course],t=c.tees[tee];markers=(markers&&c.tees[markers])?markers:tee;
- return {course,tee,markers,courseName:c.name,cr:t.cr,slope:t.slope,date:new Date().toISOString().slice(0,10),
+ return {_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,7),course,tee,markers,courseName:c.name,cr:t.cr,slope:t.slope,date:new Date().toISOString().slice(0,10),
   score:'',chcp:'',notes:'',lesson:'',phase:'setup',cur:0,holesMode:'18',hStart:0,hEnd:18,
   holes:c.par.map((par,i)=>{const yd=stdYd(course,markers,i);return{par,yd,hcp:c.hcp[i],shots:[],done:false};})};}
 let DEFT=loadDefault();
@@ -4813,11 +4813,20 @@ var DRAFT_T=null;
 function draftApi(a,x){var tok=localStorage.getItem('gs-token');if(!tok)return Promise.resolve(null);return fetch('/api/social',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(Object.assign({action:a},x||{}))}).then(function(r){return r.json();}).catch(function(){return null;});}
 function draftStarted(r){return !!(r&&r.phase==='play'&&!r._tour&&Array.isArray(r.holes)&&r.holes.some(function(h){return h.shots&&(h.shots.length>1||h.shots.some(function(x){return x.conf&&x.lie!=='tee';}));}));}
 var DRAFT_PENDING=false;
-function draftPush(){if(DEMO_ON||!draftStarted(R))return;clearTimeout(DRAFT_T);DRAFT_T=setTimeout(function(){draftApi('draftSet',{data:R,upd:R._upd||Date.now()}).then(function(j){DRAFT_PENDING=!(j&&j.ok);});},2500);}
+function draftPush(){if(DEMO_ON||!draftStarted(R))return;clearTimeout(DRAFT_T);DRAFT_T=setTimeout(function(){var rid0=draftRid(R);draftApi('draftSet',{data:R,upd:R._upd||Date.now()}).then(function(j){DRAFT_PENDING=!(j&&j.ok);if(j&&j.dead&&draftRid(R)===rid0)draftDropLocal();});},2500);}
 window.addEventListener('online',function(){if(DRAFT_PENDING||draftStarted(R))draftPush();});   /* back in signal: the round in progress goes up again */
-function lgDropRound(){localStorage.removeItem(RKEY);clearTimeout(DRAFT_T);draftApi('draftClear');}
+/* a cancelled round stays cancelled: its id goes on the server's cancelled list, so no other tab or device can bring it back */
+function draftRid(r){return r?(r._rid||('L'+(r.date||'')+'|'+(r.course||'')+'|'+(r.tee||''))):'';}
+var DKILL='gs-dkill';
+function dkillGet(){try{return JSON.parse(localStorage.getItem(DKILL))||[];}catch(e){return [];}}
+function dkillSend(){var L=dkillGet();L.forEach(function(rid){draftApi('draftClear',{rid:rid}).then(function(j){if(j&&j.ok){var M=dkillGet().filter(function(x){return x!==rid;});try{localStorage.setItem(DKILL,JSON.stringify(M));}catch(e){}}});});}
+function lgDropRound(){var rid=draftRid(R);localStorage.removeItem(RKEY);clearTimeout(DRAFT_T);
+ if(rid&&R&&R.phase==='play'){var L=dkillGet();if(L.indexOf(rid)<0)L.push(rid);try{localStorage.setItem(DKILL,JSON.stringify(L.slice(-20)));}catch(e){}dkillSend();}else draftApi('draftClear');}
+/* this device still holds a round that was cancelled somewhere else: drop it quietly */
+function draftDropLocal(){try{localStorage.removeItem(RKEY);}catch(e){}editRoundId=null;var d=loadDefault();R=newRound(d.course,d.tee);lgEntered=false;try{render();renderLogged();}catch(e){}}
+window.addEventListener('online',dkillSend);setTimeout(dkillSend,2000);
 function draftPull(){if(DEMO_ON||(R&&R._tour))return;   /* never while the demo or the practice hole is on screen: it would replace them */
- draftApi('draftGet').then(function(j){if(!j||!j.ok||!j.draft)return;if(DEMO_ON||(R&&R._tour))return;var d=j.draft,me=localStorage.getItem('app-user')||'';
+ draftApi('draftGet').then(function(j){if(!j||!j.ok)return;if(DEMO_ON||(R&&R._tour))return;if(Array.isArray(j.dead)&&R&&R.phase==='play'&&j.dead.indexOf(draftRid(R))>=0){draftDropLocal();return;}if(!j.draft)return;if(Array.isArray(j.dead)&&j.dead.indexOf(draftRid(j.draft))>=0)return;var d=j.draft,me=localStorage.getItem('app-user')||'';
   if(d._owner&&d._owner!==me)return;if(!draftStarted(d))return;
   var local=draftStarted(R)?(R._upd||0):-1;if(local>=(j.upd||d._upd||0))return;   /* this device has the newer copy */
   try{localStorage.setItem(RKEY,JSON.stringify(d));}catch(e){}R=d;if(R.cur==null)R.cur=0;if(!R.markers)R.markers=R.tee;if(R.hStart==null){R.hStart=0;R.hEnd=18;R.holesMode='18';}
