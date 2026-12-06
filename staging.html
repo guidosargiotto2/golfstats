@@ -1017,6 +1017,19 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 @media (pointer:fine){.lgscope #holenav .navb{display:none}}   /* on a computer the card is the navigation */
 /* the course, tee and date are already in the header: the save bar keeps only its buttons */
 #view-log .savebar #snote{display:none!important}#view-log .savebar{justify-content:flex-end}
+/* start a round, on a computer: the form on the left, the extras (demo, printable card, practice) beside it, all in one screen */
+@media (min-width:900px){
+ #view-log #setupPanel.setup{max-width:1160px;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);column-gap:28px;align-items:start}
+ #view-log #setupPanel #resumeCard{grid-column:1 / -1}
+ #view-log #setupPanel #newRoundForm{grid-column:1;grid-row:2}
+ #view-log #setupPanel #demoSlot{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:10px}
+ #view-log #setupPanel #demoSlot .demoCard{margin:0!important;padding:12px 14px;font-size:13.5px;line-height:1.45}
+ #view-log #setupPanel #demoSlot .demoCard>button{padding:7px 14px;font-size:11px}
+ #view-log #setupPanel .setupgrid{gap:10px 14px}
+ #view-log #setupPanel .setupgrid input,#view-log #setupPanel .setupgrid select{padding-top:9px;padding-bottom:9px}
+}
+/* phone: the scorecard is the navigation, Prev / Next give it their room */
+@media (pointer:coarse){.lgscope #holenav .navb{display:none}.lgscope .mcWrap{width:100%}}
 .rvInline{margin:20px 0 6px;padding:16px 18px;border-radius:14px;background:#fffdf7;border:1px solid var(--line)}
 .rvInline .rvKick{font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sand-deep)}
 .rvInline h3{font-family:var(--serif);font-weight:600;font-size:20px;color:var(--pine);margin:4px 0 6px}
