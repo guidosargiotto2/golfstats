@@ -4539,13 +4539,13 @@ function cardDoc(lv){
  /* one shot cell: distance on top (+ a ✓✕ box), below it the boxes this level asks for */
  var SMP=CARD_SAMPLE?cardSampleRound(S,N,es,CC,YD):null;
  var cell=function(k,hj){var e=SMP&&SMP[hj]&&SMP[hj].sh[k-1];
-   if(e){var tp=(k===1?'<i class="tee">'+(YD?YD[hj]:'T')+'</i>':'<span class="exv">'+e.d+'</span>')+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'')+'';if(e.d==='P')return '<span class="exv">P</span>';if(!two)return tp;var bb=[];
+   if(e){var tp=(k===1?'<i class="tee">'+T('Tee','Salida')+'</i>':'<span class="exv">'+e.d+'</span>')+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'')+'';if(e.d==='P')return '<span class="exv">P</span>';if(!two)return tp;var bb=[];
      if(S.club)bb.push('<span class="bx w2 exh">'+e.c+'</span>');
      if(S.disp==='tee'){if(k===1)bb.push('<span class="bx exh">'+(e.x==='✓'?'':e.x)+'</span>');}
      else if(S.disp!=='off'){var sx=(e.d.charAt(0)==='G'&&S.disp!=='all')?'':e.x;bb.push('<span class="bx exh">'+(sx||'')+'</span>');}
      if(S.read&&k>1)bb.push('<span class="bx rd exh">'+(e.r||'')+'</span>');
      return tp+'<div class="b">'+bb.join('')+'</div>';}
-   var top=(k===1?'<i class="tee">'+(YD?YD[hj]:'T')+'</i>':'')+(S.comp?'<span class="cbx">✓✕</span>':'');
+   var top=(k===1?'<i class="tee">'+T('Tee','Salida')+'</i>':'')+(S.comp?'<span class="cbx">✓✕</span>':'');
    if(!two)return top;var b=[];
    if(S.club)b.push('<span class="bx w2">'+(k===1?T('club','palo'):'')+'</span>');
    if(S.disp==='tee'){if(k===1)b.push('<span class="bx">'+T('L/R','I/D')+'</span>');}
@@ -4572,7 +4572,7 @@ function cardDoc(lv){
   'tr.ft td{height:6.2mm}tr.ft.sc td{border-top:1.6px solid #000;background:#fff}tr.ft td.lb{font-weight:bold;color:#000}tr.ft.cp td.lb{font-weight:normal;font-size:7.5px}'+
   '.legw{display:flex;gap:5mm;border-top:1px solid #bbb;padding-top:4px}.leg{flex:1;font-size:8.5px;color:#444;line-height:1.45}.leg b{color:#000}'+'.exw{width:50mm;flex:none}table.ex{margin:0;width:50mm}table.ex th.lb,table.ex td.lb{width:13mm;font-size:7px;padding:0 1mm}table.ex th{font-size:7px;height:4.5mm;padding:0 1mm}table.ex tr.sh td{height:'+(two?7.5:5.5)+'mm}table.ex tr.ft td{height:5mm}'+'.exv{position:absolute;left:1.2mm;top:.6mm;font-family:"Segoe Print","Comic Sans MS",cursive;font-size:9px;color:#000}tr.ft .exv{position:static;font-size:10px}.exk{color:#000;border-color:#000}.exh{font-family:"Segoe Print","Comic Sans MS",cursive;font-size:7.5px!important;color:#000!important}'+'.exn{font-size:7px;color:#666;margin:1.5mm 0 0;line-height:1.35}'+'.smpTag{position:absolute;top:3mm;left:50%;transform:translateX(-50%);font-family:Arial,sans-serif;font-weight:700;font-size:9px;letter-spacing:.14em;border:1.2px solid #000;border-radius:4px;padding:1px 8px}body{position:relative}tr.ft .exv{position:static}';
  var lines=[];
- lines.push('<b>'+T('Each shot','Cada tiro')+'</b>: '+T('where it was played from + distance to the hole','desde dónde se jugó + distancia al hoyo')+' — <b>T</b> tee · <b>F</b> fairway · <b>R</b> rough · '+T('<b>S</b> sand','<b>B</b> bunker')+' · <b>X</b> '+T('recovery','recuperación')+' · <b>G</b> green ('+T('feet','pies')+'). '+T('Example','Ejemplo')+': <b>F140</b>, '+T('<b>S15</b>','<b>B15</b>')+', <b>G8</b>. '+T('Shot 1 is the tee and comes printed: only mark its club and miss.','El tiro 1 es la salida y viene impreso: solo marcá palo y error.'));
+ lines.push('<b>'+T('Each shot','Cada tiro')+'</b>: '+T('where it was played from + distance to the hole','desde dónde se jugó + distancia al hoyo')+' — <b>T</b> tee · <b>F</b> fairway · <b>R</b> rough · '+T('<b>S</b> sand','<b>B</b> bunker')+' · <b>X</b> '+T('recovery','recuperación')+' · <b>G</b> green ('+T('feet','pies')+'). '+T('Example','Ejemplo')+': <b>F140</b>, '+T('<b>S15</b>','<b>B15</b>')+', <b>G8</b>. '+T('Shot 1 is the tee shot: its distance is the Yards row above, so only mark its club and miss.','El tiro 1 es la salida: su distancia es la fila de yardas de arriba, así que solo marcá palo y error.'));
  if(S.comp)lines.push('<b>✓✕</b>: '+T('did you follow your process on that shot? Process, not result.','¿seguiste tu proceso en ese tiro? Proceso, no resultado.'));
  if(S.club)lines.push('<b>'+T('Club — your bag','Palo — tu bolsa')+'</b>: '+cardBag()+'.');
  if(S.disp==='tee')lines.push('<b>'+T('L/R','I/D')+'</b>: '+T('only on the tee shot, when it missed the fairway: L left or R right.','solo en la salida, si falló el fairway: I izquierda o D derecha.'));
