@@ -1473,9 +1473,9 @@ html.rsPublic #rsheet .rsDepth{display:none}
  body.lgPlaying #holeView .holenav .navb{flex:1;padding:8px 4px}
  body.lgPlaying #holeView .holeacts{padding:2px 0 44px;gap:6px}
  body.lgPlaying #holeView .predhint,body.lgPlaying #holeView .inshint{display:none}
- body.lgPlaying #holeView .nextshot{padding:12px;font-size:13px}
+ body.lgPlaying #holeView .nextshot,body.lgPlaying #holeView .actbtns button{width:100%!important;margin:0!important;padding:11px 8px!important;font-size:12.5px!important;letter-spacing:.06em!important;line-height:1.2!important;box-sizing:border-box}   /* Next shot and Next hole: the same size and type */
  body.lgPlaying #holeView .actbtns{flex-direction:column;gap:6px}
- body.lgPlaying #holeView .actbtns button{width:100%;margin-left:0!important;padding:9px 8px!important;font-size:11px!important}
+
  body.lgPlaying #holeView .actbtns .finish{order:-1}
  body.lgPlaying .lgscope input.lc{padding:9px 2px;font-size:15px}
  body.lgPlaying #demoBar,body.lgPlaying #hwSlot{display:none}
@@ -5252,7 +5252,9 @@ function renderSetup(){
  /* land on the (suggested) score, highlighted, so Enter/Tab confirms → HCP → Start */
  setTimeout(function(){var s=document.getElementById('selScore');if(!s)return;var ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#newRoundForm'))return;s.focus();if(s.select)s.select();},0);
 }
-function holeSGlive(h){var cs=confShots(h),tot=0,strokes=0;for(var i=0;i<cs.length;i++){strokes+=1+(cs[i].pen||0);var hasN=i+1<cs.length;if(hasN||h.done){var En=hasN?Estart(cs[i+1].lie,cs[i+1].dist):0;tot+=Estart(cs[i].lie,cs[i].dist)-En-1-(cs[i].pen||0);}}return {tot:tot,strokes:strokes};}
+/* strokes gained while logging use the golfer's own benchmark: the round-level gap to that benchmark (the same one Statistics uses) is spread over each phase's usual number of shots */
+function lgBenchAdj(role){try{var b=sgBase();if(b==='tour')return 0;var H=benchH({date:R.date},b);if(H==null||isNaN(+H))return 0;var A=1.06*(+H+5),SH=SGSHARE(+H),n={ott:14,app:24,atg:8,putt:31};return A*(SH[role]||0)/(n[role]||1);}catch(e){return 0;}}
+function holeSGlive(h){var cs=confShots(h),tot=0,strokes=0;for(var i=0;i<cs.length;i++){strokes+=1+(cs[i].pen||0);var hasN=i+1<cs.length;if(hasN||h.done){var En=hasN?Estart(cs[i+1].lie,cs[i+1].dist):0;tot+=Estart(cs[i].lie,cs[i].dist)-En-1-(cs[i].pen||0)+lgBenchAdj(roleOf(cs,i,h.par));}}return {tot:tot,strokes:strokes};}
 /* which tees to offer: all, the two longest, or the two shortest; optionally hide red (usually women's). The tee in use is always kept. */
 function teeList(course,keep,markers){var c=COURSES[course];if(!c)return [];var ks=Object.keys(c.tees);
  var len=function(k){var y=c.tees[k].yds||[];return y.reduce(function(a,b){return a+b;},0);};
@@ -5433,7 +5435,7 @@ function renderShots(hi){
  h.shots.forEach(function(s,si){
    var hasNext=(si+1<h.shots.length);var known=hasNext||h.done;
    var En=hasNext?Estart(h.shots[si+1].lie,h.shots[si+1].dist):0;
-   var sgv=known?(Estart(s.lie,s.dist)-En-1-(s.pen||0)):null;var shownDist=s.lie==='putt'?s.dist:Y2U(s.dist);var locked=si===0;
+   var sgv=known?(Estart(s.lie,s.dist)-En-1-(s.pen||0)+lgBenchAdj(roleOf(h.shots,si,h.par))):null;var shownDist=s.lie==='putt'?s.dist:Y2U(s.dist);var locked=si===0;
    var cells=LIECOLS.map(function(lc){var on=s.lie===lc;
      if(locked)return '<td class="liec">'+(lc==='tee'?('<input class="lc on" type="text" inputmode="numeric" data-ydtee="'+hi+'" value="'+shownDist+'" style="'+teeStyle(R.course,h.teeOv||R.tee)+'" title="Tee shot = hole length — editable for this round">'):'<span class="lcx">·</span>')+'</td>';
      if(lc==='tee'&&!on)return '<td class="liec teeOff" aria-hidden="true"></td>';   /* only the first shot is from the tee: the rest of the column is closed */
@@ -5442,7 +5444,7 @@ function renderShots(hi){
    html+='<tr class="shot conf'+(locked?' teerow':'')+'"><td class="sidx">'+(si+1)+'</td>'+cells+
      ((s.lie==='putt'&&!s.pen)?'<td></td>':'<td><input class="p" type="number" inputmode="numeric" min="0" data-h="'+hi+'" data-s="'+si+'" value="'+(s.pen||'')+'" placeholder="0"></td>')+   /* no penalty box on the green; an old one already recorded there still shows, so it can be removed */
      '<td class="shd" title="'+(window.__LANG==='es'?'Cuánto recorrió el tiro (calculado)':'How far the shot went (worked out)')+'">'+shotLen(h,si)+'</td>'+
-     '<td class="sgc '+(sgv==null?'':(sgv<0?'sg-neg':'sg-pos'))+'">'+(sgv==null?'·':fmt(sgv))+'</td>'+
+     '<td class="sgc '+(sgv==null?'':(sgv<0?'sg-neg':'sg-pos'))+'" title="'+(typeof benchLbl==='function'?benchLbl():'')+'">'+(sgv==null?'·':String(fmt(sgv)).replace(/^([+\-−]?)0\./,'$1.'))+'</td>'+   /* .17 instead of 0.17: the narrow column takes it, and every golfer reads it the same */
      (function(){var dOn=!!(PROF.trackDisp||PROF.trackRead),pt=s.lie==='putt';   /* on the green the club is the putter: set without asking, and its cell goes to the putt's miss, read and start line */
         if(pt&&CLB&&!s.club){try{s.club=predictClub(hi,si,s)||s.club;}catch(e){}}
         var dc=(PROF.trackDisp?dispSel(hi,si,s):'')+(PROF.trackRead?readSel(hi,si,s):'')+(pmode()==='full'?lineBtn(hi,si,s):'');
@@ -10500,5 +10502,62 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
  window.FREEZEWATCH={test:function(ms){var t=Date.now();while(Date.now()-t<(ms||8000)){}}};
 }catch(e){}})();
 </script>
+<style id="lgPadCss">
+#lgPad{position:fixed;z-index:9000;display:none;background:#0f3a2c;border-radius:16px 16px 0 0;padding:8px;box-shadow:0 -10px 30px rgba(0,0,0,.25);font-family:var(--cond,'Trebuchet MS',sans-serif);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#lgPad.on{display:grid}
+#lgPad button{border:0;border-radius:10px;background:#f6f2e7;color:#0f3a2c;font:700 22px var(--cond,'Trebuchet MS',sans-serif);min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#lgPad button:active{background:#d8c48c}
+#lgPad .pk-del{background:#e7dfc9;font-size:20px}
+#lgPad .pk-ok{background:#c9981f;color:#fff;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+#lgPad .pk-tab{background:#e7dfc9;font-size:13px;letter-spacing:.04em}
+#lgPad .pk-x{background:transparent;color:#d8c48c;font-size:13px;min-height:30px;letter-spacing:.06em;text-transform:uppercase}
+#lgPad .pk-lbl{grid-column:1 / -1;color:#d8c48c;font:700 11px var(--cond,'Trebuchet MS',sans-serif);letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:2px 0 4px}
+/* upright: a full-width pad at the bottom */
+@media (orientation:portrait){#lgPad{left:0;right:0;bottom:0;grid-template-columns:repeat(4,1fr);gap:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}#lgPad button{min-height:48px}}
+/* sideways: a pad over the right-hand column, the shot table stays fully visible */
+@media (orientation:landscape){#lgPad{right:max(4px,env(safe-area-inset-right));bottom:0;top:auto;width:196px;grid-template-columns:repeat(3,1fr);gap:5px;border-radius:16px 16px 0 0}#lgPad button{min-height:38px;font-size:19px}#lgPad .pk-ok,#lgPad .pk-tab{grid-column:span 3}}
+</style>
+<div id="lgPad" role="group" aria-label="number pad"></div>
+<script>
+/* ===== Golfimbul's own number pad on phones: the system number pad has no Enter, covers half the screen and has to be tapped away.
+   This one has Enter (= next shot), a key to move the number to the next lie, and a key to close it. The cells keep their keyboard logic: the pad sends the same keys. ===== */
+(function(){
+ var touch=function(){return !!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);};
+ var SEL='#lgBody input.lc, #lgBody input.p, #lgBody input.dispyd, input[data-ydtee]';
+ var pad=document.getElementById('lgPad'),cur=null,fresh=false;
+ var es=function(){return window.__LANG==='es';};
+ /* no system keyboard for these cells on a phone */
+ function quiet(){if(!touch())return;document.querySelectorAll(SEL).forEach(function(i){if(i.getAttribute('inputmode')!=='none'){i.setAttribute('inputmode','none');i.dataset.padq='1';}});}
+ try{new MutationObserver(quiet).observe(document.body,{childList:true,subtree:true});}catch(e){}
+ quiet();
+ function build(el){var entry=!!(el.closest&&el.closest('tr.entry')),isP=el.classList.contains('p'),isYd=el.classList.contains('dispyd');
+   var lbl=isP?(es()?'Penalidades':'Penalties'):isYd?(es()?'Yardas del error':'Miss yards'):el.dataset.lie==='putt'?(es()?'Pies':'Feet'):(es()?'Distancia a la bandera':'Distance to the flag');
+   var k=['1','2','3','4','5','6','7','8','9'];
+   var land=matchMedia('(orientation:landscape)').matches;
+   var h='<div class="pk-lbl">'+lbl+'</div>'+k.map(function(d){return '<button type="button" data-k="'+d+'">'+d+'</button>';}).join('');
+   if(land)h+='<button type="button" class="pk-del" data-k="del">⌫</button><button type="button" data-k="0">0</button><button type="button" class="pk-x" data-k="x">'+(es()?'Cerrar':'Close')+'</button>'+(entry?'<button type="button" class="pk-tab" data-k="tab">'+(es()?'Otro lie →':'Next lie →')+'</button>':'')+'<button type="button" class="pk-ok" data-k="ok">✓ '+(entry?(es()?'Siguiente tiro':'Next shot'):'OK')+'</button>';
+   else{var B=function(k,t,c,st){return '<button type="button"'+(c?' class="'+c+'"':'')+' data-k="'+k+'"'+(st?' style="'+st+'"':'')+'>'+t+'</button>';};
+     h='<div class="pk-lbl">'+lbl+'</div>'+B('1','1')+B('2','2')+B('3','3')+B('del','⌫','pk-del')+B('4','4')+B('5','5')+B('6','6')+(entry?B('tab',es()?'Otro lie →':'Next lie →','pk-tab'):B('x',es()?'Cerrar':'Close','pk-x'))+
+       B('7','7')+B('8','8')+B('9','9')+B('ok','✓ '+(entry?(es()?'Tiro':'Shot'):'OK'),'pk-ok','grid-row:span 2')+B('x',es()?'Cerrar':'Close','pk-x')+B('0','0')+'<span></span>';}
+   pad.innerHTML=h;}
+ function show(el){cur=el;fresh=true;build(el);pad.classList.add('on');
+   /* sideways the pad sits over the right column; upright it takes the bottom, so the cell must not hide under it */
+   setTimeout(function(){try{var r=el.getBoundingClientRect(),pr=pad.getBoundingClientRect();if(r.bottom>pr.top-6&&r.right>pr.left){var w=el.closest('.lgtablewrap');if(w)w.scrollTop+=r.bottom-pr.top+12;}}catch(e){}},30);}
+ function hide(){pad.classList.remove('on');cur=null;}
+ document.addEventListener('focusin',function(e){var t=e.target;if(!touch()||!t||!t.matches||!t.matches(SEL)){if(t&&t!==document.body&&!pad.contains(t))hide();return;}show(t);});
+ document.addEventListener('focusout',function(e){setTimeout(function(){var a=document.activeElement;if(!a||!a.matches||!a.matches(SEL))hide();},120);});
+ var fire=function(el,type,key){if(key)el.dispatchEvent(new KeyboardEvent('keydown',{key:key,bubbles:true,cancelable:true}));else el.dispatchEvent(new Event(type,{bubbles:true}));};
+ pad.addEventListener('pointerdown',function(e){e.preventDefault();});   /* keep the cell focused */
+ pad.addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b||!cur||!document.body.contains(cur))return;var k=b.getAttribute('data-k'),el=cur;
+   if(/^\d$/.test(k)){var v=fresh?'':String(el.value||'');fresh=false;v=(v+k).replace(/^0+(\d)/,'$1');if(v.length>3)return;el.value=v;fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
+   if(k==='del'){fresh=false;el.value=String(el.value||'').slice(0,-1);fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
+   if(k==='tab'){fire(el,null,'Tab');setTimeout(function(){var a=document.activeElement;if(a&&a.matches&&a.matches(SEL)){cur=a;fresh=true;build(a);}},20);return;}
+   if(k==='x'){fire(el,'change');el.blur();hide();return;}
+   if(k==='ok'){if(el.closest('tr.entry')||el.dataset.ydtee!=null){if(el.closest('tr.entry'))el.dataset.stage='editing';fire(el,null,'Enter');}else{fire(el,'change');}
+     setTimeout(function(){var a=document.activeElement;if(a&&a.matches&&a.matches(SEL)&&a!==el){cur=a;fresh=true;build(a);}else{try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(_){}hide();}},40);}});
+ window.LGPAD={show:show,hide:hide};
+})();
+</script>
+
 </body>
 </html>
