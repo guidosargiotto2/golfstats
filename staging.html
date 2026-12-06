@@ -968,6 +968,26 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .rvInline .rvT td.rvTd{font-size:15px}
 .rvInline .rvT thead th{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;box-shadow:none!important;color:var(--ink-soft)!important;border-bottom:1.5px solid var(--pine)!important}
 #parCard .rvV,.rvInline .rvV{text-transform:none!important;letter-spacing:.02em!important;font-weight:700}
+/* the review on a phone: one row per number, name and verdict on top, the strip the full width underneath; no wasted side margins */
+@media (pointer:coarse) and (max-width:950px){
+ .rvInline{padding:12px 10px;margin-left:-4px;margin-right:-4px}
+ :is(.rvInline,#parCard) .pcWrap{overflow:visible}
+ :is(.rvInline,#parCard) .rvT,:is(.rvInline,#parCard) .rvT thead,:is(.rvInline,#parCard) .rvT tbody{display:block;width:100%}
+ :is(.rvInline,#parCard) .rvT thead tr{display:block}
+ :is(.rvInline,#parCard) .rvT thead th{display:none}
+ :is(.rvInline,#parCard) .rvT thead th.rvSh{display:flex!important;justify-content:space-between;gap:8px;padding:2px 0 6px;font-size:10px!important;text-align:center}
+ :is(.rvInline,#parCard) .rvT tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:8px 0 4px;border-bottom:1px solid var(--line)}
+ :is(.rvInline,#parCard) .rvT tbody td{border:0!important;padding:0!important;white-space:nowrap}
+ :is(.rvInline,#parCard) .rvT tbody td:first-child{font:700 14px var(--sans);color:var(--pine);overflow:hidden;text-overflow:ellipsis}
+ :is(.rvInline,#parCard) .rvT tbody td.rvSc{grid-column:1 / -1;grid-row:2}
+ :is(.rvInline,#parCard) .rvT tbody td:last-child:not(.rvSc){grid-column:2;grid-row:1;text-align:right}
+ :is(.rvInline,#parCard) .rvT tbody td.rvTd{grid-column:2;grid-row:1;white-space:normal;text-align:right}
+ :is(.rvInline,#parCard) .rvV{font-size:10.5px!important;padding:1px 8px!important}
+ :is(.rvInline,#parCard) .rvS{max-height:58px}
+ #view-log .wrap{padding-left:max(6px,env(safe-area-inset-left))!important;padding-right:max(6px,env(safe-area-inset-right))!important}
+}
+/* the strokes-gained tiles say again what the strips below already show with your limits: shown only when the strips cannot be drawn yet */
+#scorecardView:has(.rvS[aria-label="Strokes gained"]) .sgCatBlk{display:none}
 .rvInline{margin:20px 0 6px;padding:16px 18px;border-radius:14px;background:#fffdf7;border:1px solid var(--line)}
 .rvInline .rvKick{font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sand-deep)}
 .rvInline h3{font-family:var(--serif);font-weight:600;font-size:20px;color:var(--pine);margin:4px 0 6px}
@@ -5029,7 +5049,7 @@ function reviewParts(rec,all){
      '</svg>';};
  var tbl='<div class="pcWrap"><table class="rvT"><thead><tr><th></th>'+(enough?'':'<th>'+T('Today','Hoy')+'</th>')+(enough?'<th class="rvSh"><span>← '+T('worse','peor')+'</span>'+T('your average · 1σ · 2σ · limits','tu promedio · 1σ · 2σ · límites')+'<span>'+T('better','mejor')+' →</span></th><th></th>':'')+'</tr></thead><tbody>'+
    rows.map(function(r){var m=r.m,sgn=/^(stpNet|sgtot|ott|app|atg|putt)$/.test(m[0]);return '<tr class="'+(/^(score|stpNet|sgtot|ott|app|atg|putt)$/.test(m[0])?'rvL':'rvR')+'"><td>'+m[1]+'</td>'+(enough?(r.avg!=null?'<td class="rvSc">'+strip(r)+'</td><td><span class="rvV '+r.v+'">'+V[r.v]+'</span></td>':'<td class="rvTd">'+sg(r.today,m[3],sgn)+(r.need?' <span class="rvNeed">'+T('its strip needs '+r.need+' more round'+(r.need>1?'s':'')+' logged shot by shot','su franja necesita '+r.need+' vuelta'+(r.need>1?'s':'')+' más cargada'+(r.need>1?'s':'')+' tiro por tiro')+'</span>':'')+'</td><td></td>'):'<td class="rvTd">'+sg(r.today,m[3],sgn)+'</td>')+'</tr>';}).join('')+'</tbody></table></div>';
- var note=enough?'<p class="pcOpt">'+T('Each strip shows your average (the dark line), the bands 1σ and 2σ either side, and your limits (red dashes); the dot is today, with its value underneath, and better is always to the right. Inside the limits it is your normal variation; only a dot beyond them means something was different. The limits are the same as in your control charts: your current stage, since your game last changed.','Cada franja muestra tu promedio (la línea oscura), las bandas de 1σ y 2σ a cada lado y tus límites (rayas rojas); el punto es hoy, con su valor debajo, y mejor siempre está a la derecha. Dentro de los límites es tu variación normal; solo un punto más allá significa que algo fue distinto. Los límites son los mismos de tus gráficos de control: tu etapa actual, desde la última vez que tu juego cambió.')+'</p>':'';
+ var note=enough?'<p class="pcOpt">'+T('Dot = today. Dark line = your average. Red dashes = your limits. Only a dot past a limit means something changed.','Punto = hoy. Línea oscura = tu promedio. Rayas rojas = tus límites. Solo un punto más allá de un límite significa que algo cambió.')+'</p>':'';
  var sr=rows.filter(function(r){return r.m[0]==='score';})[0];
  return {head:head,lead:lead,tbl:tbl,note:note,enough:enough,rows:rows,n:(sr&&sr.n)||Math.min(prev.length,20)};}
 window.REVIEWSNAP=function(rec){try{var all=window.ALLROUNDS?window.ALLROUNDS():[];var r=all.filter(function(x){return x.date===rec.date&&x.score===rec.score&&(x.course===rec.course||!rec.course);})[0]||rec;var p=reviewParts(r,all);
@@ -5165,7 +5185,7 @@ function renderScorecard(){
  /* strokes gained by category over the active holes */
  var cat={ott:0,app:0,atg:0,putt:0,tot:0};for(var k=hs;k<he;k++){var hsg=holeSG(holeView(R.holes[k]));cat.ott+=hsg.ott;cat.app+=hsg.app;cat.atg+=hsg.atg;cat.putt+=hsg.putt;cat.tot+=hsg.tot;}
  var chip=function(l,v){return '<span class="sgcat"><span class="sgcatL">'+t(l)+'</span><b class="'+(v<0?'sg-neg':'sg-pos')+'">'+fmt(v)+'</b></span>';};
- var catRow='<h3 style="font-family:var(--serif);font-weight:600;font-size:17px;color:var(--pine);margin:18px 0 6px">'+(window.__LANG==='es'?'Categorías de strokes gained':'Strokes gained categories')+'</h3><div class="sgcats2">'+chip('Off tee',cat.ott)+chip('Approach',cat.app)+chip('Around grn',cat.atg)+chip('Putting',cat.putt)+chip('Total',cat.tot)+'</div>';
+ var catRow='<div class="sgCatBlk"><h3 style="font-family:var(--serif);font-weight:600;font-size:17px;color:var(--pine);margin:18px 0 6px">'+(window.__LANG==='es'?'Categorías de strokes gained':'Strokes gained categories')+'</h3><div class="sgcats2">'+chip('Off tee',cat.ott)+chip('Approach',cat.app)+chip('Around grn',cat.atg)+chip('Putting',cat.putt)+chip('Total',cat.tot)+'</div></div>';
  var esc=function(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');};
  var notesBlk='<h3 style="font-family:var(--serif);font-weight:600;font-size:17px;color:var(--pine);margin:20px 0 4px">'+t('Round journal')+'</h3>'+
    '<div class="tournrow"><label class="tournchk"><input type="checkbox" id="scTourn"'+(R.tourn?' checked':'')+'><span>'+t('Tournament round')+'</span></label><label class="tournchk"><input type="checkbox" id="scHcp"'+(R.noHcp?'':' checked')+'><span>'+t('Counts for my handicap')+'</span></label></div>'+'<div class="scNotes"><label>'+t('Notes')+'<textarea id="scNotes" rows="2" placeholder="'+(window.__LANG==='es'?'Cómo fue, condiciones, algo para recordar…':'How it went, conditions, anything worth remembering…')+'">'+esc(R.notes)+'</textarea></label>'+
@@ -5180,8 +5200,8 @@ function renderScorecard(){
    '</div>';
  {var sn=document.getElementById('snote');if(sn)sn.style.display='none';var tb=document.getElementById('totBox');if(tb)tb.style.display='none';}
  sv.innerHTML=head+'<div class="scWrap"><table class="scTbl"><tbody>'+
-   '<tr class="scRh">'+rowsHole+'</tr><tr class="scRp">'+rowsPar+'</tr>'+(netOn?'<tr class="scRp">'+rowsNP+'</tr>':'')+'<tr class="scRs">'+rowsSc+'</tr><tr class="scRst">'+(netOn?rowsSt.replace('>'+t('STATUS')+'<','>'+t('NET STATUS')+'<'):rowsSt)+'</tr><tr class="scRsg">'+rowsSg+'</tr><tr class="scRt5">'+rowsT5+'</tr></tbody></table></div>'+
-   (netOn?'<div class="scHint">'+t('Circles and squares are against par; NET STATUS is against net par (handicap strokes applied).')+'</div>':'')+
+   '<tr class="scRh">'+rowsHole+'</tr><tr class="scRp">'+rowsPar+'</tr>'+(netOn?'<tr class="scRp">'+rowsNP+'</tr>':'')+'<tr class="scRs">'+rowsSc+'</tr><tr class="scRst">'+rowsSt+'</tr><tr class="scRsg">'+rowsSg+'</tr><tr class="scRt5">'+rowsT5+'</tr></tbody></table></div>'+
+   (netOn?'<div class="scHint">'+(window.__LANG==='es'?'El estado se lee contra tu par neto.':'Status is read against your net par.')+'</div>':'')+
    catRow+
    (function(){try{   /* the report is built from the round as it is now (with your edits), not from the last saved copy */
      var all=window.ALLROUNDS?window.ALLROUNDS():(window.getLoggedRounds?window.getLoggedRounds():[]),rr=roundRecord(),ed=R._editId&&R._editId!=='dup';
