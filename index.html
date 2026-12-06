@@ -7501,15 +7501,16 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
    var hs=null;try{var mine=(window.ALLROUNDS?window.ALLROUNDS():[]).some(function(x){return x&&x.date===r.date&&+x.score===+r.score;}),o=(mine&&window.STATSNAV&&window.STATSNAV.eval)?window.STATSNAV.eval('Score to par'):null;
      if(o&&o.S&&!o.need&&o.g&&o.v&&o.v.length>=8){var ix=-1;for(var q=o.d.length-1;q>=0;q--){if(o.d[q]===r.date){ix=q;break;}}
        if(ix>=0){var a0=Math.max(0,Math.min(ix-19,o.v.length-20));a0=Math.max(0,ix-19);var v=o.v.slice(a0,ix+1);hs={v:v,t:o.v[ix],l:o.g.l,u:o.g.u,m:o.g.m,n:v.length,pos:v.filter(function(x){return x<o.v[ix];}).length+1};}}}catch(e){hs=null;}
-   var y0=660,head,tone=0;
+   var y0=640,head,tone=0;
    if(hs){if(hs.t<hs.l){head=T('Not luck. A real change.','No fue suerte. Es un cambio real.');tone=1;}
      else if(hs.pos===1&&hs.n>=8){head=T('My best in '+hs.n+' rounds.','Mi mejor vuelta en '+hs.n+'.');tone=1;}
      else if(hs.t>hs.u){head=T('The chart confirms it: that was not me.','El gráfico lo confirma: ese no era yo.');tone=-1;}
+     else if(hs.pos===hs.n&&hs.n>=8){head=T('My worst in '+hs.n+' rounds. We do not talk about it.','Mi peor vuelta en '+hs.n+'. De esto no se habla.');tone=-1;}
      else if(hs.t<hs.m){head=T('Better than my normal.','Mejor que mi normal.');tone=1;}
      else head=T('Not my day. Still my golf.','No fue mi día. Sigue siendo mi golf.');
      g.fillStyle=P.sand;g.font="700 26px "+CON;g.fillText(T('GOOD DAY, OR REAL CHANGE?','¿BUEN DÍA, O CAMBIO REAL?'),80,y0);
      g.fillStyle=tone>0?GOOD:tone<0?BAD:'#fff';g.font="600 56px "+SER;var hf=56;while(g.measureText(head).width>W-160&&hf>36){hf-=2;g.font="600 "+hf+"px "+SER;}g.fillText(head,80,y0+68);
-     var px=60,py=y0+100,pw=960,ph=300;g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=30;g.shadowOffsetY=8;g.fillStyle=CRM;rr(px,py,pw,ph,26);g.fill();g.restore();
+     var px=60,py=y0+100,pw=960,ph=262;g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=30;g.shadowOffsetY=8;g.fillStyle=CRM;rr(px,py,pw,ph,26);g.fill();g.restore();
      var cx0=px+50,cx1=px+pw-150,cy0=py+34,cy1=py+ph-70,lo=Math.min.apply(null,hs.v.concat([hs.l])),hi=Math.max.apply(null,hs.v.concat([hs.u])),rg=(hi-lo)||1;
      var X=function(i){return cx0+i*(cx1-cx0)/Math.max(1,hs.n-1);},Y=function(q){return cy0+(q-lo)/rg*(cy1-cy0);};   /* lower score = higher on the page */
      g.fillStyle='#e6dec6';g.fillRect(cx0-14,Y(hs.l),cx1-cx0+28,Y(hs.u)-Y(hs.l));
@@ -7520,14 +7521,14 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
      var tx=X(hs.n-1),ty=Y(hs.t);g.fillStyle='rgba(201,152,31,.25)';g.beginPath();g.arc(tx,ty,26,0,Math.PI*2);g.fill();g.fillStyle='#c9981f';g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(tx,ty,14,0,Math.PI*2);g.fill();g.stroke();
      g.font="700 22px "+CON;g.fillStyle=P.clay;g.fillText(fm(hs.l),cx1+26,Y(hs.l)+8);g.fillText(fm(hs.u),cx1+26,Y(hs.u)+8);g.fillStyle=P.pine;if(Math.abs(Y(hs.m)-Y(hs.l))>26&&Math.abs(Y(hs.m)-Y(hs.u))>26)g.fillText(fm(hs.m),cx1+26,Y(hs.m)+8);
      g.fillStyle=P.soft;g.font="500 21px "+CON;g.fillText(T('My last '+hs.n+' rounds to par · band = my normal range · gold = today','Mis últimas '+hs.n+' vueltas al par · banda = mi rango normal · dorado = hoy'),px+36,py+ph-24);
-     y0=py+ph+70;}
+     y0=py+ph+62;}
    else{head=(stp!=null&&stp<=0)?T('Par or better. Framing this one.','Par o mejor. Esta va al cuadro.'):T('Every shot logged. Now I know why.','Cada tiro cargado. Ahora sé por qué.');
      g.fillStyle=(stp!=null&&stp<=0)?GOOD:'#fff';g.font="600 54px "+SER;g.fillText(head,80,y0+40);y0+=150;}
    /* where the strokes went */
    var cats=[[T('Off the tee','Desde el tee'),r.ott],['Approach',r.app],[T('Around the green','Alrededor del green'),r.atg],[T('Putting','Putt'),r.putt]],hasSG=cats.some(function(x){return typeof x[1]==='number';});
    if(hasSG){g.fillStyle=P.sand;g.font="700 26px "+CON;g.fillText(T('WHERE THE STROKES WENT','POR DÓNDE SE FUERON LOS GOLPES'),80,y0);
      if(typeof r.sgtot==='number'){g.textAlign='right';g.fillStyle=r.sgtot<0?BAD:GOOD;g.fillText('SG '+fm(r.sgtot,2),W-80,y0);g.textAlign='left';}
-     var mx=Math.max.apply(null,cats.map(function(x){return Math.abs(+x[1]||0);}).concat([1])),x0=620,half=330,sp=hs?68:92,y=y0+66,worst=null,best=null;
+     var mx=Math.max.apply(null,cats.map(function(x){return Math.abs(+x[1]||0);}).concat([1])),x0=620,half=330,sp=hs?62:92,y=y0+62,worst=null,best=null;
      cats.forEach(function(k){if(typeof k[1]!=='number')return;if(k[1]<0&&(worst==null||k[1]<worst))worst=k[1];if(k[1]>0&&(best==null||k[1]>best))best=k[1];});
      cats.forEach(function(k){var val=(typeof k[1]==='number')?k[1]:null;g.textAlign='left';g.fillStyle='rgba(255,255,255,.92)';g.font="500 34px "+SER;g.fillText(k[0],80,y+11);
        g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x0-1,y-24,2,48);
@@ -7539,7 +7540,7 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
      cols.forEach(function(k,i){var cx=80+cw*i+cw/2;g.textAlign='center';g.fillStyle=k[2];g.font="700 120px "+SER;g.fillText(String(k[0]),cx,y0+110);g.font="600 22px "+CON;g.fillStyle=P.sand;g.fillText(k[1],cx,y0+152);});g.textAlign='left';y0+=230;}
    /* the lesson, in the golfer's words */
    var cta=1600;
-   if(r.lesson&&y0<1430){g.fillStyle='rgba(255,255,255,.88)';g.font="italic 500 32px "+SER;var words=('“'+String(r.lesson).trim()+'”').split(/\s+/),ln='',yy=y0+44,n=0;
+   if(r.lesson&&y0<1440){g.fillStyle='rgba(255,255,255,.88)';g.font="italic 500 32px "+SER;var words=('“'+String(r.lesson).trim()+'”').split(/\s+/),ln='',yy=y0+44,n=0;
      for(var i=0;i<words.length&&n<2;i++){var tst=ln?ln+' '+words[i]:words[i];if(g.measureText(tst).width>W-160&&ln){g.fillText(n===1?ln+'…':ln,80,yy);yy+=44;n++;ln=words[i];}else ln=tst;}
      if(n<2&&ln)g.fillText(ln,80,yy);}
    else if(y0<1480){g.textAlign='center';g.fillStyle='rgba(255,255,255,.9)';g.font="600 38px "+SER;g.fillText(T('What does your round really say?','¿Qué dice de verdad tu vuelta?'),W/2,Math.min(1500,y0+70));g.textAlign='left';}
