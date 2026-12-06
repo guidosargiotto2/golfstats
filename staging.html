@@ -1529,6 +1529,8 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
  body.lgPlaying .lgscope td.dispc select,body.lgPlaying .lgscope td.dispc input.dispyd,body.lgPlaying .lgscope td.dispc .linebtn{display:inline-block;box-sizing:border-box;width:calc(50% - 2px);height:24px;margin:0 0 2px;padding:0 4px;font-size:11px;line-height:22px;border-radius:6px;vertical-align:top;min-width:0;text-align:center;text-align-last:center}
  body.lgPlaying .lgscope td.dispc input.dispyd,body.lgPlaying .lgscope td.dispc .linebtn{margin-left:4px}
  body.lgPlaying .lgscope td.dispc .linebtn{white-space:nowrap;overflow:hidden}
+ body.lgPlaying .lgscope td.dispc.putt select,body.lgPlaying .lgscope td.dispc.putt input.dispyd,body.lgPlaying .lgscope td.dispc.putt .linebtn{width:calc(33.33% - 3px);margin-left:0;margin-right:4px}
+ body.lgPlaying .lgscope td.dispc.putt>:last-child{margin-right:0}
  body.lgPlaying .lgscope td.dispc input.dispyd::placeholder{font-size:10px;color:#a9a48f}
  body.lgPlaying .lgscope #lgTable thead th:nth-child(3){font-size:0!important}
  body.lgPlaying .lgscope #lgTable thead th:nth-child(3):after{content:'FWY';font-size:8.5px}
@@ -5409,8 +5411,11 @@ function renderShots(hi){
      '<td><input class="p" type="number" inputmode="numeric" min="0" data-h="'+hi+'" data-s="'+si+'" value="'+(s.pen||'')+'" placeholder="0"></td>'+
      '<td class="shd" title="'+(window.__LANG==='es'?'Cuánto recorrió el tiro (calculado)':'How far the shot went (worked out)')+'">'+shotLen(h,si)+'</td>'+
      '<td class="sgc '+(sgv==null?'':(sgv<0?'sg-neg':'sg-pos'))+'">'+(sgv==null?'·':fmt(sgv))+'</td>'+
-     '<td class="clubc">'+(CLB?clubSel(hi,si,s):'')+'</td>'+
-     '<td class="dispc">'+(PROF.trackDisp?dispSel(hi,si,s):'')+(PROF.trackRead?readSel(hi,si,s):'')+(pmode()==='full'?lineBtn(hi,si,s):'')+'</td>'+
+     (function(){var dOn=!!(PROF.trackDisp||PROF.trackRead),pt=s.lie==='putt';   /* on the green the club is the putter: set without asking, and its cell goes to the putt's miss, read and start line */
+        if(pt&&CLB&&!s.club){try{s.club=predictClub(hi,si,s)||s.club;}catch(e){}}
+        var dc=(PROF.trackDisp?dispSel(hi,si,s):'')+(PROF.trackRead?readSel(hi,si,s):'')+(pmode()==='full'?lineBtn(hi,si,s):'');
+        if(pt&&CLB&&dOn)return '<td class="dispc putt" colspan="2">'+dc+'</td>';
+        return '<td class="clubc">'+(CLB&&!pt?clubSel(hi,si,s):'')+'</td>'+'<td class="dispc">'+dc+'</td>';})()+
      '<td class="compc">'+(CMP?compBtn(hi,si,s):'')+'</td>'+
      '<td class="rm"><button class="insbtn" data-ins="'+hi+':'+si+'" title="insert a shot below this one">+</button>'+(locked?'':'<button data-del="'+hi+':'+si+'" title="delete">×</button>')+'</td></tr>';
  });
