@@ -1502,6 +1502,9 @@ html.rsPublic #rsheet .rsDepth{display:none}
 @keyframes svFlash{0%{background:#1f7a4d;color:#fff;transform:scale(1.12)}100%{background:rgba(31,122,77,.08);color:#1f7a4d;transform:none}}
 @media (orientation:landscape) and (max-height:540px) and (pointer:coarse){
  body.lgPlaying #holeView{grid-template-columns:minmax(0,1fr) 188px!important;column-gap:6px!important}
+ /* the hole panel was sticky: as soon as the page moved a few pixels it slid over Prev / Next. Sideways it sits in the column like everything else */
+ body.lgPlaying #holeView .holebar{position:static!important;top:auto!important}
+ body.lgPlaying #holeView .holenav{margin:0;position:static}
  body.lgPlaying #view-log .wrap{padding:0 3px 4px!important}
  body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(1){width:20px}
  body.lgPlaying .lgscope .lgtablewrap thead th:nth-child(8){width:32px}
