@@ -2359,7 +2359,7 @@ html.rsPublic #rsheet .rsDepth{display:none}
   <div id="view-ledger" style="display:none"><div class="lgscope" style="max-width:1280px;margin:0 auto;padding-top:4px">
     <h2 style="font-family:var(--serif);color:var(--pine);font-weight:600;font-size:22px;margin:4px 0 2px" data-i18n="Round ledger">Round ledger</h2>
     <p style="font-family:var(--cond);font-size:13px;color:var(--ink-soft);margin:0 0 14px" data-i18n="Every round — imported and logged here. Open any one for its scorecard and details.">Every round — imported and logged here. Open any one for its scorecard and details.</p>
-    <button type="button" class="pf_btn ledLog" id="ledLog" data-i18n="+ Log a round">+ Log a round</button>
+    
     <div class="controls" id="ledgerMode" style="margin:0 0 12px"><button data-m="cards" class="on" data-i18n="Cards">Cards</button><button data-m="list" data-i18n="List">List</button></div>
     <div id="ledgerList"></div>
   </div>
@@ -3977,7 +3977,7 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
        '<span class="ledgo">'+((card||icard||r.hs)?T('Scorecard'):T('Details'))+' ⤢</span></div>'+
        '<div class="leddet" id="leddet_'+i+'" style="display:none"></div></div>';
    }).join('');
-   var ipr=el.querySelector('[data-ip]');if(ipr)ipr.onclick=function(){if(window.showView)window.showView('log');};
+   var ipr=el.querySelector('[data-ip]');if(ipr)ipr.onclick=function(){if(window.showView)window.showView('log');setTimeout(function(){var br=document.getElementById('btnResume');if(br)br.click();},60);};   /* the banner says Keep logging: it goes straight in */
    el.querySelectorAll('.ledrow:not([data-ip])').forEach(function(row){row.addEventListener('click',function(ev){
      var i=+row.getAttribute('data-li'),o=all[i],r=o.r;
      if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.ledrev')){if(window.LGR&&window.LGR.review)window.LGR.review(o.src==='logged'?r.id:{date:r.date,score:r.score,course:r.course});return;}
@@ -10632,6 +10632,10 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
 })();
 </script>
 
+<script>
+/* + Log a round never drops you into an unfinished round without asking: it shows the round in progress with Continue or Cancel round */
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.navlog,[data-stgo="log"]');if(!b)return;try{if(window.LGR&&window.LGR.inProgress&&window.LGR.inProgress()&&window.LGR.pause)window.LGR.pause();}catch(_){}} ,true);
+</script>
 
 <style id="v2">
 /* Golfimbul — design layer v2 ("clubhouse ledger"). Loaded only by /staging.
