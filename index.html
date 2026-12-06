@@ -10607,6 +10607,12 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
 @media (orientation:portrait){#lgPad{left:0;right:0;bottom:0;grid-template-columns:repeat(4,1fr);gap:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}#lgPad button{min-height:48px}}
 /* sideways: a pad over the right-hand column, the shot table stays fully visible */
 @media (orientation:landscape){#lgPad{right:max(4px,env(safe-area-inset-right));bottom:0;top:auto;width:196px;grid-template-columns:repeat(3,1fr);gap:5px;border-radius:16px 16px 0 0}#lgPad button{min-height:38px;font-size:19px}#lgPad .pk-ok,#lgPad .pk-tab{grid-column:span 3}}
+/* sideways while logging: the pad IS the right column (hole panel hidden while typing, back on Close or Next shot) */
+#lgPad.col{top:max(4px,env(safe-area-inset-top));bottom:max(4px,env(safe-area-inset-bottom));border-radius:14px;grid-template-rows:auto repeat(6,minmax(0,1fr));box-shadow:none;padding:6px}
+#lgPad.col button{min-height:0!important;height:100%;font-size:18px}
+#lgPad.col .pk-ok,#lgPad.col .pk-tab{font-size:13px}
+#lgPad.col .pk-lbl{padding:0 0 2px;font-size:10px}
+body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #holeView .warn,body.lgPadOn #holeView .holeacts{visibility:hidden}
 </style>
 <div id="lgPad" role="group" aria-label="number pad"></div>
 <script>
@@ -10631,10 +10637,15 @@ window.gsEv=function(ev){try{if(localStorage.getItem('gs-noev')||(localStorage.g
      h='<div class="pk-lbl">'+lbl+'</div>'+B('1','1')+B('2','2')+B('3','3')+B('del','⌫','pk-del')+B('4','4')+B('5','5')+B('6','6')+(entry?B('tab',es()?'Otro lie →':'Next lie →','pk-tab'):B('x',es()?'Cerrar':'Close','pk-x'))+
        B('7','7')+B('8','8')+B('9','9')+B('ok','✓ '+(entry?(es()?'Tiro':'Shot'):'OK'),'pk-ok','grid-row:span 2')+B('x',es()?'Cerrar':'Close','pk-x')+B('0','0')+'<span></span>';}
    pad.innerHTML=h;}
- function show(el){cur=el;fresh=true;build(el);pad.classList.add('on');
+ function fitCol(){/* sideways while logging: the pad takes the place of the right-hand column instead of floating over it */
+   var land=matchMedia('(orientation:landscape)').matches,hb=document.getElementById('holebar');
+   if(land&&document.body.classList.contains('lgPlaying')&&hb&&hb.offsetWidth){var r=hb.getBoundingClientRect();pad.classList.add('col');pad.style.left=Math.round(r.left)+'px';pad.style.width=Math.round(r.width)+'px';pad.style.right='auto';document.body.classList.add('lgPadOn');}
+   else{pad.classList.remove('col');pad.style.left=pad.style.width=pad.style.right='';document.body.classList.remove('lgPadOn');}}
+ window.addEventListener('resize',function(){if(pad.classList.contains('on'))fitCol();});
+ function show(el){cur=el;fresh=true;build(el);fitCol();pad.classList.add('on');
    /* sideways the pad sits over the right column; upright it takes the bottom, so the cell must not hide under it */
    setTimeout(function(){try{var r=el.getBoundingClientRect(),pr=pad.getBoundingClientRect();if(r.bottom>pr.top-6&&r.right>pr.left){var w=el.closest('.lgtablewrap');if(w)w.scrollTop+=r.bottom-pr.top+12;}}catch(e){}},30);}
- function hide(){pad.classList.remove('on');cur=null;}
+ function hide(){pad.classList.remove('on');cur=null;document.body.classList.remove('lgPadOn');}
  document.addEventListener('focusin',function(e){var t=e.target;if(!touch()||!t||!t.matches||!t.matches(SEL)){if(t&&t!==document.body&&!pad.contains(t))hide();return;}show(t);});
  document.addEventListener('focusout',function(e){setTimeout(function(){var a=document.activeElement;if(!a||!a.matches||!a.matches(SEL))hide();},120);});
  var fire=function(el,type,key){if(key)el.dispatchEvent(new KeyboardEvent('keydown',{key:key,bubbles:true,cancelable:true}));else el.dispatchEvent(new Event(type,{bubbles:true}));};
