@@ -5945,7 +5945,7 @@ function scoreCard(pars,hs,ph,courseName){if(!pars||!hs||pars.length!==hs.length
  var rcv=function(i){if(SI==null||ph==null||isNaN(+ph))return null;var h=Math.round(+ph),si=SI[i];if(h>=0)return Math.floor(h/18)+(si<=h%18?1:0);return (si>18+h)?-1:0;};
  var hasNet=SI!=null&&ph!=null&&!isNaN(+ph),NB=hasNet&&PROF.netPar!==false,rN='<td class="scLbl">'+t('NET PAR')+'</td>',GN=0;
  function sym(st,sc){if(st<=-2)return '<span class="scEag">'+sc+'</span>';if(st===-1)return '<span class="scBir">'+sc+'</span>';if(st===1)return '<span class="scBog">'+sc+'</span>';if(st>=2)return '<span class="scDbl">'+sc+'</span>';return '<span>'+sc+'</span>';}
- var rH='<td class="scLbl">'+t('HOLE')+'</td>',rP='<td class="scLbl">'+t('PAR')+'</td>',rS='<td class="scLbl">'+t('SCORE')+'</td>',rSt='<td class="scLbl">'+t('STATUS')+'</td>',rT='<td class="scLbl">TIGER&#39;S 5</td>',run=0,G={tot:0,par:0,t5:0};if(NB)rSt='<td class="scLbl">'+t('STATUS')+' · '+t('Net').toUpperCase()+'</td>';if(NB)rS='<td class="scLbl">'+t('NET SCORE')+'</td>';
+ var rH='<td class="scLbl">'+t('HOLE')+'</td>',rP='<td class="scLbl">'+t('PAR')+'</td>',rS='<td class="scLbl">'+t('SCORE')+'</td>',rSt='<td class="scLbl">'+t('STATUS')+'</td>',rT='<td class="scLbl">TIGER&#39;S 5</td>',run=0,G={tot:0,par:0,t5:0};
  function seg(a,b,label){var S={tot:0,par:0,t5:0};for(var i=a;i<b;i++){var p=+pars[i],sc=+hs[i],gst=sc-p,np=hasNet?p+rcv(i):null,st=NB?sc-np:gst;run+=st;   /* colors and status against net par when the setting is on; Tiger 5 stays gross */
    var fl=[gst>=2?'D':'',(p===5&&gst>=1)?'P5':''].filter(Boolean);
    if(hasNet){rN+='<td class="scNet">'+np+'</td>';S.np=(S.np||0)+np;}
@@ -5964,7 +5964,7 @@ function importCard(hl,opt){
  var H=hl.map(function(a){var sh=[],re=/([tfrsxp])([\d.]+)(\**)/g,m;while((m=re.exec(a[2])))sh.push({lie:LM[m[1]],dist:+m[2],pen:m[3].length});return {par:a[0],yd:sh.length?sh[0].dist:0,shots:sh};});
  function sym(st,sc){if(st<=-2)return '<span class="scEag">'+sc+'</span>';if(st===-1)return '<span class="scBir">'+sc+'</span>';if(st===1)return '<span class="scBog">'+sc+'</span>';if(st>=2)return '<span class="scDbl">'+sc+'</span>';return '<span>'+sc+'</span>';}
  var rH='<td class="scLbl">'+t('HOLE')+'</td>',rP='<td class="scLbl">'+t('PAR')+'</td>',rS='<td class="scLbl">'+t('SCORE')+'</td>',rSt='<td class="scLbl">'+t('STATUS')+'</td>',rG='<td class="scLbl">SG</td>',rT='<td class="scLbl">TIGER&#39;S 5</td>';
- var NR=(opt&&H.length===18)?netRow(opt.ph,opt.course):null,NB=!!NR&&PROF.netPar!==false,rN='<td class="scLbl">'+t('NET PAR')+'</td>',GN=0;if(NB)rSt='<td class="scLbl">'+t('STATUS')+' · '+t('Net').toUpperCase()+'</td>';if(NB)rS='<td class="scLbl">'+t('NET SCORE')+'</td>';
+ var NR=(opt&&H.length===18)?netRow(opt.ph,opt.course):null,NB=!!NR&&PROF.netPar!==false,rN='<td class="scLbl">'+t('NET PAR')+'</td>',GN=0;
  var run=0,G={tot:0,par:0,sg:0,t5:0},cat={ott:0,app:0,atg:0,putt:0,tot:0};
  function seg(a,b,label){var S={tot:0,par:0,sg:0,t5:0};
    for(var i=a;i<b;i++){var h=H[i],g=holeSG(h),m=holeMistakes(h,null,h.par),npx=NR?h.par+NR(i):h.par,st=g.strokes-(NB?npx:h.par);
@@ -5989,7 +5989,7 @@ function importCard(hl,opt){
    '<div class="scHint ihShots">'+t(opt&&opt.editable?'Tap any hole to edit it.':'Tap any hole to see its shots.')+'</div>'+(NR&&opt&&opt.editable?netTog():''),shots:shots,pars:H.map(function(h){return h.par;})};
 }
 /* net par on or off, right on the card (same switch as Settings) */
-function netTog(){var es=window.__LANG==='es',on=PROF.netPar!==false;return '<div class="netTog"><span>'+(es?'Par neto':'Net par')+'</span><button type="button" data-netpar="1" class="'+(on?'on':'')+'" aria-pressed="'+on+'"><i></i></button><em>'+(on?(es?'la tarjeta muestra par neto, score neto y estado neto':'the card shows net par, net score and net status'):(es?'apagado: par scratch en todos lados':'off: scratch par everywhere'))+'</em></div>';}
+function netTog(){var es=window.__LANG==='es',on=PROF.netPar!==false;return '<div class="netTog"><span>'+(es?'Par neto':'Net par')+'</span><button type="button" data-netpar="1" class="'+(on?'on':'')+'" aria-pressed="'+on+'"><i></i></button><em>'+(on?(es?'el score y el estado se leen contra tu par neto':'score and status are read against your net par'):(es?'apagado: par scratch en todos lados':'off: scratch par everywhere'))+'</em></div>';}
 function netFlip(){PROF.netPar=(PROF.netPar===false);try{saveProf();}catch(e){}}
 /* ===== round sheet: every round opens full screen — its card and an analysis as deep as its data allows ===== */
 function rsHl(r){if(r.hl)return r.hl;if(!r.holes)return null;var LC={tee:'t',fw:'f',rough:'r',sand:'s',rec:'x',putt:'p'};
