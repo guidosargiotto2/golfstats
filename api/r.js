@@ -24,7 +24,7 @@ function page(d, base) {
   const join = base + '/?join=1';
   return `<!doctype html><html lang="${es ? 'es' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} — Golfimbul</title><meta name="robots" content="noindex">
-<meta property="og:title" content="${title}"><meta property="og:description" content="${esc(T(d.name + ' is using Golfimbul to improve ' + his + ' golf game. What are you waiting for?', d.name + ' usa Golfimbul para mejorar su golf. ¿Qué estás esperando?'))}">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${esc(T(d.name + ' is getting better on purpose. Your turn?', d.name + ' está mejorando a propósito. ¿Te sumás?'))}">
 <meta property="og:site_name" content="Golfimbul"><meta property="og:type" content="website">
 <style>
 :root{--pine:#0f3a2c;--cream:#f4efe2;--paper:#fffdf7;--sand:#b89a52;--clay:#c2502e;--fair:#1f7a4d;--ink:#20261f;--soft:#5c6357;--line:#e2ddcc;--serif:'Iowan Old Style','Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;--cond:'Trebuchet MS','Gill Sans','Segoe UI',sans-serif}
@@ -51,10 +51,9 @@ tr.p td{color:var(--soft)}td span{display:inline-block;min-width:26px;line-heigh
 <div class="top"><div><h1>${esc(d.course)}</h1><div class="sub">${esc(d.name)} · ${esc(d.date)}${d.tee ? ' · ' + esc(d.tee) : ''}</div></div><div class="big">${esc(d.score)}${stp != null ? '<small>' + sv(stp) + '</small>' : ''}</div></div>
 ${card ? '<div class="cardbox">' + card + '</div>' : ''}
 ${stats ? '<div class="sts">' + stats + '</div>' : ''}
-<div class="cta"><h2>${esc(T(d.name + ' is using Golfimbul to improve ' + his + ' golf game. What are you waiting for?', d.name + ' usa Golfimbul para mejorar su golf. ¿Qué estás esperando?'))}</h2>
-<p>${T('Golfimbul turns every round you play into the truth about your game: where you really lose strokes, what is normal for you and what is not, and the one thing worth practicing next.', 'Golfimbul convierte cada vuelta que jugás en la verdad sobre tu juego: dónde perdés golpes de verdad, qué es normal para vos y qué no, y lo único que vale la pena practicar ahora.')}</p>
-<ul><li>${T('Log a round shot by shot in minutes, from your phone or computer', 'Cargá una vuelta tiro por tiro en minutos, desde el celular o la compu')}</li><li>${T('Strokes gained for every shot, and your Tiger 5 mistakes', 'Strokes gained de cada tiro y tus errores Tiger 5')}</li><li>${T('Control charts that tell a bad day from a real change in your game', 'Gráficos de control que distinguen un mal día de un cambio real en tu juego')}</li></ul>
-<a class="go" href="${join}">${T('Ask for an account →', 'Pedí una cuenta →')}</a></div>
+<div class="cta"><h2>${esc(T(d.name + ' is getting better on purpose. Your turn?', d.name + ' está mejorando a propósito. ¿Te sumás?'))}</h2>
+<p>${T('Golfimbul finds where your strokes are hiding, tells you the one thing to work on, and proves it when you get better. No guessing. No swing tips.', 'Golfimbul encuentra dónde se esconden tus golpes, te dice la única cosa en la que trabajar, y te lo demuestra cuando mejorás. Sin adivinar. Sin tips de swing.')}</p>
+<a class="go" href="${join}">${T('I want in →', 'Quiero entrar →')}</a></div>
 <div class="f">${T('Shared by the golfer. Golfimbul is in an early demo, opening to a few golfers at a time.', 'Compartida por el golfista. Golfimbul está en una demo temprana y se abre a pocos golfistas por vez.')} <a href="${base}/privacy">${T('Privacy', 'Privacidad')}</a></div>
 </div></body></html>`;
 }
@@ -64,7 +63,7 @@ function shell(d, base, id) {
   const es = d.lang === 'es', T = (a, b) => (es ? b : a), his = d.g === 'f' ? 'her' : d.g === 'm' ? 'his' : 'their';
   const stp = d.score != null && d.par != null ? d.score - d.par : null;
   const title = esc(d.name) + ' · ' + esc(d.score) + (stp != null ? ' (' + sv(stp) + ')' : '') + ' · ' + esc(d.course);
-  const desc = esc(T(d.name + ' is using Golfimbul to improve ' + his + ' golf game. What are you waiting for?', d.name + ' usa Golfimbul para mejorar su golf. ¿Qué estás esperando?'));
+  const desc = esc(T(d.name + ' is getting better on purpose. Your turn?', d.name + ' está mejorando a propósito. ¿Te sumás?'));
   const to = base + '/?r=' + encodeURIComponent(id);
   return '<!doctype html><html lang="' + (es ? 'es' : 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + ' — Golfimbul</title><meta name="robots" content="noindex">' +
     '<meta property="og:title" content="' + title + '"><meta property="og:description" content="' + desc + '"><meta property="og:site_name" content="Golfimbul"><meta property="og:type" content="website"><meta property="og:url" content="' + esc(base + '/r/' + id) + '">' +

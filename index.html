@@ -1340,6 +1340,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 #payBox .pbGo.pbSt{background:#635bff}#payBox .pbFoot a{color:inherit}.payAdm .payH{font-family:var(--serif);color:var(--pine);font-size:17px;margin:16px 0 6px}
 .lgscope input.lcMax{outline:2px solid #c2502e!important;background:#fbefe9!important}
 .lgscope #lgBody td.teeOff{background:repeating-linear-gradient(135deg,rgba(15,58,44,.05) 0 6px,rgba(15,58,44,.02) 6px 12px)!important;cursor:not-allowed}
+html.rsPublic #rsheet .rsDepth{display:none}
 #rsheet .rsHist{margin:24px 0 8px;border:1px solid var(--line);border-top:4px solid var(--pine);border-radius:0 0 16px 16px;background:var(--paper,#fffdf7);padding:16px 18px}
 #rsheet .rsHist h4{font-family:var(--serif);font-weight:600;font-size:21px;color:var(--pine);margin:4px 0 6px}#rsheet .rsHistP{font-size:14px;line-height:1.5;color:var(--ink-soft);margin:0 0 10px;max-width:820px}
 #rsheet .rsHr{display:grid;grid-template-columns:150px minmax(120px,240px) 62px minmax(0,1fr);gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
@@ -4997,8 +4998,9 @@ function reviewParts(rec,all){
    return '<svg viewBox="0 0 '+W+' 50" class="rvS" role="img" aria-label="'+m[1]+'">'+
      (function(){var fw=r.floor&&dir<0,fb=r.floor&&dir>0,tt=sg(r.today,m[3],sgn);   /* the zero floor sits on the better side when fewer is better */
        /* a reference that says the same as today's value, right above its dot, is not written twice */
-       var lab=function(x,cls,txt){return (txt===tt&&Math.abs(x-cx)<26)?'':'<text x="'+x+'" y="9" text-anchor="middle" class="'+cls+'">'+txt+'</text>';};
-       return lab(X(0),'rvSa',sg(r.avg,dec,sgn))+lab(X(zw),fb?'rvSf':'rvSl',fb?'0':sg(dir>0?r.lo:r.hi,dec,sgn))+lab(X(zb),fw?'rvSf':'rvSl',fw?'0':sg(dir>0?r.hi:r.lo,dec,sgn));})()+
+       var lab=function(x,cls,txt,keep){return (!keep&&txt===tt&&Math.abs(x-cx)<26)?'':'<text x="'+x+'" y="9" text-anchor="middle" class="'+cls+'">'+txt+'</text>';};
+       /* both ends are always labeled: a limit in red, or the zero a count cannot go below in grey, even when today's dot sits on it */
+       return lab(X(0),'rvSa',sg(r.avg,dec,sgn))+lab(X(zw),fb?'rvSf':'rvSl',fb?'0':sg(dir>0?r.lo:r.hi,dec,sgn),true)+lab(X(zb),fw?'rvSf':'rvSl',fw?'0':sg(dir>0?r.hi:r.lo,dec,sgn),true);})()+
      '<rect x="'+X(-3)+'" y="14" width="'+(X(3)-X(-3))+'" height="14" rx="3" fill="#f3eee0"/>'+
      '<rect x="'+X(-2)+'" y="14" width="'+(X(2)-X(-2))+'" height="14" fill="#ebe3cc"/>'+
      '<rect x="'+X(-1)+'" y="14" width="'+(X(1)-X(-1))+'" height="14" fill="#e0d4b1"/>'+
@@ -6050,9 +6052,10 @@ function rsNext(r){var es=window.__LANG==='es',T=function(a,b){return es?b:a;},o
    if(sr&&sr.v==='sigW')out.push(T('<b>This round was outside your normal.</b> Something was different today, and it is worth finding while you still remember: the course, the weather, how you slept, a new club, a swing thought. Write it in the notes.','<b>Esta vuelta estuvo fuera de tu normalidad.</b> Hoy algo fue distinto, y vale la pena encontrarlo mientras te acordás: la cancha, el clima, cómo dormiste, un palo nuevo, una idea de swing. Anotalo en las notas.'));
    else if(sr&&sr.v==='sigB')out.push(T('<b>This round was better than your normal game produces by chance.</b> Something was different. What did you do today that you do not usually do? Write it down now: that is what you want to repeat.','<b>Esta vuelta fue mejor de lo que tu juego normal da por azar.</b> Algo fue distinto. ¿Qué hiciste hoy que no hacés siempre? Anotalo ahora: eso es lo que querés repetir.'));
    else if(sr&&sr.v)out.push(T('<b>This round was inside your normal.</b> A good or a bad day inside your limits is not a reason to change anything.','<b>Esta vuelta estuvo dentro de tu normalidad.</b> Un día bueno o malo dentro de tus límites no es motivo para cambiar nada.'));}
- /* 2 · what moves the score, from every detailed round */
+ /* 2 · what moves the score, from every detailed round (not on a shared round: the visitor has no rounds here) */
+ if(document.documentElement.classList.contains('rsPublic')||r._rv)return out;
  var L=window.SCORELEVER(all);
- if(L.need){if(L.n>0||out.length)out.push(T('After 12 rounds logged with shots, Golfimbul shows you what moves your score. You have '+L.n+'.','Con 12 vueltas cargadas con tiros, Golfimbul te muestra qué mueve tu score. Tenés '+L.n+'.'));return out;}
+ if(L.need){if(L.n>0||out.length)out.push(T('Your limits need 8 rounds; to say which mistake moves your score most, Golfimbul compares rounds with each other and needs 12 logged with shots. You have '+L.n+'.','Tus límites necesitan 8 vueltas; para decir qué error mueve más tu score, Golfimbul compara vueltas entre sí y necesita 12 cargadas con tiros. Tenés '+L.n+'.'));return out;}
  var N={db:[T('doubles','los dobles'),T('a double bogey','un doble bogey')],pen:[T('penalties','las penalidades'),T('a penalty','una penalidad')],p3:[T('three-putts','los tres putts'),T('a three-putt','un tres putts')],
    f150:[T('bogeys with a short iron in hand','los bogeys con hierro corto'),T('one','ninguno')],fx:[T('wasted easy saves','los saves fáciles perdidos'),T('one','ninguno')],bp5:[T('bogeys on par 5s','los bogeys en par 5'),T('a bogey on a par 5','un bogey en par 5')]};
  if(L.lever){var v=L.lever,nm=N[v.k],tv=(v.k==='db')?(me.db!=null?me.db:me.dbl):me[v.k],t=v.thr;
@@ -6234,11 +6237,10 @@ function rsMore(r){try{if(typeof LOGLVL==='undefined')return '';var es=window.__
    '<p>'+T('With <b>'+L.n[0]+'</b> Golfimbul also shows you '+gains[nx]+'.','Con <b>'+L.n[1]+'</b> Golfimbul también te muestra '+gains[nx]+'.')+'</p>'+
    '<div class="rsMoreS"><span>≈ +'+add+' min '+T('per round','por vuelta')+'</span>'+(acc>0?'<span>+'+acc+'% '+T('accuracy','precisión')+'</span>':'')+'</div>'+
    '<button type="button" class="rsMoreGo" data-lvl="'+nx+'">'+T('Switch to ','Pasar a ')+L.n[es?1:0]+' →</button> <a href="#" class="rsMoreAll">'+T('See all levels','Ver todos los niveles')+'</a></div>';}catch(e){return '';}}
-function rsCTA(r){var es=window.__LANG==='es',T=function(a,b){return es?b:a;},n=rsE(r.name||T('This golfer','Este golfista')),his=r.g==='f'?'her':r.g==='m'?'his':'their';
- return '<div class="rsCTA"><h3>'+T(n+' is using Golfimbul to improve '+his+' golf game. What are you waiting for?',n+' usa Golfimbul para mejorar su golf. ¿Qué estás esperando?')+'</h3>'+
-  '<p>'+T('Golfimbul turns every round you play into the truth about your game: where you really lose strokes, what is normal for you and what is not, and the one thing worth practicing next.','Golfimbul convierte cada vuelta que jugás en la verdad sobre tu juego: dónde perdés golpes de verdad, qué es normal para vos y qué no, y lo único que vale la pena practicar ahora.')+'</p>'+
-  '<ul><li>'+T('Log a round shot by shot in minutes, from your phone or computer','Cargá una vuelta tiro por tiro en minutos, desde el celular o la compu')+'</li><li>'+T('Strokes gained for every shot, and your Tiger 5 mistakes','Strokes gained de cada tiro y tus errores Tiger 5')+'</li><li>'+T('Control charts that tell a bad day from a real change in your game','Gráficos de control que distinguen un mal día de un cambio real en tu juego')+'</li></ul>'+
-  '<a class="rsGo" href="/?join=1">'+T('Ask for an account →','Pedí una cuenta →')+'</a><small>'+T('Golfimbul is in an early demo, opening to a few golfers at a time.','Golfimbul está en una demo temprana y se abre a pocos golfistas por vez.')+'</small></div>';}
+function rsCTA(r){var es=window.__LANG==='es',T=function(a,b){return es?b:a;},n=rsE(r.name||T('This golfer','Este golfista'));
+ return '<div class="rsCTA"><h3>'+T(n+' is getting better on purpose. Your turn?',n+' está mejorando a propósito. ¿Te sumás?')+'</h3>'+
+  '<p>'+T('Golfimbul finds where your strokes are hiding, tells you the one thing to work on, and proves it when you get better. No guessing. No swing tips.','Golfimbul encuentra dónde se esconden tus golpes, te dice la única cosa en la que trabajar, y te lo demuestra cuando mejorás. Sin adivinar. Sin tips de swing.')+'</p>'+
+  '<a class="rsGo" href="/?join=1">'+T('I want in →','Quiero entrar →')+'</a><small>'+T('Free until your 8th round. Opening to a few golfers at a time.','Gratis hasta tu 8.ª vuelta. Se abre a pocos golfistas por vez.')+'</small></div>';}
 function rsE(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* a quiet way to say the course data on a card is wrong: the same small form as "help complete this course", for that one course */
 function cardFixCode(name){try{if(COURSES[name])return name;var k=Object.keys(COURSES).filter(function(x){return COURSES[x].name===name;})[0];return k||null;}catch(e){return null;}}
