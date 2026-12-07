@@ -265,14 +265,22 @@ module.exports = async (req, res) => {
       await sql`insert into gs_shares (id, username, data, created) values (${id}, ${me}, ${JSON.stringify(data)}::jsonb, ${Date.now()})`;
       return ok({ id, url: L.SITE + '/r/' + id });
     }
-    if (action === 'draftGet' || action === 'draftSet' || action === 'draftClear') {   // the player's own round in progress
+    if (action === 'draftGet' || action === 'draftSet' || action === 'draftClear' || action === 'draftBak' || action === 'draftRestore') {   // the player's own round in progress
       const ridOf = x => x ? String(x._rid || ('L' + (x.date || '') + '|' + (x.course || '') + '|' + (x.tee || ''))).slice(0, 80) : '';   // a cancelled round stays cancelled on every device
       if (action === 'draftGet') { const r = await sql`select data, upd from gs_drafts where username = ${me}`; const dd = (await sql`select rid from gs_draft_dead where username = ${me} order by at desc limit 50`).map(x => x.rid); let draft = r.length ? r[0].data : null; if (draft && dd.includes(ridOf(draft))) { await sql`delete from gs_drafts where username = ${me}`; draft = null; } return ok({ draft, upd: draft ? Number(r[0].upd) : 0, dead: dd }); }
-      if (action === 'draftClear') { const rid = String(b.rid || '').slice(0, 80); if (rid) await sql`insert into gs_draft_dead (username, rid, at) values (${me}, ${rid}, ${Date.now()}) on conflict do nothing`; await sql`delete from gs_drafts where username = ${me}`; return ok({}); }
+      const doneN = x => (x && Array.isArray(x.holes) ? x.holes : []).filter(h => h && h.done).length, shotN = x => (x && Array.isArray(x.holes) ? x.holes : []).reduce((t, h) => t + ((h && Array.isArray(h.shots)) ? h.shots.length : 0), 0);
+      const keep = async (old) => { try { if (old && shotN(old) > 1) { await sql`insert into gs_draft_bak (username, at, data) values (${me}, ${Date.now()}, ${JSON.stringify(old)}::jsonb)`; await sql`delete from gs_draft_bak where username = ${me} and at < ${Date.now() - 30 * 864e5}`; } } catch (e) {} };   // whatever is about to be replaced or cancelled is kept for 30 days
+      if (action === 'draftBak') { const r = await sql`select at, data from gs_draft_bak where username = ${me} order by at desc limit 20`; return ok({ list: r.map(x => ({ at: Number(x.at), date: x.data.date, course: x.data.course, done: doneN(x.data), shots: shotN(x.data) })) }); }
+      if (action === 'draftRestore') { const r = await sql`select data from gs_draft_bak where username = ${me} and at = ${Number(b.at) || 0}`; if (!r.length) return bad(404, 'not-found'); const cur0 = await sql`select data from gs_drafts where username = ${me}`; if (cur0.length) await keep(cur0[0].data); const dd0 = r[0].data, now0 = Date.now(); dd0._upd = now0; await sql`delete from gs_draft_dead where username = ${me} and rid = ${ridOf(dd0)}`; await sql`insert into gs_drafts (username, data, upd) values (${me}, ${JSON.stringify(dd0)}::jsonb, ${now0}) on conflict (username) do update set data = excluded.data, upd = excluded.upd`; return ok({ upd: now0 }); }
+      if (action === 'draftClear') { const rid = String(b.rid || '').slice(0, 80); if (rid) await sql`insert into gs_draft_dead (username, rid, at) values (${me}, ${rid}, ${Date.now()}) on conflict do nothing`; const c0 = await sql`select data from gs_drafts where username = ${me}`; if (c0.length) await keep(c0[0].data); await sql`delete from gs_drafts where username = ${me}`; return ok({}); }
       const d = b.data, upd = Number(b.upd) || Date.now();
       if (!d || typeof d !== 'object' || !Array.isArray(d.holes)) return bad(400, 'bad-draft');
       if ((await sql`select 1 from gs_draft_dead where username = ${me} and rid = ${ridOf(d)}`).length) return ok({ dead: true });
       const js = JSON.stringify(d); if (js.length > 400000) return bad(413, 'too-big');
+      const cur1 = await sql`select data from gs_drafts where username = ${me}`;
+      if (cur1.length) { const old = cur1[0].data, same = ridOf(old) === ridOf(d);
+        if (same && !b.force && doneN(d) < doneN(old) - 1) return ok({ stale: true });   // an older copy of the same round, two or more finished holes short: never let it replace the fuller one
+        if (!same || shotN(d) < shotN(old)) await keep(old); }
       await sql`insert into gs_drafts (username, data, upd) values (${me}, ${js}::jsonb, ${upd}) on conflict (username) do update set data = excluded.data, upd = excluded.upd where gs_drafts.upd <= excluded.upd`;
       return ok({ upd });
     }

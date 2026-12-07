@@ -4807,7 +4807,14 @@ let R=(function(){try{const r=JSON.parse(localStorage.getItem(RKEY));
   if(r&&r.holes&&r.tee&&r.phase==='play'&&started&&Array.isArray(r.holes)&&r.holes.length===18){if(r.cur==null)r.cur=0;if(!r.markers)r.markers=r.tee;if(r.hStart==null){r.hStart=0;r.hEnd=18;r.holesMode='18';}r.holes.forEach(function(h){if(h.done==null)h.done=false;if(!Array.isArray(h.shots))h.shots=[];});return r;}}catch(e){}
   localStorage.removeItem(RKEY);return newRound(DEFT.course,DEFT.tee);})();
 var DEMO_ON=false;   /* demo round open: never persisted, never saved as a round */
-function save(){if(DEMO_ON)return;R._owner=localStorage.getItem('app-user')||'';R._upd=Date.now();localStorage.setItem(RKEY,JSON.stringify(R));window.__lgSavedT=Date.now();var sv0=document.getElementById('lgSaved');if(sv0){sv0.classList.remove('flash');void sv0.offsetWidth;sv0.classList.add('flash');}draftPush();}
+/* what the round holds, without the time stamp or where the screen is: a save that changes nothing must not look newer than it is.
+   (A device holding an old copy once re-saved it on opening the page, and the old copy replaced twelve logged holes.) */
+function lgSig(r){try{return JSON.stringify(r,function(k,v){return (k==='_upd'||k==='_owner'||k==='cur'||k==='_nineView'||k==='_navHole'||k==='_snap')?undefined:v;});}catch(e){return '';}}
+function save(){if(DEMO_ON)return;R._owner=localStorage.getItem('app-user')||'';
+ if(window.__lgSig===undefined){try{window.__lgSig=lgSig(JSON.parse(localStorage.getItem(RKEY)));}catch(e){window.__lgSig='';}}
+ var sg0=lgSig(R),chg=sg0!==window.__lgSig;if(chg){window.__lgSig=sg0;R._upd=Date.now();}else if(!R._upd)R._upd=1;
+ localStorage.setItem(RKEY,JSON.stringify(R));if(!chg)return;
+ window.__lgSavedT=Date.now();var sv0=document.getElementById('lgSaved');if(sv0){sv0.classList.remove('flash');void sv0.offsetWidth;sv0.classList.add('flash');}draftPush();}
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#lgSaved');if(!b)return;var ES=window.__LANG==='es';
   /* a tap sends it to the account right now and says where it stands */
   try{localStorage.setItem(RKEY,JSON.stringify(R));}catch(_){}
@@ -4821,7 +4828,7 @@ var DRAFT_T=null;
 function draftApi(a,x){var tok=localStorage.getItem('gs-token');if(!tok)return Promise.resolve(null);return fetch('/api/social',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(Object.assign({action:a},x||{}))}).then(function(r){return r.json();}).catch(function(){return null;});}
 function draftStarted(r){return !!(r&&r.phase==='play'&&!r._tour&&Array.isArray(r.holes)&&r.holes.some(function(h){return h.shots&&(h.shots.length>1||h.shots.some(function(x){return x.conf&&x.lie!=='tee';}));}));}
 var DRAFT_PENDING=false;
-function draftPush(){if(DEMO_ON||!draftStarted(R))return;clearTimeout(DRAFT_T);DRAFT_T=setTimeout(function(){var rid0=draftRid(R);draftApi('draftSet',{data:R,upd:R._upd||Date.now()}).then(function(j){DRAFT_PENDING=!(j&&j.ok);if(j&&j.dead&&draftRid(R)===rid0)draftDropLocal();});},2500);}
+function draftPush(){if(DEMO_ON||!draftStarted(R))return;clearTimeout(DRAFT_T);DRAFT_T=setTimeout(function(){var rid0=draftRid(R);draftApi('draftSet',{data:R,upd:R._upd||Date.now()}).then(function(j){DRAFT_PENDING=!(j&&j.ok);if(j&&j.dead&&draftRid(R)===rid0)draftDropLocal();else if(j&&j.stale)draftPull(true);   /* the account holds more of this round than this device: take the account's copy */});},2500);}
 window.addEventListener('online',function(){if(DRAFT_PENDING||draftStarted(R))draftPush();});   /* back in signal: the round in progress goes up again */
 /* a cancelled round stays cancelled: its id goes on the server's cancelled list, so no other tab or device can bring it back */
 function draftRid(r){return r?(r._rid||('L'+(r.date||'')+'|'+(r.course||'')+'|'+(r.tee||''))):'';}
@@ -4833,11 +4840,11 @@ function lgDropRound(){var rid=draftRid(R);localStorage.removeItem(RKEY);clearTi
 /* this device still holds a round that was cancelled somewhere else: drop it quietly */
 function draftDropLocal(){try{localStorage.removeItem(RKEY);}catch(e){}editRoundId=null;var d=loadDefault();R=newRound(d.course,d.tee);lgEntered=false;try{render();renderLogged();}catch(e){}}
 window.addEventListener('online',dkillSend);setTimeout(dkillSend,2000);
-function draftPull(){if(DEMO_ON||(R&&R._tour))return;   /* never while the demo or the practice hole is on screen: it would replace them */
+function draftPull(force){if(DEMO_ON||(R&&R._tour))return;   /* never while the demo or the practice hole is on screen: it would replace them */
  draftApi('draftGet').then(function(j){if(!j||!j.ok)return;if(DEMO_ON||(R&&R._tour))return;if(Array.isArray(j.dead)&&R&&R.phase==='play'&&j.dead.indexOf(draftRid(R))>=0){draftDropLocal();return;}if(!j.draft)return;if(Array.isArray(j.dead)&&j.dead.indexOf(draftRid(j.draft))>=0)return;var d=j.draft,me=localStorage.getItem('app-user')||'';
   if(d._owner&&d._owner!==me)return;if(!draftStarted(d))return;
-  var local=draftStarted(R)?(R._upd||0):-1;if(local>=(j.upd||d._upd||0))return;   /* this device has the newer copy */
-  try{localStorage.setItem(RKEY,JSON.stringify(d));}catch(e){}R=d;if(R.cur==null)R.cur=0;if(!R.markers)R.markers=R.tee;if(R.hStart==null){R.hStart=0;R.hEnd=18;R.holesMode='18';}
+  var local=draftStarted(R)?(R._upd||0):-1;if(force!==true&&local>=(j.upd||d._upd||0))return;   /* this device has the newer copy */
+  try{localStorage.setItem(RKEY,JSON.stringify(d));}catch(e){}R=d;window.__lgSig=lgSig(R);if(R.cur==null)R.cur=0;if(!R.markers)R.markers=R.tee;if(R.hStart==null){R.hStart=0;R.hEnd=18;R.holesMode='18';}
   R.holes.forEach(function(h){if(h.done==null)h.done=false;if(!Array.isArray(h.shots))h.shots=[];});editRoundId=R._editId||null;
   try{render();renderLogged();}catch(e){}
   try{lgToast(window.__LANG==='es'?'<b>Vuelta en curso recuperada</b> · seguí donde la dejaste':'<b>Round in progress restored</b> · pick up where you left off');}catch(e){}});}
