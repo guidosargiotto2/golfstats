@@ -7161,7 +7161,7 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
        try{var r0=tgt.getBoundingClientRect();tgt.scrollIntoView({block:(r0.height>window.innerHeight-40?'start':'center')});}catch(e){}
        var ring=document.createElement('div');ring.className='tourring';els.push(ring);document.body.appendChild(ring);
        /* ring around the target (clamped to the screen); card beside it, on the right when there is room, so the target stays fully visible */
-       var place=function(){var r=tgt.getBoundingClientRect(),W=window.innerWidth,H=window.innerHeight,cw=Math.min(360,W-20);
+       var place=function(){var r=tgt.getBoundingClientRect(),vv=window.visualViewport,W=Math.min(window.innerWidth,vv?vv.width:1e9),H=Math.min(window.innerHeight,vv?vv.height:1e9),cw=Math.min(360,W-20);   /* the visible screen: a phone's browser bars take part of the window */
          var top=Math.max(6,r.top-6),bot=Math.min(H-6,r.bottom+6),lft=Math.max(6,r.left-6),rgt=Math.min(W-6,r.right+6);
          ring.style.left=lft+'px';ring.style.top=top+'px';ring.style.width=Math.max(0,rgt-lft)+'px';ring.style.height=Math.max(0,bot-top)+'px';
          card.style.transform='none';card.style.bottom='auto';card.style.right='auto';
@@ -7170,10 +7170,11 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
          else if(lft>=cw+24){card.style.left=(lft-cw-16)+'px';card.style.top=ct+'px';}
          else{var below=bot+12;card.style.left=Math.min(Math.max(10,lft),W-cw-10)+'px';
            if(below+ch<=H)card.style.top=below+'px';else if(top-ch-12>=10)card.style.top=(top-ch-12)+'px';
-           else{card.style.top='auto';card.style.bottom='10px';card.style.left='auto';card.style.right='10px';}}};
-       place();var rp=setTimeout(place,520),rp2=setTimeout(place,1100);
+           else{/* the target fills the screen: the card sits at the bottom of the visible screen and the ring stops above it */
+             var ctop=Math.max(10,H-ch-12);card.style.top=ctop+'px';card.style.left=Math.max(10,(W-cw)/2)+'px';ring.style.height=Math.max(40,ctop-12-top)+'px';}}};
+       place();var rp=setTimeout(place,520),rp2=setInterval(place,400);   /* a phone keeps moving things (bars hiding, panels opening): the ring follows */
        var onm=function(){place();};window.addEventListener('scroll',onm,true);window.addEventListener('resize',onm);
-       els.push({parentNode:{removeChild:function(){clearTimeout(rp);clearTimeout(rp2);window.removeEventListener('scroll',onm,true);window.removeEventListener('resize',onm);}}});
+       els.push({parentNode:{removeChild:function(){clearTimeout(rp);clearInterval(rp2);window.removeEventListener('scroll',onm,true);window.removeEventListener('resize',onm);}}});
      } else {
        mask.style.background='rgba(20,30,22,.55)';
        card.style.left='50%';card.style.top='50%';card.style.transform='translate(-50%,-50%)';
@@ -8835,6 +8836,7 @@ window.IMPMAP=(function(){
  .tabnav{justify-content:flex-start;align-items:center;gap:6px;padding:6px 8px 0}
  .tabnav .navbrand{order:0;margin:0}
  .tabnav button.navlog{order:1;margin:0 0 0 auto;padding:9px 16px;font-size:11.5px}
+ .tabnav #tourBtn{margin-left:auto!important}
  .tabnav .tourbtn{order:2;margin:0 0 0 auto}   /* with no Log a round button here, the plane and the account sit on the right, so the account menu opens on screen */
  .tabnav .acct{order:3}
  .tabnav .navsp{display:block;order:5;flex:0 0 100%;height:0}
