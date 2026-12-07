@@ -10726,7 +10726,10 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 @media (orientation:landscape){#lgPad{right:max(4px,env(safe-area-inset-right));bottom:0;top:auto;width:196px;grid-template-columns:repeat(3,1fr);gap:5px;border-radius:16px 16px 0 0}#lgPad button{min-height:38px;font-size:19px}#lgPad .pk-ok,#lgPad .pk-tab{grid-column:span 3}}
 /* sideways while logging: the pad IS the right column (hole panel hidden while typing, back on Close or Next shot) */
 #lgBody input.padcur{outline:2.5px solid #1f7a4d!important;outline-offset:1px;border-radius:7px}
-#lgPad.col{top:max(4px,env(safe-area-inset-top));bottom:max(4px,env(safe-area-inset-bottom));border-radius:14px;grid-template-rows:auto repeat(6,minmax(0,1fr));box-shadow:none;padding:6px}
+#lgPad .pk-1{grid-column:auto!important;font-size:12.5px!important;letter-spacing:.02em!important;text-transform:none!important;padding:0 2px}
+#lgPad .pk-hole{background:linear-gradient(160deg,#1f7a4d,#0f3a2c);color:#fff}
+#lgPad .pk-hole:disabled{background:#2a4a3e;color:#7f958c;cursor:default}
+#lgPad.col{top:max(4px,env(safe-area-inset-top));bottom:max(4px,env(safe-area-inset-bottom));border-radius:14px;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);box-shadow:none;padding:6px}
 #lgPad.col button{min-height:0!important;height:100%;font-size:18px}
 #lgPad.col .pk-ok,#lgPad.col .pk-tab{font-size:13px}
 #lgPad.col .pk-lbl{padding:0 0 2px;font-size:10px}
@@ -10752,7 +10755,11 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
    var k=['1','2','3','4','5','6','7','8','9'];
    var land=matchMedia('(orientation:landscape)').matches;
    var h='<div class="pk-lbl">'+lbl+'</div>'+k.map(function(d){return '<button type="button" data-k="'+d+'">'+d+'</button>';}).join('');
-   if(land)h+='<button type="button" class="pk-del" data-k="del">⌫</button><button type="button" data-k="0">0</button><button type="button" class="pk-x" data-k="x">'+(es()?'Cerrar':'Close')+'</button>'+(entry?'<button type="button" class="pk-tab" data-k="tab">'+(es()?'Otro lie →':'Next lie →')+'</button>':'')+'<button type="button" class="pk-ok" data-k="ok">✓ '+(entry?(es()?'Siguiente tiro':'Next shot'):'OK')+'</button>';
+   if(land)h+='<button type="button" class="pk-del" data-k="del">⌫</button><button type="button" data-k="0">0</button><button type="button" class="pk-x" data-k="x">'+(es()?'Cerrar':'Close')+'</button>'+(entry?(function(){/* one row: next lie, next shot, next hole. Next hole wakes up once the hole can be over: 2 shots on a par 3 or 4, 3 on a par 5 */
+        var par=4,n=0;try{var pm=/Par\s*(\d)/i.exec((document.getElementById('holebar')||{}).textContent||'');if(pm)par=+pm[1];n=document.querySelectorAll('#lgBody tr.shot:not(.entry)').length;}catch(e){}
+        var need=par>=5?3:2,can=n>=need&&!!document.getElementById('btnHoled');
+        return '<button type="button" class="pk-tab pk-1" data-k="tab">'+(es()?'Otro lie':'Next lie')+'</button><button type="button" class="pk-ok pk-1" data-k="ok">✓ '+(es()?'Tiro':'Shot')+'</button><button type="button" class="pk-hole pk-1" data-k="hole"'+(can?'':' disabled')+'>'+(es()?'Hoyo →':'Hole →')+'</button>';})()
+      :'<button type="button" class="pk-ok" data-k="ok">✓ OK</button>');
    else{var B=function(k,t,c,st){return '<button type="button"'+(c?' class="'+c+'"':'')+' data-k="'+k+'"'+(st?' style="'+st+'"':'')+'>'+t+'</button>';};
      h='<div class="pk-lbl">'+lbl+'</div>'+B('1','1')+B('2','2')+B('3','3')+B('del','⌫','pk-del')+B('4','4')+B('5','5')+B('6','6')+(entry?B('tab',es()?'Otro lie →':'Next lie →','pk-tab'):B('x',es()?'Cerrar':'Close','pk-x'))+
        B('7','7')+B('8','8')+B('9','9')+B('ok','✓ '+(entry?(es()?'Tiro':'Shot'):'OK'),'pk-ok','grid-row:span 2')+B('x',es()?'Cerrar':'Close','pk-x')+B('0','0')+'<span></span>';}
@@ -10774,6 +10781,7 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
    if(/^\d$/.test(k)){var v=fresh?'':String(el.value||'');fresh=false;v=(v+k).replace(/^0+(\d)/,'$1');if(v.length>3)return;el.value=v;fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
    if(k==='del'){fresh=false;el.value=String(el.value||'').slice(0,-1);fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
    if(k==='tab'){fire(el,null,'Tab');setTimeout(function(){var a=document.activeElement;if(a&&a.matches&&a.matches(SEL)){cur=a;fresh=true;build(a);}},20);return;}
+   if(k==='hole'){if(b.disabled)return;var bh=document.getElementById('btnHoled');wantUntil=0;hide();try{el.blur();}catch(_){}if(bh){bh.click();wantUntil=Date.now()+1800;}return;}
    if(k==='x'){wantUntil=0;fire(el,'change');el.blur();hide();return;}
    if(k==='ok'){if(el.closest('tr.entry')||el.dataset.ydtee!=null){var nsb=document.getElementById('btnNextShot');if(el.closest('tr.entry'))el.dataset.stage='editing';if(nsb)nsb.click();else fire(el,null,'Enter');}else{fire(el,'change');}   /* the same as the Next shot button: it also accepts the markers and flag as they stand */
      setTimeout(function(){var a=document.activeElement;if(a&&a.matches&&a.matches(SEL)&&a!==el){cur=a;fresh=true;build(a);}else if(!auto()){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(_){}hide();}},60);}});
