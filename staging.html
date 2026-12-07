@@ -10721,6 +10721,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 /* sideways: a pad over the right-hand column, the shot table stays fully visible */
 @media (orientation:landscape){#lgPad{right:max(4px,env(safe-area-inset-right));bottom:0;top:auto;width:196px;grid-template-columns:repeat(3,1fr);gap:5px;border-radius:16px 16px 0 0}#lgPad button{min-height:38px;font-size:19px}#lgPad .pk-ok,#lgPad .pk-tab{grid-column:span 3}}
 /* sideways while logging: the pad IS the right column (hole panel hidden while typing, back on Close or Next shot) */
+#lgBody input.padcur{outline:2.5px solid #1f7a4d!important;outline-offset:1px;border-radius:7px}
 #lgPad.col{top:max(4px,env(safe-area-inset-top));bottom:max(4px,env(safe-area-inset-bottom));border-radius:14px;grid-template-rows:auto repeat(6,minmax(0,1fr));box-shadow:none;padding:6px}
 #lgPad.col button{min-height:0!important;height:100%;font-size:18px}
 #lgPad.col .pk-ok,#lgPad.col .pk-tab{font-size:13px}
@@ -10757,12 +10758,12 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
    if(land&&document.body.classList.contains('lgPlaying')&&hb&&hb.offsetWidth){var r=hb.getBoundingClientRect();pad.classList.add('col');pad.style.left=Math.round(r.left)+'px';pad.style.width=Math.round(r.width)+'px';pad.style.right='auto';document.body.classList.add('lgPadOn');}
    else{pad.classList.remove('col');pad.style.left=pad.style.width=pad.style.right='';document.body.classList.remove('lgPadOn');}}
  window.addEventListener('resize',function(){if(pad.classList.contains('on'))fitCol();});
- function show(el){cur=el;fresh=true;build(el);fitCol();pad.classList.add('on');
+ function show(el){try{var oc=document.querySelector('.padcur');if(oc)oc.classList.remove('padcur');el.classList.add('padcur');}catch(e){}cur=el;fresh=true;build(el);fitCol();pad.classList.add('on');
    /* sideways the pad sits over the right column; upright it takes the bottom, so the cell must not hide under it */
    setTimeout(function(){try{var r=el.getBoundingClientRect(),pr=pad.getBoundingClientRect();if(r.bottom>pr.top-6&&r.right>pr.left){var w=el.closest('.lgtablewrap');if(w)w.scrollTop+=r.bottom-pr.top+12;}}catch(e){}},30);}
- function hide(){pad.classList.remove('on');cur=null;document.body.classList.remove('lgPadOn');}
+ function hide(){try{var oc=document.querySelector('.padcur');if(oc)oc.classList.remove('padcur');}catch(e){}pad.classList.remove('on');cur=null;document.body.classList.remove('lgPadOn');}
  document.addEventListener('focusin',function(e){var t=e.target;if(!touch()||!t||!t.matches||!t.matches(SEL)){if(t&&t!==document.body&&!pad.contains(t))hide();return;}show(t);});
- document.addEventListener('focusout',function(e){setTimeout(function(){var a=document.activeElement;if(!a||!a.matches||!a.matches(SEL))hide();},120);});
+ document.addEventListener('focusout',function(e){var was=e.target;setTimeout(function(){var a=document.activeElement;if(cur&&cur!==was&&document.body.contains(cur))return;if(!a||!a.matches||!a.matches(SEL))hide();},120);});
  var fire=function(el,type,key){if(key)el.dispatchEvent(new KeyboardEvent('keydown',{key:key,bubbles:true,cancelable:true}));else el.dispatchEvent(new Event(type,{bubbles:true}));};
  pad.addEventListener('pointerdown',function(e){e.preventDefault();});   /* keep the cell focused */
  pad.addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b||!cur||!document.body.contains(cur))return;var k=b.getAttribute('data-k'),el=cur;
@@ -10774,8 +10775,10 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
      setTimeout(function(){var a=document.activeElement;if(a&&a.matches&&a.matches(SEL)&&a!==el){cur=a;fresh=true;build(a);}else if(!auto()){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(_){}hide();}},60);}});
  /* sideways: after Next shot the pad stays open on the predicted shot, ready to confirm or correct. The page does not move: the pad is Golfimbul's own, so no system keyboard opens */
  function auto(){try{if(!touch()||!matchMedia('(orientation:landscape)').matches||!document.body.classList.contains('lgPlaying'))return false;
-   var n=document.querySelector('#lgBody tr.entry input.lc.on');if(!n)return false;var y=window.scrollY;try{n.focus({preventScroll:true});}catch(e){n.focus();}if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);return true;}catch(e){return false;}}
- document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#btnNextShot'))setTimeout(auto,120);});
+   var n=document.querySelector('#lgBody tr.entry input.lc.on')||document.querySelector('#lgBody tr.entry input.lc');if(!n)return false;var y=window.scrollY;try{n.focus({preventScroll:true});}catch(e){try{n.focus();}catch(_){}}if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);
+   if(cur!==n||!pad.classList.contains('on'))show(n);   /* an iPhone may refuse to move the cursor by itself: the pad opens on the cell anyway and types into it */
+   return true;}catch(e){return false;}}
+ document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#btnNextShot')){auto();setTimeout(auto,150);setTimeout(auto,400);}});   /* at once (inside the tap, which is when a phone allows it) and again once the row has settled */
  window.LGPAD={show:show,hide:hide,auto:auto};
 })();
 </script>
