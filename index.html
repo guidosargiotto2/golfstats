@@ -1577,6 +1577,7 @@ html.rsPublic #rsheet .rsDepth{display:none}
 @media (orientation:landscape) and (max-height:540px) and (pointer:coarse){
  body.lgPlaying #holeView{grid-template-columns:minmax(0,1fr) 232px!important;column-gap:6px!important}
  body.lgPlaying #holeView .holenav .navb{display:none}
+ body.lgPlaying #holeView .holenav .prog.mcWrap{display:block!important}   /* the mini scorecard is how you move between holes: an old rule for the hole dots was hiding it sideways */
  body.lgPlaying .lgscope table.mc th,body.lgPlaying .lgscope table.mc td{font-size:11px;padding:2px 1px;min-width:0}
  body.lgPlaying .lgscope table.mc i{width:18px;height:18px}
  body.lgPlaying .lgscope table.mc .mcL{padding-left:4px;font-size:9px;letter-spacing:.02em}
@@ -1625,6 +1626,9 @@ html.rsPublic #rsheet .rsDepth{display:none}
  body.lgPlaying .lgscope .holedots{gap:3px}
 }
 @media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
+ /* upright: the scorecard first, then the hole, then the shots */
+ body.lgPlaying #holeView .holenav{order:-2;padding:0 44px 4px 0!important}
+ body.lgPlaying #holeView .holebar{order:-1;padding-right:10px!important}
  body.lgPlaying #holeView .holeacts:not(:has(.finish)) .nextshot{grid-column:1 / -1}
  /* markers and pin position line up: one column of labels, one of chips, every chip the same width */
  body.lgPlaying #holeView .holeadj{flex-direction:column;align-items:stretch;gap:7px;margin-right:-36px}
