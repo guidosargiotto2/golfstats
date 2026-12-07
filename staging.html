@@ -10737,6 +10737,8 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
  var pad=document.getElementById('lgPad'),cur=null,fresh=false;
  var es=function(){return window.__LANG==='es';};
  /* no system keyboard for these cells on a phone */
+ /* an iPhone zooms the page in when the cursor lands on a small field, and the pad then hangs off the screen. With Golfimbul's own pad there is nothing to zoom for */
+ try{if(touch()){var mv=document.querySelector('meta[name=viewport]');if(mv&&!/maximum-scale/.test(mv.content))mv.content+=', maximum-scale=1';}}catch(e){}
  function quiet(){if(!touch())return;document.querySelectorAll(SEL).forEach(function(i){if(i.getAttribute('inputmode')!=='none'){i.setAttribute('inputmode','none');i.dataset.padq='1';}});}
  try{new MutationObserver(quiet).observe(document.body,{childList:true,subtree:true});}catch(e){}
  quiet();
