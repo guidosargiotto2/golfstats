@@ -7488,19 +7488,19 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
 
  /* ---------- Instagram story / reel: a 9:16 page drawn for the phone screen. It shows what only Golfimbul knows: this round against the golfer's own normal range,
     and where the strokes went. Everything important stays clear of Instagram's own buttons (top 230px, bottom 320px) ---------- */
+ var IGLOGO=null;try{IGLOGO=new Image();IGLOGO.src='/icons/icon-512.png';}catch(e){}
  function igStory(r,name,P){
    var W=1080,H=1920,st=document.createElement('canvas');st.width=W;st.height=H;var g=st.getContext('2d'),SER=P.SER,CON=P.CON,GOOD='#7fd3a0',BAD='#f0906e',CRM='#f6f2e7';
    var rr=function(x,y,w,h,q){g.beginPath();g.moveTo(x+q,y);g.arcTo(x+w,y,x+w,y+h,q);g.arcTo(x+w,y+h,x,y+h,q);g.arcTo(x,y+h,x,y,q);g.arcTo(x,y,x+w,y,q);g.closePath();};
    var fm=function(x,d){var t=(+x).toFixed(d==null?1:d).replace(/\.0$/,'');return (x>0?'+':'')+t;};
    var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#134534');bg.addColorStop(1,'#08241b');g.fillStyle=bg;g.fillRect(0,0,W,H);
    g.textBaseline='alphabetic';g.textAlign='left';
-   g.fillStyle=P.sand;g.font="700 30px "+CON;g.fillText('GOLFIMBUL',80,262);
-   g.textAlign='right';g.fillStyle='rgba(255,255,255,.7)';g.font="600 24px "+CON;g.fillText(((r.date||'')+' · '+(r.course||'')).toUpperCase().slice(0,40),W-80,262);g.textAlign='left';
-   g.fillStyle='rgba(255,255,255,.9)';g.font="600 44px "+SER;g.fillText(String(name||'').slice(0,30),80,330);
+   var nx=80;try{if(IGLOGO&&IGLOGO.complete&&IGLOGO.naturalWidth){g.save();rr(80,222,96,96,22);g.clip();g.drawImage(IGLOGO,80,222,96,96);g.restore();nx=200;}}catch(e){}
+   g.fillStyle='#fff';g.font="600 46px "+SER;g.fillText(String(name||'').slice(0,24),nx,268);
+   g.fillStyle='rgba(255,255,255,.7)';g.font="600 23px "+CON;g.fillText(((r.date||'')+' · '+(r.course||'')).toUpperCase().slice(0,44),nx,306);
    var stp=(r.stp!=null)?r.stp:((r.score!=null&&r.par!=null)?r.score-r.par:null),sc=String(r.score!=null?r.score:'—');
    g.fillStyle='#fff';g.font="700 270px "+SER;g.fillText(sc,70,575);var sw=g.measureText(sc).width;
    g.font="600 92px "+SER;g.fillStyle=(stp!=null&&stp<0)?GOOD:(stp!=null&&stp>0?BAD:'#fff');g.fillText(stp==null?'':(stp===0?'E':fm(stp,0)),70+sw+26,500);
-   if(r.mtot!=null&&!r.t5part){g.textAlign='right';g.fillStyle='#fff';g.font="700 120px "+SER;g.fillText(String(r.mtot),W-80,520);g.fillStyle=P.sand;g.font="700 22px "+CON;g.fillText(T("TIGER 5 MISTAKES",'ERRORES TIGER 5'),W-80,566);g.textAlign='left';}
    /* this round inside the golfer's own history: only for their own rounds, and only once the limits exist */
    var hs=null;try{var mine=(window.ALLROUNDS?window.ALLROUNDS():[]).some(function(x){return x&&x.date===r.date&&+x.score===+r.score;}),o=(mine&&window.STATSNAV&&window.STATSNAV.eval)?window.STATSNAV.eval('Score to par'):null;
      if(o&&o.S&&!o.need&&o.g&&o.v&&o.v.length>=8){var ix=-1;for(var q=o.d.length-1;q>=0;q--){if(o.d[q]===r.date){ix=q;break;}}
@@ -7514,8 +7514,8 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
      else head=T('Not my day. Still my golf.','No fue mi día. Sigue siendo mi golf.');
      g.fillStyle=P.sand;g.font="700 26px "+CON;g.fillText(T('GOOD DAY, OR REAL CHANGE?','¿BUEN DÍA, O CAMBIO REAL?'),80,y0);
      g.fillStyle=tone>0?GOOD:tone<0?BAD:'#fff';g.font="600 56px "+SER;var hf=56;while(g.measureText(head).width>W-160&&hf>36){hf-=2;g.font="600 "+hf+"px "+SER;}g.fillText(head,80,y0+68);
-     var px=60,py=y0+100,pw=960,ph=262;g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=30;g.shadowOffsetY=8;g.fillStyle=CRM;rr(px,py,pw,ph,26);g.fill();g.restore();
-     var cx0=px+50,cx1=px+pw-150,cy0=py+34,cy1=py+ph-70,lo=Math.min.apply(null,hs.v.concat([hs.l])),hi=Math.max.apply(null,hs.v.concat([hs.u])),rg=(hi-lo)||1;
+     var px=60,py=y0+96,pw=960,ph=214;g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=30;g.shadowOffsetY=8;g.fillStyle=CRM;rr(px,py,pw,ph,26);g.fill();g.restore();
+     var cx0=px+50,cx1=px+pw-150,cy0=py+28,cy1=py+ph-60,lo=Math.min.apply(null,hs.v.concat([hs.l])),hi=Math.max.apply(null,hs.v.concat([hs.u])),rg=(hi-lo)||1;
      var X=function(i){return cx0+i*(cx1-cx0)/Math.max(1,hs.n-1);},Y=function(q){return cy0+(q-lo)/rg*(cy1-cy0);};   /* lower score = higher on the page */
      g.fillStyle='#e6dec6';g.fillRect(cx0-14,Y(hs.l),cx1-cx0+28,Y(hs.u)-Y(hs.l));
      g.strokeStyle=P.clay;g.lineWidth=2;[hs.l,hs.u].forEach(function(q){g.beginPath();g.moveTo(cx0-14,Y(q));g.lineTo(cx1+14,Y(q));g.stroke();});
@@ -7525,30 +7525,32 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
      var tx=X(hs.n-1),ty=Y(hs.t);g.fillStyle='rgba(201,152,31,.25)';g.beginPath();g.arc(tx,ty,26,0,Math.PI*2);g.fill();g.fillStyle='#c9981f';g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(tx,ty,14,0,Math.PI*2);g.fill();g.stroke();
      g.font="700 22px "+CON;g.fillStyle=P.clay;g.fillText(fm(hs.l),cx1+26,Y(hs.l)+8);g.fillText(fm(hs.u),cx1+26,Y(hs.u)+8);g.fillStyle=P.pine;if(Math.abs(Y(hs.m)-Y(hs.l))>26&&Math.abs(Y(hs.m)-Y(hs.u))>26)g.fillText(fm(hs.m),cx1+26,Y(hs.m)+8);
      g.fillStyle=P.soft;g.font="500 21px "+CON;g.fillText(T('My last '+hs.n+' rounds to par · band = my normal range · gold = today','Mis últimas '+hs.n+' vueltas al par · banda = mi rango normal · dorado = hoy'),px+36,py+ph-24);
-     y0=py+ph+62;}
+     y0=py+ph+64;}
    else{head=(stp!=null&&stp<=0)?T('Par or better. Framing this one.','Par o mejor. Esta va al cuadro.'):T('Every shot logged. Now I know why.','Cada tiro cargado. Ahora sé por qué.');
      g.fillStyle=(stp!=null&&stp<=0)?GOOD:'#fff';g.font="600 54px "+SER;g.fillText(head,80,y0+40);y0+=150;}
+   /* Tiger 5: the five mistakes, each with its count */
+   var t5=[[T('3-PUTTS','3 PUTTS'),r.p3],[T('DOUBLES','DOBLES'),r.db],[T('BOGEY PAR 5','BOGEY PAR 5'),r.bp5],[T('BOGEY, SHORT IRON','BOGEY, HIERRO CORTO'),r.f150],[T('EASY SAVES LOST','SAVES FÁCILES'),r.fx]];
+   if(!r.t5part&&t5.every(function(x){return x[1]!=null;})){var tt=t5.reduce(function(a,x){return a+(+x[1]||0);},0);
+     g.fillStyle=P.sand;g.font="700 28px "+CON;g.fillText(T('TIGER 5 MISTAKES','ERRORES TIGER 5'),80,y0);g.textAlign='right';g.fillStyle=tt<=3?GOOD:tt>=8?BAD:'#fff';g.fillText(String(tt)+(tt===0?' · '+T('CLEAN CARD','TARJETA LIMPIA'):''),W-80,y0);
+     var tw=(W-160)/5;t5.forEach(function(k,i){var cx=80+tw*i+tw/2,n=+k[1]||0;g.fillStyle='rgba(255,255,255,.07)';rr(80+tw*i+6,y0+22,tw-12,150,18);g.fill();
+       g.textAlign='center';g.fillStyle=n===0?GOOD:BAD;g.font="700 84px "+SER;g.fillText(String(n),cx,y0+112);g.fillStyle='rgba(255,255,255,.8)';g.font="700 17px "+CON;g.fillText(k[0],cx,y0+150);});
+     g.textAlign='left';y0+=236;}
    /* where the strokes went */
    var cats=[[T('Off the tee','Desde el tee'),r.ott],['Approach',r.app],[T('Around the green','Alrededor del green'),r.atg],[T('Putting','Putt'),r.putt]],hasSG=cats.some(function(x){return typeof x[1]==='number';});
-   if(hasSG){g.fillStyle=P.sand;g.font="700 26px "+CON;g.fillText(T('WHERE THE STROKES WENT','POR DÓNDE SE FUERON LOS GOLPES'),80,y0);
+   if(hasSG){g.fillStyle=P.sand;g.font="700 28px "+CON;g.fillText(T('STROKES GAINED','STROKES GAINED'),80,y0);
      if(typeof r.sgtot==='number'){g.textAlign='right';g.fillStyle=r.sgtot<0?BAD:GOOD;g.fillText('SG '+fm(r.sgtot,2),W-80,y0);g.textAlign='left';}
-     var mx=Math.max.apply(null,cats.map(function(x){return Math.abs(+x[1]||0);}).concat([1])),x0=620,half=330,sp=hs?62:92,y=y0+62,worst=null,best=null;
+     var mx=Math.max.apply(null,cats.map(function(x){return Math.abs(+x[1]||0);}).concat([1])),x0=620,half=330,sp=78,y=y0+72,worst=null,best=null;
      cats.forEach(function(k){if(typeof k[1]!=='number')return;if(k[1]<0&&(worst==null||k[1]<worst))worst=k[1];if(k[1]>0&&(best==null||k[1]>best))best=k[1];});
-     cats.forEach(function(k){var val=(typeof k[1]==='number')?k[1]:null;g.textAlign='left';g.fillStyle='rgba(255,255,255,.92)';g.font="500 34px "+SER;g.fillText(k[0],80,y+11);
-       g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x0-1,y-24,2,48);
-       if(val!=null){var w=Math.max(4,Math.abs(val)/mx*half);g.fillStyle=val<0?BAD:GOOD;g.fillRect(val<0?x0-w:x0,y-16,w,32);
-         g.font="700 28px "+CON;var vt=fm(val,2);if(val<0){g.textAlign='left';g.fillText(vt,x0+14,y+10);if(val===worst){var vw=g.measureText(vt).width;g.fillStyle=P.sand;g.font="700 20px "+CON;g.fillText('← '+T('NEXT TO FIX','A MEJORAR'),x0+14+vw+14,y+8);}}
+     cats.forEach(function(k){var val=(typeof k[1]==='number')?k[1]:null;g.textAlign='left';g.fillStyle='rgba(255,255,255,.92)';g.font="500 38px "+SER;g.fillText(k[0],80,y+13);
+       g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x0-1,y-30,2,60);
+       if(val!=null){var w=Math.max(4,Math.abs(val)/mx*half);g.fillStyle=val<0?BAD:GOOD;g.fillRect(val<0?x0-w:x0,y-21,w,42);
+         g.font="700 30px "+CON;var vt=fm(val,2);if(val<0){g.textAlign='left';g.fillText(vt,x0+14,y+10);if(val===worst){var vw=g.measureText(vt).width;g.fillStyle=P.sand;g.font="700 20px "+CON;g.fillText('← '+T('NEXT TO FIX','A MEJORAR'),x0+14+vw+14,y+8);}}
          else{g.textAlign='right';g.fillText(vt,x0-14,y+10);if(val===best&&val>=0.5){var vw2=g.measureText(vt).width;g.fillStyle=P.sand;g.font="700 20px "+CON;g.fillText(T('MY WEAPON','MI ARMA')+' →',x0-14-vw2-14,y+8);}}}
        y+=sp;});g.textAlign='left';y0=y+6;}
    else if(r.bog!=null){var hp=r.holesPlayed||18,bi=+r.bir||0,bo=+r.bog||0,dd=+r.dbl||0,pa=Math.max(0,hp-bi-bo-dd),cols=[[bi,'BIRDIES',GOOD],[pa,T('PARS','PARES'),'#fff'],[bo,'BOGEYS','rgba(255,255,255,.7)'],[dd,T('DOUBLES +','DOBLES +'),BAD]],cw=(W-160)/4;
      cols.forEach(function(k,i){var cx=80+cw*i+cw/2;g.textAlign='center';g.fillStyle=k[2];g.font="700 120px "+SER;g.fillText(String(k[0]),cx,y0+110);g.font="600 22px "+CON;g.fillStyle=P.sand;g.fillText(k[1],cx,y0+152);});g.textAlign='left';y0+=230;}
-   /* the lesson, in the golfer's words */
-   var cta=1600;
-   if(r.lesson&&y0<1440){g.fillStyle='rgba(255,255,255,.88)';g.font="italic 500 32px "+SER;var words=('“'+String(r.lesson).trim()+'”').split(/\s+/),ln='',yy=y0+44,n=0;
-     for(var i=0;i<words.length&&n<2;i++){var tst=ln?ln+' '+words[i]:words[i];if(g.measureText(tst).width>W-160&&ln){g.fillText(n===1?ln+'…':ln,80,yy);yy+=44;n++;ln=words[i];}else ln=tst;}
-     if(n<2&&ln)g.fillText(ln,80,yy);}
-   else if(y0<1480){g.textAlign='center';g.fillStyle='rgba(255,255,255,.9)';g.font="600 38px "+SER;g.fillText(T('What does your round really say?','¿Qué dice de verdad tu vuelta?'),W/2,Math.min(1500,y0+70));g.textAlign='left';}
-   g.fillStyle=P.sand;rr(W/2-210,cta-66,420,66,33);g.fill();g.fillStyle=P.pine;g.font="700 30px "+CON;g.textAlign='center';g.fillText('golfimbul.com',W/2,cta-22);g.textAlign='left';
+   var cta=Math.max(1690,Math.min(1740,y0+90));
+   g.fillStyle=P.sand;rr(W/2-200,cta-64,400,64,32);g.fill();g.fillStyle=P.pine;g.font="700 30px "+CON;g.textAlign='center';g.fillText('golfimbul.com',W/2,cta-21);g.textAlign='left';
    return st;}
  /* ---------- share image: one round as a 1080×1350 card ---------- */
  function shareRound(r,name,opt){opt=opt||{};
