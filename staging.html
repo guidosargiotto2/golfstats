@@ -10731,8 +10731,10 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 /* sideways while logging: the pad IS the right column (hole panel hidden while typing, back on Close or Next shot) */
 #lgBody input.padcur{outline:2.5px solid #1f7a4d!important;outline-offset:1px;border-radius:7px}
 #lgPad .pk-1{grid-column:auto!important;font-size:12.5px!important;letter-spacing:.02em!important;text-transform:none!important;padding:0 2px}
-#lgPad .pk-hole{background:linear-gradient(160deg,#1f7a4d,#0f3a2c);color:#fff}
-#lgPad .pk-hole:disabled{background:#2a4a3e;color:#7f958c;cursor:default}
+#lgPad .pk-tab.pk-1{background:#e7dfc9;color:#0f3a2c}
+#lgPad .pk-ok.pk-1{background:#c9981f;color:#fff}
+#lgPad .pk-hole{background:#7fd3a0;color:#0b2a20}   /* three actions, three colors: sand = next lie, gold = shot, light green = hole */
+#lgPad .pk-hole:disabled{background:transparent;color:#6f8a80;box-shadow:inset 0 0 0 1.5px #3f6155;cursor:default}
 #lgPad.col{top:max(4px,env(safe-area-inset-top));bottom:max(4px,env(safe-area-inset-bottom));border-radius:14px;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);box-shadow:none;padding:6px}
 #lgPad.col button{min-height:0!important;height:100%;font-size:18px}
 #lgPad.col .pk-ok,#lgPad.col .pk-tab{font-size:13px}
