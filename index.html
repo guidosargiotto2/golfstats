@@ -5388,7 +5388,7 @@ function renderHoleBar(hi){
    (h.card?(function(){var lg=confShots(h).reduce(function(n,x){return n+1+(x.pen||0);},0),ok=(h.done||h._sank)&&lg===h.card;if(ok)return '';   /* the shots match the card: the hole score already says it */
      return '<span class="cardchip'+(ok?' ok':'')+'" title="'+(window.__LANG==='es'?'Score de tu tarjeta':'Score from your card')+'">'+(window.__LANG==='es'?'Tarjeta ':'Card ')+h.card+'</span>';})():'')+
    (hstr?'<span class="holescore" title="Hole score">'+hstr+' <small>'+hdt+'</small></span>':'')+'</div>'+
-   '<div class="hbR"><span class="sgmini"><span class="ydchip">'+Y2U(h.yd)+' '+PROF.units+'</span> · <span class="'+(sg.tot<0?'sg-neg':'sg-pos')+'">SG '+fmt(sg.tot)+'</span>'+'</span><button type="button" class="savedchip'+((Date.now()-(window.__lgSavedT||0))<1500?' flash':'')+'" id="lgSaved" title="'+(window.__LANG==='es'?'Tu vuelta se guarda sola después de cada tiro':'Your round saves itself after every shot')+'">✓ '+(window.__LANG==='es'?'Guardada':'Saved')+'</button></div>'+
+   '<div class="hbR"><span class="sgmini"><span class="ydchip">'+Y2U(h.yd)+' '+PROF.units+'</span></span><button type="button" class="savedchip'+((Date.now()-(window.__lgSavedT||0))<1500?' flash':'')+'" id="lgSaved" title="'+(window.__LANG==='es'?'Tu vuelta se guarda sola después de cada tiro':'Your round saves itself after every shot')+'">✓ '+(window.__LANG==='es'?'Guardada':'Saved')+'</button></div>'+
    ((PROF.assumeSetup&&!R._tour)?'':
       /* on a phone, once the hole is under way the markers and the flag fold into one line: the table needs the room. A tap opens them again */
       ((window.matchMedia&&matchMedia('(pointer:coarse)').matches&&confShots(h).length>1&&!h._adjOpen&&!R._tour)
