@@ -1417,7 +1417,24 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 html.rsPublic #rsheet .rsDepth{display:none}
 #rsheet .rsSavedJ{opacity:.8;font-weight:400}
 #rsheet .rsLesson{margin:18px 0 6px;background:#0f3a2c;color:#f6f2e7;border-radius:16px;padding:18px 22px}#rsheet .rsLesson span{display:block;font:700 11px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:#d8c48c}#rsheet .rsLesson blockquote{margin:6px 0 0;font:italic 500 22px/1.4 var(--serif);color:#fff}#rsheet .rsLesson blockquote:before{content:'“';color:#d8c48c;margin-right:2px}#rsheet .rsLesson blockquote:after{content:'”';color:#d8c48c;margin-left:2px}#rsheet .rsLesson em{display:block;margin-top:10px;font-style:normal;font-size:13px;color:#cfd8cf}
-#rsheet .rsHist{margin:24px 0 8px;border:1px solid var(--line);border-top:4px solid var(--pine);border-radius:0 0 16px 16px;background:var(--paper,#fffdf7);padding:16px 18px}
+#rsheet .rsShots{margin:22px 0 8px;border:1px solid var(--line);border-top:4px solid var(--sand-deep,#b89a52);border-radius:0 0 16px 16px;background:var(--paper,#fffdf7);padding:16px 18px}
+.rsShots h4{font-family:var(--serif);font-size:20px;color:var(--pine);margin:4px 0 12px;font-weight:600}
+.rsSb,.rsSbHd{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 46px 46px;gap:10px;align-items:center;font-family:var(--cond);font-size:13.5px;color:var(--ink);padding:5px 0}
+.rsSbHd{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);padding:0}.rsSbHd b{text-align:right;font-weight:700}
+.rsSb small{color:var(--ink-soft);font-size:11px;margin-left:3px}.rsSb.big{font-weight:700;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:4px}
+.rsSbBar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#ece6d4}.rsSb.big .rsSbBar{height:18px;border-radius:9px}
+.rsSbBar i{display:block;height:100%}.rsSbBar i.up{background:var(--fairway,#1f7a4d)}.rsSbBar i.mid{background:#d9d2bd}.rsSbBar i.dn{background:var(--clay,#c2502e)}
+.rsSb b{text-align:right;font-variant-numeric:tabular-nums}.rsSb b.up{color:var(--fairway,#1f7a4d)}.rsSb b.dn{color:var(--clay,#c2502e)}
+.rsSbN{font-family:var(--cond);font-size:12px;line-height:1.5;color:var(--ink-soft);margin:10px 0 0}
+.rsLv{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.rsLvT{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.rsLvT b{font-family:var(--serif);font-size:34px;color:var(--pine);line-height:1}.rsLvT span{font-family:var(--cond);font-size:13px;color:var(--ink-soft)}
+.rsLvS{position:relative;height:58px;margin:16px 8px 0;border-top:3px solid #d9d2bd}
+.rsLvS i{position:absolute;top:-3px;width:0;font-style:normal}.rsLvS i:before{content:'';position:absolute;left:-1px;top:0;width:2px;height:9px;background:#9a947f}
+.rsLvS i em{position:absolute;top:11px;left:0;transform:translateX(-50%);font:700 12px var(--cond);color:var(--ink);font-style:normal}
+.rsLvS i u{position:absolute;top:27px;left:0;transform:translateX(-50%);font:600 9.5px var(--cond);letter-spacing:.03em;color:var(--ink-soft);text-decoration:none;white-space:nowrap}
+.rsLvS s{position:absolute;top:-10px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#c9981f;border:3px solid #fff;box-shadow:0 0 0 1.5px #c9981f}
+@media (max-width:600px){.rsSb,.rsSbHd{grid-template-columns:minmax(84px,110px) minmax(0,1fr) 38px 38px;gap:6px;font-size:12.5px}.rsLvS i u{font-size:8.5px}}
+.rsHist{margin:24px 0 8px;border:1px solid var(--line);border-top:4px solid var(--pine);border-radius:0 0 16px 16px;background:var(--paper,#fffdf7);padding:16px 18px}
 #rsheet .rsHist h4{font-family:var(--serif);font-weight:600;font-size:21px;color:var(--pine);margin:4px 0 6px}#rsheet .rsHistP{font-size:14px;line-height:1.5;color:var(--ink-soft);margin:0 0 10px;max-width:820px}
 #rsheet .rsHr{display:grid;grid-template-columns:150px minmax(120px,240px) 62px minmax(0,1fr);gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 #rsheet .rsHr span{font:700 12.5px var(--cond);letter-spacing:.04em;color:var(--pine)}#rsheet .rsHr b{font:600 18px var(--serif);color:var(--ink);text-align:right}#rsheet .rsHr em{font-style:normal;font-size:13.5px;color:var(--ink-soft)}
@@ -6393,6 +6410,35 @@ function rsMore(r){try{if(typeof LOGLVL==='undefined')return '';var es=window.__
    '<p>'+T('With <b>'+L.n[0]+'</b> Golfimbul also shows you '+gains[nx]+'.','Con <b>'+L.n[1]+'</b> Golfimbul también te muestra '+gains[nx]+'.')+'</p>'+
    '<div class="rsMoreS"><span>≈ +'+add+' min '+T('per round','por vuelta')+'</span>'+(acc>0?'<span>+'+acc+'% '+T('accuracy','precisión')+'</span>':'')+'</div>'+
    '<button type="button" class="rsMoreGo" data-lvl="'+nx+'">'+T('Switch to ','Pasar a ')+L.n[es?1:0]+' →</button> <a href="#" class="rsMoreAll">'+T('See all levels','Ver todos los niveles')+'</a></div>';}catch(e){return '';}}
+/* ===== the round shot by shot: how many shots beat the benchmark and how many fell short, and the median leave from 125–175 yards
+   (Mark Broadie's single most telling number for a mid handicap), set against his ladder ===== */
+function rsShotList(r){var out=[];try{
+  if(Array.isArray(r.holes)&&r.holes.some(function(h){return h&&Array.isArray(h.shots)&&h.shots.length;})){r.holes.forEach(function(h){if(!h||!Array.isArray(h.shots))return;var s=h.shots.filter(function(x){return x&&x.conf!==false;}).map(function(x){return {lie:x.lie,dist:+x.dist||0,pen:+x.pen||0};});if(s.length&&(h.done!==false))out.push({par:+h.par||4,s:s});});}
+  else{var hl=rsHl(r),LC={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};(hl||[]).forEach(function(row){var s=[],m,re=/([tfrsxp])(\d+)(\*+)?/g;while((m=re.exec(String(row[2]||''))))s.push({lie:LC[m[1]],dist:+m[2],pen:m[3]?m[3].length:0});if(s.length)out.push({par:+row[0]||4,s:s});});}
+ }catch(e){}return out;}
+function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a,b){return es?b:a;},H=rsShotList(r);if(!H.length)return '';
+  var b=opt.public?'tour':sgBase(),adj=function(role){if(b==='tour')return 0;var hh=benchH({date:r.date,hi:r.hi},b);if(hh==null||isNaN(+hh))return 0;var n={ott:14,app:24,atg:8,putt:31};return 1.06*(+hh+5)*(SGSHARE(+hh)[role]||0)/(n[role]||1);};
+  var BL={tour:'PGA Tour',scratch:T('scratch','scratch'),scratch0:T('scratch','scratch'),hcp:T('your handicap','tu hándicap'),goal:T('your goal','tu objetivo')}[b]||'PGA Tour';
+  var K={ott:[0,0,0],app:[0,0,0],atg:[0,0,0],putt:[0,0,0]},leaves=[];
+  H.forEach(function(h){var s=h.s;for(var i=0;i<s.length;i++){var nx=s[i+1],En=nx?Estart(nx.lie,nx.dist):0,role=roleOf(s,i,h.par),sg=Estart(s[i].lie,s[i].dist)-En-1-(s[i].pen||0)+adj(role);
+      if(!K[role])continue;K[role][sg>0.02?0:sg<-0.02?2:1]++;
+      if(s[i].lie!=='putt'&&s[i].dist>=125&&s[i].dist<=175&&!(s[i].pen>0))leaves.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});
+  var tot=[0,0,0];Object.keys(K).forEach(function(k){for(var q=0;q<3;q++)tot[q]+=K[k][q];});var N=tot[0]+tot[1]+tot[2];if(N<10)return '';
+  var pc=function(a,n){return n?Math.round(100*a/n):0;};
+  var row=function(lbl,c,big){var n=c[0]+c[1]+c[2];if(!n)return '';var up=pc(c[0],n),dn=pc(c[2],n),mid=100-up-dn;
+    return '<div class="rsSb'+(big?' big':'')+'"><span>'+lbl+' <small>'+n+'</small></span><div class="rsSbBar"><i class="up" style="width:'+up+'%"></i><i class="mid" style="width:'+mid+'%"></i><i class="dn" style="width:'+dn+'%"></i></div><b class="up">'+up+'%</b><b class="dn">'+dn+'%</b></div>';};
+  var html='<div class="rsShots"><div class="rsMoreK">'+T('Shot by shot','Tiro por tiro')+'</div><h4>'+T(pc(tot[0],N)+'% of your shots beat '+BL+'. '+pc(tot[2],N)+'% fell short.',pc(tot[0],N)+'% de tus tiros le ganaron a '+BL+'. '+pc(tot[2],N)+'% quedaron por debajo.')+'</h4>'+
+    '<div class="rsSbHd"><span></span><div></div><b>'+T('above','arriba')+'</b><b>'+T('below','abajo')+'</b></div>'+
+    row(T('All shots','Todos los tiros'),tot,true)+row(T('Off the tee','Desde el tee'),K.ott)+row('Approach',K.app)+row(T('Around the green','Alrededor del green'),K.atg)+row(T('Putting','Putt'),K.putt)+
+    '<p class="rsSbN">'+T('Each shot is compared with what '+BL+' averages from the same lie and distance. Grey = level (within 0.02 of a stroke).','Cada tiro se compara con lo que promedia '+BL+' desde el mismo lie y distancia. Gris = parejo (dentro de 0,02 golpes).')+(b!=='tour'?' '+T('Against this benchmark the per-shot figure is an estimate.','Contra este benchmark el valor por tiro es una estimación.'):'')+'</p>';
+  /* median leave from 125–175 yards, on Broadie's ladder */
+  if(leaves.length>=3){leaves.sort(function(a,c){return a-c;});var m=leaves.length%2?leaves[(leaves.length-1)/2]:(leaves[leaves.length/2-1]+leaves[leaves.length/2])/2;m=Math.round(m);
+    var LAD=[[23,'PGA Tour'],[42,T('80-shooter','juega 80')],[56,T('90-shooter','juega 90')],[73,T('100-shooter','juega 100')],[93,T('110-shooter','juega 110')]],mx=110,X=function(v){return Math.max(0,Math.min(100,100*v/mx));};
+    var near=LAD.reduce(function(a,c){return Math.abs(c[0]-m)<Math.abs(a[0]-m)?c:a;});
+    html+='<div class="rsLv"><div class="rsLvT"><b>'+m+' ft</b><span>'+T('median leave from 125–175 yards','mediana de lo que te queda desde 125–175 yardas')+' · '+leaves.length+' '+T('shots','tiros')+'</span></div>'+
+      '<div class="rsLvS">'+LAD.map(function(l){return '<i style="left:'+X(l[0])+'%"><em>'+l[0]+'</em><u>'+l[1]+'</u></i>';}).join('')+'<s style="left:'+X(m)+'%"></s></div>'+
+      '<p class="rsSbN">'+T('Today this number played like a '+near[1]+'. Mark Broadie calls it the most telling number for a mid handicap: sort what you leave from 125–175 yards, closest to furthest, and take the middle one. Lower is better. One round is a small sample.','Hoy este número jugó como '+near[1]+'. Mark Broadie lo llama el número que más dice para un hándicap medio: ordená lo que te queda desde 125–175 yardas, de más cerca a más lejos, y tomá el del medio. Menos es mejor. Una vuelta es una muestra chica.')+'</p></div>';}
+  return html+'</div>';}catch(e){return '';}}
 function rsCTA(r){var es=window.__LANG==='es',T=function(a,b){return es?b:a;},n=rsE(r.name||T('This golfer','Este golfista'));
  return '<div class="rsCTA"><h3>'+T(n+' is using Golfimbul to improve. Will you stay behind?',n+' usa Golfimbul para mejorar. ¿Te vas a quedar atrás?')+'</h3>'+
   '<p>'+T('Golfimbul shows your baseline, and how to improve.','Golfimbul te muestra tu punto de partida, y cómo mejorar.')+'</p>'+
@@ -6421,7 +6467,7 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
   (card?'<div class="rsCard">'+card+'</div>'+(opt.public?'':rsFixLink(r)):'<p class="rsNone">'+T('Imported summary: no hole-by-hole card for this round.','Resumen importado: esta vuelta no tiene tarjeta hoyo por hoyo.')+'</p>')+
    /* the golfer's own lesson comes first, right under the card: it is the one line in the report written by the golfer, and the one to carry to the next round */
    ((!opt.public&&r.lesson&&String(r.lesson).trim()&&String(r.lesson).trim()!=='·')?'<div class="rsLesson"><span>'+T('What I learned','Qué aprendí')+'</span><blockquote>'+rsE(r.lesson)+'</blockquote>'+(r.whyMet&&window.whyLbl?'<em>'+T('Gave you what you play for? ','¿Te dio lo que buscás en el golf? ')+window.whyLbl(r.whyMet)+'</em>':'')+'</div>':'')+
-  rev+(rev?'':rsSG(r))+
+  rev+(rev?'':rsSG(r))+rsShots(r,opt)+
   '<h3 class="rsH">'+T('What this round says','Qué dice esta vuelta')+'</h3>'+rsAnalysis(r,hl,ph)+
   (opt.public?rsCTA(r):rsHist(r)+(rsOff(r)||rsMore(r)))+
   ((!opt.public&&r.notes)?'<div class="rsNotes"><div><span>'+T('Notes','Notas')+'</span>'+rsE(r.notes)+'</div></div>':'')+
