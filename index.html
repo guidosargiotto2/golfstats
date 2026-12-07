@@ -10774,7 +10774,7 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
    if(/^\d$/.test(k)){var v=fresh?'':String(el.value||'');fresh=false;v=(v+k).replace(/^0+(\d)/,'$1');if(v.length>3)return;el.value=v;fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
    if(k==='del'){fresh=false;el.value=String(el.value||'').slice(0,-1);fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
    if(k==='tab'){fire(el,null,'Tab');setTimeout(function(){var a=document.activeElement;if(a&&a.matches&&a.matches(SEL)){cur=a;fresh=true;build(a);}},20);return;}
-   if(k==='x'){fire(el,'change');el.blur();hide();return;}
+   if(k==='x'){wantUntil=0;fire(el,'change');el.blur();hide();return;}
    if(k==='ok'){if(el.closest('tr.entry')||el.dataset.ydtee!=null){var nsb=document.getElementById('btnNextShot');if(el.closest('tr.entry'))el.dataset.stage='editing';if(nsb)nsb.click();else fire(el,null,'Enter');}else{fire(el,'change');}   /* the same as the Next shot button: it also accepts the markers and flag as they stand */
      setTimeout(function(){var a=document.activeElement;if(a&&a.matches&&a.matches(SEL)&&a!==el){cur=a;fresh=true;build(a);}else if(!auto()){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(_){}hide();}},60);}});
  /* sideways: after Next shot the pad stays open on the predicted shot, ready to confirm or correct. The page does not move: the pad is Golfimbul's own, so no system keyboard opens */
@@ -10782,7 +10782,9 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
    var n=document.querySelector('#lgBody tr.entry input.lc.on')||document.querySelector('#lgBody tr.entry input.lc');if(!n)return false;var y=window.scrollY;try{n.focus({preventScroll:true});}catch(e){try{n.focus();}catch(_){}}if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);
    if(cur!==n||!pad.classList.contains('on'))show(n);   /* an iPhone may refuse to move the cursor by itself: the pad opens on the cell anyway and types into it */
    return true;}catch(e){return false;}}
- document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#btnNextShot')){auto();setTimeout(auto,150);setTimeout(auto,400);}});   /* at once (inside the tap, which is when a phone allows it) and again once the row has settled */
+ document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#btnNextShot, #holeView .holeacts button, #holenav [data-goto], #btnResume')){wantUntil=Date.now()+1800;auto();}});
+ /* the table is redrawn more than once after a tap (markers fold, the save mark flashes): keep the pad on the live cell instead of a removed one */
+ var wantUntil=0;setInterval(function(){try{var on=pad.classList.contains('on');if(on&&cur&&!document.body.contains(cur)){if(!auto())hide();return;}if(!on&&Date.now()<wantUntil)auto();}catch(e){}},180);   /* also on arriving at a hole: Next hole, a hole tapped on the scorecard, Continue round */   /* at once (inside the tap, which is when a phone allows it) and again once the row has settled */
  window.LGPAD={show:show,hide:hide,auto:auto};
 })();
 </script>
