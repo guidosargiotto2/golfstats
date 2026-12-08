@@ -1486,6 +1486,9 @@ html.crOpen{overflow:hidden}
 #rsheet #holeView #lgTable thead th{position:static!important}
 #rsheet #holeView .holeacts{max-width:none;margin:8px 0 0}
 #rsheet #holeView .holeacts .actbtns{display:none!important}
+#rsheet #holeView .lgtablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.rsEmbed #lgPad{z-index:9900}
+@media (max-width:700px){#rsheet #holeView .holebar{padding:10px 12px}#rsheet #holeView .holeacts{display:block}#rsheet #holeView .holeacts .nextshot{width:100%}#rsheet #holeView .predhint,#rsheet #holeView .inshint{display:none}}
 .rsH:has(+ .rsAn.noIns){display:none}   /* no heading for a section with nothing to say */
 .benchAuto{font:500 11.5px var(--cond);color:var(--ink-soft);margin-left:8px}.benchRow .benchAutoB{border:0!important;background:none!important;color:var(--pine)!important;text-decoration:underline;padding:0!important;font:600 11.5px var(--cond)!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer}
 #impx{position:fixed;inset:0;z-index:9700;background:var(--cream,#f6f2e7);overflow:auto;-webkit-overflow-scrolling:touch}#impx .crIn{max-width:980px;margin:0 auto;padding:14px 18px 40px}#impx .crHd p{max-width:70ch;line-height:1.5;margin-top:4px}#impx .crT td:last-child{white-space:normal;max-width:420px}#impx .crT td small{color:var(--ink-soft)}
@@ -6772,7 +6775,7 @@ function rsAutoSave(r){try{if(!R||!R._editId||!editRoundId||!rsEmbedDirty()||!rs
   if(r){Object.keys(rec).forEach(function(q){r[q]=rec[q];});}
   return true;}catch(e){try{console.error(e);}catch(_){}return false;}}
 function rsEmbed(r,k,el,ic){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
-  if(!r||!r.id||!Array.isArray(r.holes)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches))return false;   /* phones keep the logging screen: its layout is built for them */
+  if(!r||!r.id||!Array.isArray(r.holes))return false;
   var HS=r.holes.filter(function(h){return h&&h.shots&&h.shots.filter(function(x){return x.conf!==false;}).length;}),abs=HS[k]?r.holes.indexOf(HS[k]):k;
   var cardEl=el.querySelector('.rsCard'),slot=el.querySelector('#rsHDslot');if(!cardEl)return false;
   if(!slot){slot=document.createElement('div');slot.id='rsHDslot';cardEl.parentNode.insertBefore(slot,cardEl.nextSibling);}
@@ -9035,7 +9038,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-07 23:27';
+ window.__BUILD='2026-12-07 23:33';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}swRefresh().then(function(){location.reload();});}
