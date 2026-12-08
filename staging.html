@@ -466,6 +466,9 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 .lgscope .setupgrid label{display:flex;flex-direction:column;gap:6px;font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:11px;color:var(--ink-soft);font-weight:700;}
 .lgscope .setupgrid .sgFull,.lgscope .setupgrid .sgTee,.lgscope .setupgrid .sgChecks{grid-column:1 / -1;}
 .lgscope .setupgrid .sgChecks{display:flex;flex-direction:column;gap:12px;padding-top:2px}
+.lgscope .gmode{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lgscope .gmode .gmL{font:700 11px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-right:6px}
+.lgscope .gmode button{border:1.5px solid var(--line);background:var(--paper,#fffdf7);color:var(--pine);border-radius:999px;padding:8px 16px;font:700 12.5px var(--cond);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.lgscope .gmode button.on{background:var(--pine);border-color:var(--pine);color:#fff}
 .lgscope .setupgrid .sgChecks label.tournchk{padding-bottom:0;align-self:flex-start}
 .lgscope .setupgrid .lbls{text-transform:none;letter-spacing:0;font-weight:600;color:var(--amber);font-size:10px;}
 .lgscope .fielderr{text-transform:none;letter-spacing:0;font-weight:700;color:var(--clay);font-size:11px;min-height:13px;margin-top:2px;}
@@ -2431,7 +2434,7 @@ html.crOpen{overflow:hidden}
      <label><span data-i18n="Gross score">Gross score</span><input type="number" inputmode="numeric" id="selScore" min="59" max="200" placeholder="e.g. 76" required><span class="fielderr" id="err_score"></span></label>
      <label><span data-i18n="Playing HCP">Playing HCP</span><input type="text" inputmode="text" autocomplete="off" id="selChcp" placeholder="e.g. 12 · +3" required aria-required="true"><span class="fielderr" id="err_chcp"></span></label>
      <div class="sgChecks">
-       <label class="tournchk"><input type="checkbox" id="selTourn"><span data-i18n="Tournament round">Tournament round</span></label>
+       <div class="gmode" id="selMode" role="radiogroup"><span class="gmL" data-i18n="Game mode">Game mode</span><button type="button" data-gm="casual" class="on" data-i18n="Casual">Casual</button><button type="button" data-gm="practice" data-i18n="Practice round">Practice</button><button type="button" data-gm="tourn" data-i18n="Tournament">Tournament</button></div><label class="tournchk" style="display:none"><input type="checkbox" id="selTourn"><span>Tournament round</span></label>
        <label class="tournchk"><input type="checkbox" id="selHcp" checked><span data-i18n="Counts for my handicap">Counts for my handicap</span></label>
      </div>
    </div>
@@ -4482,7 +4485,7 @@ function roundRecord(){
    ph:phForRound(),netpar:netpar,stpNet:strokes-netpar,girNet:girNet,
    p3Net:net.p3,dbNet:net.db,bp5Net:net.bp5,f150Net:net.f150,fxNet:net.short,mtotNet:mtotN,
    ott:r2(sg.ott),app:r2(sg.app),atg:r2(sg.atg),putt:r2(sg.putt),sgtot:r2(sg.tot),bir:bir,bog:bog,dbl:dbl,
-   courseCode:R.course,tee:R.tee,notes:R.notes||'',lesson:R.lesson||'',whyMet:R.whyMet||'',tourn:!!R.tourn,noHcp:!!R.noHcp,holes:JSON.parse(JSON.stringify(R.holes))};
+   courseCode:R.course,tee:R.tee,notes:R.notes||'',lesson:R.lesson||'',whyMet:R.whyMet||'',tourn:!!R.tourn,mode:(R.mode||(R.tourn?'tourn':'casual')),noHcp:!!R.noHcp,holes:JSON.parse(JSON.stringify(R.holes))};
 }
 /* ===== detail levels: one recommendation instead of five switches. Strokes gained, prediction and compliance are in every level ===== */
 /* missed putts: off · speed (short or past) · full (side too, and the start line). Older settings: 'Everything' meant full */
@@ -4739,7 +4742,7 @@ function prefPull(){if(!localStorage.getItem('gs-token'))return;prefCall({action
    var ch=prefMerge(sv),st=sv._t||{},lt=PROF._t||{},mine=Object.keys(lt).some(function(k){return (+lt[k]||0)>(+st[k]||0);});
    if(ch)prefShow();if(mine)prefPush(true);}).catch(function(){});}
 /* ===== i18n (Stage 1: on-course flow) ===== */
-var I18N_ES={"Practice":"Práctica","Dispersion":"Dispersión","Where your shots finish against your target: tee shots, approaches, short game and putts. Built from the misses you mark when you log a round.":"Dónde terminan tus tiros respecto de tu objetivo: salidas, approaches, juego corto y putts. Sale de los errores que marcás al cargar una vuelta.","Whether you did what you had decided to do, shot by shot. Process, not result: a shot hit the way you planned counts, wherever it finished.":"Si hiciste lo que habías decidido hacer, tiro por tiro. Proceso, no resultado: un tiro pegado como lo planeaste cuenta, termine donde termine.","Club":"Palo","Tournament round":"Vuelta de torneo","Counts for my handicap":"Cuenta para mi hándicap","Not for handicap":"No cuenta para hándicap","Tournament":"Torneo","Dispersion & process":"Dispersión y proceso","Your par line":"Tu línea de par","Every hole is a small production line: the tee shot, the approach, the first putt, the second. A clean par needs every step to work on the same hole. This shows how often each step works, and which one breaks the line most.":"Cada hoyo es una pequeña línea de producción: la salida, el approach, el primer putt, el segundo. Un par limpio necesita que todos los pasos funcionen en el mismo hoyo. Esto muestra cuántas veces funciona cada paso, y cuál corta más la línea.","Where your shots finish and whether you did what you had decided to do. Built only from what you mark on each shot when you log a round.":"Dónde terminan tus tiros y si hiciste lo que habías decidido hacer. Se arma solo con lo que marcás en cada tiro al cargar una vuelta.","Compl.":"Cumpl.","Read":"Lectura","Disp.":"Disp.","My bag":"Mi bolsa","← Profile":"← Perfil","Plans":"Planes","Pricing":"Precios","Approach":"Approach","Around grn":"Juego corto","Copy for sheet":"Copiar para planilla","pen":"pen","Friends":"Amigos","Share":"Compartir","NET SCORE":"SCORE NETO","NET PAR":"PAR NETO","NET STATUS":"ESTADO NETO","thru":"hasta","Circles and squares are against par; NET STATUS is against net par (handicap strokes applied).":"Círculos y cuadrados son contra el par; ESTADO NETO es contra el par neto (con golpes de hándicap).","Cards":"Tarjetas","List":"Lista","Rounds":"Vueltas","Avg score to par":"Score al par prom.","Avg SG total":"SG total prom.","3-putts":"3 putts","Doubles":"Dobles","Bogey par-5":"Bogey en par-5","All":"Todo","Last 20":"Últimas 20","Strokes gained vs":"Strokes gained vs","Scratch":"Scratch","My handicap":"Mi hándicap","My goal":"Mi objetivo","YTD":"Este año","Last 12 mo":"Últimos 12 meses","This month":"Este mes","shot-by-shot strokes gained":"strokes gained tiro a tiro","No rounds in range":"Sin vueltas en el rango",
+var I18N_ES={"Practice":"Práctica","Dispersion":"Dispersión","Where your shots finish against your target: tee shots, approaches, short game and putts. Built from the misses you mark when you log a round.":"Dónde terminan tus tiros respecto de tu objetivo: salidas, approaches, juego corto y putts. Sale de los errores que marcás al cargar una vuelta.","Whether you did what you had decided to do, shot by shot. Process, not result: a shot hit the way you planned counts, wherever it finished.":"Si hiciste lo que habías decidido hacer, tiro por tiro. Proceso, no resultado: un tiro pegado como lo planeaste cuenta, termine donde termine.","Club":"Palo","Tournament round":"Vuelta de torneo","Game mode":"Tipo de vuelta","Casual":"Casual","Practice round":"Práctica","Counts for my handicap":"Cuenta para mi hándicap","Not for handicap":"No cuenta para hándicap","Tournament":"Torneo","Dispersion & process":"Dispersión y proceso","Your par line":"Tu línea de par","Every hole is a small production line: the tee shot, the approach, the first putt, the second. A clean par needs every step to work on the same hole. This shows how often each step works, and which one breaks the line most.":"Cada hoyo es una pequeña línea de producción: la salida, el approach, el primer putt, el segundo. Un par limpio necesita que todos los pasos funcionen en el mismo hoyo. Esto muestra cuántas veces funciona cada paso, y cuál corta más la línea.","Where your shots finish and whether you did what you had decided to do. Built only from what you mark on each shot when you log a round.":"Dónde terminan tus tiros y si hiciste lo que habías decidido hacer. Se arma solo con lo que marcás en cada tiro al cargar una vuelta.","Compl.":"Cumpl.","Read":"Lectura","Disp.":"Disp.","My bag":"Mi bolsa","← Profile":"← Perfil","Plans":"Planes","Pricing":"Precios","Approach":"Approach","Around grn":"Juego corto","Copy for sheet":"Copiar para planilla","pen":"pen","Friends":"Amigos","Share":"Compartir","NET SCORE":"SCORE NETO","NET PAR":"PAR NETO","NET STATUS":"ESTADO NETO","thru":"hasta","Circles and squares are against par; NET STATUS is against net par (handicap strokes applied).":"Círculos y cuadrados son contra el par; ESTADO NETO es contra el par neto (con golpes de hándicap).","Cards":"Tarjetas","List":"Lista","Rounds":"Vueltas","Avg score to par":"Score al par prom.","Avg SG total":"SG total prom.","3-putts":"3 putts","Doubles":"Dobles","Bogey par-5":"Bogey en par-5","All":"Todo","Last 20":"Últimas 20","Strokes gained vs":"Strokes gained vs","Scratch":"Scratch","My handicap":"Mi hándicap","My goal":"Mi objetivo","YTD":"Este año","Last 12 mo":"Últimos 12 meses","This month":"Este mes","shot-by-shot strokes gained":"strokes gained tiro a tiro","No rounds in range":"Sin vueltas en el rango",
  "Log a round":"Cargar vuelta","Install on this phone":"Instalar en este teléfono","← Settings":"← Configuración","Profile":"Perfil","Settings":"Configuración","+ Log a round":"+ Cargar vuelta","Rounds":"Vueltas","Profile & settings":"Perfil y configuración","Plan":"Plan","Admin":"Admin","Statistics":"Estadísticas","Round ledger":"Mis vueltas","Profile":"Perfil","Learn":"Aprender","Improve":"Mejorar","Ideas":"Ideas","Log out":"Salir",
  "Course":"Cancha","Tee":"Tee","Holes":"Hoyos","Score":"Score","Gross score":"Score gross","Playing HCP":"HCP de juego","Date":"Fecha",
  "18 holes":"18 hoyos","Front 9 (1–9)":"Primeros 9 (1–9)","Back 9 (10–18)":"Segundos 9 (10–18)",
@@ -5116,7 +5119,7 @@ function finishHole(adv){var h=R.holes[R.cur];
  if(R.holes.slice(R.hStart,R.hEnd).every(function(x){return x.done;})){if((R._editId||editRoundId)&&!DEMO_ON&&R.lesson&&R.lesson.trim()){var sb=document.getElementById('lgSaveBtn');if(sb&&sb.onclick){sb.onclick();return;}}if(!(adv&&R.cur<R.hEnd-1)){scMode=true;render();return;}}
  if(adv&&R.cur<R.hEnd-1)gotoHole(R.cur+1);else render();}
 function startRound(){var sc=document.getElementById('selScore'),ch=document.getElementById('selChcp'),hm=document.getElementById('selHoles'),tn=document.getElementById('selTourn');
- R.tourn=!!(tn&&tn.checked);{var hc=document.getElementById('selHcp');R.noHcp=!!(hc&&!hc.checked);}
+ R.tourn=!!(tn&&tn.checked);R.mode=R.tourn?'tourn':(R.mode==='practice'?'practice':'casual');{var hc=document.getElementById('selHcp');R.noHcp=!!(hc&&!hc.checked);}
  R.holesMode=hm?hm.value:'18';if(R.holesMode==='front'){R.hStart=0;R.hEnd=9;}else if(R.holesMode==='back'){R.hStart=9;R.hEnd=18;}else{R.hStart=0;R.hEnd=18;}
  var nine=(R.hEnd-R.hStart)===9,minSc=nine?27:59,maxSc=nine?110:200;
  var sv=sc?String(sc.value).trim():'',cv=ch?String(ch.value).trim():'';
@@ -5358,7 +5361,7 @@ function renderScorecard(){
  var head='<div class="scHead"><div class="scHeadL"><div class="scKick">'+(window.__LANG==='es'?'Tarjeta':'Scorecard')+(hdDate?' · '+hdDate:'')+'</div>'+
    '<div class="scCourse">'+esc(R.courseName||(COURSES[R.course]&&COURSES[R.course].name)||R.course||'')+'</div>'+
    '<div class="scMeta"><span class="scTee" style="'+teeStyle(R.course,R.tee)+'">'+esc(teeEN(R.course,R.tee))+'</span>'+
-   (R.tourn?'<span class="scTourn">'+t('Tournament')+'</span>':'')+(R.noHcp?'<span class="scNoHcp">'+t('Not for handicap')+'</span>':'')+   '<span>'+(he-hs)+' '+(window.__LANG==='es'?'hoyos':'holes')+'</span><span>Par '+hdPar+'</span>'+(hdTee&&hdTee.cr?'<span>CR '+hdTee.cr+' / '+hdTee.slope+'</span>':'')+'</div></div>'+
+   (R.tourn?'<span class="scTourn">'+t('Tournament')+'</span>':'')+(R.mode==='practice'?'<span class="scNoHcp">'+t('Practice round')+'</span>':'')+(R.noHcp?'<span class="scNoHcp">'+t('Not for handicap')+'</span>':'')+   '<span>'+(he-hs)+' '+(window.__LANG==='es'?'hoyos':'holes')+'</span><span>Par '+hdPar+'</span>'+(hdTee&&hdTee.cr?'<span>CR '+hdTee.cr+' / '+hdTee.slope+'</span>':'')+'</div></div>'+
    '</div>';
  {var sn=document.getElementById('snote');if(sn)sn.style.display='none';var tb=document.getElementById('totBox');if(tb)tb.style.display='none';}
  sv.innerHTML=head+'<div class="scWrap"><table class="scTbl"><tbody>'+
@@ -5380,7 +5383,7 @@ function renderScorecard(){
    '<div class="scActs"><button class="ghost" id="btnCopySheet">⎘ '+t('Copy for sheet')+'</button> <button class="ghost" id="btnShareCard"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> '+t('Share')+'</button></div>';
  var bsh=document.getElementById('btnShareCard');if(bsh)bsh.onclick=function(){try{var rr=roundRecord();rr.lesson=R.lesson;if(window.SHARE)window.SHARE.round(rr,localStorage.getItem('app-user')||'');}catch(e){}};
  var cbs=document.getElementById('btnCopySheet');if(cbs)cbs.onclick=copyForSheet;
- var stn=document.getElementById('scTourn');if(stn)stn.addEventListener('change',function(){R.tourn=stn.checked;save();render();});
+ var stn=document.getElementById('scTourn');if(stn)stn.addEventListener('change',function(){R.tourn=stn.checked;R.mode=R.tourn?'tourn':(R.mode==='practice'?'practice':'casual');save();render();});
  var shc=document.getElementById('scHcp');if(shc)shc.addEventListener('change',function(){R.noHcp=!shc.checked;save();render();});
  var nt=document.getElementById('scNotes');if(nt)nt.addEventListener('input',function(){R.notes=nt.value;save();});
  var ls=document.getElementById('scLesson');if(ls)ls.addEventListener('input',function(){R.lesson=ls.value;ls.classList.remove('bad');save();});
@@ -5929,7 +5932,7 @@ function switchTo(course,tee){
  go();
 }
 function renderSel(){
- {const tn=document.getElementById('selTourn');if(tn&&R.phase!=='play')tn.checked=!!R.tourn;const hc=document.getElementById('selHcp');if(hc&&R.phase!=='play')hc.checked=!R.noHcp;}
+ {const tn=document.getElementById('selTourn');if(tn&&R.phase!=='play')tn.checked=!!R.tourn;try{var gmv=R.mode||(R.tourn?'tourn':'casual');document.querySelectorAll('#selMode [data-gm]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-gm')===gmv);});}catch(e){}const hc=document.getElementById('selHcp');if(hc&&R.phase!=='play')hc.checked=!R.noHcp;}
  const cs=document.getElementById('selCourse');
  cs.innerHTML=favOptsHTML(R.course);
  const tees=COURSES[R.course].tees,ts=document.getElementById('selTeeChips');
@@ -5948,6 +5951,10 @@ document.getElementById('selCourse').onchange=e=>{let c=e.target.value;const go=
 document.getElementById('starBtn').onclick=()=>{setDefault(R.course,R.tee);renderSel();};
 document.getElementById('startBtn').onclick=()=>startRound();
 document.getElementById('lgCancelBtn').onclick=()=>{lgCancelAsk(function(){editRoundId=null;lgDropRound();(function(){var d=loadDefault();R=newRound(d.course,d.tee);})();render();renderLogged();});};
+document.querySelectorAll('#selMode [data-gm]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-gm'),was=R.mode||'casual';R.mode=v;R.tourn=v==='tourn';var tn0=document.getElementById('selTourn');if(tn0)tn0.checked=R.tourn;
+   /* a practice round (two balls, mulligans) does not count for the handicap unless the golfer says so */
+   var hc0=document.getElementById('selHcp');if(v==='practice'){R.noHcp=true;if(hc0)hc0.checked=false;}else if(was==='practice'){R.noHcp=false;if(hc0)hc0.checked=true;}
+   document.querySelectorAll('#selMode [data-gm]').forEach(function(x){x.classList.toggle('on',x===b);});save();};});
 {const tn=document.getElementById('selTourn');if(tn)tn.addEventListener('change',()=>{R.tourn=tn.checked;save();});const hc=document.getElementById('selHcp');if(hc)hc.addEventListener('change',()=>{R.noHcp=!hc.checked;save();});}
 document.getElementById('selScore').addEventListener('input',()=>{R.scoreAuto=false;});
 document.getElementById('selScore').addEventListener('change',e=>{R.score=e.target.value;R.scoreAuto=false;save();});
@@ -6154,7 +6161,7 @@ function lgLoad(o){
  if(!o||!o.holes)return;
  var c=COURSES[o.course]||COURSES.CGC, t=(c.tees[o.tee]||c.tees[Object.keys(c.tees)[0]]);
  R={course:(COURSES[o.course]?o.course:R.course),tee:(c.tees[o.tee]?o.tee:R.tee),courseName:c.name,cr:t.cr,slope:t.slope,date:o.date||new Date().toISOString().slice(0,10),
-   score:o.score||'',chcp:o.chcp||'',notes:o.notes||'',lesson:o.lesson||'',whyMet:o.whyMet||'',tourn:!!o.tourn,noHcp:!!o.noHcp,phase:'play',cur:0,holesMode:(o.holes.length===9?'front':'18'),hStart:0,hEnd:o.holes.length,
+   score:o.score||'',chcp:o.chcp||'',notes:o.notes||'',lesson:o.lesson||'',whyMet:o.whyMet||'',tourn:!!o.tourn,mode:(o.mode||(function(){try{var sv=(window.getLoggedRounds?window.getLoggedRounds():[]).filter(function(x){return x&&x.id===o.id;})[0];return sv&&sv.mode;}catch(e){}})()||(o.tourn?'tourn':'casual')),noHcp:!!o.noHcp,phase:'play',cur:0,holesMode:(o.holes.length===9?'front':'18'),hStart:0,hEnd:o.holes.length,
    holes:o.holes.map(function(h,i){return {par:h.par,yd:h.yd||((h.shots&&h.shots[0])?h.shots[0].dist:0),hcp:(c.hcp?c.hcp[i]:0),pin:h.pin||'M',pinSet:h.pinSet||undefined,teeOv:h.teeOv||null,card:h.card||undefined,done:true,shots:(h.shots||[]).map(function(s){return {lie:s.lie,dist:s.dist,pen:s.pen||0,conf:true,club:s.club,clubSet:s.clubSet,comp:s.comp,disp:s.disp,dispYd:s.dispYd,read:s.read};})};})};
  lgEntered=true;save();render();renderSel();
 }
