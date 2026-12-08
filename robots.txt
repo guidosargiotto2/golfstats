@@ -27,6 +27,9 @@ Disallow: /
 User-agent: *
 Allow: /$
 Allow: /golfimbul-icon.svg
+Allow: /favicon.ico
+Allow: /icons/
+Allow: /golfimbul-logo-512.png
 Allow: /privacy
 Allow: /terms
 Allow: /help
