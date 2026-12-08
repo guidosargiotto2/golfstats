@@ -6635,7 +6635,7 @@ function impxCheck(o,have){var es=window.__LANG==='es',T=function(a,b){return es
   if(!o.date)err.push(T('the date is missing or not readable (use YYYY-MM-DD)','falta la fecha o no se puede leer (usá AAAA-MM-DD)'));else if(o.date>new Date(Date.now()+864e5).toISOString().slice(0,10))err.push(T('the date is in the future','la fecha es futura'));
   var ck=impxCourse(o.course),C=ck?COURSES[ck]:null;if(!C)err.push(T('course not found in Golfimbul: "'+o.course+'". Check the name, or request the course from Start a round.','cancha no encontrada en Golfimbul: "'+o.course+'". Revisá el nombre, o pedila desde Empezar una vuelta.'));
   var tk=null;if(C){var tks=Object.keys(C.tees),tn=impxNk(o.tee);tk=tks.filter(function(k){return impxNk(k)===tn||impxNk(C.tees[k].label).indexOf(tn)>=0&&tn;})[0]||null;if(!tk){tk=tks[0];note.push(T('tee "'+(o.tee||'—')+'" not found: using '+tk,'tee "'+(o.tee||'—')+'" no encontrado: se usa '+tk));}}
-  var n9=o.hs.slice(9).every(function(v){return v==null;}),N=n9?9:18,hs=o.hs.slice(0,N);
+  var n9=o.hs.slice(9).every(function(v){return v==null;})&&!o.shots.some(function(s){return s.hole>9;})&&(o.hs.slice(0,9).some(function(v){return v!=null;})||o.shots.length>0),N=n9?9:18,hs=o.hs.slice(0,N);
   /* shots, hole by hole */
   var holes=null;if(o.shots.length&&C&&tk){holes=[];var bh={};o.shots.forEach(function(s){(bh[s.hole]=bh[s.hole]||[]).push(s);});
     for(var h=1;h<=N;h++){var L=(bh[h]||[]).slice().sort(function(a,b){return a.n-b.n;});if(!L.length){err.push(T('hole '+h+' has no shots in the Shots sheet','el hoyo '+h+' no tiene tiros en la hoja Shots'));continue;}
