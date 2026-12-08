@@ -1487,6 +1487,11 @@ html.crOpen{overflow:hidden}
 #rsheet #holeView .holeacts{max-width:none;margin:8px 0 0}
 #rsheet #holeView .holeacts .actbtns{display:none!important}
 #rsheet #holeView .lgtablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* the six lie columns keep a real width and short headings, so nothing overlaps on a narrow screen: the table slides sideways instead */
+#rsheet #holeView #lgTable{min-width:940px}
+#rsheet #holeView #lgTable thead th{font-size:10.5px!important;letter-spacing:.03em!important;padding-left:3px!important;padding-right:3px!important;white-space:nowrap;overflow:hidden}
+#rsheet #holeView #lgTable thead th:nth-child(n+2):nth-child(-n+7){width:78px}
+#rsheet #holeView #lgBody input.lc{min-width:0!important;padding-left:2px!important;padding-right:2px!important}
 body.rsEmbed #lgPad{z-index:9900}
 @media (max-width:700px){#rsheet #holeView .holebar{padding:10px 12px}#rsheet #holeView .holeacts{display:block}#rsheet #holeView .holeacts .nextshot{width:100%}#rsheet #holeView .predhint,#rsheet #holeView .inshint{display:none}}
 .rsH:has(+ .rsAn.noIns){display:none}   /* no heading for a section with nothing to say */
@@ -9038,7 +9043,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-07 23:36';
+ window.__BUILD='2026-12-07 23:56';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}swRefresh().then(function(){location.reload();});}
