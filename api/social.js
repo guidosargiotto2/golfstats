@@ -304,7 +304,7 @@ module.exports = async (req, res) => {
       if (me !== L.ADMIN) return bad(403, 'admin');
       const rows = await sql`select p.username, p.display, p.plan, m.code, u.created from gs_profiles p left join gs_team_members m on m.username = p.username left join gs_users u on u.username = p.username order by p.display`;
       const teams = await sql`select t.code, t.owner, t.paid, t.plan, count(m.username)::int as n from gs_teams t left join gs_team_members m on m.code = t.code group by t.code, t.owner, t.paid, t.plan, t.created order by t.created`;
-      const SR = {}; (await sql`select username, count(*)::int as n from gs_rounds where deleted = false and coalesce(data->>'ott', '') <> '' group by username`).forEach(x => { SR[x.username] = x.n; });
+      const SR = {}; (await sql`select username, count(*)::int as n from gs_rounds where deleted = false and coalesce(data->>'ott', '') <> '' and coalesce(data->>'src', '') <> 'template' group by username`).forEach(x => { SR[x.username] = x.n; });
       const out = [];
       for (const r of rows) {   /* where each one stands: founder, in the free month (days left), month over with no plan chosen, or a plan set by hand */
         const decided = ['free', 'lite', 'plus', 'pro'].includes(r.plan), founder = r.username === L.ADMIN;   /* only the founder; the early group shows its plan like everyone else */
@@ -576,7 +576,7 @@ module.exports = async (req, res) => {
       const ev = {}; (await sql`select ev, sum(n)::int as n from gs_events where day >= ${fromDay} group by ev`).forEach(r => { ev[r.ev] = r.n; });
       const nu = await sql`select username from gs_users where created >= ${from} and username <> ${L.ADMIN}`;
       const names = nu.map(r => r.username);
-      const sr = names.length ? await sql`select username, count(*)::int as n from gs_rounds where deleted = false and coalesce(data->>'ott', '') <> '' and username = any(${names}) group by username` : [];
+      const sr = names.length ? await sql`select username, count(*)::int as n from gs_rounds where deleted = false and coalesce(data->>'ott', '') <> '' and coalesce(data->>'src', '') <> 'template' and username = any(${names}) group by username` : [];
       const paid = names.length ? await sql`select count(distinct username)::int as n from gs_subs where username = any(${names}) and (status = 'authorized' or (status = 'cancelled' and coalesce(paid_until, 0) > ${Date.now()}))` : [{ n: 0 }];
       let acc = 0; try { acc = (await sql`select count(*)::int as n from gs_access_requests where created >= ${from}`)[0].n; } catch (e) {}
       return ok({ days, ev, access: acc, signups: names.length, round1: sr.filter(r => r.n >= 1).length, round8: sr.filter(r => r.n >= 8).length, paying: paid[0].n });

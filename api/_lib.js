@@ -88,7 +88,7 @@ const planOf = (user, plan) => user === ADMIN ? 'pro' : (plan === 'free' || plan
 const SITE = (process.env.SITE_URL || 'https://golfimbul.com').replace(/\/$/, '');   // the public address: shared links, previews, emails
 const TRIAL_DAYS = 30, TRIAL_MAX = 60, TRIAL_ROUNDS = 8;
 async function shotRounds(sql, user) {   /* rounds logged shot by shot (they carry strokes gained); scorecard-only rounds and imports don't count */
-  const r = await sql`select count(*)::int as n from gs_rounds where username = ${user} and deleted = false and coalesce(data->>'ott', '') <> ''`;
+  const r = await sql`select count(*)::int as n from gs_rounds where username = ${user} and deleted = false and coalesce(data->>'ott', '') <> '' and coalesce(data->>'src', '') <> 'template'`;
   return r[0].n || 0;
 }
 async function trialState(sql, user, plan) {
