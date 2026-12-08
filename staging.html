@@ -4840,7 +4840,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
   /* a tap sends it to the account right now and says where it stands */
   try{localStorage.setItem(RKEY,JSON.stringify(R));}catch(_){}
   if(!draftStarted(R)||DEMO_ON){try{lgToast(ES?'Guardada en este teléfono. Desde tu primer tiro también queda en tu cuenta.':'Saved on this phone. From your first shot it is kept in your account too.');}catch(_){}return;}
-  clearTimeout(DRAFT_T);b.textContent='…';draftApi('draftSet',{data:R,upd:R._upd||Date.now()}).then(function(j){DRAFT_PENDING=!(j&&j.ok);b.textContent='✓ '+(ES?'Guardada':'Saved');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');
+  clearTimeout(DRAFT_T);b.textContent='…';draftApi('draftSet',{data:(R._editId?Object.assign({},R,{_rid:'E:'+R._editId}):R),upd:R._upd||Date.now()}).then(function(j){DRAFT_PENDING=!(j&&j.ok);b.textContent='✓ '+(ES?'Guardada':'Saved');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');
     try{lgToast(DRAFT_PENDING?(ES?'<b>Guardada en este teléfono.</b> Sin señal ahora: sube a tu cuenta sola cuando vuelva.':'<b>Saved on this phone.</b> No signal right now: it goes up to your account by itself when it is back.'):(ES?'<b>Guardada en tu cuenta.</b> Podés seguirla en otra pestaña, en tu computadora o más tarde.':'<b>Saved in your account.</b> You can carry on in another tab, on your laptop or later.'));}catch(_){}});});
 /* coming back to this tab or device: take the newer copy of the round in progress if another one moved it on */
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){try{draftPull();}catch(_){}}});
@@ -4849,15 +4849,15 @@ var DRAFT_T=null;
 function draftApi(a,x){var tok=localStorage.getItem('gs-token');if(!tok)return Promise.resolve(null);return fetch('/api/social',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(Object.assign({action:a},x||{}))}).then(function(r){return r.json();}).catch(function(){return null;});}
 function draftStarted(r){return !!(r&&r.phase==='play'&&!r._tour&&Array.isArray(r.holes)&&r.holes.some(function(h){return h.shots&&(h.shots.length>1||h.shots.some(function(x){return x.conf&&x.lie!=='tee';}));}));}
 var DRAFT_PENDING=false;
-function draftPush(){if(DEMO_ON||!draftStarted(R))return;clearTimeout(DRAFT_T);DRAFT_T=setTimeout(function(){var rid0=draftRid(R);draftApi('draftSet',{data:R,upd:R._upd||Date.now()}).then(function(j){DRAFT_PENDING=!(j&&j.ok);if(j&&j.dead&&draftRid(R)===rid0)draftDropLocal();else if(j&&j.stale)draftPull(true);   /* the account holds more of this round than this device: take the account's copy */});},2500);}
+function draftPush(){if(DEMO_ON||!draftStarted(R))return;clearTimeout(DRAFT_T);DRAFT_T=setTimeout(function(){var rid0=draftRid(R);draftApi('draftSet',{data:(R._editId?Object.assign({},R,{_rid:'E:'+R._editId}):R),upd:R._upd||Date.now()}).then(function(j){DRAFT_PENDING=!(j&&j.ok);if(j&&j.dead&&draftRid(R)===rid0)draftDropLocal();else if(j&&j.stale)draftPull(true);   /* the account holds more of this round than this device: take the account's copy */});},2500);}
 window.addEventListener('online',function(){if(DRAFT_PENDING||draftStarted(R))draftPush();});   /* back in signal: the round in progress goes up again */
 /* a cancelled round stays cancelled: its id goes on the server's cancelled list, so no other tab or device can bring it back */
-function draftRid(r){return r?(r._rid||('L'+(r.date||'')+'|'+(r.course||'')+'|'+(r.tee||''))):'';}
+function draftRid(r){if(r&&r._editId)return 'E:'+r._editId;return r?(r._rid||('L'+(r.date||'')+'|'+(r.course||'')+'|'+(r.tee||''))):'';}
 var DKILL='gs-dkill';
 function dkillGet(){try{return JSON.parse(localStorage.getItem(DKILL))||[];}catch(e){return [];}}
 function dkillSend(){var L=dkillGet();L.forEach(function(rid){draftApi('draftClear',{rid:rid}).then(function(j){if(j&&j.ok){var M=dkillGet().filter(function(x){return x!==rid;});try{localStorage.setItem(DKILL,JSON.stringify(M));}catch(e){}}});});}
 function lgDropRound(){var rid=draftRid(R);localStorage.removeItem(RKEY);clearTimeout(DRAFT_T);
- if(rid&&R&&R.phase==='play'){var L=dkillGet();if(L.indexOf(rid)<0)L.push(rid);try{localStorage.setItem(DKILL,JSON.stringify(L.slice(-20)));}catch(e){}dkillSend();}else draftApi('draftClear');}
+ if(rid&&R&&R.phase==='play'&&!R._editId){var L=dkillGet();if(L.indexOf(rid)<0)L.push(rid);try{localStorage.setItem(DKILL,JSON.stringify(L.slice(-20)));}catch(e){}dkillSend();}else draftApi('draftClear');}
 /* this device still holds a round that was cancelled somewhere else: drop it quietly */
 function draftDropLocal(){try{localStorage.removeItem(RKEY);}catch(e){}editRoundId=null;var d=loadDefault();R=newRound(d.course,d.tee);lgEntered=false;try{render();renderLogged();}catch(e){}}
 window.addEventListener('online',dkillSend);setTimeout(dkillSend,2000);
