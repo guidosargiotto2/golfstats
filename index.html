@@ -1457,6 +1457,18 @@ html.crOpen{overflow:hidden}
 .crFt{margin-top:26px;font:600 11px var(--cond);color:var(--ink-soft);text-align:center}
 @media print{html.crOpen body>*:not(#coachRep){display:none!important}html.crOpen,html.crOpen body{overflow:visible!important;background:#fff!important}#coachRep{position:static;overflow:visible;background:#fff}.crBar{display:none!important}.crNotes{border:0;padding:0}.crNotes:empty{display:none}}
 @media (max-width:600px){.oppR{grid-template-columns:minmax(96px,1.5fr) 44px 54px 56px minmax(24px,.6fr);gap:5px;font-size:12px}}
+.rsHD{margin:10px 0 4px;border:1px solid var(--line);border-left:4px solid var(--pine);border-radius:0 14px 14px 0;background:var(--paper,#fffdf7);padding:12px 14px}
+.rsHDh{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;font-family:var(--cond);font-size:13.5px;color:var(--ink-soft)}.rsHDh b{font-family:var(--serif);font-size:19px;color:var(--pine)}.rsHDh .sc{color:var(--ink);font-weight:700}
+.rsHD .dn{color:var(--clay,#c2502e)}.rsHD .up{color:var(--fairway,#1f7a4d)}.rsHDh .sg{font-weight:700}
+.rsHDe{margin-left:auto;border:1.5px solid var(--pine);background:var(--pine);color:#fff;border-radius:999px;padding:6px 13px;font:700 12px var(--cond);letter-spacing:.04em;cursor:pointer}
+.rsHDx{border:1px solid var(--line);background:#fff;color:var(--ink-soft);border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:12px}
+.rsHDw{overflow-x:auto;margin-top:8px}.rsHD table{width:100%;border-collapse:collapse;font:500 13.5px var(--cond);font-variant-numeric:tabular-nums}
+.rsHD th{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.rsHD td{padding:7px 8px;border-bottom:1px solid var(--line-soft,#eee7d6);text-align:right;white-space:nowrap}.rsHD tr:last-child td{border-bottom:0}
+.rsHD th.l,.rsHD td.l{text-align:left}.rsHD td.n{color:var(--ink-soft);width:24px;text-align:left}.rsHD td.sg{font-weight:700}.rsHD td small{color:var(--ink-soft)}
+.rsHD td.l i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#9a947f;vertical-align:1px}
+.rsHD i.lie-tee{background:#20261f}.rsHD i.lie-fw{background:#1f7a4d}.rsHD i.lie-rough{background:#6b8f3a}.rsHD i.lie-sand{background:#d8c48c}.rsHD i.lie-rec{background:#c2502e}.rsHD i.lie-putt{background:#7fd3a0}
+#rsheet .rsCard .ihOn{background:var(--pine)!important;color:#fff!important}#rsheet .rsCard .ihOn *{color:#fff!important;border-color:#fff!important}
 .rsHist{margin:24px 0 8px;border:1px solid var(--line);border-top:4px solid var(--pine);border-radius:0 0 16px 16px;background:var(--paper,#fffdf7);padding:16px 18px}
 #rsheet .rsHist h4{font-family:var(--serif);font-weight:600;font-size:21px;color:var(--pine);margin:4px 0 6px}#rsheet .rsHistP{font-size:14px;line-height:1.5;color:var(--ink-soft);margin:0 0 10px;max-width:820px}
 #rsheet .rsHr{display:grid;grid-template-columns:150px minmax(120px,240px) 62px minmax(0,1fr);gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
@@ -6178,7 +6190,7 @@ function importCard(hl,opt){
  var shots=H.map(function(h){return h.shots.map(function(x){return t(LN[x.lie])+' '+Math.round(x.dist)+(x.lie==='putt'?' ft':'')+(x.pen?' (+'+x.pen+' '+t('pen')+')':'');}).join(' → ');});
  return {html:'<div class="scWrap"><table class="scTbl"><tbody><tr class="scRh">'+rH+'</tr><tr class="scRp">'+rP+'</tr>'+(NB?'<tr class="scRn">'+rN+'</tr>':'')+'<tr class="scRs">'+rS+'</tr><tr class="scRst">'+rSt+'</tr><tr class="scRsg">'+rG+'</tr><tr class="scRt5">'+rT+'</tr></tbody></table></div>'+
    '<div class="sgcats2">'+chip('Off tee',cat.ott)+chip('Approach',cat.app)+chip('Around grn',cat.atg)+chip('Putting',cat.putt)+chip('Total',cat.tot)+'</div>'+
-   '<div class="scHint ihShots">'+t(opt&&opt.editable?'Tap any hole to edit it.':'Tap any hole to see its shots.')+'</div>'+(NR&&opt&&opt.editable?netTog():''),shots:shots,pars:H.map(function(h){return h.par;})};
+   '<div class="scHint ihShots">'+t('Tap any hole to see its shots.')+'</div>'+(NR&&opt&&opt.editable?netTog():''),shots:shots,pars:H.map(function(h){return h.par;})};
 }
 /* net par on or off, right on the card (same switch as Settings) */
 function netTog(){var es=window.__LANG==='es',on=PROF.netPar!==false;return '<div class="netTog"><span>'+(es?'Par neto':'Net par')+'</span><button type="button" data-netpar="1" class="'+(on?'on':'')+'" aria-pressed="'+on+'"><i></i></button><em>'+(on?(es?'el score y el estado se leen contra tu par neto':'score and status are read against your net par'):(es?'apagado: par scratch en todos lados':'off: scratch par everywhere'))+'</em></div>';}
@@ -6579,8 +6591,38 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
  var gs=el.querySelector('[data-rsstats]');if(gs)gs.onclick=function(){close();if(window.showView)window.showView('stats');};
  var ma=el.querySelector('.rsMoreAll');if(ma)ma.onclick=function(e){e.preventDefault();close();if(window.showView)window.showView('profile');setTimeout(function(){try{if(window.PFMODE)window.PFMODE('set');if(window.PGRP)window.PGRP.open('logging');}catch(_){}},300);};
  el.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-rs');if(a==='tee'||a==='ph'){if(window.DUPDATE)window.DUPDATE.field(r,a,function(){close();});}else if(a==='date'){if(window.DUPDATE)window.DUPDATE.edit(r,function(nd){b.textContent=nd+' ✎';r.date=nd;});}else if(a==='edit'){close();opt.edit(0);}else if(a==='review'){close();opt.review();}else if(a==='link'&&window.SHARE&&window.SHARE.link)window.SHARE.link(r,b);else if((a==='share'||a==='wa'||a==='ig')&&window.SHARE)window.SHARE.round(r,localStorage.getItem('app-user')||'',{mode:a==='share'?'img':a});};});
- if(ic)el.querySelector('.rsCard').onclick=function(ev){if(ev.target.closest&&ev.target.closest('[data-netpar]')){netFlip();var st=el.scrollTop;roundSheet(r,opt);var n2=document.getElementById('rsheet');if(n2)n2.scrollTop=st;return;}var td=ev.target.closest?ev.target.closest('[data-ih]'):null;if(!td)return;var k=+td.getAttribute('data-ih'),box=el.querySelector('.ihShots');if(opt.edit){close();opt.edit(k);return;}if(box)box.innerHTML='<b>'+t('HOLE')+' '+(k+1)+' · '+t('PAR')+' '+ic.pars[k]+'</b> — '+ic.shots[k];};
+ if(ic)el.querySelector('.rsCard').onclick=function(ev){if(ev.target.closest&&ev.target.closest('[data-netpar]')){netFlip();var st=el.scrollTop;roundSheet(r,opt);var n2=document.getElementById('rsheet');if(n2)n2.scrollTop=st;return;}var td=ev.target.closest?ev.target.closest('[data-ih]'):null;if(!td)return;var k=+td.getAttribute('data-ih'),box=el.querySelector('.ihShots');var hd=rsHoleDetail(r,k,ic,!!opt.edit);
+    if(hd){var slot=el.querySelector('#rsHDslot');if(!slot){slot=document.createElement('div');slot.id='rsHDslot';var cardEl=el.querySelector('.rsCard');cardEl.parentNode.insertBefore(slot,cardEl.nextSibling);}
+      var same=slot.getAttribute('data-k')===String(k)&&slot.innerHTML;el.querySelectorAll('.rsCard .ihOn').forEach(function(x){x.classList.remove('ihOn');});
+      if(same){slot.innerHTML='';slot.removeAttribute('data-k');return;}
+      slot.innerHTML=hd;slot.setAttribute('data-k',k);el.querySelectorAll('.rsCard [data-ih="'+k+'"]').forEach(function(x){x.classList.add('ihOn');});
+      var be=slot.querySelector('[data-rshe]');if(be)be.onclick=function(){close();opt.edit(k);};var bx=slot.querySelector('[data-rshx]');if(bx)bx.onclick=function(){slot.innerHTML='';slot.removeAttribute('data-k');el.querySelectorAll('.rsCard .ihOn').forEach(function(x){x.classList.remove('ihOn');});};
+      try{var sr=slot.getBoundingClientRect();if(sr.bottom>window.innerHeight-10)slot.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(_){}
+      return;}
+    if(opt.edit){close();opt.edit(k);return;}if(box)box.innerHTML='<b>'+t('HOLE')+' '+(k+1)+' · '+t('PAR')+' '+ic.pars[k]+'</b> — '+ic.shots[k];};
  el.scrollTop=0;}
+/* the round sheet: tap a hole on the card and its shots open right below it, with the way into editing that hole. No second screen just to look */
+function rsHoleDetail(r,k,ic,canEdit){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
+  var HS=Array.isArray(r.holes)?r.holes.filter(function(h){return h&&h.shots&&h.shots.filter(function(x){return x.conf!==false;}).length;}):null,hh=HS?HS[k]:null,S;
+  if(hh)S=hh.shots.filter(function(x){return x.conf!==false;});
+  else{var L=rsShotList(r)[k];S=L?L.s:[];}
+  if(!S||!S.length)return '';
+  var par=hh?+hh.par:(ic&&ic.pars?+ic.pars[k]:4),LN={tee:'Tee',fw:'Fairway',rough:'Rough',sand:T('Sand','Bunker'),rec:T('Recovery','Recuperación'),putt:'Green'},U=(typeof PROF!=='undefined'&&PROF.units)||'yd';
+  var any=function(f){return S.some(f);},hasClub=any(function(x){return x.club;}),hasDisp=any(function(x){return x.disp;}),hasComp=any(function(x){return x.comp===true||x.comp===false;}),hasPen=any(function(x){return +x.pen>0;});
+  var tot=0,strokes=0,rows=S.map(function(s,i){var nx=S[i+1],sg=Estart(s.lie,+s.dist)-(nx?Estart(nx.lie,+nx.dist):0)-1-(+s.pen||0);tot+=sg;strokes+=1+(+s.pen||0);
+    var from=s.lie==='putt'?Math.round(+s.dist)+' ft':Y2U(Math.round(+s.dist))+' '+U,len;
+    if(s.lie==='putt')len=(nx?Math.max(0,Math.round(+s.dist-(+nx.dist))):Math.round(+s.dist))+' ft';
+    else{var rem=nx?(nx.lie==='putt'?(+nx.dist)/3:+nx.dist):0;len=Y2U(Math.max(0,Math.round(+s.dist-rem)))+' '+U;}
+    var leave=!nx?T('holed','embocado'):(nx.lie==='putt'?Math.round(+nx.dist)+' ft':Y2U(Math.round(+nx.dist))+' '+U+' · '+(LN[nx.lie]||nx.lie));
+    var miss=s.disp?(String(s.disp)==='ok'||String(s.disp)==='✓'?'✓':rsE(s.disp)+(s.dispYd!=null&&s.dispYd!==''?' '+rsE(s.dispYd):'')):'';
+    return '<tr><td class="n">'+(i+1)+'</td><td class="l"><i class="lie-'+s.lie+'"></i>'+(LN[s.lie]||s.lie)+'</td><td>'+from+'</td><td>'+len+'</td><td class="l">'+leave+'</td>'+
+      (hasClub?'<td>'+rsE(s.club||'·')+'</td>':'')+(hasDisp?'<td>'+(miss||'·')+(s.read?' <small>'+rsE(s.read)+'</small>':'')+'</td>':'')+(hasPen?'<td>'+(+s.pen||'')+'</td>':'')+
+      (hasComp?'<td>'+(s.comp===true?'<b class="up">✓</b>':s.comp===false?'<b class="dn">✕</b>':'·')+'</td>':'')+'<td class="sg '+(sg<0?'dn':'up')+'">'+(sg>0?'+':'')+sg.toFixed(2)+'</td></tr>';}).join('');
+  var d=strokes-par,nm=d<=-2?T('Eagle','Eagle'):d===-1?'Birdie':d===0?'Par':d===1?'Bogey':d===2?T('Double bogey','Doble bogey'):'+'+d;
+  var no=hh&&Array.isArray(r.holes)?r.holes.indexOf(hh)+1:k+1;
+  return '<div class="rsHD"><div class="rsHDh"><b>'+T('Hole','Hoyo')+' '+no+'</b><span>Par '+par+'</span><span class="sc">'+strokes+' · '+nm+'</span><span class="sg '+(tot<0?'dn':'up')+'">SG '+(tot>0?'+':'')+tot.toFixed(2)+'</span>'+
+    (canEdit?'<button type="button" class="rsHDe" data-rshe="'+k+'">✎ '+T('Edit this hole','Editar este hoyo')+'</button>':'')+'<button type="button" class="rsHDx" data-rshx="1" aria-label="close">✕</button></div>'+
+    '<div class="rsHDw"><table><tr><th>#</th><th class="l">'+T('From','Desde')+'</th><th>'+T('To the flag','A la bandera')+'</th><th>'+T('Shot','Tiro')+'</th><th class="l">'+T('Finished','Terminó')+'</th>'+(hasClub?'<th>'+T('Club','Palo')+'</th>':'')+(hasDisp?'<th>'+T('Miss','Error')+'</th>':'')+(hasPen?'<th>Pen</th>':'')+(hasComp?'<th>'+T('Plan','Plan')+'</th>':'')+'<th>SG</th></tr>'+rows+'</table></div></div>';}catch(e){return '';}}
 function lgSnap(){try{return JSON.stringify([R.notes||'',R.lesson||'',!!R.tourn,!!R.noHcp,R.holes.map(function(h){return [h.pin||'M',h.teeOv||'',(h.shots||[]).filter(function(x){return x.conf!==false;}).map(function(x){return [x.lie,+x.dist,x.pen||0,x.club||'',x.comp===true?1:x.comp===false?0:'',(x.disp||'')+(x.dispYd!=null?x.dispYd:''),x.read||''];})];})]);}catch(e){return '';}}
 function lgOpenCard(o,hole){if(!o||!o.holes)return;editRoundId=o.id||null;lgLoad(o);R._editId=o.id||null;R._snap=lgSnap();save();lgEntered=true;renderLogged();scMode=false;gotoHole(R.hStart+(hole!=null&&!isNaN(+hole)?Math.max(0,+hole-R.hStart):0));}
 /* new user with no imported and no logged rounds → ask for a realistic average drive */
