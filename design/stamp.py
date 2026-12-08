@@ -2,7 +2,7 @@
 Run from the repo root, after copying the new index.html and before build_staging.py:  python design/stamp.py"""
 import io, os, datetime
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-v = (datetime.datetime.utcnow() - datetime.timedelta(hours=3)).strftime('%Y-%m-%d %H:%M')
+v = (datetime.datetime.utcnow() - datetime.timedelta(hours=3)).strftime('%Y-%m-%d %H:%M:%S')
 p = os.path.join(root, 'index.html')
 s = io.open(p, encoding='utf-8').read()
 assert s.count("window.__BUILD='__BUILD__'") == 1, 'build placeholder missing'
