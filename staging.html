@@ -1503,6 +1503,13 @@ body.rsEmbed #lgPad{z-index:9900}
 #impx{position:fixed;inset:0;z-index:9700;background:var(--cream,#f6f2e7);overflow:auto;-webkit-overflow-scrolling:touch}#impx .crIn{max-width:980px;margin:0 auto;padding:14px 18px 40px}#impx .crHd p{max-width:70ch;line-height:1.5;margin-top:4px}#impx .crT td:last-child{white-space:normal;max-width:420px}#impx .crT td small{color:var(--ink-soft)}
 .ledActs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ledImpB{border:1.5px solid var(--line);background:var(--paper,#fffdf7);color:var(--pine);border-radius:999px;padding:9px 16px;font:700 12px var(--cond);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}.ledImpB:hover{border-color:var(--pine)}
 #verChip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10050;border:0;border-radius:999px;background:#c9981f;color:#fff;padding:10px 18px;font:700 13px var(--cond);box-shadow:0 10px 26px -10px rgba(0,0,0,.5);cursor:pointer}.gsVer{opacity:.75}
+.lvBox h4.lvH{font-family:var(--serif);font-size:16px;color:var(--pine);margin:16px 0 6px;font-weight:600}
+.lvTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}
+.lvTile{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;font-family:var(--cond)}
+.lvTile span{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+.lvTile b{display:block;font-family:var(--serif);font-size:32px;line-height:1.15;color:var(--pine)}.lvTile b.up,.lvT td.up b{color:var(--fairway,#1f7a4d)}.lvTile b.dn,.lvT td.dn b{color:var(--clay,#c2502e)}
+.lvTile em{font-style:normal;font-size:13px;color:var(--ink)}.lvTile small{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+.lvW{overflow-x:auto}.lvT td:first-child{font-weight:700;color:var(--pine)}.lvT td:last-child,.lvT th:last-child{text-align:right;padding-left:6px}.lvCr{margin-top:14px;border-top:1px dashed var(--line);padding-top:8px}
 .rsHist{margin:24px 0 8px;border:1px solid var(--line);border-top:4px solid var(--pine);border-radius:0 0 16px 16px;background:var(--paper,#fffdf7);padding:16px 18px}
 #rsheet .rsHist h4{font-family:var(--serif);font-weight:600;font-size:21px;color:var(--pine);margin:4px 0 6px}#rsheet .rsHistP{font-size:14px;line-height:1.5;color:var(--ink-soft);margin:0 0 10px;max-width:820px}
 #rsheet .rsHr{display:grid;grid-template-columns:150px minmax(120px,240px) 62px minmax(0,1fr);gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
@@ -3375,6 +3382,12 @@ function rawSG(r){                                         /* cached per record:
 /* Benchmarks are named by the score a golfer shoots: Pro, Scratch, 80, 85, 90, 95, 100. Until the golfer picks one, the level that fits their handicap index is used
    (and follows it when the index changes). Only Pro is a full shot-by-shot table; the others are the Tour table moved by that level's handicap. */
 var BENCH_H={scratch0:0,s80:5,s85:10,s90:15,s95:20,s100:25};
+/* strokes a round between a PGA Tour pro (71) and each level, by part of the game. 90->80, 100->90 as published; pro->80 and scratch (a 75-golfer)
+   use the published average split (driving 28%, approach 39%, short game 19%, putting 14%); 85 and 95 are halfway */
+var BENCH_GAP={scratch0:{ott:1.12,app:1.56,atg:0.76,putt:0.56},s80:{ott:2.52,app:3.51,atg:1.71,putt:1.26},s85:{ott:3.77,app:5.51,atg:2.76,putt:1.96},s90:{ott:5.02,app:7.51,atg:3.81,putt:2.66},s95:{ott:6.32,app:9.51,atg:4.81,putt:3.36},s100:{ott:7.62,app:11.51,atg:5.81,putt:4.06}};
+function benchGap(b,r){if(b==='tour')return {ott:0,app:0,atg:0,putt:0,tot:0};var G=BENCH_GAP[b];if(!G){var H=benchH(r||{},b);if(H==null||isNaN(+H))H=0;var A=1.06*(+H+5),S=SGSHARE(+H);G={ott:A*S.ott,app:A*S.app,atg:A*S.atg,putt:A*S.putt};}return {ott:G.ott,app:G.app,atg:G.atg,putt:G.putt,tot:G.ott+G.app+G.atg+G.putt};}
+function benchShot(b,r,role){var G=benchGap(b,r),n={ott:14,app:24,atg:8,putt:31};return (G[role]||0)/(n[role]||1);}
+window.benchGap=benchGap;window.benchShot=benchShot;
 function benchAutoKey(){var hi=null;try{var x=window.SGE&&window.SGE.hi();if(x!=null&&x!==''&&!isNaN(+x))hi=+x;}catch(e){}if(hi==null)return 'tour';return hi<=-3?'tour':hi<=2.5?'scratch0':hi<=7.5?'s80':hi<=12.5?'s85':hi<=17.5?'s90':hi<=22.5?'s95':'s100';}
 function benchStored(){var b='';try{b=localStorage.getItem('gs-bench::'+(localStorage.getItem('app-user')||''))||'';}catch(e){}return (b==='tour'||BENCH_H[b]!=null)?b:'';}   /* each account keeps its own benchmark on a shared browser; the old "my handicap" and "my goal" choices now follow the handicap */
 function sgBase(){return benchStored()||benchAutoKey();}
@@ -3389,11 +3402,9 @@ function sgView(r,force){
  if(raw)base={ott:raw.sg.ott,app:raw.sg.app,atg:raw.sg.atg,putt:raw.sg.putt,sgtot:raw.sg.tot};   /* phases rebuilt from the shots, so the 'around the green' setting applies to every round */
  const f=typeof force==='string'?force:null,b=f==='scratch'||f==='tour'?'tour':(f||sgBase());   /* map(sgView) passes an index: ignore it */
  if(b==='tour'||base.sgtot==null)return Object.assign({},r,base);
- const H=benchH(r,b),nine=(r.holesPlayed||18)<18,A=1.06*(H+5)*(nine?0.5:1);
- const n=raw?raw.n:{ott:14,app:24,atg:8,putt:31};
- const SH=SGSHARE(H), r2=x=>Math.round(x*100)/100;
- const out={};Object.keys(SH).forEach(k=>{out[k]=base[k]==null?null:r2(base[k]+A*SH[k]);});
- out.sgtot=r2(base.sgtot+A);return Object.assign({},r,out);}
+ const G=benchGap(b,r),q=(r.holesPlayed||18)<18?0.5:1, r2=x=>Math.round(x*100)/100;
+ const out={};['ott','app','atg','putt'].forEach(k=>{out[k]=base[k]==null?null:r2(base[k]+G[k]*q);});
+ out.sgtot=r2(base.sgtot+G.tot*q);return Object.assign({},r,out);}
 function benchLbl(){var b=sgBase();return b==='tour'?LX('vs PGA Tour','vs. PGA Tour'):LX('vs '+benchName(b,false),'vs. '+benchName(b,true));}
 /* SG-by-distance explorer, rebuilt from every logged / imported shot in range */
 function distFromRounds(rows){
@@ -5441,7 +5452,7 @@ function renderSetup(){
  setTimeout(function(){var s=document.getElementById('selScore');if(!s)return;var ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#newRoundForm'))return;s.focus();if(s.select)s.select();},0);
 }
 /* strokes gained while logging use the golfer's own benchmark: the round-level gap to that benchmark (the same one Statistics uses) is spread over each phase's usual number of shots */
-function lgBenchAdj(role){try{var b=sgBase();if(b==='tour')return 0;var H=benchH({date:R.date},b);if(H==null||isNaN(+H))return 0;var A=1.06*(+H+5),SH=SGSHARE(+H),n={ott:14,app:24,atg:8,putt:31};return A*(SH[role]||0)/(n[role]||1);}catch(e){return 0;}}
+function lgBenchAdj(role){try{return benchShot(sgBase(),{date:R.date},role);}catch(e){return 0;}}
 function holeSGlive(h){var cs=confShots(h),tot=0,strokes=0;for(var i=0;i<cs.length;i++){strokes+=1+(cs[i].pen||0);var hasN=i+1<cs.length;if(hasN||h.done){var En=hasN?Estart(cs[i+1].lie,cs[i+1].dist):0;tot+=Estart(cs[i].lie,cs[i].dist)-En-1-(cs[i].pen||0)+lgBenchAdj(roleOf(cs,i,h.par));}}return {tot:tot,strokes:strokes};}
 /* which tees to offer: all, the two longest, or the two shortest; optionally hide red (usually women's). The tee in use is always kept. */
 function teeList(course,keep,markers){var c=COURSES[course];if(!c)return [];var ks=Object.keys(c.tees);
@@ -6504,7 +6515,7 @@ function rsShotList(r){var out=[];try{
   else{var hl=rsHl(r),LC={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};(hl||[]).forEach(function(row){var s=[],m,re=/([tfrsxp])(\d+)(\*+)?/g;while((m=re.exec(String(row[2]||''))))s.push({lie:LC[m[1]],dist:+m[2],pen:m[3]?m[3].length:0});if(s.length)out.push({par:+row[0]||4,s:s});});}
  }catch(e){}return out;}
 function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a,b){return es?b:a;},H=rsShotList(r);if(!H.length)return '';
-  var b=opt.public?'tour':sgBase(),adj=function(role){if(b==='tour')return 0;var hh=benchH({date:r.date,hi:r.hi},b);if(hh==null||isNaN(+hh))return 0;var n={ott:14,app:24,atg:8,putt:31};return 1.06*(+hh+5)*(SGSHARE(+hh)[role]||0)/(n[role]||1);};
+  var b=opt.public?'tour':sgBase(),adj=function(role){return benchShot(b,{date:r.date,hi:r.hi},role);};
   var BL=b==='tour'?'PGA Tour':benchName(b,es);
   var K={ott:[0,0,0],app:[0,0,0],atg:[0,0,0],putt:[0,0,0]},leaves=[];
   H.forEach(function(h){var s=h.s;for(var i=0;i<s.length;i++){var nx=s[i+1],En=nx?Estart(nx.lie,nx.dist):0,role=roleOf(s,i,h.par),sg=Estart(s[i].lie,s[i].dist)-En-1-(s[i].pen||0)+adj(role);
@@ -6534,7 +6545,7 @@ var OPPB=[['tee',['Tee shots, par 4 and 5','Salidas, par 4 y 5'],'t'],['a200',['
 function oppAnalyze(rounds,bench){var R=(rounds||[]).filter(function(r){return r&&r.date&&(r.holesPlayed==null||r.holesPlayed>=18);}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(-20);
   var b=bench||'tour',B={},RN=0,leaves=[],ud=[0,0,0],cmp=[0,0];OPPB.forEach(function(x){B[x[0]]={k:x[0],lbl:x[1],grp:x[2],n:0,sg:0};});
   R.forEach(function(r){var H=rsShotList(r);if(!H.length)return;RN++;
-    var adj=function(role){if(b==='tour')return 0;var hh=benchH({date:r.date,hi:r.hi},b);if(hh==null||isNaN(+hh))return 0;var n={ott:14,app:24,atg:8,putt:31};return 1.06*(+hh+5)*(SGSHARE(+hh)[role]||0)/(n[role]||1);};
+    var adj=function(role){return benchShot(b,{date:r.date,hi:r.hi},role);};
     H.forEach(function(h){var s=h.s;for(var i=0;i<s.length;i++){var nx=s[i+1],role=roleOf(s,i,h.par),sg=Estart(s[i].lie,s[i].dist)-(nx?Estart(nx.lie,nx.dist):0)-1-(s[i].pen||0)+adj(role),d=s[i].dist,k;
       if(s[i].lie==='putt')k=d<=5?'p5':d<=15?'p15':d<=30?'p30':'p99';else if(role==='ott')k='tee';else if(d<50)k=s[i].lie==='sand'?'bk':d>=20?'s20':'s0';else k=d>=200?'a200':d>=150?'a150':d>=100?'a100':'a50';
       B[k].n++;B[k].sg+=sg;ud[sg>0.02?0:sg<-0.02?2:1]++;
@@ -6556,8 +6567,8 @@ function oppBlock(rounds){try{var es=window.__LANG==='es',T=function(a,b){return
   return '<section class="oppBox"><div class="rsMoreK">'+T('Where the strokes are','Dónde están los golpes')+' '+oppProto()+'</div>'+
     '<h3>'+(top?T('Your biggest opportunity: '+top.lbl[0].toLowerCase()+'.','Tu mayor oportunidad: '+top.lbl[1].toLowerCase()+'.'):T('No kind of shot is costing you strokes against '+BN+'.','Ningún tipo de tiro te está costando golpes contra '+BN+'.'))+'</h3>'+
     (top?'<p class="oppEq"><b>'+top.freq.toFixed(1)+'</b> '+T('a round','por vuelta')+' × <b>'+oppF(top.gap)+'</b> '+T('each','cada uno')+' = <b class="dn">'+oppF(top.per,1)+'</b> '+T('strokes a round','golpes por vuelta')+'</p>':'')+
-    '<p class="oppN">'+T('Opportunity = skill difference × frequency. A big gap on a shot you rarely hit matters less than a small gap on a shot you hit all the time. Against '+BN+', from your last '+A.RN+' rounds logged shot by shot.','Oportunidad = diferencia de nivel × frecuencia. Una diferencia grande en un tiro que casi no pegás pesa menos que una chica en un tiro que pegás todo el tiempo. Contra '+BN+', con tus últimas '+A.RN+' vueltas cargadas tiro por tiro.')+(A.bench!=='tour'?' '+T('Per-shot figures against this benchmark are an estimate.','Los valores por tiro contra este benchmark son una estimación.'):'')+'</p>'+
-    oppTable(A,es)+(A.leave!=null&&A.leaveN>=8?oppLadder(A.leave,A.leaveN,es)+'<p class="oppN">'+T('Broadie\'s most telling number for a mid handicap. Lower is better.','El número que más dice para un hándicap medio, según Broadie. Menos es mejor.')+'</p>':'')+'</section>';}catch(e){return '';}}
+    '<p class="oppN">'+T('Opportunity = skill difference × frequency. A big gap on a shot you rarely hit matters less than a small gap on a shot you hit all the time. Against '+BN+', from your last '+A.RN+' rounds logged shot by shot.','Oportunidad = diferencia de nivel × frecuencia. Una diferencia grande en un tiro que casi no pegás pesa menos que una chica en un tiro que pegás todo el tiempo. Contra '+BN+', con tus últimas '+A.RN+' vueltas cargadas tiro por tiro.')+(A.bench!=='tour'?' '+T('Per-shot figures against this benchmark are an estimate: the Tour table moved by the strokes Broadie measured between scoring levels.','Los valores por tiro contra este benchmark son una estimación: la tabla del Tour corrida por los golpes que Broadie midió entre niveles de score.'):'')+'</p>'+
+    oppTable(A,es)+'</section>'+lvBlock(rounds,A.bench);}catch(e){return '';}}
 /* one line for a suggestion: the costliest kind of shot inside that part of the game */
 var OPPC={n:-1,A:null};
 function oppWhy(key,rounds){try{var es=window.__LANG==='es',n=(rounds||[]).length;if(OPPC.n!==n||!OPPC.A||OPPC.b!==sgBase()){OPPC={n:n,b:sgBase(),A:oppAnalyze(rounds,sgBase())};}var A=OPPC.A,g=String(key||'').charAt(0);if(A.RN<3||'tasp'.indexOf(g)<0)return '';
@@ -6579,7 +6590,7 @@ function oppCoach(name,rounds,tasks){try{var es=window.__LANG==='es',T=function(
   var sec=function(id,title,body){return body?'<section class="crS" data-crs="'+id+'"><h3>'+title+'</h3>'+body+'</section>':'';};
   var NU=A.ud[0]+A.ud[1]+A.ud[2],pc=function(a,n){return n?Math.round(100*a/n):0;},cn=A.cmp[0]+A.cmp[1];
   var top=A.rows.filter(function(o){return o.ok&&o.per<0;}).slice(0,3);
-  var S=[['sum',T('Summary','Resumen')],['trend',T('Numbers and what changed','Números y qué cambió')],['opp',T('Opportunities','Oportunidades')],['leave',T('Median leave','Mediana de lo que queda')],['proc',T('Shots and process','Tiros y proceso')],['hw',T('Homework','Tareas')],['notes',T('Coach notes','Notas del profesor')]];
+  var S=[['sum',T('Summary','Resumen')],['trend',T('Numbers and what changed','Números y qué cambió')],['opp',T('Opportunities','Oportunidades')],['leave',T('Against their level','Contra su nivel')],['proc',T('Shots and process','Tiros y proceso')],['hw',T('Homework','Tareas')],['notes',T('Coach notes','Notas del profesor')]];
   var off={};try{off=JSON.parse(localStorage.getItem('gs-coachrep')||'{}')||{};}catch(e){}
   var html='<div class="crIn"><div class="crBar"><button type="button" class="pgBackB crX">← '+T('Back','Volver')+'</button><span class="crChips">'+S.map(function(s){return '<label><input type="checkbox" data-crt="'+s[0]+'"'+(off[s[0]]?'':' checked')+'> '+s[1]+'</label>';}).join('')+'</span><button type="button" class="crPrint">'+T('Print / save as PDF','Imprimir / guardar PDF')+'</button></div>'+
     '<header class="crHd"><div><div class="rsMoreK">'+T('Coach report','Informe para el profesor')+' '+oppProto()+'</div><h2>'+E(name)+'</h2><p>'+N+' '+T('rounds','vueltas')+(N?' · '+E(R[0].date)+' → '+E(R[N-1].date):'')+' · '+A.RN+' '+T('logged shot by shot','cargadas tiro por tiro')+' · '+T('strokes gained against the PGA Tour','strokes gained contra el PGA Tour')+'</p></div><div class="crBrand">Golfimbul</div></header>'+
@@ -6590,7 +6601,8 @@ function oppCoach(name,rounds,tasks){try{var es=window.__LANG==='es',T=function(
       (cn>=20?'<li>'+T('Process: followed the plan on ','Proceso: siguió el plan en ')+'<b>'+pc(A.cmp[0],cn)+'%</b> '+T('of '+cn+' marked shots.','de '+cn+' tiros marcados.')+'</li>':'')+'</ul>')+
     sec('trend',S[1][1],'<table class="crT"><tr><th></th><th>'+T('last 5','últimas 5')+'</th><th>'+T('previous 5','5 anteriores')+'</th><th>'+T('all','todas')+'</th><th>'+T('what the series says','qué dice la serie')+'</th></tr>'+KP.map(function(k){var a=avg(last,k[1]),p=avg(prev,k[1]),al=avg(R,k[1]);if(al==null)return '';return '<tr><td>'+k[0]+'</td><td>'+f1(a,k[2])+'</td><td>'+f1(p,k[2])+'</td><td>'+f1(al,k[2])+'</td><td>'+sig(k[1],k[3])+'</td></tr>';}).join('')+'</table><p class="oppN">'+T('"Real change" uses the same rule as the golfer\'s charts: a round outside the natural limits, or eight rounds in a row on one side of the average. A difference between the 5-round columns alone is not evidence.','"Cambio real" usa la misma regla que los gráficos del golfista: una vuelta fuera de los límites naturales, u ocho seguidas del mismo lado del promedio. La diferencia entre columnas de 5 vueltas, sola, no es evidencia.')+'</p>')+
     sec('opp',S[2][1],A.RN>=3?'<p class="oppN">'+T('Opportunity = skill difference (strokes per shot against the Tour) × frequency (shots a round). Sorted by strokes a round. Against the Tour almost every row is negative for an amateur: read the order, not the sign.','Oportunidad = diferencia de nivel (golpes por tiro contra el Tour) × frecuencia (tiros por vuelta). Ordenado por golpes por vuelta. Contra el Tour casi todas las filas son negativas para un amateur: leé el orden, no el signo.')+'</p>'+oppTable(A,es):'<p class="oppN">'+T('Needs 3 rounds logged shot by shot.','Necesita 3 vueltas cargadas tiro por tiro.')+'</p>')+
-    sec('leave',S[3][1],A.leave!=null&&A.leaveN>=5?oppLadder(A.leave,A.leaveN,es)+'<p class="oppN">'+T('Broadie: sort the leaves from 125–175 yards, closest to furthest, and take the middle one. The ladder is his reference by scoring level.','Broadie: ordenar lo que queda desde 125–175 yardas, de más cerca a más lejos, y tomar el del medio. La escala es su referencia por nivel de score.')+'</p>':'')+
+    (function(){var sv=avg(R.slice(-20),'score');return sv!=null?'<section class="crS" data-crs="leave">'+lvBlock(R,lvFromScore(sv),{title:T('Against golfers who score like this student ('+Math.round(sv)+').','Contra golfistas que hacen el score de este alumno ('+Math.round(sv)+').')})+'</section>':'';})()+
+    sec('leaveOld',S[3][1],false&&A.leave!=null&&A.leaveN>=5?oppLadder(A.leave,A.leaveN,es)+'<p class="oppN">'+T('Broadie: sort the leaves from 125–175 yards, closest to furthest, and take the middle one. The ladder is his reference by scoring level.','Broadie: ordenar lo que queda desde 125–175 yardas, de más cerca a más lejos, y tomar el del medio. La escala es su referencia por nivel de score.')+'</p>':'')+
     sec('proc',S[4][1],NU>=20?'<ul class="crL"><li>'+T('Shots that beat the Tour average from the same lie and distance: ','Tiros que le ganaron al promedio del Tour desde el mismo lie y distancia: ')+'<b class="up">'+pc(A.ud[0],NU)+'%</b> · '+T('fell short: ','por debajo: ')+'<b class="dn">'+pc(A.ud[2],NU)+'%</b> ('+NU+' '+T('shots','tiros')+').</li>'+(cn>=20?'<li>'+T('Process compliance: ','Cumplimiento del proceso: ')+'<b>'+pc(A.cmp[0],cn)+'%</b> ('+A.cmp[0]+'/'+cn+').</li>':'<li>'+T('Process compliance: not tracked by this golfer.','Cumplimiento del proceso: este golfista no lo registra.')+'</li>')+'</ul>':'')+
     sec('hw',S[5][1],(tasks&&tasks.length)?'<table class="crT"><tr><th>'+T('Assigned','Asignada')+'</th><th>'+T('What','Qué')+'</th><th>'+T('Status','Estado')+'</th><th>'+T('Sessions logged','Sesiones')+'</th></tr>'+tasks.slice(0,12).map(function(t){return '<tr><td>'+E(String(t.created||'').slice(0,10))+'</td><td>'+E(t.title||'')+'</td><td>'+E(t.status||'')+'</td><td>'+((t.log||[]).length||'·')+'</td></tr>';}).join('')+'</table>':'<p class="oppN">'+T('Nothing assigned yet.','Todavía no hay nada asignado.')+'</p>')+
     sec('notes',S[6][1],'<div class="crNotes" contenteditable="true" data-ph="'+T('Type your notes for this student here. They print with the report and are not saved.','Escribí acá tus notas para este alumno. Se imprimen con el informe y no se guardan.')+'"></div>')+
@@ -6689,6 +6701,52 @@ function impxOpen(){var es=window.__LANG==='es',T=function(a,b){return es?b:a;},
             P.querySelector('#impxDone').onclick=function(){close();if(window.showView)window.showView('ledger');};};});};
       fr.readAsArrayBuffer(f);});};}
 window.IMPX={open:impxOpen,parse:impxParse,check:impxCheck,record:impxRecord,resolve:impxResolve};
+/* ===== PROTOTYPE · the golfer against golfers of a scoring level. Reference values by level (pro, 80-, 90-, 100-, 110-golfer) are from
+   Mark Broadie, Every Shot Counts: median leave by distance and lie, greens in regulation, awful shots, one-putt rates ===== */
+var LVX=[71,80,90,100,110];   /* the scores the reference columns stand for: average pro, then the 80-, 90-, 100- and 110-golfer */
+var LV_LEAVE={
+ fw:{10:[4,5,6,6,7],20:[6,7,10,11,12],30:[8,12,16,19,22],40:[10,16,21,24,26],50:[12,20,23,28,34],60:[13,21,25,31,40],70:[13,23,31,37,41],80:[14,24,33,39,43],90:[15,26,35,41,44],100:[16,28,37,46,56],110:[17,29,44,53,57],120:[18,31,47,58,63],130:[19,35,49,63,76],140:[21,39,50,66,86],150:[23,42,56,73,93]},
+ rough:{10:[5,6,8,10,11],20:[9,11,15,19,21],30:[12,16,20,24,29],40:[15,17,25,31,37],50:[17,21,28,35,41],60:[19,22,33,40,42],70:[21,27,36,44,53],80:[22,28,37,46,54],90:[24,29,40,50,57],100:[26,32,41,52,64],110:[28,37,43,58,75],120:[31,38,50,66,86],130:[33,40,51,70,91],140:[35,41,56,75,96],150:[38,47,57,88,110]},
+ sand:{10:[7,17,19,22,26],20:[8,18,24,29,34],30:[11,20,31,41,48],40:[16,34,52,62,67]}};
+var LV_BANDS=[['fw',5,35,'10–30',[10,20,30]],['fw',35,65,'40–60',[40,50,60]],['fw',65,105,'70–100',[70,80,90,100]],['fw',105,135,'110–130',[110,120,130]],['fw',135,165,'140–160',[140,150]],
+ ['rough',5,35,'10–30',[10,20,30]],['rough',35,65,'40–60',[40,50,60]],['rough',65,105,'70–100',[70,80,90,100]],['rough',105,135,'110–130',[110,120,130]],['rough',135,165,'140–160',[140,150]],['sand',5,45,'10–40',[10,20,30,40]]];
+var LV_GIR={tour:11.6,scratch0:8.9,s80:7.0,s85:5.3,s90:3.9,s95:2.8,s100:1.9},LV_AWFUL={tour:0.7,scratch0:1.4,s80:2.5,s85:3.9,s90:5.6,s95:7.5,s100:9.7};
+var LV_PUTT=[[3,5,'4 ft',88,67],[7,9,'8 ft',50,28],[14,18,'16 ft',21,10]];   /* one-putt %: pro, 90-golfer */
+function lvScore(b){return b==='tour'?71:b==='scratch0'?75:(+String(b).slice(1)||90);}
+function lvShort(b,es){return b==='tour'?'Pro':b==='scratch0'?'Scratch':String(b).slice(1);}
+function lvFromScore(s){return s<=73?'tour':s<=77.5?'scratch0':s<=82.5?'s80':s<=87.5?'s85':s<=92.5?'s90':s<=97.5?'s95':'s100';}
+function lvInterp(a,score){if(score<=LVX[0])return a[0];for(var i=1;i<LVX.length;i++){if(score<=LVX[i])return a[i-1]+(a[i]-a[i-1])*(score-LVX[i-1])/(LVX[i]-LVX[i-1]);}return a[a.length-1];}
+function lvLeaveRef(lie,ds,score){var T=LV_LEAVE[lie],v=ds.map(function(d){return lvInterp(T[d],score);});return v.reduce(function(a,b){return a+b;},0)/v.length;}
+function lvMedian(a){a=a.slice().sort(function(x,y){return x-y;});return a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2;}
+function lvAnalyze(rounds){var R=(rounds||[]).filter(function(r){return r&&r.date&&(r.holesPlayed==null||r.holesPlayed>=18);}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(-20);
+  var L=LV_BANDS.map(function(){return [];}),RN=0,aw=0,awL=0,awS=0,P=LV_PUTT.map(function(){return [0,0];}),gir=[],sc=[];
+  R.forEach(function(r){if(r.gir!=null&&!isNaN(+r.gir))gir.push(+r.gir);if(r.score!=null&&!isNaN(+r.score))sc.push(+r.score);var H=rsShotList(r);if(!H.length)return;RN++;
+    H.forEach(function(h){var s=h.s;for(var i=0;i<s.length;i++){var x=s[i],nx=s[i+1],d=x.dist;
+      if(x.lie==='putt'){LV_PUTT.forEach(function(b,k){if(d>=b[0]&&d<=b[1]){P[k][1]++;if(!nx||nx.lie!=='putt')P[k][0]++;}});continue;}
+      var sg=Estart(x.lie,d)-(nx?Estart(nx.lie,nx.dist):0)-1-(x.pen||0);if(sg<-1.3){aw+=2;if(d>100)awL+=2;else awS+=2;}else if(sg<=-0.8){aw++;if(d>100)awL++;else awS++;}
+      if(x.pen>0)continue;var lie=x.lie==='tee'?(h.par===3?'fw':''):x.lie;if(!lie||!LV_LEAVE[lie])continue;var lv=!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3);
+      LV_BANDS.forEach(function(b,k){if(b[0]===lie&&d>=b[1]&&d<b[2])L[k].push(lv);});}});});
+  var av=function(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;};
+  return {RN:RN,leave:LV_BANDS.map(function(b,k){return {lie:b[0],lbl:b[3],ds:b[4],n:L[k].length,med:L[k].length?Math.round(lvMedian(L[k])):null};}),awful:RN?aw/RN:null,awL:RN?awL/RN:null,awS:RN?awS/RN:null,putt:LV_PUTT.map(function(b,k){return {lbl:b[2],n:P[k][1],pct:P[k][1]?Math.round(100*P[k][0]/P[k][1]):null,pro:b[3],g90:b[4]};}),gir:av(gir),girN:gir.length,score:av(sc)};}
+function lvBlock(rounds,level,opts){try{opts=opts||{};var es=window.__LANG==='es',T=function(a,b){return es?b:a;},A=lvAnalyze(rounds);if(A.RN<3)return '';
+  var b=level||sgBase(),S=lvScore(b),LN=lvShort(b,es),isPro=b==='tour',cmp=function(you,ref,lowBetter){if(you==null||ref==null)return '';return ((you<ref)===!!lowBetter||you===ref)?'up':'dn';};
+  var LIE={fw:T('Fairway','Fairway'),rough:'Rough',sand:T('Sand','Bunker')},last='';
+  var rows=A.leave.filter(function(x){return x.n>=5;}).map(function(x){var ref=Math.round(lvLeaveRef(x.lie,x.ds,S)),pro=Math.round(lvLeaveRef(x.lie,x.ds,71)),lieC=x.lie!==last?LIE[x.lie]:'';last=x.lie;
+    return '<tr><td>'+lieC+'</td><td>'+x.lbl+' yd</td><td class="'+cmp(x.med,ref,1)+'"><b>'+x.med+' ft</b></td><td>'+x.n+'</td>'+(isPro?'':'<td>'+ref+' ft</td>')+'<td>'+pro+' ft</td></tr>';}).join('');
+  var f1=function(v){return v==null?'·':(Math.round(v*10)/10).toFixed(1);};
+  var html='<section class="oppBox lvBox"><div class="rsMoreK">'+T('Against golfers at a level','Contra golfistas de un nivel')+' '+oppProto()+'</div>'+
+    '<h3>'+(opts.title||T('You, next to '+(isPro?'a pro':'a golfer who shoots '+LN)+'.','Vos, al lado de '+(isPro?'un profesional':'quien juega '+LN)+'.'))+'</h3>'+
+    '<p class="oppN">'+T('The level comes from the benchmark you have selected. Green = better than that level, red = worse.','El nivel sale del benchmark que tenés elegido. Verde = mejor que ese nivel, rojo = peor.')+'</p>';
+  /* greens and awful shots */
+  var gRef=LV_GIR[b],aRef=LV_AWFUL[b];
+  html+='<div class="lvTiles">'+(A.gir!=null&&A.girN>=3?'<div class="lvTile"><span>'+T('Greens in regulation a round','Greens en regulación por vuelta')+'</span><b class="'+cmp(A.gir,gRef,0)+'">'+f1(A.gir)+'</b><em>'+(isPro?'':LN+': '+f1(gRef)+' · ')+'Pro: 11.6</em></div>':'')+
+    (A.awful!=null?'<div class="lvTile"><span>'+T('Awful shots a round','Tiros muy malos por vuelta')+'</span><b class="'+cmp(A.awful,aRef,1)+'">'+f1(A.awful)+'</b><em>'+(isPro?'':LN+': '+f1(aRef)+' · ')+'Pro: 0.7</em><small>'+T('long game '+f1(A.awL)+' · inside 100 yd '+f1(A.awS),'juego largo '+f1(A.awL)+' · dentro de 100 yd '+f1(A.awS))+'</small></div>':'')+'</div>'+
+    '<p class="oppN">'+T('An awful shot is a single swing, off the green, that loses 0.8 strokes or more against a pro from the same spot: a chunk, a ball in the water, a shot that goes nowhere. One that loses more than 1.3 counts double. They decide more rounds than good shots do.','Un tiro muy malo es un solo swing, fuera del green, que pierde 0,8 golpes o más contra un profesional desde el mismo lugar: una papa, una pelota al agua, un tiro que no avanza. Uno que pierde más de 1,3 cuenta doble. Deciden más vueltas que los tiros buenos.')+'</p>';
+  if(rows)html+='<h4 class="lvH">'+T('Median leave: how close you finish, by distance and lie','Mediana de lo que queda: qué tan cerca terminás, por distancia y lie')+'</h4><div class="lvW"><table class="crT lvT"><tr><th>'+T('From','Desde')+'</th><th>'+T('Distance','Distancia')+'</th><th>'+T('You','Vos')+'</th><th>'+T('shots','tiros')+'</th>'+(isPro?'':'<th>'+LN+'</th>')+'<th>Pro</th></tr>'+rows+'</table></div><p class="oppN">'+T('Sort what you leave from each distance, closest to furthest, and take the middle one. Lower is better. Rows with fewer than 5 shots are left out.','Ordená lo que te queda desde cada distancia, de más cerca a más lejos, y tomá el del medio. Menos es mejor. Las filas con menos de 5 tiros no se muestran.')+'</p>';
+  var pr=A.putt.filter(function(x){return x.n>=8;});
+  if(pr.length)html+='<h4 class="lvH">'+T('Putts holed, by distance','Putts embocados, por distancia')+'</h4><div class="lvW"><table class="crT lvT"><tr><th>'+T('From','Desde')+'</th><th>'+T('You','Vos')+'</th><th>'+T('putts','putts')+'</th><th>'+T('90-golfer','Juega 90')+'</th><th>Pro</th></tr>'+pr.map(function(x){return '<tr><td>'+x.lbl+'</td><td class="'+cmp(x.pct,isPro?x.pro:x.g90,0)+'"><b>'+x.pct+'%</b></td><td>'+x.n+'</td><td>'+x.g90+'%</td><td>'+x.pro+'%</td></tr>';}).join('')+'</table></div><p class="oppN">'+T('For putting the reference has two levels only: a pro and a golfer who shoots 90.','Para el putt la referencia tiene solo dos niveles: un profesional y quien juega 90.')+'</p>';
+  return html+'<p class="oppN lvCr">'+T('Reference values by scoring level: Mark Broadie, <i>Every Shot Counts</i>. Your numbers: your last '+A.RN+' rounds logged shot by shot.','Valores de referencia por nivel de score: Mark Broadie, <i>Every Shot Counts</i>. Tus números: tus últimas '+A.RN+' vueltas cargadas tiro por tiro.')+'</p></section>';}catch(e){try{console.error(e);}catch(_){}return '';}}
+window.LVL={analyze:lvAnalyze,block:lvBlock,fromScore:lvFromScore};
 function rsCTA(r){var es=window.__LANG==='es',T=function(a,b){return es?b:a;},n=rsE(r.name||T('This golfer','Este golfista'));
  return '<div class="rsCTA"><h3>'+T(n+' is using Golfimbul to improve. Will you stay behind?',n+' usa Golfimbul para mejorar. ¿Te vas a quedar atrás?')+'</h3>'+
   '<p>'+T('Golfimbul shows your baseline, and how to improve.','Golfimbul te muestra tu punto de partida, y cómo mejorar.')+'</p>'+
@@ -9047,7 +9105,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-07 23:56';
+ window.__BUILD='2026-12-08 00:00';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}swRefresh().then(function(){location.reload();});}
