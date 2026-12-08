@@ -794,7 +794,7 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 #view-profile.pgFocus .pgrp.pgCur{border:none;background:transparent;box-shadow:none;overflow:visible;margin:0;animation:pgIn .28s ease-out}
 #view-profile.pgFocus .pgCur>.pgB{border-top:none;padding:6px 2px 30px}
 #view-profile.pgFocus .pgCur>.pgB.pform{max-width:1240px}
-@media(min-width:980px){.pgB.pform{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;align-items:start}.pgB.pform>.hiblock{margin-top:0}.pgB.pform>.pgWide,.pgB.pform>table,.pgB.pform>.frscroll{grid-column:1/-1}}
+@media(min-width:980px){.pgB.pform{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;align-items:start}.pgB.pform>.hiblock{margin-top:0;align-self:stretch;height:100%;box-sizing:border-box}   /* two cards side by side are the same height: no ragged gaps under the shorter one */.pgB.pform>.pgWide,.pgB.pform>table,.pgB.pform>.frscroll{grid-column:1/-1}}
 .hiblock .hirow{gap:10px;align-items:center}.hiIc{flex:none;width:38px;height:38px;border-radius:11px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}.hiIc svg{width:26px;height:26px}
 @keyframes pgIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 #pgBack:empty{display:none}#pgBack,.pgBackBar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:2px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
