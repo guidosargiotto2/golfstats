@@ -1470,7 +1470,7 @@ html.crOpen{overflow:hidden}
 .rsHD td.l i.lie-tee{background:#20261f}.rsHD td.l i.lie-fw{background:#1f7a4d}.rsHD td.l i.lie-rough{background:#6b8f3a}.rsHD td.l i.lie-sand{background:#d8c48c}.rsHD td.l i.lie-rec{background:#c2502e}.rsHD td.l i.lie-putt{background:#7fd3a0}
 #rsheet .rsCard .ihOn{background:var(--pine)!important;color:#fff!important}#rsheet .rsCard .ihOn *{color:#fff!important;border-color:#fff!important}
 .rsEdBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 8px;padding:8px 12px;border-radius:12px;background:var(--pine);color:#fff;font-family:var(--cond)}
-.rsEdT{font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}.rsEdS{flex:1;font-size:12.5px;color:#d8c48c}
+.rsEdS{font:600 12px var(--cond);color:var(--ink-soft);margin:6px 2px 0;min-height:16px}.rsEdS.ok{color:var(--fairway,#1f7a4d)}
 .rsEdBar button{border:0;border-radius:9px;padding:8px 14px;font:700 12.5px var(--cond);cursor:pointer}.rsEdSave{background:#c9981f;color:#fff}.rsEdSave:disabled{background:#2f5647;color:#8fa79d;cursor:default}.rsEdX{background:#f6f2e7;color:var(--pine)}
 #rsheet #holeView{display:block!important;max-width:none;margin:0}
 #rsheet #holeView .holenav{display:none!important}   /* the sheet's own scorecard is the way between holes */
@@ -6593,9 +6593,9 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
   (opt.public?rsCTA(r):rsHist(r)+(rsOff(r)||rsMore(r)))+
   ((!opt.public&&r.notes)?'<div class="rsNotes"><div><span>'+T('Notes','Notas')+'</span>'+rsE(r.notes)+'</div></div>':'')+
   '</div>';
- document.body.appendChild(el);document.documentElement.classList.add('rsOpen');
+ document.body.appendChild(el);el.__rsOpt=opt;document.documentElement.classList.add('rsOpen');
  var close0=function(){rsUnembed();el.remove();document.documentElement.classList.remove('rsOpen');document.removeEventListener('keydown',kd);},
-   close=function(){if(rsEmbedOn()){if(rsEmbedDirty()){lgAsk(T('Save the changes to this round?','¿Guardar los cambios de esta vuelta?'),'',[{t:T('Save changes','Guardar cambios'),main:true,fn:function(){var b=el.querySelector('.rsEdSave');if(b)b.click();}},{t:T('Discard','Descartar'),danger:true,fn:function(){rsEmbedDrop();close0();}}]);return;}rsEmbedDrop();}close0();},
+   close=function(){if(rsEmbedOn()){rsEmbedClose(r,el,function(){close0();try{if(window.LEDGER&&window.LEDGER.render)window.LEDGER.render();}catch(_){}});return;}close0();},
    kd=function(e){if(e.key==='Escape'&&!rsEmbedOn())close();};document.addEventListener('keydown',kd);
  if(!opt.public)el.querySelector('.rsX').onclick=close;
  var mg=el.querySelector('.rsMoreGo');if(mg)mg.onclick=function(){LOGLVL.apply(mg.getAttribute('data-lvl'));var box=el.querySelector('.rsMore');if(box)box.innerHTML='<div class="rsMoreK">✓ '+(window.__LANG==='es'?'Listo':'Done')+'</div><p>'+(window.__LANG==='es'?'Tu próxima vuelta ya pide los datos nuevos. Lo podés cambiar cuando quieras en Configuración → Carga de vueltas.':'Your next round asks for the new data. You can change it any time in Settings → Round logging.')+'</p>';};
@@ -6644,6 +6644,16 @@ function rsUnembed(){try{var hv=document.getElementById('holeView'),pp=document.
 function rsEmbedOn(){return document.body.classList.contains('rsEmbed');}
 function rsEmbedDirty(){try{return !!(R&&R._editId&&R._snap&&lgSnap()!==R._snap);}catch(e){return false;}}
 function rsEmbedDrop(){try{editRoundId=null;lgDropRound();var d=loadDefault();R=newRound(d.course,d.tee);lgEntered=false;}catch(e){}rsUnembed();try{render();renderLogged();}catch(e){}}
+/* can the edit be saved as it stands? every hole of the round finished, with at least its tee shot */
+function rsEmbedValid(){try{var act=R.holes.slice(R.hStart||0,R.hEnd!=null?R.hEnd:18);return act.length>0&&act.every(function(x){return x.done&&confShots(x).length>=1;})&&!document.querySelector('#lgBody tr.entry input.lc[data-typed="1"]');}catch(e){return false;}}
+function rsAutoSave(r){try{if(!R||!R._editId||!editRoundId||!rsEmbedDirty()||!rsEmbedValid())return false;
+  var rec=roundRecord();rec.id=editRoundId;rec.upd=Date.now();rec.holesMode=R.holesMode||'18';
+  var arr=(window.getLoggedRounds?window.getLoggedRounds():[]),hit=false;for(var qi=0;qi<arr.length;qi++){if(arr[qi].id===editRoundId){arr[qi]=rec;hit=true;break;}}if(!hit)return false;
+  if(window.saveLoggedRounds)window.saveLoggedRounds(arr);
+  try{var nine=((R.hEnd!=null?R.hEnd:18)-(R.hStart||0))===9;if(!nine){var diff=Math.round(((rec.score-R.cr)*113/R.slope)*10)/10;HIST=HIST.filter(function(x){return x.id!==rec.id;});if(!R.noHcp)HIST.push({id:rec.id,date:R.date,course:R.course,tee:R.tee,score:rec.score,par:rec.par,diff:diff});HIST.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});saveHist();}}catch(e){}
+  R._snap=lgSnap();try{localStorage.setItem(RKEY,JSON.stringify(R));}catch(e){}
+  if(r){Object.keys(rec).forEach(function(q){r[q]=rec[q];});}
+  return true;}catch(e){try{console.error(e);}catch(_){}return false;}}
 function rsEmbed(r,k,el,ic){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
   if(!r||!r.id||!Array.isArray(r.holes)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches))return false;   /* phones keep the logging screen: its layout is built for them */
   var HS=r.holes.filter(function(h){return h&&h.shots&&h.shots.filter(function(x){return x.conf!==false;}).length;}),abs=HS[k]?r.holes.indexOf(HS[k]):k;
@@ -6651,20 +6661,23 @@ function rsEmbed(r,k,el,ic){try{var es=window.__LANG==='es',T=function(a,b){retu
   if(!slot){slot=document.createElement('div');slot.id='rsHDslot';cardEl.parentNode.insertBefore(slot,cardEl.nextSibling);}
   if(!(rsEmbedOn()&&R&&R._editId===r.id)){
     lgOpenCard({id:r.id,course:r.courseCode||r.course,tee:r.tee,date:r.date,score:r.score,chcp:r.ph,notes:r.notes,lesson:r.lesson,whyMet:r.whyMet,tourn:r.tourn,noHcp:r.noHcp,holes:r.holes},abs);
-    slot.innerHTML='<div class="rsEdBar"><span class="rsEdT">'+T('Editing this round','Editando esta vuelta')+'</span><span class="rsEdS"></span><button type="button" class="rsEdSave" disabled>'+T('Save changes','Guardar cambios')+'</button><button type="button" class="rsEdX">'+T('Close','Cerrar')+'</button></div><div class="rsEdHost"></div>';
+    slot.innerHTML='<div class="rsEdHost"></div><div class="rsEdS"></div>';
     slot.querySelector('.rsEdHost').appendChild(document.getElementById('holeView'));document.body.classList.add('rsEmbed');
-    var sb=slot.querySelector('.rsEdSave'),st=slot.querySelector('.rsEdS'),lastSig='',lastCur=-1;
-    sb.onclick=function(){var b=document.getElementById('lgSaveBtn');if(!b||b.disabled){try{lgToast(T('Finish every hole before saving.','Terminá todos los hoyos antes de guardar.'));}catch(_){}return;}lgSaveNow();};
-    slot.querySelector('.rsEdX').onclick=function(){if(rsEmbedDirty()){lgAsk(T('Save the changes to this round?','¿Guardar los cambios de esta vuelta?'),'',[{t:T('Save changes','Guardar cambios'),main:true,fn:function(){sb.click();}},{t:T('Discard','Descartar'),danger:true,fn:function(){rsEmbedDrop();slot.innerHTML='';el.querySelectorAll('.rsCard .ihOn').forEach(function(x){x.classList.remove('ihOn');});rsCardRefresh(r,el,null);}}]);return;}
-      rsEmbedDrop();slot.innerHTML='';el.querySelectorAll('.rsCard .ihOn').forEach(function(x){x.classList.remove('ihOn');});};
+    var st=slot.querySelector('.rsEdS'),lastSig='',lastCur=-1,chgAt=0;
     /* the card follows the edits, and the hole being edited stays marked */
     clearInterval(window.__rsEmbT);window.__rsEmbT=setInterval(function(){try{if(!document.body.contains(slot)||!rsEmbedOn()){clearInterval(window.__rsEmbT);return;}
-        var sg=lgSig(R),dirty=rsEmbedDirty();if(sg!==lastSig){lastSig=sg;rsCardRefresh(r,el,dirty?roundRecord():null);lastCur=-1;}
+        var sg=lgSig(R),dirty=rsEmbedDirty();if(sg!==lastSig){lastSig=sg;chgAt=Date.now();rsCardRefresh(r,el,dirty?roundRecord():null);lastCur=-1;}
+        /* every change saves itself, a moment after the last one, as soon as the round is whole again */
+        if(dirty&&Date.now()-chgAt>1200&&rsAutoSave(r)){dirty=false;st.textContent='✓ '+T('Saved','Guardado');st.className='rsEdS ok';}
         if(R.cur!==lastCur){lastCur=R.cur;var kk=R.cur-(R.hStart||0);el.querySelectorAll('.rsCard .ihOn').forEach(function(x){x.classList.remove('ihOn');});el.querySelectorAll('.rsCard [data-ih="'+kk+'"]').forEach(function(x){x.classList.add('ihOn');});}
-        sb.disabled=!dirty;st.textContent=dirty?T('Changes not saved yet','Cambios sin guardar'):'';}catch(e){}},400);
-  }else gotoHole(abs);
+        if(dirty){st.className='rsEdS';st.textContent=rsEmbedValid()?T('Saving…','Guardando…'):T('Finish this hole and the change saves itself.','Terminá este hoyo y el cambio se guarda solo.');}}catch(e){}},400);
+  }else if(R.cur===abs){rsEmbedClose(r,el,function(){var o=el.__rsOpt;if(o){var stp=el.scrollTop;roundSheet(r,o);var n2=document.getElementById('rsheet');if(n2)n2.scrollTop=stp;}});return true;}
+  else gotoHole(abs);
   try{slot.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(_){}
   return true;}catch(e){try{console.error(e);}catch(_){}rsUnembed();return false;}}
+function rsEmbedClose(r,el,then){var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
+  if(rsEmbedDirty()&&!rsAutoSave(r)){lgAsk(T('A hole is not finished','Hay un hoyo sin terminar'),T('The last changes cannot be saved until it is.','Los últimos cambios no se pueden guardar hasta terminarlo.'),[{t:T('Keep editing','Seguir editando'),main:true},{t:T('Discard those changes','Descartar esos cambios'),danger:true,fn:function(){rsEmbedDrop();if(then)then();}}]);return;}
+  rsEmbedDrop();if(then)then();}
 function rsCardRefresh(r,el,rec){try{var c=el.querySelector('.rsCard');if(!c)return;var rr=rec?Object.assign({},r,rec):r,hl=rsHl(rr),ic2=hl&&hl.length?importCard(hl,{ph:rsPH(rr),course:r.course,editable:true}):null;if(ic2)c.innerHTML=ic2.html;
   var sc=el.querySelector('.rsScore');if(sc&&rr.score!=null){var stp=rr.stp!=null?rr.stp:null;sc.innerHTML='<b>'+(rr.score||'·')+'</b>'+(stp!=null?'<small>'+(stp>0?'+':'')+stp+'</small>':'');}}catch(e){}}
 function lgSnap(){try{return JSON.stringify([R.notes||'',R.lesson||'',!!R.tourn,!!R.noHcp,R.holes.map(function(h){return [h.pin||'M',h.teeOv||'',(h.shots||[]).filter(function(x){return x.conf!==false;}).map(function(x){return [x.lie,+x.dist,x.pen||0,x.club||'',x.comp===true?1:x.comp===false?0:'',(x.disp||'')+(x.dispYd!=null?x.dispYd:''),x.read||''];})];})]);}catch(e){return '';}}
