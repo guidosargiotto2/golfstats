@@ -9,7 +9,9 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+    /* a new worker starts with a fresh copy of the page, so the next open is never an old one */
+    .then(() => caches.open(CACHE)).then(c => fetch(new Request('/', { cache: 'no-store' })).then(res => (res && res.ok) ? c.put('/', res.clone()) : null)).catch(() => {}));
 });
 
 function fresh(req, key, ms) {
@@ -36,4 +38,11 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(fresh(req, url.pathname).then(r => r || Response.error()));
+});
+
+/* the page found a newer version than the saved copy: fetch it now and replace the copy, then tell the page */
+self.addEventListener('message', e => {
+  if (!e.data || e.data.t !== 'refresh') return;
+  const done = () => { try { e.ports[0].postMessage('ok'); } catch (_) {} };
+  e.waitUntil(caches.open(CACHE).then(c => fetch(new Request('/', { cache: 'no-store' })).then(res => (res && res.ok) ? c.put('/', res.clone()) : null)).then(done, done));
 });
