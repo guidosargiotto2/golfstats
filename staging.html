@@ -1753,6 +1753,32 @@ html.rsOpen #playPanel,html.crOpen #playPanel{visibility:hidden!important}   /* 
  body.lgPlaying #holeView .holenav .navb{padding:6px 8px;font-size:11px}
 }
 
+/* ===== round logging layout, Dec 8 ===== */
+@media (orientation:landscape) and (max-height:540px) and (pointer:coarse){
+ /* sideways, like upright: the scorecard on top of the right column, then the hole, then the buttons */
+ body.lgPlaying #holeView .holenav{order:-2}
+ body.lgPlaying #holeView .holebar{order:-1}
+}
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
+ /* the scorecard: even rows and a small Out / In switch */
+ body.lgPlaying #holeView .holenav{padding:0 42px 4px 0!important}
+ body.lgPlaying .lgscope table.mc{table-layout:fixed}
+ body.lgPlaying .lgscope table.mc th,body.lgPlaying .lgscope table.mc td{height:30px;padding:0 1px;font-size:13.5px;min-width:0}
+ body.lgPlaying .lgscope table.mc thead th{height:28px}
+ body.lgPlaying .lgscope table.mc .mcL{width:58px;padding-left:7px;font-size:10px;letter-spacing:.05em}
+ body.lgPlaying .lgscope table.mc .mcTot{width:34px}
+ body.lgPlaying .lgscope table.mc i{width:22px;height:22px}
+ body.lgPlaying .lgscope .mcSw{padding:3px 6px;font-size:10.5px;border-radius:7px}
+ /* Cancel round, Next hole and Next shot on one row */
+ body.lgPlaying #holeView .holeacts{grid-template-columns:.8fr 1fr 1fr!important}
+ body.lgPlaying #holeView .holeacts .cancelbtn,body.lgPlaying.lgNavOpen #holeView .holeacts .cancelbtn{display:block!important;grid-column:auto!important;order:1!important;font-size:11.5px!important;padding:13px 4px!important;line-height:1.15;letter-spacing:.03em!important}
+ body.lgPlaying #holeView .holeacts .finish{order:2}
+ body.lgPlaying #holeView .holeacts .nextshot{order:3}
+ body.lgPlaying #holeView .holeacts:not(:has(.finish)) .nextshot{grid-column:2 / -1!important}
+ /* sliding the table to the right: each shot's distance stays pinned on the left edge */
+ body.lgPlaying .lgscope #lgBody td.liec:has(input.lc.on){position:sticky;left:0;z-index:3;background-color:#f8f2e4;box-shadow:3px 0 6px -2px rgba(15,58,44,.25)}
+ body.lgPlaying .lgscope #lgBody tr.entry td.liec:has(input.lc.on){background-color:#f3ead2}
+}
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in Golfimbul.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
 <script>(function(){document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){e.preventDefault();e.stopPropagation();}},true);})();</script><style>
@@ -9223,7 +9249,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-08 13:08:17';
+ window.__BUILD='2026-12-08 20:50:57';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}swRefresh().then(function(){location.reload();});}
@@ -11287,13 +11313,13 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 #lgPad.on{display:grid}
 #lgPad button{border:0;border-radius:10px;background:#f6f2e7;color:#0f3a2c;font:700 22px var(--cond,'Trebuchet MS',sans-serif);min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #lgPad button:active{background:#d8c48c}
-#lgPad .pk-del{background:#e7dfc9;font-size:20px}
+#lgPad .pk-del{background:#e7dfc9;font-size:22px}
 #lgPad .pk-ok{background:#c9981f;color:#fff;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
 #lgPad .pk-tab{background:#e7dfc9;font-size:13px;letter-spacing:.04em}
-#lgPad .pk-x{background:transparent;color:#d8c48c;font-size:13px;min-height:30px;letter-spacing:.06em;text-transform:uppercase}
+#lgPad .pk-x{background:transparent;color:#d8c48c;font-size:13px;min-height:30px;box-shadow:inset 0 0 0 1px #3f6155;letter-spacing:.06em;text-transform:uppercase}
 #lgPad .pk-lbl{grid-column:1 / -1;color:#d8c48c;font:700 11px var(--cond,'Trebuchet MS',sans-serif);letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:2px 0 4px}
 /* upright: a full-width pad at the bottom */
-@media (orientation:portrait){#lgPad{left:0;right:0;bottom:0;grid-template-columns:repeat(4,1fr);gap:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}#lgPad button{min-height:48px}}
+@media (orientation:portrait){#lgPad{left:0;right:0;bottom:0;grid-template-columns:repeat(3,1fr);gap:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}#lgPad button{min-height:48px}}
 /* sideways: a pad over the right-hand column, the shot table stays fully visible */
 @media (orientation:landscape){#lgPad{right:max(4px,env(safe-area-inset-right));bottom:0;top:auto;width:196px;grid-template-columns:repeat(3,1fr);gap:5px;border-radius:16px 16px 0 0}#lgPad button{min-height:38px;font-size:19px}#lgPad .pk-ok,#lgPad .pk-tab{grid-column:span 3}}
 /* sideways while logging: the pad IS the right column (hole panel hidden while typing, back on Close or Next shot) */
@@ -11327,16 +11353,14 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
  function build(el){var entry=!!(el.closest&&el.closest('tr.entry')),isP=el.classList.contains('p'),isYd=el.classList.contains('dispyd');
    var lbl=isP?(es()?'Penalidades':'Penalties'):isYd?(es()?'Yardas del error':'Miss yards'):el.dataset.lie==='putt'?(es()?'Pies':'Feet'):(es()?'Distancia a la bandera':'Distance to the flag');
    var k=['1','2','3','4','5','6','7','8','9'];
-   var land=matchMedia('(orientation:landscape)').matches;
    var h='<div class="pk-lbl">'+lbl+'</div>'+k.map(function(d){return '<button type="button" data-k="'+d+'">'+d+'</button>';}).join('');
-   if(land)h+='<button type="button" class="pk-del" data-k="del">⌫</button><button type="button" data-k="0">0</button><button type="button" class="pk-x" data-k="x">'+(es()?'Cerrar':'Close')+'</button>'+(entry?(function(){/* one row: next lie, next shot, next hole. Next hole wakes up once the hole can be over: 2 shots on a par 3 or 4, 3 on a par 5 */
+   /* the phone's own dial: 1 to 9, then Close, 0 and backspace next to the zero, then the actions on one row */
+   h+='<button type="button" class="pk-x" data-k="x">'+(es()?'Cerrar':'Close')+'</button><button type="button" data-k="0">0</button><button type="button" class="pk-del" data-k="del" aria-label="backspace">⌫</button>';
+   h+=(entry?(function(){/* one row: next lie, next shot, next hole. Next hole wakes up once the hole can be over: 2 shots on a par 3 or 4, 3 on a par 5 */
         var par=4,n=0;try{var pm=/Par\s*(\d)/i.exec((document.getElementById('holebar')||{}).textContent||'');if(pm)par=+pm[1];n=document.querySelectorAll('#lgBody tr.shot:not(.entry)').length;}catch(e){}
         var need=par>=5?3:2,can=n>=need&&!!document.getElementById('btnHoled');
         return '<button type="button" class="pk-tab pk-1" data-k="tab">'+(es()?'Otro lie':'Next lie')+'</button><button type="button" class="pk-ok pk-1" data-k="ok">✓ '+(es()?'Tiro':'Shot')+'</button><button type="button" class="pk-hole pk-1" data-k="hole"'+(can?'':' disabled')+'>'+(es()?'Hoyo →':'Hole →')+'</button>';})()
-      :'<button type="button" class="pk-ok" data-k="ok">✓ OK</button>');
-   else{var B=function(k,t,c,st){return '<button type="button"'+(c?' class="'+c+'"':'')+' data-k="'+k+'"'+(st?' style="'+st+'"':'')+'>'+t+'</button>';};
-     h='<div class="pk-lbl">'+lbl+'</div>'+B('1','1')+B('2','2')+B('3','3')+B('del','⌫','pk-del')+B('4','4')+B('5','5')+B('6','6')+(entry?B('tab',es()?'Otro lie →':'Next lie →','pk-tab'):B('x',es()?'Cerrar':'Close','pk-x'))+
-       B('7','7')+B('8','8')+B('9','9')+B('ok','✓ '+(entry?(es()?'Tiro':'Shot'):'OK'),'pk-ok','grid-row:span 2')+B('x',es()?'Cerrar':'Close','pk-x')+B('0','0')+'<span></span>';}
+      :'<button type="button" class="pk-ok" data-k="ok" style="grid-column:1 / -1">✓ OK</button>');
    pad.innerHTML=h;}
  function fitCol(){/* sideways while logging: the pad takes the place of the right-hand column instead of floating over it */
    var land=matchMedia('(orientation:landscape)').matches,hb=document.getElementById('holebar');
