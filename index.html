@@ -1794,6 +1794,8 @@ html.rsOpen #playPanel,html.crOpen #playPanel{visibility:hidden!important}   /* 
 body.lgPlaying .lgscope td.dispc.putt .pkC{width:calc(33.33% - 3px);margin:0 4px 0 0;font-size:11px}
 body.lgPlaying .lgscope td.dispc.putt .pkC:last-of-type{margin-right:0}
 body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dispc.putt .pkC .linebtn{width:100%!important;margin:0!important}
+.lgscope .pkC{width:64px}.lgscope .pkC.pkE{visibility:hidden;min-height:1px}
+.lgscope td.dispc.putt{white-space:nowrap}
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in Golfimbul.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
 <script>(function(){document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){e.preventDefault();e.stopPropagation();}},true);})();</script><style>
@@ -5717,7 +5719,8 @@ function renderShots(hi){
      '<td class="sgc '+(sgv==null?'':(sgv<0?'sg-neg':'sg-pos'))+'" title="'+(typeof benchLbl==='function'?benchLbl():'')+'">'+(sgv==null?'·':String(fmt(sgv)).replace(/^([+\-−]?)0\./,'$1.'))+'</td>'+   /* .17 instead of 0.17: the narrow column takes it, and every golfer reads it the same */
      (function(){var dOn=!!(PROF.trackDisp||PROF.trackRead),pt=s.lie==='putt';   /* on the green the club is the putter: set without asking, and its cell goes to the putt's miss, read and start line */
         if(pt&&CLB&&!s.club){try{s.club=predictClub(hi,si,s)||s.club;}catch(e){}}
-        var ESp=window.__LANG==='es',cap=function(t,h){return (pt&&h)?'<span class="pkC"><em>'+t+'</em>'+h+'</span>':h;};   /* on a putt, each control says what it is: the three pillars, line, read and where it missed (speed) */
+        var ESp=window.__LANG==='es',cap=function(t,h){return pt?(h?'<span class="pkC"><em>'+t+'</em>'+h+'</span>':'<span class="pkC pkE" aria-hidden="true"></span>'):h;};   /* on a putt every control keeps its own column, empty or not, so Line, Read and Miss line up row after row */
+        if(pt&&PROF.trackRead&&si>0&&(!s.read||s.readAuto)){var pv=R.holes[hi].shots[si-1],sameLine=pv&&pv.lie==='putt'&&pv.read&&/^(S|SL|SR)$/.test(pv.disp||'');if(sameLine){s.read=pv.read;s.readAuto=true;}else if(s.readAuto){delete s.read;delete s.readAuto;}}   /* left short: the next putt is on the same line, so it starts with the same read (change it if not) */   /* on a putt, each control says what it is: the three pillars, line, read and where it missed (speed) */
         var dc=(pmode()==='full'?cap(ESp?'Línea':'Line',lineBtn(hi,si,s)):'')+(PROF.trackRead?cap(ESp?'Lectura':'Read',readSel(hi,si,s)):'')+(PROF.trackDisp?cap(ESp?'Falló':'Miss',dispSel(hi,si,s)):'');
         if(pt&&CLB&&dOn)return '<td class="dispc putt" colspan="2">'+dc+'</td>';
         return '<td class="clubc">'+(CLB&&!pt?clubSel(hi,si,s):'')+'</td>'+'<td class="dispc">'+dc+'</td>';})()+
@@ -5925,7 +5928,7 @@ function wire(){
      /* a pure long or short miss: the distance left for the next shot is how far it missed — filled in, still editable */
      if(el.getAttribute('data-kind')==='app'&&(el.value==='S'||el.value==='G')&&sh.dispYd==null){var nxs=R.holes[+a[0]].shots[+a[1]+1];if(nxs&&nxs.conf!==false&&+nxs.dist>0){var yd0=nxs.lie==='putt'?Math.max(1,Math.round(+nxs.dist/3)):Math.round(+nxs.dist);if(yd0<=150){sh.dispYd=yd0;sh.dispAuto=true;yi.value=Y2U(yd0);yi.classList.add('auto');}}}   /* long or short: the next shot's distance is the miss distance (editable) */
      if(el.getAttribute('data-kind')!=='putt'&&dispSide(el.value)){yi.style.display='';if(!el._kb&&!sh.dispAuto)yi.focus();}else{yi.style.display='none';yi.value='';delete sh.dispYd;}}save();});});
- document.querySelectorAll('#lgBody select.readsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-read').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;
+ document.querySelectorAll('#lgBody select.readsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-read').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;delete sh.readAuto;
    if(el.value)sh.read=el.value;else delete sh.read;el.classList.toggle('set',!!el.value);save();});});
  document.querySelectorAll('#lgBody [data-dispi]').forEach(function(b){b.onclick=function(e){e.preventDefault();e.stopPropagation();var es1=window.__LANG==='es';lgToast(es1?'<b>¿Por qué ya viene completo?</b> Sale de dónde quedó el tiro siguiente: un putt de 12 pies después de un chip corto quiere decir que quedó 4 yardas corto. Vale si apuntabas a la bandera. Si apuntaste a otro lado, tocá el número y escribí la distancia real a tu objetivo.':'<b>Why is it filled in?</b> It comes from where the next shot was: a 12 ft putt after a short chip means it finished 4 yd short. That holds when you aimed at the flag. If you aimed somewhere else, tap the number and type the real distance from your target.');};});
   document.querySelectorAll('#lgBody input.dispyd').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-dispyd').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;
@@ -9293,7 +9296,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 09:41:22';
+ window.__BUILD='2026-12-09 09:53:46';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
