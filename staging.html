@@ -5459,7 +5459,7 @@ function renderScorecard(){
      var act=R.holes.slice(R.hStart,R.hEnd),fin=act.length&&act.every(function(h){return h.done;});if(!ed&&!fin)return '';
      var es=window.__LANG==='es',rv='';try{rv=(rc.holesPlayed||18)>=18?reviewInline(rc,all2)||'':'';}catch(e){}
      var an='';try{an='<h3 class="rsH">'+(es?'Qué dice esta vuelta':'What this round says')+'</h3>'+rsAnalysis(rc,rsHl(rc),rsPH(rc));}catch(e){}
-     return rv+an;}catch(e){return '';}})()+
+     return '<div id="lgRv">'+rv+an+'</div>';}catch(e){return '';}})()+
    (function(){var ES=(window.__LANG==='es'),K=[['3P',ES?'3 putts':'3-putt'],['D',ES?'doble bogey':'double bogey'],['P5',ES?'bogey en par 5':'bogey on a par 5'],['B',ES?'bogey con hierro 9 o menos':'bogey with 9-iron or less'],['S',ES?'salvada desperdiciada':'blow-out save']];
    return (STK0()?netTog():'')+'<div class="scHint">'+(ES?'Tocá cualquier hoyo para editarlo.':'Tap any hole to edit it.')+(COURSES[R.course]?' <button type="button" class="cfix" data-cfix="'+R.course+'">'+(ES?'¿Algo mal en la tarjeta?':'Something wrong on the card?')+'</button>':'')+'</div>'+
      '<div class="scLegend"><div class="scLegRow"><span class="scLegT">SG</span><span>'+(ES?'strokes gained por hoyo, contra el PGA Tour (las estadísticas pueden usar otra referencia)':'strokes gained per hole, against the PGA Tour (Statistics can use another benchmark)')+'</span></div>'+
@@ -6008,7 +6008,7 @@ document.getElementById('lgSaveBtn').onclick=()=>{
  var wasEdit=!!editRoundId;editRoundId=null;
  lgDropRound();(function(){var d=loadDefault();R=newRound(d.course,d.tee);})();lgEntered=false;render();renderLogged();
  if(wasEdit){try{roundSheet(rec,{saved:true,edit:function(k){if(window.showView)window.showView('log');lgOpenCard({id:rec.id,course:rec.courseCode||rec.course,tee:rec.tee,date:rec.date,score:rec.score,chcp:rec.ph,notes:rec.notes,lesson:rec.lesson,whyMet:rec.whyMet,holes:rec.holes},typeof k==='number'?k:0);}});}catch(e){}}
- if(!wasEdit){try{roundSheet(rec,{saved:true});}catch(e){try{var allR=window.ALLROUNDS?window.ALLROUNDS():arr;showRoundReview(rec,allR);}catch(e2){}}}   /* the full report, with sharing, right after the round */
+ if(!wasEdit){try{roundSheet(rec,{saved:true,edit:function(k){if(window.showView)window.showView('log');lgOpenCard({id:rec.id,course:rec.courseCode||rec.course,tee:rec.tee,date:rec.date,score:rec.score,chcp:rec.ph,notes:rec.notes,lesson:rec.lesson,whyMet:rec.whyMet,holes:rec.holes},typeof k==='number'?k:0);}});}catch(e){try{var allR=window.ALLROUNDS?window.ALLROUNDS():arr;showRoundReview(rec,allR);}catch(e2){}}}   /* the full report, with sharing, right after the round */
 };
 /* ---- course / tee selector ---- */
 function anyConfirmed(){return R.holes.some(h=>h.shots.some(s=>s.conf));}
@@ -9259,7 +9259,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 00:04:33';
+ window.__BUILD='2026-12-09 00:07:15';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}swRefresh().then(function(){location.reload();});}
@@ -9810,17 +9810,28 @@ window.IMPMAP=(function(){
 #parCard .pcLegend i{transform:scale(.8)}
 /* round page: against your normal in two columns on wide screens, so the whole picture fits on one screen */
 @media(min-width:1000px){
- #rsheet .rvInline .rvT,#rsheet .rvInline .rvT thead,#rsheet .rvInline .rvT tbody{display:block;width:100%}
- #rsheet .rvInline .rvT thead tr{display:flex;justify-content:center}#rsheet .rvInline .rvT thead th{display:none}#rsheet .rvInline .rvT thead th.rvSh{display:block;border:0!important}
- #rsheet .rvInline .rvT tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;border-top:1.5px solid var(--pine);grid-auto-flow:row dense}.rvInline .rvT tbody tr.rvL{grid-column:1}.rvInline .rvT tbody tr.rvR{grid-column:2}
- #rsheet .rvInline .rvT tbody tr{display:grid;grid-template-columns:118px minmax(0,1fr) 132px;align-items:center;column-gap:8px;border-bottom:1px solid var(--line)}
- #rsheet .rvInline .rvT tbody td{display:block!important;border:0!important;padding:4px 0!important}
- #rsheet .rvInline .rvT tbody td:first-child{font-size:14px!important;line-height:1.25;font-weight:700!important;color:var(--pine)}
- #rsheet .rvInline .rvT tbody td.rvSc{width:auto!important}
- #rsheet .rvInline .pcWrap{overflow-x:visible}
- #rsheet .rvInline .rvT tbody td:last-child{text-align:right}
- #rsheet .rvInline .rvV{font-size:12px!important;padding:2px 9px!important}
- #rsheet .rvInline .rvSt{font-size:14.55px!important}#rsheet .rvInline .rvSa{font-size:11.65px!important}#rsheet .rvInline .rvSl,#rsheet .rvInline .rvSf{font-size:10.2px!important}
+ #rsheet .rvInline .rvT,#rsheet .rvInline .rvT thead,#rsheet .rvInline .rvT tbody,
+ #lgRv .rvInline .rvT,#lgRv .rvInline .rvT thead,#lgRv .rvInline .rvT tbody{display:block;width:100%}
+ #rsheet .rvInline .rvT thead tr,
+ #lgRv .rvInline .rvT thead tr{display:flex;justify-content:center}#rsheet .rvInline .rvT thead th,#lgRv .rvInline .rvT thead th{display:none}#rsheet .rvInline .rvT thead th.rvSh,#lgRv .rvInline .rvT thead th.rvSh{display:block;border:0!important}
+ #rsheet .rvInline .rvT tbody,
+ #lgRv .rvInline .rvT tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;border-top:1.5px solid var(--pine);grid-auto-flow:row dense}.rvInline .rvT tbody tr.rvL{grid-column:1}.rvInline .rvT tbody tr.rvR{grid-column:2}
+ #rsheet .rvInline .rvT tbody tr,
+ #lgRv .rvInline .rvT tbody tr{display:grid;grid-template-columns:118px minmax(0,1fr) 132px;align-items:center;column-gap:8px;border-bottom:1px solid var(--line)}
+ #rsheet .rvInline .rvT tbody td,
+ #lgRv .rvInline .rvT tbody td{display:block!important;border:0!important;padding:4px 0!important}
+ #rsheet .rvInline .rvT tbody td:first-child,
+ #lgRv .rvInline .rvT tbody td:first-child{font-size:14px!important;line-height:1.25;font-weight:700!important;color:var(--pine)}
+ #rsheet .rvInline .rvT tbody td.rvSc,
+ #lgRv .rvInline .rvT tbody td.rvSc{width:auto!important}
+ #rsheet .rvInline .pcWrap,
+ #lgRv .rvInline .pcWrap{overflow-x:visible}
+ #rsheet .rvInline .rvT tbody td:last-child,
+ #lgRv .rvInline .rvT tbody td:last-child{text-align:right}
+ #rsheet .rvInline .rvV,
+ #lgRv .rvInline .rvV{font-size:12px!important;padding:2px 9px!important}
+ #rsheet .rvInline .rvSt,
+ #lgRv .rvInline .rvSt{font-size:14.55px!important}#rsheet .rvInline .rvSa,#lgRv .rvInline .rvSa{font-size:11.65px!important}#rsheet .rvInline .rvSl,#rsheet .rvInline .rvSf,#lgRv .rvInline .rvSl,#lgRv .rvInline .rvSf{font-size:10.2px!important}
 }
 .swBox{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .swH{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--pine)}
@@ -9872,7 +9883,8 @@ body.impOn{padding-bottom:46px}
 .impPow{text-align:right;font-family:var(--cond);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:4px 2px 8px}.impPow a{color:var(--pine);font-weight:700;text-decoration:none;border-bottom:1px solid var(--sand-deep,#b89a52)}
 .rsRec li b{color:var(--sand,#d8c48c)}
 #rsheet .hasRev .sgcats2{display:none}
-#rsheet .rvInline{margin:18px 0 6px}
+#rsheet .rvInline,
+#lgRv .rvInline{margin:18px 0 6px}
 .scanCard{position:relative;overflow:hidden}.scanCard.demoCard{padding-top:30px}
 .scanRib{position:absolute;top:0;left:0;background:var(--pine,#0f3a2c);color:var(--sand,#d8c48c);font:700 10px var(--cond);letter-spacing:.14em;text-transform:uppercase;padding:5px 14px 5px 16px;border-bottom-right-radius:10px}
 .scanMsg{font-size:13px;line-height:1.5;color:var(--ink-soft);margin-top:6px}.scanMsg:empty{display:none}.scanMsg.warn{color:#8f3418}.scanMsg b{color:var(--pine)}
