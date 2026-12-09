@@ -1786,6 +1786,14 @@ html.rsOpen #playPanel,html.crOpen #playPanel{visibility:hidden!important}   /* 
  body.lgPlaying .lgscope #lgBody tr.entry td.liec:has(input.lc.on){background-color:#f3ead2}
 }
 .lvW .lvT{width:auto!important;min-width:0;table-layout:auto}.lvW .lvT th,.lvW .lvT td{padding-left:14px!important;padding-right:14px!important;white-space:nowrap}.lvW .lvT td:first-child,.lvW .lvT th:first-child{padding-left:8px!important;min-width:70px}
+.lgscope .pkC{display:inline-flex;flex-direction:column;align-items:stretch;gap:2px;vertical-align:top;margin:0 3px 2px 0}
+.lgscope .pkC>em{font:700 9px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-style:normal;text-align:center;line-height:1}
+.lgscope .pkC select,.lgscope .pkC .linebtn{margin:0!important;min-width:46px}
+.lgscope .pkC .linebtn{font-size:14px;font-weight:800}
+.lgscope .pkC .linebtn.y{color:#1f7a4d}.lgscope .pkC .linebtn.n{color:#b5452f}
+body.lgPlaying .lgscope td.dispc.putt .pkC{width:calc(33.33% - 3px);margin:0 4px 0 0;font-size:11px}
+body.lgPlaying .lgscope td.dispc.putt .pkC:last-of-type{margin-right:0}
+body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dispc.putt .pkC .linebtn{width:100%!important;margin:0!important}
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in Golfimbul.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
 <script>(function(){document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){e.preventDefault();e.stopPropagation();}},true);})();</script><style>
@@ -5669,11 +5677,11 @@ var READ_LBL={DL:['DL','Downhill, left-to-right','BI','Bajada, de izquierda a de
   L:['L','Flat, left-to-right','I','Plano, de izquierda a derecha'],F:['–','Flat and straight','–','Plano y recto'],R:['R','Flat, right-to-left','D','Plano, de derecha a izquierda'],
   UL:['UL','Uphill, left-to-right','SI','Subida, de izquierda a derecha'],U:['U','Uphill, straight','S','Subida, recto'],UR:['UR','Uphill, right-to-left','SD','Subida, de derecha a izquierda']};
 function readSel(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3))return '';var es=window.__LANG==='es'?2:0,codes=['DL','D','DR','L','F','R','UL','U','UR'],cur=READ_LBL[s.read]?s.read:'';
- return '<select class="readsel'+(cur?' set':'')+'" data-read="'+hi+':'+si+'" title="'+(cur?READ_LBL[cur][es+1]:(es?'Lectura: pendiente y caída del putt':'Read: slope and break of the putt'))+'"><option value="">'+(es?'lect.':'read')+'</option>'+
+ return '<select class="readsel'+(cur?' set':'')+'" data-read="'+hi+':'+si+'" title="'+(cur?READ_LBL[cur][es+1]:(es?'Lectura: pendiente y caída del putt':'Read: slope and break of the putt'))+'"><option value="">·</option>'+
    codes.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+READ_LBL[c][es]+'\u2003\u2003\u2003'+READ_LBL[c][es+1]+'</option>';}).join('')+'</select>';}
 /* start line (Analyst): on every putt over 3 ft and short of lag range (under 25 ft), did it start on your line? Together with where it finished, it tells stroke, read and speed apart. From 25 ft the target is the hole and speed decides */
 function lineBtn(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3&&+s.dist<25))return '';var v=s.line===true?'y':s.line===false?'n':'',ES=window.__LANG==='es';
- return '<button type="button" class="linebtn'+(v?' '+v:'')+'" data-line="'+hi+':'+si+'" title="'+(ES?'¿Salió por tu línea? Tocá: sí → no → sin respuesta. Si no salió por tu línea es el golpe o la puntería; si salió y se fue de costado, la lectura; si salió y quedó corto o largo, la velocidad.':'Did it start on your line? Tap: yes → no → blank. Off line = stroke or aim; on line but missed left or right = the read; on line but short or long = speed.')+'">'+(ES?'línea ':'line ')+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
+ return '<button type="button" class="linebtn'+(v?' '+v:'')+'" data-line="'+hi+':'+si+'" title="'+(ES?'¿Salió por tu línea? Tocá: sí → no → sin respuesta. Si no salió por tu línea es el golpe o la puntería; si salió y se fue de costado, la lectura; si salió y quedó corto o largo, la velocidad.':'Did it start on your line? Tap: yes → no → blank. Off line = stroke or aim; on line but missed left or right = the read; on line but short or long = speed.')+'">'+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
 function compBtn(hi,si,s){   /* compliance starts empty: only what the golfer marks counts, never an assumed yes */
  var v=s.comp===true?'y':s.comp===false?'n':'',ES=window.__LANG==='es';
  return '<button type="button" class="compbtn'+(v?' '+v:'')+'" data-comp="'+hi+':'+si+'" title="'+(ES?'¿Cumpliste tu proceso en este tiro? Tocá: sí, no, vacío':'Did you follow your process on this shot? Tap: yes, no, empty')+'">'+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
@@ -5701,7 +5709,8 @@ function renderShots(hi){
      '<td class="sgc '+(sgv==null?'':(sgv<0?'sg-neg':'sg-pos'))+'" title="'+(typeof benchLbl==='function'?benchLbl():'')+'">'+(sgv==null?'·':String(fmt(sgv)).replace(/^([+\-−]?)0\./,'$1.'))+'</td>'+   /* .17 instead of 0.17: the narrow column takes it, and every golfer reads it the same */
      (function(){var dOn=!!(PROF.trackDisp||PROF.trackRead),pt=s.lie==='putt';   /* on the green the club is the putter: set without asking, and its cell goes to the putt's miss, read and start line */
         if(pt&&CLB&&!s.club){try{s.club=predictClub(hi,si,s)||s.club;}catch(e){}}
-        var dc=(PROF.trackDisp?dispSel(hi,si,s):'')+(PROF.trackRead?readSel(hi,si,s):'')+(pmode()==='full'?lineBtn(hi,si,s):'');
+        var ESp=window.__LANG==='es',cap=function(t,h){return (pt&&h)?'<span class="pkC"><em>'+t+'</em>'+h+'</span>':h;};   /* on a putt, each control says what it is: the three pillars, line, read and where it missed (speed) */
+        var dc=(pmode()==='full'?cap(ESp?'Línea':'Line',lineBtn(hi,si,s)):'')+(PROF.trackRead?cap(ESp?'Lectura':'Read',readSel(hi,si,s)):'')+(PROF.trackDisp?cap(ESp?'Falló':'Miss',dispSel(hi,si,s)):'');
         if(pt&&CLB&&dOn)return '<td class="dispc putt" colspan="2">'+dc+'</td>';
         return '<td class="clubc">'+(CLB&&!pt?clubSel(hi,si,s):'')+'</td>'+'<td class="dispc">'+dc+'</td>';})()+
      '<td class="compc">'+(CMP?compBtn(hi,si,s):'')+'</td>'+
@@ -5917,7 +5926,7 @@ function wire(){
  wireExtras();
  document.querySelectorAll('#lgBody button.linebtn').forEach(function(el){el.addEventListener('click',function(){var a=el.getAttribute('data-line').split(':'),sh=R.holes[+a[0]]&&R.holes[+a[0]].shots[+a[1]];if(!sh)return;
    if(sh.line===true)sh.line=false;else if(sh.line===false)delete sh.line;else sh.line=true;var ES=window.__LANG==='es';
-   el.className='linebtn'+(sh.line===true?' y':sh.line===false?' n':'');el.textContent=(ES?'línea ':'line ')+(sh.line===true?'✓':sh.line===false?'✕':'·');save();});});
+   el.className='linebtn'+(sh.line===true?' y':sh.line===false?' n':'');el.textContent=(sh.line===true?'✓':sh.line===false?'✕':'·');save();});});
  document.querySelectorAll('#lgBody button.compbtn').forEach(function(el){el.addEventListener('click',function(){var a=el.getAttribute('data-comp').split(':'),hh=R.holes[+a[0]],sh=hh&&hh.shots[+a[1]];if(!sh)return;
    if(sh.comp===true)sh.comp=false;else if(sh.comp===false)delete sh.comp;else sh.comp=true;   /* empty → yes → no → empty */
    el.className='compbtn'+(sh.comp===true?' y':sh.comp===false?' n':'');el.textContent=sh.comp===true?'✓':sh.comp===false?'✕':'·';var ct=document.getElementById('compTot');if(ct)ct.textContent=compTot(hh);save();});});
@@ -9259,7 +9268,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 00:59:55';
+ window.__BUILD='2026-12-09 01:00:57';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
