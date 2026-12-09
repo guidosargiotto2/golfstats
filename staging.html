@@ -7001,6 +7001,7 @@ function rsEmbedDrop(){try{editRoundId=null;lgDropRound();var d=loadDefault();R=
 function rsEmbedValid(){try{var act=R.holes.slice(R.hStart||0,R.hEnd!=null?R.hEnd:18);return act.length>0&&act.every(function(x){return x.done&&confShots(x).length>=1;})&&!document.querySelector('#lgBody tr.entry input.lc[data-typed="1"]');}catch(e){return false;}}
 function rsAutoSave(r){try{if(!R||!R._editId||!editRoundId||!rsEmbedDirty())return false;
   var arr=(window.getLoggedRounds?window.getLoggedRounds():[]),old=arr.filter(function(x){return x.id===editRoundId;})[0];if(!old)return false;
+  if(R._baseUpd==null||(+old.upd||0)>(+R._baseUpd||0)){R._stale=true;return false;}   /* an older edit (another device saved since, or an edit opened by an older version): never written over the round */
   var rec;if(rsEmbedValid())rec=roundRecord();
   else{   /* a hole is open (a shot added or removed): everything else is saved now, that hole keeps its last saved version until it is finished */
     if(document.querySelector('#lgBody tr.entry input.lc[data-typed="1"]'))return false;
@@ -7009,7 +7010,7 @@ function rsAutoSave(r){try{if(!R||!R._editId||!editRoundId||!rsEmbedDirty())retu
       return Object.assign({},h,{done:true,shots:oh.shots.map(function(x){return Object.assign({conf:true},x);})});});
     if(!okAll)return false;
     try{R.holes=merged;rec=roundRecord();}finally{R.holes=keep;}}
-  rec.id=editRoundId;rec.upd=Date.now();rec.holesMode=R.holesMode||'18';
+  rec.id=editRoundId;rec.upd=Date.now();rec.holesMode=R.holesMode||'18';R._baseUpd=rec.upd;
   var hit=false;for(var qi=0;qi<arr.length;qi++){if(arr[qi].id===editRoundId){arr[qi]=rec;hit=true;break;}}if(!hit)return false;
   if(window.saveLoggedRounds)window.saveLoggedRounds(arr);
   try{var nine=((R.hEnd!=null?R.hEnd:18)-(R.hStart||0))===9;if(!nine){var diff=Math.round(((rec.score-R.cr)*113/R.slope)*10)/10;HIST=HIST.filter(function(x){return x.id!==rec.id;});if(!R.noHcp)HIST.push({id:rec.id,date:R.date,course:R.course,tee:R.tee,score:rec.score,par:rec.par,diff:diff});HIST.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});saveHist();}}catch(e){}
@@ -7017,7 +7018,7 @@ function rsAutoSave(r){try{if(!R||!R._editId||!editRoundId||!rsEmbedDirty())retu
   if(r){Object.keys(rec).forEach(function(q){r[q]=rec[q];});}
   return true;}catch(e){try{console.error(e);}catch(_){}return false;}}
 (function(){var last='',chg=0;
-  function tick(force){try{if(!R||!R._editId||!editRoundId)return;var sg=lgSnap();if(sg!==last){last=sg;chg=Date.now();if(!force)return;}
+  function tick(force){try{if(!R||!R._editId||!editRoundId||R._stale)return;if(localStorage.getItem('gs-token')&&!window.__gsSynced)return;   /* first get this device up to date with the server, then save */var sg=lgSnap();if(sg!==last){last=sg;chg=Date.now();if(!force)return;}
     if((force||Date.now()-chg>1200)&&rsEmbedDirty()&&rsAutoSave(null)){try{if(window.GSYNC){if(force)window.GSYNC.run();else window.GSYNC.queue();}}catch(e){}}}catch(e){}}
   setInterval(function(){tick(false);},1000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')tick(true);});
@@ -7053,7 +7054,8 @@ function lgSnap(){try{return JSON.stringify([R.notes||'',R.lesson||'',!!R.tourn,
 /* a round being played on this device: logged shots, not finished, not an edit of a saved round */
 function lgLiveRound(){try{return !!(R&&R.phase==='play'&&!R._editId&&!R._tour&&typeof draftStarted==='function'&&draftStarted(R)&&!R.holes.slice(R.hStart,R.hEnd).every(function(h){return h.done;}));}catch(e){return false;}}
 function lgLiveBlock(){var es=window.__LANG==='es';lgAsk(es?'Tenés una vuelta en curso':'You have a round in progress',es?'Terminala o cancelala antes de editar otra vuelta, así no se pierde nada.':'Finish or cancel it before editing another round, so nothing is lost.',[{t:es?'Ir a mi vuelta':'Go to my round',main:true,fn:function(){try{var s=document.getElementById('rsheet');if(s){if(typeof rsUnembed==='function')rsUnembed();s.remove();document.documentElement.classList.remove('rsOpen');}if(window.showView)window.showView('log');}catch(e){}}},{t:es?'Cerrar':'Close'}]);}
-function lgOpenCard(o,hole){if(!o||!o.holes)return false;if(lgLiveRound()&&R._editId!==o.id){lgLiveBlock();return false;}editRoundId=o.id||null;lgLoad(o);R._editId=o.id||null;R._snap=lgSnap();save();lgEntered=true;renderLogged();scMode=false;gotoHole(R.hStart+(hole!=null&&!isNaN(+hole)?Math.max(0,+hole-R.hStart):0));return true;}
+function lgOpenCard(o,hole){if(!o||!o.holes)return false;if(lgLiveRound()&&R._editId!==o.id){lgLiveBlock();return false;}editRoundId=o.id||null;lgLoad(o);R._editId=o.id||null;try{var so=(window.getLoggedRounds?window.getLoggedRounds():[]).filter(function(x){return x.id===o.id;})[0];R._baseUpd=so?(+so.upd||0):0;}catch(e){R._baseUpd=0;}   /* the version this edit starts from: if the round changes on another device, this edit never overwrites it */
+ R._snap=lgSnap();save();lgEntered=true;renderLogged();scMode=false;gotoHole(R.hStart+(hole!=null&&!isNaN(+hole)?Math.max(0,+hole-R.hStart):0));return true;}
 /* new user with no imported and no logged rounds → ask for a realistic average drive */
 (function(){try{var u=localStorage.getItem('app-user')||'';
  var hasImport=(typeof PLAYERS!=='undefined'&&PLAYERS[u]&&PLAYERS[u].length);
@@ -7359,7 +7361,7 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
        if(out!==snap){localStorage.setItem(key,out);
          try{if(typeof PLAYER!=='undefined'&&PLAYER===user){CUSTOM=merged;renderAll();renderTabs();}}catch(e){}
          try{if(window.LEDGER)window.LEDGER.render();}catch(e){}}
-       mark('☁︎');try{if(out!==snap&&window.PLANS)window.PLANS.refresh();}catch(e){}})
+       mark('☁︎');window.__gsSynced=Date.now();try{if(out!==snap&&window.PLANS)window.PLANS.refresh();}catch(e){}})
      .catch(function(){mark('');})
      .then(function(){busy=false;if(again){again=false;queue();}});
  }
@@ -9290,7 +9292,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 09:12:53';
+ window.__BUILD='2026-12-09 09:19:21';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
