@@ -2994,7 +2994,14 @@ function segLimits(v,count){
  const notes=[];
  return {segs,segOf,mr,r1,r4,breaks,notes,signals,sigSet,outs};}
 function np(){return false;}   /* Statistics are always gross: a net figure follows the handicap, so it cannot show improvement over time. Net is for the round itself (scorecard, hole view). */
-const metrics={'SG: Total':r=>r.sgtot,'SG: Tee-to-green':r=>(r.ott==null||r.app==null||r.atg==null)?null:Math.round((r.ott+r.app+r.atg)*100)/100,'SG: Off tee':r=>r.ott,'SG: Approach':r=>r.app,'SG: Around green':r=>r.atg,'SG: Putting':r=>r.putt,'Mistakes: total':r=>!window.T5FULL(r)?null:((np()&&r.mtotNet!=null)?r.mtotNet:r.mtot),'Mistakes: 3-putts':r=>r.t5part?null:r.p3,'Mistakes: double bogeys':r=>(np()&&r.dbNet!=null)?r.dbNet:r.db,'Mistakes: bogey par-5':r=>(np()&&r.bp5Net!=null)?r.bp5Net:r.bp5,'Mistakes: 3+ from 150':r=>r.t5part?null:((np()&&r.f150Net!=null)?r.f150Net:r.f150),'Mistakes: 3+ from 40':r=>r.t5part?null:r.fx,'Fairways / round':r=>r.fw,'Driving accuracy %':r=>r.fw==null?null:Math.round(1000*r.fw/(r.fwAtt||14))/10,'Greens / round':r=>(np()&&r.girNet!=null)?r.girNet:r.gir,'GIR %':r=>{var g=(np()&&r.girNet!=null)?r.girNet:r.gir;return g==null?null:Math.round(1000*g/(r.holesPlayed||18))/10;},'Scrambling %':r=>r.scrmb==null?null:r.scrmb,'Putts per GIR':r=>r.pptgir==null?null:r.pptgir,'Short-game proximity (ft)':r=>r.sgprox==null?null:r.sgprox,'Greenside inside 6 ft %':r=>r.in6==null?null:r.in6,'Greenside outside 15 ft %':r=>r.out15==null?null:r.out15,'Putts / round':r=>r.putts,'One-putt holes':r=>{if(r.p1!=null)return r.p1;if(!Array.isArray(r.holes)){if(Array.isArray(r.hl)&&r.hl.length){let c=0;r.hl.forEach(w=>{if(w&&w[2]&&(String(w[2]).match(/p\d/g)||[]).length<=1)c++;});return c;}return null;}let n=0,any=false;r.holes.forEach(h=>{if(!h||!Array.isArray(h.shots))return;const s=h.shots.filter(x=>x&&x.conf!==false);if(!s.length)return;any=true;if(s.filter(x=>x.lie==='putt').length<=1)n++;});return any?n:null;},   /* holes finished with one putt, or none (holed from off the green) */'Penalties / round':r=>r.pen,'Tee shot distance':r=>(r.dist!=null&&+r.dist>=50)?+r.dist:null,'Bogey avoidance %':r=>r.bog==null?null:Math.round(1000*(r.bog+r.dbl)/(r.holesPlayed||18))/10,'Birdies / round':r=>r.bir==null?null:r.bir,'Score to par':r=>(np()&&r.stpNet!=null)?r.stpNet:r.stp};
+/* scrambling, putts per GIR and greenside leaves: stored on new rounds; worked out from the shots for older ones */
+function shortOf(r,k){if(r[k]!=null)return r[k];if(!Array.isArray(r.holes))return null;if(!r._ss){try{var AT=(typeof atgYd==='function')?atgYd():30,a=r.hStart||0,b=r.hEnd!=null?r.hEnd:r.holes.length,scA=0,scM=0,gP=0,gN=0,lv=[];
+   r.holes.forEach(function(H){if(!H)return;var S2=(H.shots||[]).filter(function(x){return x&&x.conf!==false;});if(!S2.length||H.done===false)return;var np2=0,pe2=0,pu2=0,hp2=0;
+     S2.forEach(function(x,k){pe2+=x.pen||0;hp2+=1+(x.pen||0);if(x.lie==='putt')pu2++;else{np2++;if(+x.dist<=AT&&x.lie!=='tee'){var nx=S2[k+1];lv.push(!nx?0:nx.lie==='putt'?+nx.dist:+nx.dist*3);}}});
+     var hit=(pu2>0||S2[S2.length-1].lie!=='putt')&&(np2+pe2)<=H.par-2;if(hit){gN++;gP+=pu2;}else{scA++;if(hp2<=H.par)scM++;}});
+   r._ss={scrmb:scA?Math.round(1000*scM/scA)/10:null,pptgir:gN?Math.round(100*gP/gN)/100:null,sgprox:lv.length?Math.round(10*lv.reduce(function(x,y){return x+y;},0)/lv.length)/10:null,in6:lv.length?Math.round(1000*lv.filter(function(x){return x<=6;}).length/lv.length)/10:null,out15:lv.length?Math.round(1000*lv.filter(function(x){return x>15;}).length/lv.length)/10:null};}catch(e){r._ss={};}}
+ return r._ss[k]!=null?r._ss[k]:null;}
+const metrics={'SG: Total':r=>r.sgtot,'SG: Tee-to-green':r=>(r.ott==null||r.app==null||r.atg==null)?null:Math.round((r.ott+r.app+r.atg)*100)/100,'SG: Off tee':r=>r.ott,'SG: Approach':r=>r.app,'SG: Around green':r=>r.atg,'SG: Putting':r=>r.putt,'Mistakes: total':r=>!window.T5FULL(r)?null:((np()&&r.mtotNet!=null)?r.mtotNet:r.mtot),'Mistakes: 3-putts':r=>r.t5part?null:r.p3,'Mistakes: double bogeys':r=>(np()&&r.dbNet!=null)?r.dbNet:r.db,'Mistakes: bogey par-5':r=>(np()&&r.bp5Net!=null)?r.bp5Net:r.bp5,'Mistakes: 3+ from 150':r=>r.t5part?null:((np()&&r.f150Net!=null)?r.f150Net:r.f150),'Mistakes: 3+ from 40':r=>r.t5part?null:r.fx,'Fairways / round':r=>r.fw,'Driving accuracy %':r=>r.fw==null?null:Math.round(1000*r.fw/(r.fwAtt||14))/10,'Greens / round':r=>(np()&&r.girNet!=null)?r.girNet:r.gir,'GIR %':r=>{var g=(np()&&r.girNet!=null)?r.girNet:r.gir;return g==null?null:Math.round(1000*g/(r.holesPlayed||18))/10;},'Scrambling %':r=>shortOf(r,'scrmb'),'Putts per GIR':r=>shortOf(r,'pptgir'),'Short-game proximity (ft)':r=>shortOf(r,'sgprox'),'Greenside inside 6 ft %':r=>shortOf(r,'in6'),'Greenside outside 15 ft %':r=>shortOf(r,'out15'),'Putts / round':r=>r.putts,'One-putt holes':r=>{if(r.p1!=null)return r.p1;if(!Array.isArray(r.holes)){if(Array.isArray(r.hl)&&r.hl.length){let c=0;r.hl.forEach(w=>{if(w&&w[2]&&(String(w[2]).match(/p\d/g)||[]).length<=1)c++;});return c;}return null;}let n=0,any=false;r.holes.forEach(h=>{if(!h||!Array.isArray(h.shots))return;const s=h.shots.filter(x=>x&&x.conf!==false);if(!s.length)return;any=true;if(s.filter(x=>x.lie==='putt').length<=1)n++;});return any?n:null;},   /* holes finished with one putt, or none (holed from off the green) */'Penalties / round':r=>r.pen,'Tee shot distance':r=>(r.dist!=null&&+r.dist>=50)?+r.dist:null,'Bogey avoidance %':r=>r.bog==null?null:Math.round(1000*(r.bog+r.dbl)/(r.holesPlayed||18))/10,'Birdies / round':r=>r.bir==null?null:r.bir,'Score to par':r=>(np()&&r.stpNet!=null)?r.stpNet:r.stp};
 const TOURAVG={'Bogey avoidance %':15.77,'Birdies / round':3.79};
 const TRAD=['Fairways / round','Greens / round','Putts / round','One-putt holes','Penalties / round','Birdies / round'];
 const isCount=k=>k.startsWith('Mistakes')||TRAD.includes(k);
@@ -3140,7 +3147,7 @@ buildPanels();
 applyMR();
 document.getElementById('kpiRange').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.r){kpiRange=b.dataset.r;renderAll();}});
 {const bs=document.getElementById('benchSel');if(bs)bs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.b)return;try{var bk='gs-bench2::'+(localStorage.getItem('app-user')||'');if(b.dataset.b==='auto')localStorage.removeItem(bk);else localStorage.setItem(bk,b.dataset.b);}catch(_){}ALL_CACHE_CLEAR();renderAll();});}
-function ALL_CACHE_CLEAR(){try{(window.ALLROUNDS?window.ALLROUNDS():[]).forEach(r=>{delete r._sgv;});}catch(e){}}
+function ALL_CACHE_CLEAR(){try{(window.ALLROUNDS?window.ALLROUNDS():[]).forEach(r=>{delete r._sgv;delete r._ss;});}catch(e){}}
 
 /* ---- Live refresh: pull Guido's STATS tab (published CSV) and rebuild in the browser ---- */
 const STATS_CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vTJtwfT8_srDLhn5h65BI-sWUzHMJ3LxBA7YmSvI1_98543A5coKfOp9govqRVM21BS3YVf1DoQ3H9x/pub?gid=463758093&single=true&output=csv';
@@ -4227,7 +4234,7 @@ const PT=[[1,1],[2,1],[3,1.04],[4,1.13],[5,1.23],[6,1.34],[7,1.42],[8,1.5],[9,1.
 const LIECOL={tee:1,fw:2,rough:3,sand:4,rec:5};
 function flook(t,x,c){let i=0;while(i<t.length-1&&t[i+1][0]<=x)i++;const a=t[i],b=t[i+1];if(x<=a[0]||!b||a[c]==null||b[c]==null)return a[c];return a[c]+(b[c]-a[c])*(x-a[0])/(b[0]-a[0]);}   /* linear interpolation between table rows (Broadie), not a step */
 function Estart(lie,dist){if(lie==='putt')return flook(PT,dist,1);const v=flook(LG,dist,LIECOL[lie]);if(v!=null)return v;const f=flook(LG,dist,2);return f!=null?f:flook(LG,dist,1);}   /* past a lie's table: fairway, then tee (never NaN) */
-function atgYd(){var v=(typeof PROF!=='undefined'&&PROF)?+PROF.atgYd:NaN;return (v>=10&&v<=100)?v:50;}   /* 'around the green' = within this many yards (PGA TOUR: 30) */
+function atgYd(){var v=(typeof PROF!=='undefined'&&PROF)?+PROF.atgYd:NaN;return (v>=10&&v<=100)?v:30;}   /* 'around the green' = within this many yards (PGA TOUR: 30) */
 function roleOf(shots,i,par){const s=shots[i];if(s.lie==='putt')return'putt';if(i===0&&s.lie==='tee'&&par!==3)return'ott';return s.dist<=atgYd()?'atg':'app';}
 function holeSG(h){const o={ott:0,app:0,atg:0,putt:0,tot:0,strokes:0};const s=h.shots;
  for(let i=0;i<s.length;i++){const En=(i+1<s.length)?Estart(s[i+1].lie,s[i+1].dist):0;
@@ -4524,7 +4531,7 @@ function saveYover(){localStorage.setItem(YKEY,JSON.stringify(YOVER));}
 function stdYd(course,tee,i){const k=course+'|'+tee+'#'+i;return YOVER[k]!=null?YOVER[k]:COURSES[course].tees[tee].yds[i];}
 /* ===== USER PROFILE ===== */
 const PROFK=LU+'scard-prof-v1';
-const PROF_DEF={name:'',nick:'',units:'yd',hiMode:'both',hiManual:'',homeClub:'',homeCourse:'CGC',defaultTee:'Negras',teeClub:'Driver',driveYd:250,nineIron:140,bogeyX:140,lang:'en',t5mode:'dist',t5x:30,predict:true,netPar:true,atgYd:50,trackClubs:false,trackComp:false,trackDisp:false,dispMode:'all',trackRead:false,logLevel:'',clubShort:{},teeSet:'all',hideRed:false,askedDrive:false,driveFromData:false,tourDone:false};
+const PROF_DEF={name:'',nick:'',units:'yd',hiMode:'both',hiManual:'',homeClub:'',homeCourse:'CGC',defaultTee:'Negras',teeClub:'Driver',driveYd:250,nineIron:140,bogeyX:140,lang:'en',t5mode:'dist',t5x:30,predict:true,netPar:true,atgYd:30,trackClubs:false,trackComp:false,trackDisp:false,dispMode:'all',trackRead:false,logLevel:'',clubShort:{},teeSet:'all',hideRed:false,askedDrive:false,driveFromData:false,tourDone:false};
 function nineIron(){var x=parseInt(PROF.nineIron,10);if(isNaN(x))x=140;return Math.min(200,Math.max(80,x));}
 function bogeyXyd(){return Math.min(150,Math.max(50,nineIron()));}   /* one number: the 9-iron distance set in My game */
 /* average drive in yards — where the predicted second shot is played from */
@@ -4590,12 +4597,18 @@ function roundRecord(){
    scr.p3+=ms.p3;scr.db+=ms.db;scr.bp5+=ms.bp5;scr.f150+=ms.f150;scr.short+=ms.short;
    net.p3+=mn.p3;net.db+=mn.db;net.bp5+=mn.bp5;net.f150+=mn.f150;net.short+=mn.short;
  }
+ /* short game and scrambling from the shots (PGA Tour definitions): scrambling = par or better on greens missed; putts per GIR; what greenside shots leave */
+ var scA=0,scM=0,gPutts=0,gN=0,lv=[],AT=atgYd();
+ for(var hj=a;hj<b;hj++){var H=R.holes[hj],S2=(H.shots||[]).filter(function(x){return x.conf!==false;});if(!S2.length)continue;var np2=0,pe2=0,pu2=0,hp2=0;
+   S2.forEach(function(x,k){pe2+=x.pen||0;hp2+=1+(x.pen||0);if(x.lie==='putt')pu2++;else{np2++;if(+x.dist<=AT&&x.lie!=='tee'){var nx=S2[k+1];lv.push(!nx?0:nx.lie==='putt'?+nx.dist:+nx.dist*3);}}});
+   var hit=(pu2>0||S2[S2.length-1].lie!=='putt')&&(np2+pe2)<=H.par-2;if(hit){gN++;gPutts+=pu2;}else{scA++;if(hp2<=H.par)scM++;}}
+ var scrmb=scA?Math.round(1000*scM/scA)/10:null,pptgir=gN?Math.round(100*gPutts/gN)/100:null,sgprox=lv.length?Math.round(10*lv.reduce(function(x,y){return x+y;},0)/lv.length)/10:null,in6=lv.length?Math.round(1000*lv.filter(function(x){return x<=6;}).length/lv.length)/10:null,out15=lv.length?Math.round(1000*lv.filter(function(x){return x>15;}).length/lv.length)/10:null;
  var r2=function(x){return Math.round(x*100)/100;};
  drives=drives.filter(function(d){return d>=50;});var dist=drives.length?Math.round((function(a){a=a.slice().sort(function(x,y){return x-y;});var n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;})(drives)*10)/10:null;   /* median, not average: downhill and uphill holes barely move it */
  var mtotS=scr.p3+scr.db+scr.bp5+scr.f150+scr.short, mtotN=net.p3+net.db+net.bp5+net.f150+net.short;
  var hiNow=null;try{hiNow=effHI();}catch(_){}
  return {cr:R.cr,slope:R.slope,tee:R.tee,hi:(hiNow!=null&&hiNow!==''&&!isNaN(+hiNow))?+hiNow:undefined,course:(R.courseName||R.course),date:(R.date||new Date().toISOString().slice(0,10)),score:strokes,par:par,stp:strokes-par,
-   fw:fw,fwAtt:fwAtt,holesPlayed:b-a,gir:gir,putts:putts,pen:pen,dist:dist,
+   fw:fw,fwAtt:fwAtt,holesPlayed:b-a,gir:gir,putts:putts,pen:pen,dist:dist,scrmb:scrmb,pptgir:pptgir,sgprox:sgprox,in6:in6,out15:out15,
    p3:scr.p3,db:scr.db,bp5:scr.bp5,f150:scr.f150,fx:scr.short,mtot:mtotS,
    ph:phForRound(),netpar:netpar,stpNet:strokes-netpar,girNet:girNet,
    p3Net:net.p3,dbNet:net.db,bp5Net:net.bp5,f150Net:net.f150,fxNet:net.short,mtotNet:mtotN,
@@ -4827,7 +4840,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 function cardLvlSel(){var es=window.__LANG==='es',cur=cardLevelNow(),O=['ess','ply','plus','ana'];
  return '<label style="margin:0">'+(es?'Tarjeta para el nivel':'Card for the level')+'<select id="pf_cardlvl">'+O.map(function(k){return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+LOGLVL.L[k].n[es?1:0]+'</option>';}).join('')+'<option value="custom"'+(cur==='custom'?' selected':'')+'>'+(es?'Mi configuración (personalizado)':'My settings (custom)')+'</option></select></label>';}
 function loadProf(){try{return Object.assign({},PROF_DEF,JSON.parse(localStorage.getItem(PROFK))||{})}catch(e){return Object.assign({},PROF_DEF)}}
-let PROF=loadProf();window.PROF=PROF;   /* the chart engine (an earlier script) reads the chart-rules setting from it */
+let PROF=loadProf();window.PROF=PROF;try{if(+PROF.atgYd===50&&!PROF.atgV2){PROF.atgYd=30;PROF.atgV2=1;setTimeout(function(){try{saveProf();}catch(e){}},0);}else if(!PROF.atgV2){PROF.atgV2=1;}}catch(e){}   /* around the green moved to the PGA Tour's 30 yards; a value chosen by hand stays */   /* the chart engine (an earlier script) reads the chart-rules setting from it */
 try{if(!PROF.setupMig){PROF.setupMig=1;if((PROF.logLevel||'ess')==='ess'&&!PROF.trackClubs&&!PROF.trackDisp&&!PROF.trackComp)PROF.assumeSetup=true;setTimeout(function(){try{saveProf();}catch(_){}},0);}}catch(e){}   /* Essentials is lie and distance only: markers and flag are assumed (one-time move for existing players) */
 /* every setting carries the moment it was last changed (PROF._t), so devices merge setting by setting: an old phone saving one thing can never bring back its old copy of everything else */
 var PSNAP={};function psnap(){PSNAP={};Object.keys(PROF).forEach(function(k){if(k.charAt(0)!=='_')PSNAP[k]=JSON.stringify(PROF[k]);});}psnap();
@@ -4950,12 +4963,20 @@ function whsAGS(){var a=R.hStart||0,b=R.hEnd!=null?R.hEnd:18,hi=computeHI(),par=
  var act=[];for(var q2=a;q2<b;q2++)act.push(q2);var ranked=act.slice().sort(function(x,y){return (+R.holes[x].hcp||99)-(+R.holes[y].hcp||99);}),n=act.length,s=0;
  act.forEach(function(i){var h=R.holes[i],g=holeSG(h).strokes,cap;if(ch==null)cap=h.par+5;else{var r=ranked.indexOf(i)+1,A=Math.abs(ch),base=Math.floor(A/n),x=A%n,rc=ch>=0?base+(r<=x?1:0):-(base+(r>n-x?1:0));cap=h.par+2+rc;}s+=Math.min(g,cap);});
  return s;}
+/* score differential: 18 holes = (AGS - CR) x 113 / Slope. 9 holes (2024 rule) = the 9-hole differential plus the expected differential for the other nine (0.52 x Index + 1.2); needs an index */
+function whsDiff(){var a=R.hStart||0,b=R.hEnd!=null?R.hEnd:18,nine=(b-a)===9;if(!R.cr||!R.slope)return null;var ags=whsAGS();
+ if(!nine){var d=Math.round((ags-R.cr)*113/R.slope*10)/10;return {diff:d,esr:whsESR(d)};}
+ var hi=computeHI();if(hi==null)return null;var d9=Math.round(((113/R.slope)*(ags-R.cr/2)+(0.52*hi+1.2))*10)/10;return {diff:d9,esr:whsESR(d9),nine:1};}
 function whsESR(diff){var hi=computeHI();if(hi==null)return 0;var g=hi-diff;return g>=10?-2:g>=7?-1:0;}   /* exceptional score reduction (Rule 5.9) */
 function kForN(n){if(n<3)return 0;if(n<=5)return 1;if(n<=8)return 2;if(n<=11)return 3;if(n<=14)return 4;if(n<=16)return 5;if(n<=18)return 6;if(n===19)return 7;return 8;}
 function adjForN(n){return n===3?-2:((n===4||n===6)?-1:0);}
 function computeHI(){const W=HIST.slice(-20).filter(r=>typeof r.diff==='number');const n=W.length;if(n<3)return null;
  const d=W.map((r,j)=>r.diff+W.slice(j).reduce((s,x)=>s+(x.esr||0),0));   /* an exceptional score lowers itself and the rounds before it (Rule 5.9) */
- const k=kForN(n);const low=d.slice().sort((a,b)=>a-b).slice(0,k);return Math.min(54,Math.round((low.reduce((s,x)=>s+x,0)/k+adjForN(n))*10)/10);}
+ const k=kForN(n);const low=d.slice().sort((a,b)=>a-b).slice(0,k);let hi=Math.round((low.reduce((s,x)=>s+x,0)/k+adjForN(n))*10)/10;
+ /* soft cap and hard cap (Rule 5.8): against the lowest index of the past 365 days, half of any rise beyond 3.0 is kept, and the rise never passes 5.0 */
+ if(n>=20){const last=W[n-1].date||'',from=last?new Date(new Date(last).getTime()-365*864e5).toISOString().slice(0,10):'';const lows=HIST.filter(r=>r.hiAt!=null&&(!from||(r.date||'')>=from)).map(r=>+r.hiAt);
+   if(lows.length){const lo=Math.min(...lows);let inc=hi-lo;if(inc>3){inc=3+(inc-3)/2;}if(inc>5)inc=5;hi=Math.round((lo+inc)*10)/10;}}
+ return Math.min(54,hi);}
 function effHI(){const auto=computeHI();if(PROF.hiMode==='manual')return PROF.hiManual!==''?+PROF.hiManual:auto;if(PROF.hiMode==='auto')return auto;return PROF.hiManual!==''?+PROF.hiManual:auto;}
 /* the player's index for recommendations: from logged rounds or typed in, else the latest index on their imported rounds; null when unknown */
 function playerHI(){var hi=null;try{hi=effHI();}catch(e){}
@@ -6040,7 +6061,7 @@ document.getElementById('lgSaveBtn').onclick=()=>{
    PROFILE[key]={n:n+1,shots:merged,par:h.par,yd:h.yd,pos:pos,clubs:clubs};});
  localStorage.setItem(PKEY,JSON.stringify(PROFILE));
  let t={ott:0,app:0,atg:0,putt:0,tot:0,strokes:0,par:0};R.holes.slice(hS,hE).forEach(h=>{const s=holeSG(h);['ott','app','atg','putt','tot','strokes'].forEach(k=>t[k]+=s[k]);t.par+=h.par;});
- const diff=Math.round(((whsAGS()-R.cr)*113/R.slope)*10)/10, esr=whsESR(diff); // WHS score differential (18-hole) from the adjusted gross score
+ const W9=whsDiff(), diff=W9?W9.diff:null, esr=W9?W9.esr:0; // WHS score differential from the adjusted gross score (9-hole rounds too, once there is an index)
  var rec=roundRecord();rec.id=editRoundId||('r'+Date.now());rec.upd=Date.now();rec.holesMode=R.holesMode||'18';
  var arr=(window.getLoggedRounds?window.getLoggedRounds():[]);var replaced=false;
  if(editRoundId){for(var qi=0;qi<arr.length;qi++){if(arr[qi].id===editRoundId){arr[qi]=rec;replaced=true;break;}}}
@@ -6049,12 +6070,12 @@ document.getElementById('lgSaveBtn').onclick=()=>{
  /* once there are logged rounds, drive distance follows the real data */
  try{var dd=arr.map(function(x){return x.dist;}).filter(function(x){return x;});if(dd.length){dd.sort(function(a,b){return a-b;});PROF.driveYd=Math.round(dd.length%2?dd[(dd.length-1)/2]:(dd[dd.length/2-1]+dd[dd.length/2])/2);PROF.driveFromData=true;saveProf();}}catch(e){}
  /* handicap history: one entry per round. Only rounds marked "counts for my handicap" (the default) are kept; edits update it */
- if(!nine){var hid=rec.id;HIST=HIST.filter(function(x){return x.id?x.id!==hid:!(editRoundId&&x.date===R.date&&x.course===R.course&&x.tee===R.tee);});
-   if(!R.noHcp)HIST.push({id:hid,date:R.date,course:R.course,tee:R.tee,score:t.strokes,par:t.par,diff,esr});
+if(true){var hid=rec.id;HIST=HIST.filter(function(x){return x.id?x.id!==hid:!(editRoundId&&x.date===R.date&&x.course===R.course&&x.tee===R.tee);});
+   if(!R.noHcp&&diff!=null){var he={id:hid,date:R.date,course:R.course,tee:R.tee,score:t.strokes,par:t.par,diff,esr,nine:nine?1:undefined};HIST.push(he);HIST.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});he.hiAt=computeHI();}
    HIST.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});saveHist();}
  const hi=effHI();const m=roundMistakes();
  var stp=t.strokes-t.par;
- var ES9=window.__LANG==='es';lgToast('<b>'+(replaced?(ES9?'Vuelta actualizada':'Round updated'):(ES9?'Guardada':'Saved'))+'</b> · '+t.strokes+' ('+(stp>=0?'+':'')+stp+')'+(nine?(ES9?' · 9 hoyos':' · 9 holes'):' · diff '+diff)+'<br><span class="tsg">SG '+fmt(t.tot)+' · Tiger 5: '+m.total+((hi!=null&&!editRoundId)?' · HI ≈ '+hi:'')+(ES9?' · ✓ en Estadísticas':' · ✓ in Statistics')+'</span>');
+ var ES9=window.__LANG==='es';lgToast('<b>'+(replaced?(ES9?'Vuelta actualizada':'Round updated'):(ES9?'Guardada':'Saved'))+'</b> · '+t.strokes+' ('+(stp>=0?'+':'')+stp+')'+(nine?(ES9?' · 9 hoyos':' · 9 holes'):'')+(diff!=null?' · diff '+diff:'')+'<br><span class="tsg">SG '+fmt(t.tot)+' · Tiger 5: '+m.total+((hi!=null&&!editRoundId)?' · HI ≈ '+hi:'')+(ES9?' · ✓ en Estadísticas':' · ✓ in Statistics')+'</span>');
  var wasEdit=!!editRoundId;editRoundId=null;
  lgDropRound();(function(){var d=loadDefault();R=newRound(d.course,d.tee);})();lgEntered=false;render();renderLogged();
  if(wasEdit){try{roundSheet(rec,{saved:true,edit:function(k){if(window.showView)window.showView('log');lgOpenCard({id:rec.id,course:rec.courseCode||rec.course,tee:rec.tee,date:rec.date,score:rec.score,chcp:rec.ph,notes:rec.notes,lesson:rec.lesson,whyMet:rec.whyMet,holes:rec.holes},typeof k==='number'?k:0);}});}catch(e){}}
@@ -6647,7 +6668,7 @@ function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a
   var K={ott:[0,0,0],app:[0,0,0],atg:[0,0,0],putt:[0,0,0]},leaves=[];
   H.forEach(function(h){var s=h.s;for(var i=0;i<s.length;i++){var nx=s[i+1],En=nx?Estart(nx.lie,nx.dist):0,role=roleOf(s,i,h.par),sg=Estart(s[i].lie,s[i].dist)-En-1-(s[i].pen||0)+adj(role);
       if(!K[role])continue;K[role][sg>0.02?0:sg<-0.02?2:1]++;
-      if(s[i].lie!=='putt'&&s[i].dist>=100&&s[i].dist<=200&&!(s[i].pen>0))leaves.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});
+      if(s[i].lie!=='putt'&&s[i].lie!=='rec'&&s[i].dist>=100&&s[i].dist<=200&&!(s[i].pen>0))leaves.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});
   var tot=[0,0,0];Object.keys(K).forEach(function(k){for(var q=0;q<3;q++)tot[q]+=K[k][q];});var N=tot[0]+tot[1]+tot[2];if(N<10)return '';
   var pc=function(a,n){return n?Math.round(100*a/n):0;};
   var row=function(lbl,c,big){var n=c[0]+c[1]+c[2];if(!n)return '';var up=pc(c[0],n),dn=pc(c[2],n),mid=100-up-dn;
@@ -6666,17 +6687,17 @@ function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a
   return html+'</div>';}catch(e){return '';}}
 /* ===== PROTOTYPE · opportunity = skill difference × frequency (Mark Broadie): how far each kind of shot is from the benchmark, how often it comes up in a round,
    and what the two multiply to. Used on the Improve page, on each suggestion, and in the coach's report ===== */
-var OPPB=[['tee',['Tee shots, par 4 and 5','Salidas, par 4 y 5'],'t'],['a200',['Approach, 200+ yd','Approach, 200+ yd'],'a'],['a150',['Approach, 150–200 yd','Approach, 150–200 yd'],'a'],['a100',['Approach, 100–150 yd','Approach, 100–150 yd'],'a'],['a50',['Approach, 50–100 yd','Approach, 50–100 yd'],'a'],
-  ['s20',['Short game, 20–50 yd','Juego corto, 20–50 yd'],'s'],['s0',['Short game, inside 20 yd','Juego corto, menos de 20 yd'],'s'],['bk',['Greenside bunker','Bunker al lado del green'],'s'],
+var OPPB=[['tee',['Tee shots, par 4 and 5','Salidas, par 4 y 5'],'t'],['a200',['Approach, 200+ yd','Approach, 200+ yd'],'a'],['a150',['Approach, 150–200 yd','Approach, 150–200 yd'],'a'],['a100',['Approach, 100–150 yd','Approach, 100–150 yd'],'a'],['a50',['Approach, under 100 yd','Approach, menos de 100 yd'],'a'],
+  ['s20',['Short game, 20 yd to the green','Juego corto, de 20 yd al green'],'s'],['s0',['Short game, inside 20 yd','Juego corto, menos de 20 yd'],'s'],['bk',['Greenside bunker','Bunker al lado del green'],'s'],
   ['p5',['Short putts, 5 ft and in','Putts cortos, hasta 5 pies'],'p'],['p10',['Short putts, 6–10 ft','Putts cortos, 6–10 pies'],'p'],['p24',['Putts, 11–24 ft','Putts, 11–24 pies'],'p'],['p99',['Lag putts, 25 ft and over','Putts largos, 25 pies o más'],'p']];
 function oppAnalyze(rounds,bench){var R=(rounds||[]).filter(function(r){return r&&r.date&&(r.holesPlayed==null||r.holesPlayed>=18);}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(-20);
   var b=bench||'tour',B={},RN=0,leaves=[],ud=[0,0,0],cmp=[0,0];OPPB.forEach(function(x){B[x[0]]={k:x[0],lbl:x[1],grp:x[2],n:0,sg:0};});
   R.forEach(function(r){var H=rsShotList(r);if(!H.length)return;RN++;
     var adj=function(role){return benchShot(b,{date:r.date,hi:r.hi},role);};
     H.forEach(function(h){var s=h.s;for(var i=0;i<s.length;i++){var nx=s[i+1],role=roleOf(s,i,h.par),sg=Estart(s[i].lie,s[i].dist)-(nx?Estart(nx.lie,nx.dist):0)-1-(s[i].pen||0)+adj(role),d=s[i].dist,k;
-      if(s[i].lie==='putt')k=d<=5?'p5':d<=10?'p10':d<25?'p24':'p99';else if(role==='ott')k='tee';else if(d<50)k=s[i].lie==='sand'?'bk':d>=20?'s20':'s0';else k=d>=200?'a200':d>=150?'a150':d>=100?'a100':'a50';
+      if(s[i].lie==='putt')k=d<=5?'p5':d<=10?'p10':d<25?'p24':'p99';else if(role==='ott')k='tee';else if(d<=atgYd())k=s[i].lie==='sand'?'bk':d>=20?'s20':'s0';else k=d>=200?'a200':d>=150?'a150':d>=100?'a100':'a50';
       B[k].n++;B[k].sg+=sg;ud[sg>0.02?0:sg<-0.02?2:1]++;
-      if(s[i].lie!=='putt'&&d>=100&&d<=200&&!(s[i].pen>0))leaves.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});
+      if(s[i].lie!=='putt'&&s[i].lie!=='rec'&&d>=100&&d<=200&&!(s[i].pen>0))leaves.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});
     if(Array.isArray(r.holes))r.holes.forEach(function(h){(h&&h.shots||[]).forEach(function(x){if(x&&x.comp===true)cmp[0]++;else if(x&&x.comp===false)cmp[1]++;});});});
   var rows=OPPB.map(function(x){var o=B[x[0]];o.freq=RN?o.n/RN:0;o.gap=o.n?o.sg/o.n:0;o.per=RN?o.sg/RN:0;o.ok=o.n>=8;return o;}).filter(function(o){return o.n>0;}).sort(function(a,c){return (a.ok?a.per:9)-(c.ok?c.per:9);});
   leaves.sort(function(a,c){return a-c;});var med=leaves.length?Math.round(leaves.length%2?leaves[(leaves.length-1)/2]:(leaves[leaves.length/2-1]+leaves[leaves.length/2])/2):null;
@@ -7060,7 +7081,7 @@ function rsAutoSave(r){try{if(!R||!R._editId||!editRoundId||!rsEmbedDirty())retu
   rec.id=editRoundId;rec.upd=Date.now();rec.holesMode=R.holesMode||'18';R._baseUpd=rec.upd;
   var hit=false;for(var qi=0;qi<arr.length;qi++){if(arr[qi].id===editRoundId){arr[qi]=rec;hit=true;break;}}if(!hit)return false;
   if(window.saveLoggedRounds)window.saveLoggedRounds(arr);
-  try{var nine=((R.hEnd!=null?R.hEnd:18)-(R.hStart||0))===9;if(!nine){HIST=HIST.filter(function(x){return x.id!==rec.id;});var diff=Math.round(((whsAGS()-R.cr)*113/R.slope)*10)/10,esr=whsESR(diff);if(!R.noHcp)HIST.push({id:rec.id,date:R.date,course:R.course,tee:R.tee,score:rec.score,par:rec.par,diff:diff,esr:esr});HIST.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});saveHist();}}catch(e){}
+  try{var nine=((R.hEnd!=null?R.hEnd:18)-(R.hStart||0))===9;if(true){HIST=HIST.filter(function(x){return x.id!==rec.id;});var W9=whsDiff();if(!R.noHcp&&W9){var he={id:rec.id,date:R.date,course:R.course,tee:R.tee,score:rec.score,par:rec.par,diff:W9.diff,esr:W9.esr,nine:nine?1:undefined};HIST.push(he);HIST.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});he.hiAt=computeHI();}HIST.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});saveHist();}}catch(e){}
   R._snap=lgSnap();try{localStorage.setItem(RKEY,JSON.stringify(R));}catch(e){}
   if(r){Object.keys(rec).forEach(function(q){r[q]=rec[q];});}
   return true;}catch(e){try{console.error(e);}catch(_){}return false;}}
@@ -9345,7 +9366,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 11:20:10';
+ window.__BUILD='2026-12-09 11:53:23';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
