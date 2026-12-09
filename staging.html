@@ -1806,6 +1806,8 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 .lgscope td.rm button[data-del]{color:#c2502e!important;opacity:.85}
 .lgscope td.rm button[data-del]:hover{opacity:1}
 .lgscope td.rm .delph{visibility:hidden;pointer-events:none}
+#rsRedo{position:sticky;bottom:14px;z-index:30;display:flex;align-items:center;gap:14px;margin:14px auto 0;max-width:640px;width:calc(100% - 28px);border:0;border-radius:14px;padding:12px 16px;background:var(--pine,#0f3a2c);color:#f6f2e7;font:600 14px var(--cond);box-shadow:0 14px 30px -12px rgba(15,58,44,.6);cursor:pointer;text-align:left;animation:rsUp .35s ease both}
+#rsRedo span{flex:1}#rsRedo b{flex:none;background:var(--sand,#d8c48c);color:var(--pine,#0f3a2c);border-radius:9px;padding:7px 12px;font-weight:800;letter-spacing:.04em}
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in Golfimbul.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
 <script>(function(){document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){e.preventDefault();e.stopPropagation();}},true);})();</script><style>
@@ -7037,6 +7039,12 @@ function rsAutoSave(r){try{if(!R||!R._editId||!editRoundId||!rsEmbedDirty())retu
   setInterval(function(){tick(false);},1000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')tick(true);});
   window.addEventListener('pagehide',function(){tick(true);});})();   /* every change to a saved round reaches the server within seconds: nothing waits for a Save button */
+/* after an edit the report below the scorecard is out of date: a button redoes the analysis with the round as it is now */
+function rsStale(r,el){try{if(!el||el.querySelector('#rsRedo'))return;var es=window.__LANG==='es',b=document.createElement('button');b.type='button';b.id='rsRedo';
+  b.innerHTML='<span>'+(es?'Cambiaste la vuelta: el análisis es de antes.':'You changed the round: the analysis is from before.')+'</span><b>'+(es?'Rehacer análisis ↻':'Redo analysis ↻')+'</b>';
+  b.onclick=function(){var o=el.__rsOpt,y=el.scrollTop,go=function(){try{var all=window.getLoggedRounds?window.getLoggedRounds():[],fresh=all.filter(function(x){return x.id===r.id;})[0]||r;roundSheet(fresh,o);var n2=document.getElementById('rsheet');if(n2)n2.scrollTop=y;}catch(e){}};
+    if(rsEmbedOn())rsEmbedClose(r,el,go);else go();};
+  el.appendChild(b);}catch(e){}}
 function rsEmbed(r,k,el,ic){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
   if(!r||!r.id||!Array.isArray(r.holes))return false;
   var HS=r.holes.filter(function(h){return h&&h.shots&&h.shots.filter(function(x){return x.conf!==false;}).length;}),abs=HS[k]?r.holes.indexOf(HS[k]):k;
@@ -7052,7 +7060,7 @@ function rsEmbed(r,k,el,ic){try{var es=window.__LANG==='es',T=function(a,b){retu
     clearInterval(window.__rsEmbT);window.__rsEmbT=setInterval(function(){try{if(!document.body.contains(slot)||!rsEmbedOn()){clearInterval(window.__rsEmbT);return;}
         var sg=lgSig(R),dirty=rsEmbedDirty();if(sg!==lastSig){lastSig=sg;chgAt=Date.now();rsCardRefresh(r,el,dirty?roundRecord():null);lastCur=-1;}
         /* every change saves itself, a moment after the last one, as soon as the round is whole again */
-        if(dirty&&Date.now()-chgAt>1200&&rsAutoSave(r)){dirty=false;st.textContent='✓ '+T('Saved','Guardado');st.className='rsEdS ok';}
+        if(dirty&&Date.now()-chgAt>1200&&rsAutoSave(r)){dirty=false;st.textContent='✓ '+T('Saved','Guardado');st.className='rsEdS ok';rsStale(r,el);}
         if(R.cur!==lastCur){lastCur=R.cur;var kk=R.cur-(R.hStart||0);el.querySelectorAll('.rsCard .ihOn').forEach(function(x){x.classList.remove('ihOn');});el.querySelectorAll('.rsCard [data-ih="'+kk+'"]').forEach(function(x){x.classList.add('ihOn');});}
         if(dirty){st.className='rsEdS';st.textContent=rsEmbedValid()?T('Saving…','Guardando…'):T('Finish this hole and the change saves itself.','Terminá este hoyo y el cambio se guarda solo.');}}catch(e){}},400);
   }else if(R.cur===abs){rsEmbedClose(r,el,function(){var o=el.__rsOpt;if(o){var stp=el.scrollTop;roundSheet(r,o);var n2=document.getElementById('rsheet');if(n2)n2.scrollTop=stp;}});return true;}
@@ -9306,7 +9314,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 10:01:28';
+ window.__BUILD='2026-12-09 10:05:34';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
