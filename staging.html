@@ -2829,7 +2829,7 @@ function computeRound(dr){
    if(near40>=3)fx++;
  });
  return {anyShot,parTot,ott:rnd(ott),app:rnd(app),atg:rnd(arg),putt:rnd(putt),sgtot:rnd(ott+app+arg+putt),
-   score,stp:score-parTot,putts,gir:girN,fw:fwHit,dist:teeDists.length?rnd(mean(teeDists),1):null,
+   score,stp:score-parTot,putts,gir:girN,fw:fwHit,dist:teeDists.length?rnd((function(a){a=a.slice().sort(function(x,y){return x-y;});var n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;})(teeDists),1):null,   /* median drive: one downhill bomb or one topped drive barely moves it */
    p3,db,bp5,f150,fx,mtot:p3+db+bp5+f150+fx};
 }
 
@@ -4582,7 +4582,7 @@ function roundRecord(){
    net.p3+=mn.p3;net.db+=mn.db;net.bp5+=mn.bp5;net.f150+=mn.f150;net.short+=mn.short;
  }
  var r2=function(x){return Math.round(x*100)/100;};
- drives=drives.filter(function(d){return d>=50;});var dist=drives.length?Math.round(drives.reduce(function(a,b){return a+b;},0)/drives.length*10)/10:null;
+ drives=drives.filter(function(d){return d>=50;});var dist=drives.length?Math.round((function(a){a=a.slice().sort(function(x,y){return x-y;});var n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;})(drives)*10)/10:null;   /* median, not average: downhill and uphill holes barely move it */
  var mtotS=scr.p3+scr.db+scr.bp5+scr.f150+scr.short, mtotN=net.p3+net.db+net.bp5+net.f150+net.short;
  var hiNow=null;try{hiNow=effHI();}catch(_){}
  return {cr:R.cr,slope:R.slope,tee:R.tee,hi:(hiNow!=null&&hiNow!==''&&!isNaN(+hiNow))?+hiNow:undefined,course:(R.courseName||R.course),date:(R.date||new Date().toISOString().slice(0,10)),score:strokes,par:par,stp:strokes-par,
@@ -4967,7 +4967,7 @@ const SHOT_SEEDS={};
 window.__seedTend=function(S){try{var u=localStorage.getItem('app-user')||'';if(S)SHOT_SEEDS[u]=S;S=SHOT_SEEDS[u];if(S&&PROFILE){var ch=false;Object.keys(S).forEach(function(k){if(!PROFILE[k]||PROFILE[k].seed){PROFILE[k]=JSON.parse(JSON.stringify(S[k]));ch=true;}});if(ch)localStorage.setItem(PKEY,JSON.stringify(PROFILE));}}catch(e){}};
 (function(){try{var u=localStorage.getItem('app-user')||'',c=(u&&JSON.parse(localStorage.getItem('gs-hist::'+u)))||{};if(c.extra&&c.extra.seeds)window.__seedTend(c.extra.seeds);}catch(e){}})();
 /* seed any player's average drive from their imported rounds (until they set it in Profile) */
-(function(){try{var u=localStorage.getItem('app-user')||'';if((PROF.driveYd==null||+PROF.driveYd===250)&&typeof PLAYERS!=='undefined'&&PLAYERS[u]){var ds=PLAYERS[u].map(function(r){return r.dist;}).filter(function(x){return x;});if(ds.length){PROF.driveYd=Math.round(ds.reduce(function(a,b){return a+b;},0)/ds.length);saveProf();}}}catch(e){}})();
+(function(){try{var u=localStorage.getItem('app-user')||'';if((PROF.driveYd==null||+PROF.driveYd===250)&&typeof PLAYERS!=='undefined'&&PLAYERS[u]){var ds=PLAYERS[u].map(function(r){return r.dist;}).filter(function(x){return x;});if(ds.length){PROF.driveYd=Math.round((function(a){a=a.slice().sort(function(x,y){return x-y;});var n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;})(ds));saveProf();}}}catch(e){}})();
 function seedHole(par,yd){const nFull=Math.max(1,par-2),s=[];
  /* the drive covers the player's average drive; later full shots split what is left */
  const left=Math.max(30,yd-driveYd());
@@ -9314,7 +9314,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 10:05:34';
+ window.__BUILD='2026-12-09 10:18:16';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11229,7 +11229,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
   'Mistakes: 3+ from 150':[['Bogey with 9-iron or less','Bogey con hierro 9 o menos'],['A bogey or worse when your approach was inside your 9-iron distance.','Un bogey o peor cuando tu approach estaba dentro de tu distancia de hierro 9.'],['Count per round. The distance is set in Settings.','Cantidad por vuelta. La distancia se ajusta en Configuración.'],['A scoring club in your hands and still a bogey.','Un palo para hacer score en la mano y aun así un bogey.']],
   'Mistakes: 3+ from 40':[['Blown easy saves','Salvadas fáciles perdidas'],['Three or more strokes to hole out from close to the green.','Tres o más golpes para embocar desde cerca del green.'],['Count per round.','Cantidad por vuelta.'],['The cheapest strokes to get back.','Los golpes más baratos de recuperar.']],
   'Fairways / round':[['Fairways hit','Fairways'],['Tee shots on par 4s and 5s that finished in the fairway.','Salidas en par 4 y 5 que quedaron en el fairway.'],['Count per round.','Cantidad por vuelta.'],['Read it with strokes gained off the tee: a fairway says nothing about distance.','Leelo junto al strokes gained de salida: un fairway no dice nada de la distancia.']],
-  'Tee shot distance':[['Tee shot distance','Distancia de salida'],['Average length of your tee shots on par 4s and 5s.','Largo promedio de tus salidas en par 4 y 5.'],['Hole length minus the distance left, in yards.','Largo del hoyo menos lo que quedó, en yardas.'],['Distance is worth strokes at every level.','La distancia vale golpes en todos los niveles.']],
+  'Tee shot distance':[['Tee shot distance','Distancia de salida'],['Your typical tee shot on par 4s and 5s: the middle drive of each round (median), so one downhill drive or one topped drive barely moves it.','Tu salida típica en par 4 y 5: la salida del medio de cada vuelta (mediana), así una salida en bajada o una pifiada casi no la mueve.'],['Hole length minus the distance left, in yards.','Largo del hoyo menos lo que quedó, en yardas.'],['Distance is worth strokes at every level.','La distancia vale golpes en todos los niveles.']],
   'Penalties / round':[['Penalty strokes','Golpes de penalidad'],['Penalty strokes per round.','Golpes de penalidad por vuelta.'],['Count per round.','Cantidad por vuelta.'],['Each one is a full stroke, usually from a decision, not a swing.','Cada uno es un golpe entero, casi siempre por una decisión, no por un swing.']],
   'Greens / round':[['Greens in regulation','Greens en regulación'],['Greens reached in par minus two strokes.','Greens alcanzados en par menos dos golpes.'],['Count per round.','Cantidad por vuelta.'],['The traditional stat that tracks scoring best.','La estadística tradicional que mejor sigue al score.']],
   'Scrambling %':[['Scrambling','Scrambling'],['How often you still make par after missing the green.','Cada cuánto hacés par igual después de errar el green.'],['Pars or better divided by greens missed.','Pares o mejor dividido por greens errados.'],['Mixes short game and putting: read both.','Mezcla juego corto y putt: mirá los dos.']],
