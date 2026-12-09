@@ -2937,10 +2937,12 @@ function shiftIndex(v,foundFrom,searchStart,N,cnt,cap){
  for(let i=s0;i<=N-8;i++){const w=v.slice(i,i+8);if(w.every(x=>x>m)||w.every(x=>x<m)){cands.push({at:i,type:'run',pts:rng(i,i+7)});break;}}
  for(let i=s0;i<=N-1;i++){if(v[i]>u||v[i]<l){cands.push({at:i,type:'out',pts:[i]});break;}}
  if(sg<1e8)for(let i=s0;i<=N-4;i++){const w=v.slice(i,i+4);const up=[],dn=[];for(let j=0;j<4;j++){if(w[j]-m>1.5*sg)up.push(i+j);if(m-w[j]>1.5*sg)dn.push(i+j);}if(up.length>=3||dn.length>=3){const pts=up.length>=3?up:dn;cands.push({at:pts[0],type:'zone',pts:pts});break;}}
+ if(spcAll()){noteSignals(v,{m:m,mrb:f.mrb,start:s0,end:N-1}).forEach(x=>{delete x.note;cands.push(x);});}   /* setting: Nelson's pattern rules also move the baseline */
  if(!cands.length)return null;
  cands.sort((a,b)=>a.at-b.at);
  return cands[0];
 }
+function spcAll(){try{return !!(window.PROF&&window.PROF.spcRules==='all');}catch(e){return false;}}
 /* pattern rules (trend of 6, 14 alternating, 15 hugging the centre, 8 avoiding it): flagged as notes inside a stage, they do not move the baseline (Wheeler, Montgomery: they add false alarms) */
 function noteSignals(v,g){const out=[],m=g.m,sg=(g.mrb/1.128)||1e9,a=g.start,b=g.end;
  for(let i=a;i<=b-5;i++){const w=v.slice(i,i+6);let inc=true,dec=true;for(let j=1;j<6;j++){if(!(w[j]>w[j-1]))inc=false;if(!(w[j]<w[j-1]))dec=false;}if(inc||dec){out.push({at:i,type:'trend',pts:rng(i,i+5),note:true});break;}}
@@ -2978,7 +2980,7 @@ function segLimits(v,count){
    if(dispStart>N-1) break;
  }
  if(!segs.length) segs.push(mk(v,0,N-1,0,count?N-1:Math.min(19,N-1),count));
- segs.forEach(g=>{noteSignals(v,g).forEach(x=>signals.push(x));});
+ if(!spcAll())segs.forEach(g=>{noteSignals(v,g).forEach(x=>signals.push(x));});
  const sigSet=new Set(); signals.forEach(s=>s.pts.forEach(p=>sigSet.add(p)));
  const breaks=segs.map(g=>g.start);
  const segOf=i=>segs.find(g=>i>=g.start&&i<=g.end)||segs[segs.length-1];
@@ -4821,7 +4823,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 function cardLvlSel(){var es=window.__LANG==='es',cur=cardLevelNow(),O=['ess','ply','plus','ana'];
  return '<label style="margin:0">'+(es?'Tarjeta para el nivel':'Card for the level')+'<select id="pf_cardlvl">'+O.map(function(k){return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+LOGLVL.L[k].n[es?1:0]+'</option>';}).join('')+'<option value="custom"'+(cur==='custom'?' selected':'')+'>'+(es?'Mi configuración (personalizado)':'My settings (custom)')+'</option></select></label>';}
 function loadProf(){try{return Object.assign({},PROF_DEF,JSON.parse(localStorage.getItem(PROFK))||{})}catch(e){return Object.assign({},PROF_DEF)}}
-let PROF=loadProf();
+let PROF=loadProf();window.PROF=PROF;   /* the chart engine (an earlier script) reads the chart-rules setting from it */
 try{if(!PROF.setupMig){PROF.setupMig=1;if((PROF.logLevel||'ess')==='ess'&&!PROF.trackClubs&&!PROF.trackDisp&&!PROF.trackComp)PROF.assumeSetup=true;setTimeout(function(){try{saveProf();}catch(_){}},0);}}catch(e){}   /* Essentials is lie and distance only: markers and flag are assumed (one-time move for existing players) */
 /* every setting carries the moment it was last changed (PROF._t), so devices merge setting by setting: an old phone saving one thing can never bring back its old copy of everything else */
 var PSNAP={};function psnap(){PSNAP={};Object.keys(PROF).forEach(function(k){if(k.charAt(0)!=='_')PSNAP[k]=JSON.stringify(PROF[k]);});}psnap();
@@ -6123,6 +6125,7 @@ ${PROF.gender==='m'?`  <label class="chkrow" style="flex-direction:row;align-ite
   <label>${window.__LANG==='es'?'Driver, total (yardas · 50–400)':'Driver, total (yards · 50–400)'}<input id="pf_drive" type="number" min="50" max="400" step="5" value="${driveYd()}"></label>
   <label>${window.__LANG==='es'?'Hierro 9 (yardas · 30–250)':'9 iron (yards · 30–250)'}<input id="pf_nine" type="number" min="30" max="250" step="5" value="${nineIron()}"></label>
   <label>${window.__LANG==='es'?'Mi objetivo: hándicap index':'My goal: handicap index'}<input id="pf_goal" type="text" inputmode="decimal" placeholder="${window.__LANG==='es'?'ej. 10':'e.g. 10'}" value="${PROF.goalHI!=null&&PROF.goalHI!==''&&!isNaN(+PROF.goalHI)?(+PROF.goalHI<0?'+'+(-PROF.goalHI):PROF.goalHI):''}"></label>
+  <label title="${window.__LANG==='es'?'Wheeler: solo un punto fuera de los límites, una racha de 8 o 3 de 4 cerca de un límite recalculan los límites. Todas: también tendencias de 6, 14 alternados, 15 pegados al promedio y 8 lejos de él (Nelson); más etapas y más falsas alarmas':'Wheeler: only a point outside the limits, a run of 8 or 3 of 4 near a limit recalculate the limits. All: also trends of 6, 14 alternating, 15 hugging the average and 8 avoiding it (Nelson); more stages and more false alarms'}">${window.__LANG==='es'?'Qué recalcula los límites de los gráficos':'What recalculates the chart limits'}<select id="pf_spc"><option value="wheeler"${(PROF.spcRules||'wheeler')!=='all'?' selected':''}>${window.__LANG==='es'?'Reglas de Wheeler (recomendado)':'Wheeler rules (recommended)'}</option><option value="all"${PROF.spcRules==='all'?' selected':''}>${window.__LANG==='es'?'Todas las reglas, también los patrones de Nelson':'All rules, Nelson patterns too'}</option></select></label>
   <label>${window.__LANG==='es'?'Benchmark: con quién te comparás':'Benchmark: who you compare yourself with'}<select id="pf_bench">${(function(){var es=window.__LANG==='es',cur=(typeof benchStored==='function'?benchStored():'')||'',auto=(typeof benchAutoKey==='function'?benchAutoKey():'tour'),nm=function(k){return k==='tour'?(es?'Profesional (PGA Tour)':'Pro (PGA Tour)'):k==='scratch0'?'Scratch':(es?'Quien juega ':'A golfer who shoots ')+k.slice(1);};
       return '<option value="auto"'+(cur?'':' selected')+'>'+(es?'Automático, por mi hándicap: ':'Automatic, from my handicap: ')+nm(auto)+'</option>'+['tour','scratch0','s80','s85','s90','s95','s100'].map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+nm(k)+'</option>';}).join('');})()}</select></label>
   <label title="${window.__LANG==='es'?'Cuánto suma o resta la bandera atrás o adelante':'How much a back or front flag adds or takes off'}">${window.__LANG==='es'?'Bandera adelante / atrás (yardas)':'Front / back flag (yards)'}<input id="pf_pinyd" type="number" min="0" max="40" step="1" value="${PROF.pinYd!=null?PROF.pinYd:10}"></label>
@@ -6257,6 +6260,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
  document.getElementById('pf_course').addEventListener('change',e=>{if(!e.target.value)return;const set=k=>{PROF.homeCourse=k;if(!PROF.homeClub)PROF.homeClub=clubOf(k);PROF.defaultTee=Object.keys(COURSES[k].tees)[0];saveProf();renderProf();try{renderSel();}catch(_){}};if(e.target.value==='__more'){e.target.value=PROF.homeCourse;coursePicker(set);return;}set(e.target.value);});
  document.getElementById('pf_tee').addEventListener('change',e=>{if(!e.target.value)return;PROF.defaultTee=e.target.value;saveProf();});
  var pfb=document.getElementById('pf_favbtn');if(pfb)pfb.onclick=function(){coursePicker(function(k){if(!isFav(k))toggleFav(k);try{renderProf();renderSel();}catch(_){}});var mo=new MutationObserver(function(){if(!document.querySelector('.cpBox')){mo.disconnect();try{renderProf();renderSel();}catch(_){}}});mo.observe(document.body,{childList:true});};
+  (function(){var s=document.getElementById('pf_spc');if(s)s.addEventListener('change',function(){PROF.spcRules=s.value==='all'?'all':'wheeler';saveProf();try{if(window.renderAll)window.renderAll();}catch(_){}try{lgToast(window.__LANG==='es'?'Listo: los gráficos ya usan estas reglas.':'Done: the charts use these rules now.');}catch(_){}});})();
   (function(){var s=document.getElementById('pf_bench');if(s)s.addEventListener('change',function(){try{var k='gs-bench2::'+(localStorage.getItem('app-user')||'');if(s.value==='auto')localStorage.removeItem(k);else localStorage.setItem(k,s.value);}catch(_){}
      try{(window.ALLROUNDS?window.ALLROUNDS():[]).forEach(function(r){delete r._sgv;});}catch(_){}try{if(window.renderAll)window.renderAll();}catch(_){}
      try{lgToast(window.__LANG==='es'?'Benchmark guardado. Estadísticas, la carga y los informes ya lo usan.':'Benchmark saved. Statistics, logging and the reports use it now.');}catch(_){}});})();
@@ -8856,7 +8860,7 @@ const BAG={};
   {k:'personal',t:['Personal','Personal'],ids:['pf_avatar','pf_name','pf_nick','pf_birth','pf_gender','pf_hand','pf_golfid']},
   {k:'about',t:['About your game','Sobre tu juego'],ids:['pf_about']},
   {k:'course',t:['Course & tees','Cancha y tees'],ids:['pf_homeclub','pf_course','pf_favbtn','pf_tee','pf_teeset','pf_hidered']},
-  {k:'game',t:['My game & handicap','Mi juego y hándicap'],ids:['pf_himode','pf_goal','pf_bench','pf_drive','pf_nine','pf_pinyd','pf_pinc','pf_impbtn','pf_imphbtn']},
+  {k:'game',t:['My game & handicap','Mi juego y hándicap'],ids:['pf_himode','pf_goal','pf_bench','pf_spc','pf_drive','pf_nine','pf_pinyd','pf_pinc','pf_impbtn','pf_imphbtn']},
   {k:'bag',t:['My bag','Mi bolsa'],link:'bag',sub:['Your clubs, short names and distances','Tus palos, abreviaturas y distancias']},
   {k:'logging',t:['Round logging','Carga de vueltas'],ids:['pf_level','pf_logest','pf_predict','pf_clubs','pf_disp','pf_putt','pf_read','pf_setup','pf_comp','pf_printcard']},
   {k:'analysis',t:['Scoring & analysis','Score y análisis'],ids:['pf_netpar','pf_sgbase','pf_atg']},
@@ -9337,7 +9341,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 10:49:41';
+ window.__BUILD='2026-12-09 11:20:10';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
