@@ -6996,14 +6996,29 @@ function rsEmbedDirty(){try{return !!(R&&R._editId&&R._snap&&lgSnap()!==R._snap)
 function rsEmbedDrop(){try{editRoundId=null;lgDropRound();var d=loadDefault();R=newRound(d.course,d.tee);lgEntered=false;}catch(e){}rsUnembed();try{render();renderLogged();}catch(e){}}
 /* can the edit be saved as it stands? every hole of the round finished, with at least its tee shot */
 function rsEmbedValid(){try{var act=R.holes.slice(R.hStart||0,R.hEnd!=null?R.hEnd:18);return act.length>0&&act.every(function(x){return x.done&&confShots(x).length>=1;})&&!document.querySelector('#lgBody tr.entry input.lc[data-typed="1"]');}catch(e){return false;}}
-function rsAutoSave(r){try{if(!R||!R._editId||!editRoundId||!rsEmbedDirty()||!rsEmbedValid())return false;
-  var rec=roundRecord();rec.id=editRoundId;rec.upd=Date.now();rec.holesMode=R.holesMode||'18';
-  var arr=(window.getLoggedRounds?window.getLoggedRounds():[]),hit=false;for(var qi=0;qi<arr.length;qi++){if(arr[qi].id===editRoundId){arr[qi]=rec;hit=true;break;}}if(!hit)return false;
+function rsAutoSave(r){try{if(!R||!R._editId||!editRoundId||!rsEmbedDirty())return false;
+  var arr=(window.getLoggedRounds?window.getLoggedRounds():[]),old=arr.filter(function(x){return x.id===editRoundId;})[0];if(!old)return false;
+  var rec;if(rsEmbedValid())rec=roundRecord();
+  else{   /* a hole is open (a shot added or removed): everything else is saved now, that hole keeps its last saved version until it is finished */
+    if(document.querySelector('#lgBody tr.entry input.lc[data-typed="1"]'))return false;
+    var lo=R.hStart||0,hiE=R.hEnd!=null?R.hEnd:18,keep=R.holes,okAll=true;
+    var merged=R.holes.map(function(h,i){if(i<lo||i>=hiE||(h.done&&confShots(h).length))return h;var oh=(old.holes||[])[i];if(!oh||!Array.isArray(oh.shots)||!oh.shots.length){okAll=false;return h;}
+      return Object.assign({},h,{done:true,shots:oh.shots.map(function(x){return Object.assign({conf:true},x);})});});
+    if(!okAll)return false;
+    try{R.holes=merged;rec=roundRecord();}finally{R.holes=keep;}}
+  rec.id=editRoundId;rec.upd=Date.now();rec.holesMode=R.holesMode||'18';
+  var hit=false;for(var qi=0;qi<arr.length;qi++){if(arr[qi].id===editRoundId){arr[qi]=rec;hit=true;break;}}if(!hit)return false;
   if(window.saveLoggedRounds)window.saveLoggedRounds(arr);
   try{var nine=((R.hEnd!=null?R.hEnd:18)-(R.hStart||0))===9;if(!nine){var diff=Math.round(((rec.score-R.cr)*113/R.slope)*10)/10;HIST=HIST.filter(function(x){return x.id!==rec.id;});if(!R.noHcp)HIST.push({id:rec.id,date:R.date,course:R.course,tee:R.tee,score:rec.score,par:rec.par,diff:diff});HIST.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});saveHist();}}catch(e){}
   R._snap=lgSnap();try{localStorage.setItem(RKEY,JSON.stringify(R));}catch(e){}
   if(r){Object.keys(rec).forEach(function(q){r[q]=rec[q];});}
   return true;}catch(e){try{console.error(e);}catch(_){}return false;}}
+(function(){var last='',chg=0;
+  function tick(force){try{if(!R||!R._editId||!editRoundId)return;var sg=lgSnap();if(sg!==last){last=sg;chg=Date.now();if(!force)return;}
+    if((force||Date.now()-chg>1200)&&rsEmbedDirty()&&rsAutoSave(null)){try{if(window.GSYNC){if(force)window.GSYNC.run();else window.GSYNC.queue();}}catch(e){}}}catch(e){}}
+  setInterval(function(){tick(false);},1000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')tick(true);});
+  window.addEventListener('pagehide',function(){tick(true);});})();   /* every change to a saved round reaches the server within seconds: nothing waits for a Save button */
 function rsEmbed(r,k,el,ic){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
   if(!r||!r.id||!Array.isArray(r.holes))return false;
   var HS=r.holes.filter(function(h){return h&&h.shots&&h.shots.filter(function(x){return x.conf!==false;}).length;}),abs=HS[k]?r.holes.indexOf(HS[k]):k;
@@ -9272,7 +9287,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 09:05:30';
+ window.__BUILD='2026-12-09 09:10:39';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
