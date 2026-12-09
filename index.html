@@ -7025,7 +7025,7 @@ function lvAnalyze(rounds){var R=(rounds||[]).filter(function(r){return r&&r.dat
   return {RN:RN,leave:LV_BANDS.map(function(b,k){return {lie:b[0],lbl:b[3],ds:b[4],n:L[k].length,med:L[k].length?Math.round(lvMedian(L[k])):null};}),awful:RN?aw/RN:null,awL:RN?awL/RN:null,awS:RN?awS/RN:null,putt:LV_PUTT.map(function(b,k){return {lbl:b[2],n:P[k][1],pct:P[k][1]?Math.round(100*P[k][0]/P[k][1]):null,pro:b[3],g90:b[4]};}),gir:av(gir),girN:gir.length,score:av(sc)};}
 function lvBlock(rounds,level,opts){try{opts=opts||{};var es=window.__LANG==='es',T=function(a,b){return es?b:a;},A=lvAnalyze(rounds);if(A.RN<3)return '';
   var b=level||sgBase(),S=lvScore(b),LN=lvShort(b,es),isPro=b==='tour',cmp=function(you,ref,lowBetter){if(you==null||ref==null)return '';return ((you<ref)===!!lowBetter||you===ref)?'up':'dn';};
-  var LIE={fw:T('Fairway','Fairway'),rough:'Rough',sand:T('Sand','Bunker')},last='',part=opts.part||'',showPro=lvNear(b,'tour'),isApp=function(x){return x.lie!=='sand'&&/^(70|110|140)/.test(x.lbl);};
+  var LIE={fw:T('Fairway','Fairway'),rough:'Rough',sand:T('Sand','Bunker')},last='',part=opts.part||'',showPro=lvNear(b,'tour'),isApp=function(x){return x.lie!=='sand'&&(x.ds[0]>((typeof atgYd==='function')?atgYd():30));   /* short game = up to the around-the-green distance (30 yd); every band beyond it is approach */};
   var LR=A.leave.filter(function(x){return x.n>=5&&(part==='app'?isApp(x):part==='short'?!isApp(x):true);}),VX=Math.max.apply(null,[30].concat(LR.map(function(x){return Math.max(x.med,lvLeaveRef(x.lie,x.ds,S),lvLeaveRef(x.lie,x.ds,71));})))*1.08,PX=function(v){return Math.max(0,Math.min(100,100*v/VX)).toFixed(1);};
   /* each row also drawn on one scale: your dot against the level and pro marks, so the gaps read at a glance */
   var rows=LR.map(function(x){var ref=Math.round(lvLeaveRef(x.lie,x.ds,S)),pro=Math.round(lvLeaveRef(x.lie,x.ds,71)),lieC=x.lie!==last?LIE[x.lie]:'';last=x.lie;var c=cmp(x.med,ref,1);
@@ -9431,7 +9431,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 14:14:47';
+ window.__BUILD='2026-12-09 14:16:19';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
