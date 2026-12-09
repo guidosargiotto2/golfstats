@@ -1755,9 +1755,18 @@ html.rsOpen #playPanel,html.crOpen #playPanel{visibility:hidden!important}   /* 
 
 /* ===== round logging layout, Dec 8 ===== */
 @media (orientation:landscape) and (max-height:540px) and (pointer:coarse){
- /* sideways, like upright: the scorecard on top of the right column, then the hole, then the buttons */
- body.lgPlaying #holeView .holenav{order:-2}
- body.lgPlaying #holeView .holebar{order:-1}
+ /* sideways, like upright: the scorecard across the whole screen on top, all 18 holes; under it the shots on the left, the hole and buttons on the right */
+ body.lgPlaying #holeView{height:100dvh;box-sizing:border-box;grid-template-rows:auto auto auto auto minmax(0,1fr);row-gap:4px}
+ body.lgPlaying #holeView .holenav{grid-column:1 / -1!important;grid-row:1!important;order:0;padding:0 40px 0 0!important}
+ body.lgPlaying #holeView .lgtablewrap{grid-row:2 / -1!important;position:static!important;height:auto!important;align-self:stretch;min-height:0}
+ body.lgPlaying #holeView .holebar{grid-row:2!important}
+ body.lgPlaying #holeView .warn{grid-row:3!important}
+ body.lgPlaying #holeView .holeacts{grid-row:4!important}
+ body.lgPlaying .lgscope table.mc{table-layout:fixed}
+ body.lgPlaying .lgscope table.mc th,body.lgPlaying .lgscope table.mc td{height:21px;padding:0 1px;font-size:12px}
+ body.lgPlaying .lgscope table.mc .mcL{width:52px}
+ body.lgPlaying .lgscope table.mc .mcTot{width:30px}
+ body.lgPlaying .lgscope table.mc i{width:19px;height:19px}
 }
 @media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
  /* the scorecard: even rows and a small Out / In switch */
@@ -5730,10 +5739,11 @@ function renderHoleActs(hi){
    '<div class="actbtns" style="justify-content:flex-end"><button class="cancelbtn" id="btnCancelHole" type="button">'+t('Cancel round')+'</button><button class="finish" id="btnHoled">'+((h.done&&R.holes.slice(R.hStart,R.hEnd).every(function(x){return x.done;})&&hi>=R.hEnd-1)?(ES?'Ver tarjeta →':'Scorecard →'):t('Next hole →'))+'</button>'+'</div>'+
    '<details class="inshint"><summary>'+(ES?'Atajos de teclado':'Keyboard shortcuts')+'</summary>'+(ES?'Tocá <b>+</b> en cualquier fila para agregar un tiro debajo. Teclado: <b>Tab</b> en el tee = cambiar tee · <b>Tab</b> en una fila = categoría siguiente · <b>Enter</b> = tiro siguiente · <b>↑↓</b> = moverse entre tiros · <b>Esc</b> = embocado · <b>→</b> después de la última celda = palo, dispersión, cumplimiento (escribí el código, <b>S</b>/<b>N</b>, <b>Enter</b> = siguiente) · <b>Supr</b>, o <b>Backspace</b> con la celda ya vacía = borrar tiro (borrar el 2º/3er putt asume que lo embocaste).':'Tap <b>+</b> on any row to add a shot below it. Keyboard: <b>Tab</b> on the tee = cycle tee · <b>Tab</b> in a row = next category · <b>Enter</b> = next shot · <b>↑↓</b> = move between shots · <b>Esc</b> = holed it · <b>→</b> past the last cell = club, dispersion, compliance (type the code, <b>Y</b>/<b>N</b>, <b>Enter</b> = next) · <b>Del</b>, or <b>Backspace</b> on an already empty cell = remove shot (deleting a 2nd/3rd putt assumes you sank it).')+'</details>';
 }
+try{matchMedia('(orientation:landscape)').addEventListener('change',function(){try{if(document.body.classList.contains('lgPlaying')&&R&&R.holes&&R.holes[R.cur])renderHoleNav(R.cur);}catch(e){}});}catch(e){}
 function renderHoleNav(hi){
  /* the scorecard itself is the hole picker: tap a hole and it opens below. Computer: all eighteen with Out, In and Total.
     Phone: the nine being played, with a switch to the other nine */
- var ES=window.__LANG==='es',phone=lgTouch(),a=R.hStart,b=R.hEnd,full=(b-a)===18;
+ var ES=window.__LANG==='es',phone=lgTouch()&&!(window.matchMedia&&matchMedia('(orientation:landscape)').matches),a=R.hStart,b=R.hEnd,full=(b-a)===18;   /* sideways the card has the whole width: both nines */
  var st=function(h){var cs=confShots(h);if(h.done)return {s:holeSG(holeView(h)).strokes,k:'done'};if(cs.length>1||(confShots(h).length>=1&&R.cur===R.holes.indexOf(h)&&cs.length>1))return {s:holeSGlive(h).strokes,k:'ip'};return {s:null,k:'todo'};};
  var sym=function(d,s,k){if(s==null)return '<i class="mcN">·</i>';var c=k==='ip'?'mcIp':d<=-2?'mcE':d===-1?'mcB':d===1?'mcG':d>=2?'mcD':'mcP';return '<i class="'+c+'">'+s+'</i>';};
  var nineOf=function(i){return (i-a)<9?0:1;};
@@ -6562,7 +6572,7 @@ function rsMore(r){try{if(typeof LOGLVL==='undefined')return '';var es=window.__
    '<p>'+T('With <b>'+L.n[0]+'</b> Golfimbul also shows you '+gains[nx]+'.','Con <b>'+L.n[1]+'</b> Golfimbul también te muestra '+gains[nx]+'.')+'</p>'+
    '<div class="rsMoreS"><span>≈ +'+add+' min '+T('per round','por vuelta')+'</span>'+(acc>0?'<span>+'+acc+'% '+T('accuracy','precisión')+'</span>':'')+'</div>'+
    '<button type="button" class="rsMoreGo" data-lvl="'+nx+'">'+T('Switch to ','Pasar a ')+L.n[es?1:0]+' →</button> <a href="#" class="rsMoreAll">'+T('See all levels','Ver todos los niveles')+'</a></div>';}catch(e){return '';}}
-/* ===== the round shot by shot: how many shots beat the benchmark and how many fell short, and the median leave from 125–175 yards
+/* ===== the round shot by shot: how many shots beat the benchmark and how many fell short, and the median leave from 100–200 yards
    (Mark Broadie's single most telling number for a mid handicap), set against his ladder ===== */
 function rsShotList(r){var out=[];try{
   if(Array.isArray(r.holes)&&r.holes.some(function(h){return h&&Array.isArray(h.shots)&&h.shots.length;})){r.holes.forEach(function(h){if(!h||!Array.isArray(h.shots))return;var s=h.shots.filter(function(x){return x&&x.conf!==false;}).map(function(x){return {lie:x.lie,dist:+x.dist||0,pen:+x.pen||0};});if(s.length&&(h.done!==false))out.push({par:+h.par||4,s:s});});}
@@ -6574,7 +6584,7 @@ function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a
   var K={ott:[0,0,0],app:[0,0,0],atg:[0,0,0],putt:[0,0,0]},leaves=[];
   H.forEach(function(h){var s=h.s;for(var i=0;i<s.length;i++){var nx=s[i+1],En=nx?Estart(nx.lie,nx.dist):0,role=roleOf(s,i,h.par),sg=Estart(s[i].lie,s[i].dist)-En-1-(s[i].pen||0)+adj(role);
       if(!K[role])continue;K[role][sg>0.02?0:sg<-0.02?2:1]++;
-      if(s[i].lie!=='putt'&&s[i].dist>=125&&s[i].dist<=175&&!(s[i].pen>0))leaves.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});
+      if(s[i].lie!=='putt'&&s[i].dist>=100&&s[i].dist<=200&&!(s[i].pen>0))leaves.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});
   var tot=[0,0,0];Object.keys(K).forEach(function(k){for(var q=0;q<3;q++)tot[q]+=K[k][q];});var N=tot[0]+tot[1]+tot[2];if(N<10)return '';
   var pc=function(a,n){return n?Math.round(100*a/n):0;};
   var row=function(lbl,c,big){var n=c[0]+c[1]+c[2];if(!n)return '';var up=pc(c[0],n),dn=pc(c[2],n),mid=100-up-dn;
@@ -6583,13 +6593,13 @@ function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a
     '<div class="rsSbHd"><span></span><div></div><b>'+T('above','arriba')+'</b><b>'+T('below','abajo')+'</b></div>'+
     row(T('All shots','Todos los tiros'),tot,true)+row(T('Off the tee','Desde el tee'),K.ott)+row('Approach',K.app)+row(T('Around the green','Alrededor del green'),K.atg)+row(T('Putting','Putt'),K.putt)+
     '<p class="rsSbN">'+T('Each shot is compared with what '+BL+' averages from the same lie and distance. Grey = level (within 0.02 of a stroke).','Cada tiro se compara con lo que promedia '+BL+' desde el mismo lie y distancia. Gris = parejo (dentro de 0,02 golpes).')+(b!=='tour'?' '+T('Against this benchmark the per-shot figure is an estimate.','Contra este benchmark el valor por tiro es una estimación.'):'')+'</p>';
-  /* median leave from 125–175 yards, on Broadie's ladder */
+  /* median leave from 100–200 yards, on Broadie's ladder */
   if(leaves.length>=3){leaves.sort(function(a,c){return a-c;});var m=leaves.length%2?leaves[(leaves.length-1)/2]:(leaves[leaves.length/2-1]+leaves[leaves.length/2])/2;m=Math.round(m);
     var LAD0=[[23,'PGA Tour',71],[42,T('80-shooter','juega 80'),80],[56,T('90-shooter','juega 90'),90],[73,T('100-shooter','juega 100'),100],[93,T('110-shooter','juega 110'),110]],SC=lvScore(opt.public?'tour':sgBase()),ci=0;LAD0.forEach(function(l,i){if(Math.abs(l[2]-SC)<Math.abs(LAD0[ci][2]-SC))ci=i;});var LAD=LAD0.slice(Math.max(0,ci-1),ci+2),mx=Math.max(LAD[LAD.length-1][0]*1.25,m*1.15,30),X=function(v){return Math.max(0,Math.min(100,100*v/mx));};
     var near=LAD.reduce(function(a,c){return Math.abs(c[0]-m)<Math.abs(a[0]-m)?c:a;});
-    html+='<div class="rsLv"><div class="rsLvT"><b>'+m+' ft</b><span>'+T('median leave from 125–175 yards','mediana de lo que te queda desde 125–175 yardas')+' · '+leaves.length+' '+T('shots','tiros')+'</span></div>'+
+    html+='<div class="rsLv"><div class="rsLvT"><b>'+m+' ft</b><span>'+T('median leave from 100–200 yards','mediana de lo que te queda desde 100–200 yardas')+' · '+leaves.length+' '+T('shots','tiros')+'</span></div>'+
       '<div class="rsLvS">'+LAD.map(function(l){return '<i style="left:'+X(l[0])+'%"><em>'+l[0]+'</em><u>'+l[1]+'</u></i>';}).join('')+'<s style="left:'+X(m)+'%"></s></div>'+
-      '<p class="rsSbN">'+T((m<=23?'Today this number was at PGA Tour level. ':'Today this number was closest to a '+near[1]+'. ')+'Mark Broadie calls it the most telling number for a mid handicap: sort what you leave from 125–175 yards, closest to furthest, and take the middle one. Lower is better. One round is a small sample.',(m<=23?'Hoy este número estuvo a nivel PGA Tour. ':'Hoy este número estuvo más cerca de quien '+near[1]+'. ')+'Mark Broadie lo llama el número que más dice para un hándicap medio: ordená lo que te queda desde 125–175 yardas, de más cerca a más lejos, y tomá el del medio. Menos es mejor. Una vuelta es una muestra chica.')+'</p></div>';}
+      '<p class="rsSbN">'+T((m<=23?'Today this number was at PGA Tour level. ':'Today this number was closest to a '+near[1]+'. ')+'Mark Broadie calls it the most telling number for a mid handicap: sort what you leave from 100–200 yards, closest to furthest, and take the middle one. Lower is better. One round is a small sample.',(m<=23?'Hoy este número estuvo a nivel PGA Tour. ':'Hoy este número estuvo más cerca de quien '+near[1]+'. ')+'Mark Broadie lo llama el número que más dice para un hándicap medio: ordená lo que te queda desde 100–200 yardas, de más cerca a más lejos, y tomá el del medio. Menos es mejor. Una vuelta es una muestra chica.')+'</p></div>';}
   return html+'</div>';}catch(e){return '';}}
 /* ===== PROTOTYPE · opportunity = skill difference × frequency (Mark Broadie): how far each kind of shot is from the benchmark, how often it comes up in a round,
    and what the two multiply to. Used on the Improve page, on each suggestion, and in the coach's report ===== */
@@ -6603,7 +6613,7 @@ function oppAnalyze(rounds,bench){var R=(rounds||[]).filter(function(r){return r
     H.forEach(function(h){var s=h.s;for(var i=0;i<s.length;i++){var nx=s[i+1],role=roleOf(s,i,h.par),sg=Estart(s[i].lie,s[i].dist)-(nx?Estart(nx.lie,nx.dist):0)-1-(s[i].pen||0)+adj(role),d=s[i].dist,k;
       if(s[i].lie==='putt')k=d<=5?'p5':d<=10?'p10':d<25?'p24':'p99';else if(role==='ott')k='tee';else if(d<50)k=s[i].lie==='sand'?'bk':d>=20?'s20':'s0';else k=d>=200?'a200':d>=150?'a150':d>=100?'a100':'a50';
       B[k].n++;B[k].sg+=sg;ud[sg>0.02?0:sg<-0.02?2:1]++;
-      if(s[i].lie!=='putt'&&d>=125&&d<=175&&!(s[i].pen>0))leaves.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});
+      if(s[i].lie!=='putt'&&d>=100&&d<=200&&!(s[i].pen>0))leaves.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});
     if(Array.isArray(r.holes))r.holes.forEach(function(h){(h&&h.shots||[]).forEach(function(x){if(x&&x.comp===true)cmp[0]++;else if(x&&x.comp===false)cmp[1]++;});});});
   var rows=OPPB.map(function(x){var o=B[x[0]];o.freq=RN?o.n/RN:0;o.gap=o.n?o.sg/o.n:0;o.per=RN?o.sg/RN:0;o.ok=o.n>=8;return o;}).filter(function(o){return o.n>0;}).sort(function(a,c){return (a.ok?a.per:9)-(c.ok?c.per:9);});
   leaves.sort(function(a,c){return a-c;});var med=leaves.length?Math.round(leaves.length%2?leaves[(leaves.length-1)/2]:(leaves[leaves.length/2-1]+leaves[leaves.length/2])/2):null;
@@ -6612,7 +6622,7 @@ function oppF(x,d){var t=Math.abs(x).toFixed(d==null?2:d);return (x<0?'−':x>0?
 function oppBenchName(b,es){return b==='tour'?'PGA Tour':benchName(b,es);}
 function oppProto(){return '<span class="oppProto">'+(window.__LANG==='es'?'PROTOTIPO':'PROTOTYPE')+'</span>';}
 function oppLadder(m,n,es,sc){var T=function(a,b){return es?b:a;},LAD0=[[23,'PGA Tour',71],[42,T('80-shooter','juega 80'),80],[56,T('90-shooter','juega 90'),90],[73,T('100-shooter','juega 100'),100],[93,T('110-shooter','juega 110'),110]],SC=sc||lvScore(sgBase()),ci=0;LAD0.forEach(function(l,i){if(Math.abs(l[2]-SC)<Math.abs(LAD0[ci][2]-SC))ci=i;});var LAD=LAD0.slice(Math.max(0,ci-1),ci+2),mx=Math.max(LAD[LAD.length-1][0]*1.25,m*1.15,30),X=function(v){return Math.max(0,Math.min(100,100*v/mx));};
-  return '<div class="rsLv"><div class="rsLvT"><b>'+m+' ft</b><span>'+T('median leave from 125–175 yards','mediana de lo que queda desde 125–175 yardas')+' · '+n+' '+T('shots','tiros')+'</span></div><div class="rsLvS">'+LAD.map(function(l){return '<i style="left:'+X(l[0])+'%"><em>'+l[0]+'</em><u>'+l[1]+'</u></i>';}).join('')+'<s style="left:'+X(m)+'%"></s></div></div>';}
+  return '<div class="rsLv"><div class="rsLvT"><b>'+m+' ft</b><span>'+T('median leave from 100–200 yards','mediana de lo que queda desde 100–200 yardas')+' · '+n+' '+T('shots','tiros')+'</span></div><div class="rsLvS">'+LAD.map(function(l){return '<i style="left:'+X(l[0])+'%"><em>'+l[0]+'</em><u>'+l[1]+'</u></i>';}).join('')+'<s style="left:'+X(m)+'%"></s></div></div>';}
 function oppTable(A,es,limit){var T=function(a,b){return es?b:a;},rows=A.rows.slice(0,limit||99),mx=Math.max.apply(null,A.rows.map(function(o){return Math.abs(o.per);}).concat([0.3]));
   return '<div class="oppT"><div class="oppR hd"><span>'+T('Kind of shot','Tipo de tiro')+'</span><b>'+T('per round','por vuelta')+'<small>'+T('frequency','frecuencia')+'</small></b><b>'+T('per shot','por tiro')+'<small>'+T('skill difference','diferencia de nivel')+'</small></b><b>'+T('strokes a round','golpes por vuelta')+'<small>'+T('opportunity','oportunidad')+'</small></b><i></i></div>'+
     rows.map(function(o){var w=Math.round(100*Math.abs(o.per)/mx);return '<div class="oppR'+(o.ok?'':' few')+'"><span>'+T(o.lbl[0],o.lbl[1])+(o.ok?'':' <small>'+T('few shots','pocos tiros')+'</small>')+'</span><b>'+o.freq.toFixed(1)+'</b><b class="'+(o.gap<0?'dn':'up')+'">'+oppF(o.gap)+'</b><b class="'+(o.per<0?'dn':'up')+'">'+oppF(o.per,1)+'</b><i><u class="'+(o.per<0?'dn':'up')+'" style="width:'+w+'%"></u></i></div>';}).join('')+'</div>';}
@@ -6723,7 +6733,7 @@ function oppCoach(name,rounds,tasks){try{var es=window.__LANG==='es',T=function(
     sec('sum',S[0][1],'<ul class="crL">'+
       '<li>'+T('Scoring: ','Score: ')+f1(avg(last,'stp'),1)+T(' to par over the last '+last.length+' rounds',' al par en las últimas '+last.length+' vueltas')+(prev.length>=3?T(' (previous '+prev.length+': ',' (las '+prev.length+' anteriores: ')+f1(avg(prev,'stp'),1)+')':'')+' · '+sig('stp',1)+'.</li>'+
       (top.length?'<li>'+T('Biggest opportunities: ','Mayores oportunidades: ')+top.map(function(o){return '<b>'+T(o.lbl[0],o.lbl[1])+'</b> ('+o.freq.toFixed(1)+' × '+oppF(o.gap)+' = '+oppF(o.per,1)+')';}).join('; ')+'.</li>':'')+
-      (A.leave!=null&&A.leaveN>=5?'<li>'+T('Median leave from 125–175 yards: ','Mediana desde 125–175 yardas: ')+'<b>'+A.leave+' ft</b> ('+A.leaveN+' '+T('shots','tiros')+').</li>':'')+
+      (A.leave!=null&&A.leaveN>=5?'<li>'+T('Median leave from 100–200 yards: ','Mediana desde 100–200 yardas: ')+'<b>'+A.leave+' ft</b> ('+A.leaveN+' '+T('shots','tiros')+').</li>':'')+
       (cn>=20?'<li>'+T('Process: followed the plan on ','Proceso: siguió el plan en ')+'<b>'+pc(A.cmp[0],cn)+'%</b> '+T('of '+cn+' marked shots.','de '+cn+' tiros marcados.')+'</li>':'')+'</ul>')+
     sec('trend',S[1][1],'<table class="crT"><tr><th></th><th>'+T('last 5','últimas 5')+'</th><th>'+T('previous 5','5 anteriores')+'</th><th>'+T('all','todas')+'</th><th>'+T('what the series says','qué dice la serie')+'</th></tr>'+KP.map(function(k){var a=avg(last,k[1]),p=avg(prev,k[1]),al=avg(R,k[1]);if(al==null)return '';return '<tr><td>'+k[0]+'</td><td>'+f1(a,k[2])+'</td><td>'+f1(p,k[2])+'</td><td>'+f1(al,k[2])+'</td><td>'+sig(k[1],k[3])+'</td></tr>';}).join('')+'</table><p class="oppN">'+T('"Real change" uses the same rule as the golfer\'s charts: a round outside the natural limits, or eight rounds in a row on one side of the average. A difference between the 5-round columns alone is not evidence.','"Cambio real" usa la misma regla que los gráficos del golfista: una vuelta fuera de los límites naturales, u ocho seguidas del mismo lado del promedio. La diferencia entre columnas de 5 vueltas, sola, no es evidencia.')+'</p>')+
     sec('hcp',T('Handicap by strokes gained category','Hándicap por categoría de strokes gained'),(function(){
@@ -6739,7 +6749,7 @@ function oppCoach(name,rounds,tasks){try{var es=window.__LANG==='es',T=function(
         '<p class="oppN">'+T('Strongest part: '+N[best.k]+' ('+fh(best.h)+'). Weakest: '+N[worst.k]+' ('+fh(worst.h)+'). From the last '+R0.length+' rounds logged shot by shot; shorter bar = lower handicap.','Parte más fuerte: '+N[best.k]+' ('+fh(best.h)+'). Más débil: '+N[worst.k]+' ('+fh(worst.h)+'). Con las últimas '+R0.length+' vueltas cargadas tiro por tiro; barra más corta = hándicap más bajo.')+'</p>';})())+
     sec('opp',S[3][1],A.RN>=3?'<p class="oppN">'+T('Opportunity = skill difference (strokes per shot against the Tour) × frequency (shots a round). Sorted by strokes a round. Against the Tour almost every row is negative for an amateur: read the order, not the sign.','Oportunidad = diferencia de nivel (golpes por tiro contra el Tour) × frecuencia (tiros por vuelta). Ordenado por golpes por vuelta. Contra el Tour casi todas las filas son negativas para un amateur: leé el orden, no el signo.')+'</p>'+oppTable(A,es):'<p class="oppN">'+T('Needs 3 rounds logged shot by shot.','Necesita 3 vueltas cargadas tiro por tiro.')+'</p>')+
     (function(){var sv=avg(R.slice(-20),'score');return sv!=null?'<section class="crS" data-crs="leave">'+lvBlock(R,lvFromScore(sv),{title:T('Against golfers who score like this student ('+Math.round(sv)+').','Contra golfistas que hacen el score de este alumno ('+Math.round(sv)+').')})+'</section>':'';})()+
-    sec('leaveOld',S[4][1],false&&A.leave!=null&&A.leaveN>=5?oppLadder(A.leave,A.leaveN,es)+'<p class="oppN">'+T('Broadie: sort the leaves from 125–175 yards, closest to furthest, and take the middle one. The ladder is his reference by scoring level.','Broadie: ordenar lo que queda desde 125–175 yardas, de más cerca a más lejos, y tomar el del medio. La escala es su referencia por nivel de score.')+'</p>':'')+
+    sec('leaveOld',S[4][1],false&&A.leave!=null&&A.leaveN>=5?oppLadder(A.leave,A.leaveN,es)+'<p class="oppN">'+T('Broadie: sort the leaves from 100–200 yards, closest to furthest, and take the middle one. The ladder is his reference by scoring level.','Broadie: ordenar lo que queda desde 100–200 yardas, de más cerca a más lejos, y tomar el del medio. La escala es su referencia por nivel de score.')+'</p>':'')+
     sec('proc',S[5][1],NU>=20?'<ul class="crL"><li>'+T('Shots that beat the Tour average from the same lie and distance: ','Tiros que le ganaron al promedio del Tour desde el mismo lie y distancia: ')+'<b class="up">'+pc(A.ud[0],NU)+'%</b> · '+T('fell short: ','por debajo: ')+'<b class="dn">'+pc(A.ud[2],NU)+'%</b> ('+NU+' '+T('shots','tiros')+').</li>'+(cn>=20?'<li>'+T('Process compliance: ','Cumplimiento del proceso: ')+'<b>'+pc(A.cmp[0],cn)+'%</b> ('+A.cmp[0]+'/'+cn+').</li>':'<li>'+T('Process compliance: not tracked by this golfer.','Cumplimiento del proceso: este golfista no lo registra.')+'</li>')+'</ul>':'')+
     sec('hw',S[6][1],(tasks&&tasks.length)?'<table class="crT"><tr><th>'+T('Assigned','Asignada')+'</th><th>'+T('What','Qué')+'</th><th>'+T('Status','Estado')+'</th><th>'+T('Sessions logged','Sesiones')+'</th></tr>'+tasks.slice(0,12).map(function(t){return '<tr><td>'+E(String(t.created||'').slice(0,10))+'</td><td>'+E(t.title||'')+'</td><td>'+E(t.status||'')+'</td><td>'+((t.log||[]).length||'·')+'</td></tr>';}).join('')+'</table>':'<p class="oppN">'+T('Nothing assigned yet.','Todavía no hay nada asignado.')+'</p>')+
     sec('notes',S[7][1],'<div class="crNotes" contenteditable="true" data-ph="'+T('Type your notes for this student here. They print with the report and are not saved.','Escribí acá tus notas para este alumno. Se imprimen con el informe y no se guardan.')+'"></div>')+
@@ -9249,7 +9259,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-08 21:00:07';
+ window.__BUILD='2026-12-08 21:55:34';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}swRefresh().then(function(){location.reload();});}
@@ -11364,8 +11374,8 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
    pad.innerHTML=h;}
  function fitCol(){/* sideways while logging: the pad takes the place of the right-hand column instead of floating over it */
    var land=matchMedia('(orientation:landscape)').matches,hb=document.getElementById('holebar');
-   if(land&&document.body.classList.contains('lgPlaying')&&hb&&hb.offsetWidth){var r=hb.getBoundingClientRect();pad.classList.add('col');pad.style.left=Math.round(r.left)+'px';pad.style.width=Math.round(r.width)+'px';pad.style.right='auto';document.body.classList.add('lgPadOn');}
-   else{pad.classList.remove('col');pad.style.left=pad.style.width=pad.style.right='';document.body.classList.remove('lgPadOn');}}
+   if(land&&document.body.classList.contains('lgPlaying')&&hb&&hb.offsetWidth){var r=hb.getBoundingClientRect();pad.classList.add('col');pad.style.top=Math.round(r.top)+'px';pad.style.left=Math.round(r.left)+'px';pad.style.width=Math.round(r.width)+'px';pad.style.right='auto';document.body.classList.add('lgPadOn');}
+   else{pad.classList.remove('col');pad.style.top=pad.style.left=pad.style.width=pad.style.right='';document.body.classList.remove('lgPadOn');}}
  window.addEventListener('resize',function(){if(pad.classList.contains('on'))fitCol();});
  function show(el){try{var oc=document.querySelector('.padcur');if(oc)oc.classList.remove('padcur');el.classList.add('padcur');}catch(e){}cur=el;fresh=true;build(el);fitCol();pad.classList.add('on');
    /* sideways the pad sits over the right column; upright it takes the bottom, so the cell must not hide under it */
