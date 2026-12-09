@@ -886,6 +886,15 @@ module.exports = async (req, res) => {
       if (L.isImp(req)) return bad(403, 'not-while-helping');   // only the golfer deletes their own account
       if (String(b.confirm || '') !== 'DELETE') return bad(400, 'confirm');
       if (me === L.ADMIN) return bad(403, 'admin-account');
+      /* a paying golfer stops paying: an active subscription is cancelled with its provider before anything is deleted (the billing records stay, as the law asks) */
+      try {
+        const sub = (await sql`select id, status from gs_subs where username = ${me} order by upd desc limit 1`)[0];
+        if (sub && sub.status === 'authorized') {
+          if (/^pdl:/.test(sub.id)) await require('./_paddle').cancelAtEnd(sub.id.slice(4));
+          else { const MP = require('./_mp'); if (MP.ready()) await MP.cancel(sub.id); }
+          await sql`update gs_subs set status = 'cancelled', upd = ${Date.now()} where id = ${sub.id}`;
+        }
+      } catch (e) { return bad(502, 'sub-cancel-failed'); }   // never delete the account while the card keeps being charged
       await sql`delete from gs_rounds where username = ${me}`;
       await sql`delete from gs_history where username = ${me}`; await sql`delete from gs_usage where username = ${me}`; await sql`delete from gs_settings where k = ${'terms:' + me}`;
       await sql`delete from gs_follows where follower = ${me} or followee = ${me}`;
@@ -897,11 +906,20 @@ module.exports = async (req, res) => {
       await sql`delete from gs_bags where username = ${me}`;
       await sql`delete from gs_identities where username = ${me}`;
       await sql`delete from gs_profiles where username = ${me}`;
-      if (L.LEGACY[me]) {
-        // an original player's username would otherwise be claimable again with the old password: lock it instead
-        const salt = L.crypto.randomBytes(16).toString('hex');
-        await sql`update gs_users set salt = ${salt}, hash = ${L.hashPass(L.crypto.randomBytes(24).toString('hex'), salt)}, must_change = false, gone = true where username = ${me}`;
-      } else await sql`delete from gs_users where username = ${me}`;
+      /* everything else that carried the golfer's name: public share links, rounds in progress and their backups, AI keys, homework, daily counters, password resets */
+      await sql`delete from gs_shares where username = ${me}`;
+      await sql`delete from gs_drafts where username = ${me}`; await sql`delete from gs_draft_dead where username = ${me}`; await sql`delete from gs_draft_bak where username = ${me}`;
+      await sql`delete from gs_keys where username = ${me}`;
+      await sql`delete from gs_tasks where username = ${me}`;
+      await sql`delete from gs_lookups where username = ${me}`; await sql`delete from gs_scans where username = ${me}`;
+      try { await sql`delete from gs_resets where username = ${me}`; } catch (e) {}   // the table only exists once someone asked for a reset
+      await sql`delete from gs_settings where right(k, ${me.length + 1}) = ${':' + me}`;   // exact suffix: '_' in a username would be a wildcard in LIKE
+      /* course data they sent stays for everyone, without their name */
+      await sql`update gs_course_requests set username = 'deleted' where username = ${me}`;
+      await sql`update gs_course_fixes set username = 'deleted' where username = ${me}`;
+      /* the username is locked, never freed: a sign-in token still on an old phone (valid for months) must not open a stranger's new account with the same name */
+      const salt = L.crypto.randomBytes(16).toString('hex');
+      await sql`update gs_users set salt = ${salt}, hash = ${L.hashPass(L.crypto.randomBytes(24).toString('hex'), salt)}, must_change = false, gone = true where username = ${me}`;
       return ok({ deleted: true });
     }
 

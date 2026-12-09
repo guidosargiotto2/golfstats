@@ -7987,7 +7987,7 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
    if(cf&&del){cf.oninput=function(){var okk=cf.value.trim()==='DELETE';del.disabled=!okk;del.style.opacity=okk?'1':'.5';};
      del.onclick=function(){if(cf.value.trim()!=='DELETE')return;del.disabled=true;del.textContent='…';
        api('deleteAccount',{confirm:'DELETE'}).then(function(j){if(j&&j.ok){try{localStorage.clear();}catch(e){}alert(T('Your account and all your data were deleted.','Tu cuenta y todos tus datos fueron eliminados.'));location.reload();}
-         else{MSG=T('Could not delete the account.','No se pudo eliminar la cuenta.');draw();}}).catch(function(){MSG=T('Offline — try again later.','Sin conexión — probá más tarde.');draw();});};}
+         else{MSG=(j&&j.error==='sub-cancel-failed')?T('Your subscription could not be cancelled, so nothing was deleted. Cancel it in Plan, or try again in a few minutes.','No pudimos cancelar tu suscripción, así que no se borró nada. Cancelala en Plan o probá de nuevo en unos minutos.'):T('Could not delete the account.','No se pudo eliminar la cuenta.');draw();}}).catch(function(){MSG=T('Offline — try again later.','Sin conexión — probá más tarde.');draw();});};}
  }
  var AIK=null,AINEW=null;
  function aiHTML(){
@@ -9249,7 +9249,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-08 20:50:57';
+ window.__BUILD='2026-12-08 21:00:07';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}swRefresh().then(function(){location.reload();});}
