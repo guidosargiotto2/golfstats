@@ -3825,6 +3825,7 @@ function cusumHelp(key){
 function renderAll(){
  const ALL0=BASE.filter(r=>!(r&&CUSTOM.some(x=>x&&x.date===r.date&&+x.score===+r.score))).concat(CUSTOM),   /* a round both imported (club card) and logged shot by shot counts once: the logged one */
       FULL=ALL0.filter(r=>!(r&&r.holesPlayed!=null&&r.holesPlayed<18)).map(sgView),N9=ALL0.length-FULL.length;   /* 9-hole rounds stay out of the charts: a 42 is not a score next to 80s */
+ window.__RFULL=FULL;   /* the whole history: signals are always judged on it, the time filter only zooms */
  R=filterRounds(FULL,kpiRange);try{renderDisp();}catch(e){}try{renderPar();}catch(e){} const N=R.length, idx=R.map((_,i)=>i+1);
  document.getElementById('customBadge').innerHTML=CUSTOM.length?`<span class="badge">${CUSTOM.length} ${LX('logged here','cargadas acá')}</span>`:'';
  {const rc=document.getElementById('kpiRange');if(rc)rc.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===kpiRange));{const ba=document.getElementById('benchAuto');if(ba){const cb=sgBase(),nm=cb==='tour'?'Pro':cb==='scratch0'?LX('Scratch','Scratch'):cb.slice(1),hiN=(function(){try{const x=window.SGE&&window.SGE.hi();return (x!=null&&x!==''&&!isNaN(+x))?+x:null;}catch(e){return null;}})();
@@ -3956,7 +3957,16 @@ function drawXmr(sfx){
    document.getElementById('ctrl_'+sfx).querySelectorAll('button').forEach(b=>{if(b.dataset.k)b.classList.toggle('on',b.dataset.k===base);});
    return;
  }
- const v=RR.map(metrics[key]),cnt=isCount(key),S=segLimits(v,cnt),idx=RR.map((_,i)=>i+1),N=v.length;
+ const v=RR.map(metrics[key]),cnt=isCount(key),idx=RR.map((_,i)=>i+1),N=v.length;
+ /* the time filter is a zoom: limits, stages and signals come from the whole history, the chart shows the rounds in the window */
+ const S=(function(){try{const RRf=(window.__RFULL||R).filter(r=>metrics[key](r)!=null),off=RRf.length-RR.length;
+   if(off>0&&RRf[off]===RR[0]&&RRf[RRf.length-1]===RR[RR.length-1]){const Sf=segLimits(RRf.map(metrics[key]),cnt);
+     const segs=Sf.segs.filter(g=>g.end>=off).map(g=>Object.assign({},g,{start:Math.max(0,g.start-off),end:g.end-off}));
+     const keepS=Sf.signals.map(x=>Object.assign({},x,{at:x.at-off,pts:x.pts.map(p=>p-off).filter(p=>p>=0)})).filter(x=>x.pts.length);
+     const sigSet=new Set();keepS.forEach(x=>x.pts.forEach(p=>sigSet.add(p)));
+     return Object.assign({},Sf,{segs,segOf:i=>Sf.segOf(i+off),mr:Sf.mr.slice(off),sigSet,signals:keepS,breaks:[0].concat(Sf.breaks.slice(1).map(b=>b-off).filter(b=>b>0)),
+       r1:(Sf.r1||[]).map(x=>x-off).filter(x=>x>0),r4:(Sf.r4||[]).map(x=>x-off).filter(x=>x>1),outs:(Sf.outs||[]).filter(x=>x.at>=off)});}}catch(e){}
+   return segLimits(v,cnt);})();
  const XMR_MIN=8,XMR_FULL=12;
  if(N<XMR_MIN){   /* too few rounds for limits: show the rounds and their average, and say how many are missing */
    const m0=mean(v);let lo0=Math.min(...v),hi0=Math.max(...v);const pd=((hi0-lo0)||Math.abs(m0)||1)*0.35;lo0-=pd;hi0+=pd;if(cnt&&lo0<0)lo0=0;
@@ -9411,7 +9421,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 13:01:13';
+ window.__BUILD='2026-12-09 14:06:57';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11358,7 +11368,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  var setSnz=function(k,on){var o=snz();if(on){var d=new Date();d.setDate(d.getDate()+30);o[k]=d.toISOString().slice(0,10);}else delete o[k];try{localStorage.setItem('gs-snooze::'+user(),JSON.stringify(o));}catch(e){}};
  var fmt=function(k,x){if(x==null||isNaN(x))return '·';var sg=/^SG: |^Score to par/.test(k),pc=/%/.test(k),d=/^SG: /.test(k)?2:(k==='Tee shot distance'?0:1),t=(+x).toFixed(d);if(d===1)t=t.replace(/\.0$/,'');return (sg&&x>0?'+':'')+t+(pc?'%':'');};
  /* one metric through the pipeline: values in the chosen range, stages and limits from the control chart, then a flag only when something really happened */
- function evalM(k){var f=metrics[k];if(!f)return null;var v=[],d=[];(R||[]).forEach(function(r){var x;try{x=f(r);}catch(e){x=null;}if(x!=null&&!isNaN(x)){v.push(+x);d.push(r.date||'');}});
+ function evalM(k){var f=metrics[k];if(!f)return null;var v=[],d=[];(window.__RFULL||R||[]).forEach(function(r){var x;try{x=f(r);}catch(e){x=null;}if(x!=null&&!isNaN(x)){v.push(+x);d.push(r.date||'');}});
    var o={k:k,v:v,d:d,n:v.length,flag:null};if(v.length<8){o.need=8-v.length;o.avg=v.length?v.reduce(function(a,b){return a+b;},0)/v.length:null;return o;}
    var S;try{S=segLimits(v,isCount(k));}catch(e){return o;}var g=S.segs[S.segs.length-1],p=S.segs.length>1?S.segs[S.segs.length-2]:null,N=v.length,low=lowerBetter(k);
    o.S=S;o.g=g;o.avg=g.m;o.lo=g.l;o.hi=g.u;
