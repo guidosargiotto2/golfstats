@@ -3485,8 +3485,8 @@ function distFromRounds(rows){
    puttTotal:{sgr:r3(pS/nr),pr:r3(pC/nr),sgp:pC?r3(pS/pC):0}};}
 window.SGVIEW=function(r,force){try{return sgView(r,force);}catch(e){return r;}};
 /* ===== Dispersion & process: built only from what the player logs per shot (disp, dispYd, comp, club) ===== */
-/* older versions filled the miss distance with the next shot's distance to the flag: such a value is a guess, not a measurement, and is ignored */
-function ydGuess(s,nx){try{if(!s||s.dispYd==null||s._ydMan||!nx||!(+nx.dist>0))return false;var g=nx.lie==='putt'?Math.max(1,Math.round(+nx.dist/3)):Math.round(+nx.dist);return Math.round(+s.dispYd)===g;}catch(e){return false;}}
+/* on a pure long or short miss the next shot's distance IS the miss distance. On left, right and diagonal misses older versions copied it too: there it is a guess and is ignored */
+function ydGuess(s,nx){try{if(!s||s.dispYd==null||s._ydMan||!nx||!(+nx.dist>0)||s.disp==='S'||s.disp==='G')return false;var g=nx.lie==='putt'?Math.max(1,Math.round(+nx.dist/3)):Math.round(+nx.dist);return Math.round(+s.dispYd)===g;}catch(e){return false;}}
 window.ydGuess=ydGuess;
 var DPF={seg:'all',club:'',putt:'all'};
 function dpCollect(rows){
@@ -5671,8 +5671,11 @@ function dispKind(hi,si,s){var h=R.holes[hi],DM=PROF.dispMode||'all';if(!s)retur
  return DM==='tee'?'':'app';}   /* every other non-putt shot, short game included */
 function dispSel(hi,si,s){var k=dispKind(hi,si,s);if(!k)return '';var es=window.__LANG==='es'?2:0;
  /* a pre-filled long/short miss follows the next shot: change that distance (or delete the shot) and the miss distance changes with it */
- /* miss distance is never guessed: the distance to the flag is not the distance from your target. Values filled in by older versions are cleared */
- if(s.dispAuto||(window.ydGuess&&window.ydGuess(s,(R.holes[hi].shots||[])[si+1]))){delete s.dispYd;delete s.dispAuto;}
+ /* a pure long or short miss: the distance left is the miss distance, so it is filled from the next shot and follows it. Left, right and diagonal misses are only what the golfer types (older guesses for them are cleared) */
+ var pureLS=k==='app'&&(s.disp==='S'||s.disp==='G'),nx0=R.holes[hi].shots[si+1];
+ if(pureLS&&s.dispYd==null&&!s._ydMan)s.dispAuto=true;
+ if(s.dispAuto){if(pureLS&&nx0&&nx0.conf!==false&&+nx0.dist>0){var y0=nx0.lie==='putt'?Math.max(1,Math.round(+nx0.dist/3)):Math.round(+nx0.dist);if(y0<=150)s.dispYd=y0;else{delete s.dispYd;delete s.dispAuto;}}else{delete s.dispYd;delete s.dispAuto;}}
+ else if(!pureLS&&window.ydGuess&&window.ydGuess(s,nx0)){delete s.dispYd;}
  var codes=k==='tee'?['L','R']:k==='teefw'?['ok','L','R']:k==='putt'?(pmode()==='speed'?['S','G']:['L','R','S','G','SL','SR','GL','GR']):['ok','L','R','S','G','SL','SR','GL','GR'],cur=(s.disp&&codes.indexOf(s.disp)>=0)?s.disp:'';
  return '<select class="dispsel'+(cur==='ok'?' ok':cur?' miss':'')+'" data-disp="'+hi+':'+si+'" data-kind="'+k+'" title="'+(cur?DISP_LBL[cur][es+1]:(es?'¿Dónde terminó respecto de tu objetivo?':'Where did it finish against your target?'))+'"><option value="">·</option>'+
    codes.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+DISP_LBL[c][es]+'\u2003\u2003\u2003'+DISP_LBL[c][es+1]+'</option>';}).join('')+'</select>'+
@@ -5922,7 +5925,7 @@ function wire(){
    if(el.value)sh.disp=el.value;else delete sh.disp;el.className='dispsel'+(el.value==='ok'?' ok':el.value?' miss':'');
    var yi=el.parentNode.querySelector('input.dispyd');if(yi){if(sh.dispAuto){delete sh.dispYd;delete sh.dispAuto;yi.value='';}yi.readOnly=false;yi.removeAttribute('tabindex');yi.classList.remove('auto');
      /* a pure long or short miss: the distance left for the next shot is how far it missed — filled in, still editable */
-     /* no auto-fill of the miss distance: only what the golfer types */
+     if(el.getAttribute('data-kind')==='app'&&(el.value==='S'||el.value==='G')&&sh.dispYd==null){var nxs=R.holes[+a[0]].shots[+a[1]+1];if(nxs&&nxs.conf!==false&&+nxs.dist>0){var yd0=nxs.lie==='putt'?Math.max(1,Math.round(+nxs.dist/3)):Math.round(+nxs.dist);if(yd0<=150){sh.dispYd=yd0;sh.dispAuto=true;yi.value=Y2U(yd0);yi.classList.add('auto');}}}   /* long or short: the next shot's distance is the miss distance (editable) */
      if(el.getAttribute('data-kind')!=='putt'&&dispSide(el.value)){yi.style.display='';if(!el._kb&&!sh.dispAuto)yi.focus();}else{yi.style.display='none';yi.value='';delete sh.dispYd;}}save();});});
  document.querySelectorAll('#lgBody select.readsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-read').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;
    if(el.value)sh.read=el.value;else delete sh.read;el.classList.toggle('set',!!el.value);save();});});
@@ -9292,7 +9295,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 09:19:21';
+ window.__BUILD='2026-12-09 09:29:35';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
