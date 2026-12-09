@@ -1447,7 +1447,8 @@ html.rsPublic .rsDepth{display:none}
 .oppEq{font-family:var(--cond);font-size:15px;color:var(--ink);margin:0 0 8px}.oppEq b{font-family:var(--serif);font-size:22px;color:var(--pine)}.oppEq b.dn{color:var(--clay,#c2502e)}
 .oppN{font-family:var(--cond);font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:6px 0 10px}
 .oppT{font-family:var(--cond);font-size:13.5px}
-.oppR{display:grid;grid-template-columns:minmax(120px,1.6fr) 62px 70px 78px minmax(40px,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line-soft,#eee7d6)}
+.oppT{max-width:860px}.oppR:not(.hd):nth-child(even){background:rgba(15,58,44,.03)}
+.oppR{display:grid;grid-template-columns:minmax(150px,210px) 64px 82px 86px minmax(60px,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line-soft,#eee7d6)}
 .oppR.hd{border-top:0;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);align-items:end}.oppR.hd b{font-weight:700;color:var(--ink-soft)}.oppR.hd small{display:block;font-weight:400;text-transform:none;letter-spacing:0;font-size:10px}
 .oppR b{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}.oppR b.dn{color:var(--clay,#c2502e)}.oppR b.up{color:var(--fairway,#1f7a4d)}
 .oppR.few{opacity:.55}.oppR span small{color:var(--ink-soft);font-size:10.5px}
@@ -9260,7 +9261,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 00:41:47';
+ window.__BUILD='2026-12-09 00:43:14';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
