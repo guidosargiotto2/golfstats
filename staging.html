@@ -3485,6 +3485,9 @@ function distFromRounds(rows){
    puttTotal:{sgr:r3(pS/nr),pr:r3(pC/nr),sgp:pC?r3(pS/pC):0}};}
 window.SGVIEW=function(r,force){try{return sgView(r,force);}catch(e){return r;}};
 /* ===== Dispersion & process: built only from what the player logs per shot (disp, dispYd, comp, club) ===== */
+/* older versions filled the miss distance with the next shot's distance to the flag: such a value is a guess, not a measurement, and is ignored */
+function ydGuess(s,nx){try{if(!s||s.dispYd==null||s._ydMan||!nx||!(+nx.dist>0))return false;var g=nx.lie==='putt'?Math.max(1,Math.round(+nx.dist/3)):Math.round(+nx.dist);return Math.round(+s.dispYd)===g;}catch(e){return false;}}
+window.ydGuess=ydGuess;
 var DPF={seg:'all',club:'',putt:'all'};
 function dpCollect(rows){
  var E=window.SGE,atg=(E&&E.atgYd)?E.atgYd():50;
@@ -3498,12 +3501,12 @@ function dpCollect(rows){
          if(s.disp&&s.disp!=='ok'&&nx&&nx.lie==='putt')putts.push({code:s.disp,len:+s.dist,leave:+nx.dist});return;}
        if(i===0&&s.lie==='tee'&&h.par!==3){if(!nx)return;tee.n++;
          if(nx.lie==='fw'||nx.lie==='putt'){tee.fw++;return;}
-         if(s.disp==='L'){tee.L++;if(s.dispYd!=null)tee.ydL.push(+s.dispYd);}else if(s.disp==='R'){tee.R++;if(s.dispYd!=null)tee.ydR.push(+s.dispYd);}else tee.unk++;
+         if(s.disp==='L'){tee.L++;if(s.dispYd!=null&&!ydGuess(s,nx))tee.ydL.push(+s.dispYd);}else if(s.disp==='R'){tee.R++;if(s.dispYd!=null&&!ydGuess(s,nx))tee.ydR.push(+s.dispYd);}else tee.unk++;
          return;}
        if(!s.disp)return;
        var leave=nx?(nx.lie==='putt'?+nx.dist:+nx.dist*3):0;   /* feet left to the hole after this shot */
        if(s.club)clubs[s.club]=(clubs[s.club]||0)+1;
-       app.push({code:s.disp,short:(+s.dist<=atg),club:s.club||'',leave:(s.dispYd!=null&&s.disp!=='ok')?+s.dispYd*3:(s.disp==='ok'?0:null),prox:leave});});});
+       app.push({code:s.disp,short:(+s.dist<=atg),club:s.club||'',leave:(s.dispYd!=null&&s.disp!=='ok'&&!ydGuess(s,S[i+1]))?+s.dispYd*3:(s.disp==='ok'?0:null),prox:leave});});});
    if(ry+rn)comp.rounds.push({date:r.date||'',y:ry,n:ry+rn});});
  var PBK=[[0,3],[3,5],[5,10],[10,15],[15,20],[20,40],[40,999]],rd={},pk=PBK.map(function(){return {n:0,holed:0,first:0,three:0,sg:0,lv:0,miss:0,c:{hole:0,szP:0,szS:0,szU:0,past:0,short:0,unk:0}};}),prounds=0,ln={n:0,on:0,off:0,read:0,speed:0,holedOn:0},spz={n:0,zone:0,short:0,long:0};
  (rows||[]).forEach(function(r){if(!r)return;var HS=Array.isArray(r.holes)?r.holes:null;if(!HS&&typeof shotsOf==='function'){try{HS=shotsOf(r);}catch(e){HS=null;}}if(!HS||!HS.length)return;var had=false,bk=[],nP=0;
@@ -5668,8 +5671,8 @@ function dispKind(hi,si,s){var h=R.holes[hi],DM=PROF.dispMode||'all';if(!s)retur
  return DM==='tee'?'':'app';}   /* every other non-putt shot, short game included */
 function dispSel(hi,si,s){var k=dispKind(hi,si,s);if(!k)return '';var es=window.__LANG==='es'?2:0;
  /* a pre-filled long/short miss follows the next shot: change that distance (or delete the shot) and the miss distance changes with it */
- if(k==='app'&&s.disp&&s.disp!=='ok'&&s.dispYd==null&&!s._ydMan)s.dispAuto=true;   /* an older miss with no distance: fill it from the next shot too */
- if(s.dispAuto){var nx0=R.holes[hi].shots[si+1],pure=k==='app'&&!!s.disp&&s.disp!=='ok';if(pure&&nx0&&nx0.conf!==false&&+nx0.dist>0){var y0=nx0.lie==='putt'?Math.max(1,Math.round(+nx0.dist/3)):Math.round(+nx0.dist);if(y0<=150)s.dispYd=y0;else{delete s.dispYd;delete s.dispAuto;}}else{delete s.dispYd;delete s.dispAuto;}}
+ /* miss distance is never guessed: the distance to the flag is not the distance from your target. Values filled in by older versions are cleared */
+ if(s.dispAuto||(window.ydGuess&&window.ydGuess(s,(R.holes[hi].shots||[])[si+1]))){delete s.dispYd;delete s.dispAuto;}
  var codes=k==='tee'?['L','R']:k==='teefw'?['ok','L','R']:k==='putt'?(pmode()==='speed'?['S','G']:['L','R','S','G','SL','SR','GL','GR']):['ok','L','R','S','G','SL','SR','GL','GR'],cur=(s.disp&&codes.indexOf(s.disp)>=0)?s.disp:'';
  return '<select class="dispsel'+(cur==='ok'?' ok':cur?' miss':'')+'" data-disp="'+hi+':'+si+'" data-kind="'+k+'" title="'+(cur?DISP_LBL[cur][es+1]:(es?'¿Dónde terminó respecto de tu objetivo?':'Where did it finish against your target?'))+'"><option value="">·</option>'+
    codes.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+DISP_LBL[c][es]+'\u2003\u2003\u2003'+DISP_LBL[c][es+1]+'</option>';}).join('')+'</select>'+
@@ -5919,7 +5922,7 @@ function wire(){
    if(el.value)sh.disp=el.value;else delete sh.disp;el.className='dispsel'+(el.value==='ok'?' ok':el.value?' miss':'');
    var yi=el.parentNode.querySelector('input.dispyd');if(yi){if(sh.dispAuto){delete sh.dispYd;delete sh.dispAuto;yi.value='';}yi.readOnly=false;yi.removeAttribute('tabindex');yi.classList.remove('auto');
      /* a pure long or short miss: the distance left for the next shot is how far it missed — filled in, still editable */
-     if(el.getAttribute('data-kind')==='app'&&el.value&&el.value!=='ok'&&sh.dispYd==null){var nxs=R.holes[+a[0]].shots[+a[1]+1];if(nxs&&nxs.conf!==false&&+nxs.dist>0){var yd0=nxs.lie==='putt'?Math.max(1,Math.round(+nxs.dist/3)):Math.round(+nxs.dist);if(yd0<=150){sh.dispYd=yd0;sh.dispAuto=true;yi.value=Y2U(yd0);yi.readOnly=true;yi.tabIndex=-1;yi.classList.add('auto');}}}
+     /* no auto-fill of the miss distance: only what the golfer types */
      if(el.getAttribute('data-kind')!=='putt'&&dispSide(el.value)){yi.style.display='';if(!el._kb&&!sh.dispAuto)yi.focus();}else{yi.style.display='none';yi.value='';delete sh.dispYd;}}save();});});
  document.querySelectorAll('#lgBody select.readsel').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-read').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;
    if(el.value)sh.read=el.value;else delete sh.read;el.classList.toggle('set',!!el.value);save();});});
@@ -9287,7 +9290,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 09:10:39';
+ window.__BUILD='2026-12-09 09:12:53';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
