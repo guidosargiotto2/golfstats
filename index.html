@@ -1796,6 +1796,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC:last-of-type{margin-right:0}
 body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dispc.putt .pkC .linebtn{width:100%!important;margin:0!important}
 .lgscope .pkC{width:64px}.lgscope .pkC.pkE{visibility:hidden;min-height:1px}
 .lgscope td.dispc.putt{white-space:nowrap}
+#lgBody select.typing{outline:2.5px solid #1f7a4d;outline-offset:1px}
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in Golfimbul.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
 <script>(function(){document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){e.preventDefault();e.stopPropagation();}},true);})();</script><style>
@@ -9296,7 +9297,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 09:53:46';
+ window.__BUILD='2026-12-09 09:55:34';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11369,6 +11370,12 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  var later=function(){setTimeout(wrapAll,2500);};if(document.readyState==='complete')later();else window.addEventListener('load',later);
  window.FREEZEWATCH={test:function(ms){var t=Date.now();while(Date.now()-t<(ms||8000)){}}};
 }catch(e){}})();
+
+/* on a computer the read, miss and club boxes take typing: the first click selects the box (type the code, e.g. DL, S, 7), a second click opens the list */
+(function(){if(!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
+ document.addEventListener('mousedown',function(e){var el=e.target&&e.target.closest&&e.target.closest('#lgBody select.readsel, #lgBody select.dispsel, #lgBody select.clubsel');if(!el)return;
+   if(document.activeElement!==el){e.preventDefault();el.focus();el.classList.add('typing');}},true);
+ document.addEventListener('focusout',function(e){if(e.target&&e.target.classList)e.target.classList.remove('typing');},true);})();
 </script>
 <style id="lgPadCss">
 #lgPad{position:fixed;z-index:9000;display:none;background:#0f3a2c;border-radius:16px 16px 0 0;padding:8px;box-shadow:0 -10px 30px rgba(0,0,0,.25);font-family:var(--cond,'Trebuchet MS',sans-serif);touch-action:manipulation;user-select:none;-webkit-user-select:none}
