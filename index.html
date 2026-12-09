@@ -2924,7 +2924,8 @@ function shiftIndex(v,foundFrom,searchStart,N,cnt){
  cands.sort((a,b)=>a.at-b.at);
  return cands[0];
 }
-function mk(v,start,end,cf,ct,count){return Object.assign({start,end,cf,ct,prov:(ct-cf+1)<12},limitsOf(v.slice(cf,ct+1),count));}
+function mk(v,start,end,cf,ct,count){if(ct<cf+1){cf=Math.max(0,Math.min(cf,start));ct=Math.max(ct,Math.min(v.length-1,Math.max(end,cf+1)));}   /* never limits from fewer than 2 rounds: an empty base used to draw a stage at 0 */
+ return Object.assign({start,end,cf,ct,prov:(ct-cf+1)<12},limitsOf(v.slice(cf,ct+1),count));}
 function segLimits(v,count){
  const N=v.length; const segs=[]; const signals=[]; const outs=[]; let foundFrom=0,dispStart=0,searchFrom=0,guard=0;
  // Stage/hunt signals only for continuous (strokes-gained, score) metrics. Small-integer COUNT data
@@ -2938,6 +2939,7 @@ function segLimits(v,count){
    const s=shiftIndex(v,foundFrom,searchFrom,N,count);
    if(!s){ segs.push(mk(v,dispStart,N-1,foundFrom,Math.min(foundFrom+19,N-1),count)); break; }
    if(s.type!=='out'&&s.at-dispStart<6){searchFrom=s.at+1;if(searchFrom>N-1){segs.push(mk(v,dispStart,N-1,foundFrom,Math.min(foundFrom+19,N-1),count));break;}continue;}   /* a stage needs at least 6 rounds of its own: a pattern that starts sooner is not split off (it would leave a stage of 1 or 2 rounds with meaningless limits) */
+   if(s.at-foundFrom<4&&segs.length){signals.push(s);if(s.type==='out')outs.push(s);searchFrom=s.at+1;if(searchFrom>N-1){segs.push(mk(v,dispStart,N-1,foundFrom,Math.min(foundFrom+19,N-1),count));break;}continue;}   /* a signal right after a new stage is flagged, not split off: a stage of fewer than 4 rounds has no reliable range */
    if(s.type==='out')outs.push(s);   /* a round beyond the limits is a signal like any other: it re-founds the baseline too (user choice) */
    const o=s.at, w=s.type==='out'?o:Math.max(dispStart,o-1);   /* a run, trend or zone signal is the new process already: its new limits are drawn from the first point of the signal, so they show over it. A single point outside keeps the old limits on itself */
    if(N-o < 2){   // every signal re-founds at once (user choice); only a signal on the very last round waits one round, since one point gives no range — hold the old limits, flag the signal as a watch, don't draw shaky new limits
@@ -9257,7 +9259,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 00:43:14';
+ window.__BUILD='2026-12-09 00:49:35';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
