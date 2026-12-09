@@ -1808,6 +1808,8 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 .lgscope td.rm .delph{visibility:hidden;pointer-events:none}
 #rsRedo{position:sticky;bottom:14px;z-index:30;display:flex;align-items:center;gap:14px;margin:14px auto 0;max-width:640px;width:calc(100% - 28px);border:0;border-radius:14px;padding:12px 16px;background:var(--pine,#0f3a2c);color:#f6f2e7;font:600 14px var(--cond);box-shadow:0 14px 30px -12px rgba(15,58,44,.6);cursor:pointer;text-align:left;animation:rsUp .35s ease both}
 #rsRedo span{flex:1}#rsRedo b{flex:none;background:var(--sand,#d8c48c);color:var(--pine,#0f3a2c);border-radius:9px;padding:7px 12px;font-weight:800;letter-spacing:.04em}
+.scMiss{position:relative}.scMiss::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#c9981f;box-shadow:0 0 0 2px #fffdf7}
+.scLegMiss{display:inline-flex;align-items:center;gap:6px;font:600 11.5px var(--cond);color:var(--ink-soft)}.scLegMiss i{width:7px;height:7px;border-radius:50%;background:#c9981f;display:inline-block}
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in Golfimbul.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
 <script>(function(){document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){e.preventDefault();e.stopPropagation();}},true);})();</script><style>
@@ -5800,7 +5802,8 @@ function renderHoleNav(hi){
  var runAt={};for(var q=a;q<b;q++){var hq=R.holes[q],sq=st(hq);if(sq.k==='done'){run+=sq.s;runNP+=netParOf(q);}runAt[q]=sq.k==='done'?run-runNP:null;}
  segs.forEach(function(sg){var P=0,S=0,NP=0,n=0;
    for(var i=sg[0];i<sg[1];i++){var h=R.holes[i],o=st(h),np=netParOf(i),cur=i===hi?' mcCur':'';if(np!==h.par)anyNet=true;
-     rH+='<th class="mcH'+cur+'" data-goto="'+i+'">'+(i+1)+'</th>';rP+='<td class="'+cur.trim()+'" data-goto="'+i+'">'+h.par+'</td>';
+     var mg=(h.done&&typeof holeGaps==='function')?holeGaps(h):[];
+     rH+='<th class="mcH'+cur+(mg.length?' scMiss':'')+'" data-goto="'+i+'"'+(mg.length?' title="'+(window.__LANG==='es'?'Falta: ':'Missing: ')+mg.join(', ')+'"':'')+'>'+(i+1)+'</th>';rP+='<td class="'+cur.trim()+'" data-goto="'+i+'">'+h.par+'</td>';
      rS+='<td class="mcS'+cur+'" data-goto="'+i+'">'+sym(o.s!=null?o.s-h.par:0,o.s,o.k)+'</td>';
      var rv=runAt[i];rT+='<td class="mcT'+cur+'" data-goto="'+i+'">'+(rv==null?'':(rv>0?'+'+rv:rv===0?'E':rv))+'</td>';
      P+=h.par;NP+=np;if(o.k==='done'){S+=o.s;n++;}}
@@ -6332,17 +6335,28 @@ function scoreCard(pars,hs,ph,courseName){if(!pars||!hs||pars.length!==hs.length
  return '<div class="scWrap"><table class="scTbl"><tbody><tr class="scRh">'+rH+'</tr><tr class="scRp">'+rP+'</tr>'+(NB?'<tr class="scRn">'+rN+'</tr>':'')+'<tr class="scRs">'+rS+'</tr><tr class="scRst">'+rSt+'</tr><tr class="scRt5">'+rT+'</tr></tbody></table></div><div class="scHint">'+(es?'Tarjeta del portal del club: score por hoyo, sin tiros. Tiger 5: D = doble bogey o peor, P5 = bogey o peor en par 5.':'Club portal scorecard: score per hole, no shots. Tiger 5: D = double bogey or worse, P5 = bogey or worse on a par 5.')+netNote+'</div>';}
 function netRow(ph,courseName){var SI=null;try{var ck=Object.keys(COURSES).filter(function(k){return COURSES[k].name===courseName;})[0];if(ck&&COURSES[ck].hcp&&COURSES[ck].hcp.length===18)SI=COURSES[ck].hcp;}catch(e){}
  if(SI==null||ph==null||isNaN(+ph))return null;var h=Math.round(+ph);return function(i){var si=SI[i];if(h>=0)return Math.floor(h/18)+(si<=h%18?1:0);return (si>18+h)?-1:0;};}
+/* what a finished hole still lacks, from the data the golfer has switched on (club, dispersion, read, start line, compliance) */
+function holeGaps(h){var out=[];try{if(!h||!Array.isArray(h.shots))return out;var S=h.shots.filter(function(x){return x&&x.conf!==false;});if(!S.length)return out;var es=window.__LANG==='es',DM=PROF.dispMode||'all',PM=pmode(),need={};
+ S.forEach(function(x,i){var nx=S[i+1],putt=x.lie==='putt';
+   if(PROF.trackComp&&x.comp!==true&&x.comp!==false)need.comp=1;
+   if(PROF.trackClubs&&!putt&&!x.club)need.club=1;
+   if(PROF.trackDisp&&!x.disp){if(putt){if(PM!=='off'&&nx&&nx.lie==='putt')need.disp=1;}else if(i===0&&x.lie==='tee'&&h.par!==3){if(nx&&nx.lie!=='putt')need.disp=1;}else if(DM!=='tee')need.disp=1;}
+   if(putt&&PROF.trackRead&&+x.dist>3&&!x.read)need.read=1;
+   if(putt&&PM==='full'&&+x.dist>3&&+x.dist<25&&nx&&nx.lie==='putt'&&x.line!==true&&x.line!==false)need.line=1;});
+ var L={comp:es?'cumplimiento':'compliance',club:es?'palo':'club',disp:es?'dispersión':'dispersion',read:es?'lectura':'read',line:es?'línea':'line'};
+ Object.keys(need).forEach(function(k){out.push(L[k]);});}catch(e){}return out;}
 function importCard(hl,opt){
  var LM={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'},LN={tee:'Tee',fw:'Fairway',rough:'Rough',sand:'Sand',rec:'Recovery',putt:'Putt'};
  var H=hl.map(function(a){var sh=[],re=/([tfrsxp])([\d.]+)(\**)/g,m;while((m=re.exec(a[2])))sh.push({lie:LM[m[1]],dist:+m[2],pen:m[3].length});return {par:a[0],yd:sh.length?sh[0].dist:0,shots:sh};});
  function sym(st,sc){if(st<=-2)return '<span class="scEag">'+sc+'</span>';if(st===-1)return '<span class="scBir">'+sc+'</span>';if(st===1)return '<span class="scBog">'+sc+'</span>';if(st>=2)return '<span class="scDbl">'+sc+'</span>';return '<span>'+sc+'</span>';}
  var rH='<td class="scLbl">'+t('HOLE')+'</td>',rP='<td class="scLbl">'+t('PAR')+'</td>',rS='<td class="scLbl">'+t('SCORE')+'</td>',rSt='<td class="scLbl">'+t('STATUS')+'</td>',rG='<td class="scLbl">SG</td>',rT='<td class="scLbl">TIGER&#39;S 5</td>';
  var NR=(opt&&H.length===18)?netRow(opt.ph,opt.course):null,NB=!!NR&&PROF.netPar!==false,rN='<td class="scLbl">'+t('NET PAR')+'</td>',GN=0;
- var run=0,G={tot:0,par:0,sg:0,t5:0},cat={ott:0,app:0,atg:0,putt:0,tot:0};
+ var run=0,G={tot:0,par:0,sg:0,t5:0},cat={ott:0,app:0,atg:0,putt:0,tot:0},anyMiss=false;
  function seg(a,b,label){var S={tot:0,par:0,sg:0,t5:0};
    for(var i=a;i<b;i++){var h=H[i],g=holeSG(h),m=holeMistakes(h,null,h.par),npx=NR?h.par+NR(i):h.par,st=g.strokes-(NB?npx:h.par);
      if(NR){rN+='<td class="scNet">'+npx+'</td>';S.np=(S.np||0)+npx;}
-     rH+='<td class="scHole" data-ih="'+i+'">'+(i+1)+'</td>';rP+='<td>'+h.par+'</td>';rS+='<td class="scHole" data-ih="'+i+'">'+sym(st,g.strokes)+'</td>';
+     var gp=(opt&&opt.full&&opt.full[i])?holeGaps(opt.full[i]):[];if(gp.length)anyMiss=true;var gpA=gp.length?' scMiss" title="'+(window.__LANG==='es'?'Falta: ':'Missing: ')+gp.join(', '):'';
+     rH+='<td class="scHole'+gpA+'" data-ih="'+i+'">'+(i+1)+'</td>';rP+='<td>'+h.par+'</td>';rS+='<td class="scHole" data-ih="'+i+'">'+sym(st,g.strokes)+'</td>';
      run+=st;rSt+='<td class="scSt">'+(run>0?'+'+run:(run===0?'E':run))+'</td>';
      rG+='<td class="'+(g.tot<0?'sg-neg':'sg-pos')+'">'+fmt(g.tot)+'</td>';
      var fl=[m.p3?'3P':'',m.db?'D':'',m.bp5?'P5':'',m.f150?'B':'',m.short?'S':''].filter(Boolean);
@@ -6359,7 +6373,7 @@ function importCard(hl,opt){
  var shots=H.map(function(h){return h.shots.map(function(x){return t(LN[x.lie])+' '+Math.round(x.dist)+(x.lie==='putt'?' ft':'')+(x.pen?' (+'+x.pen+' '+t('pen')+')':'');}).join(' → ');});
  return {html:'<div class="scWrap"><table class="scTbl"><tbody><tr class="scRh">'+rH+'</tr><tr class="scRp">'+rP+'</tr>'+(NB?'<tr class="scRn">'+rN+'</tr>':'')+'<tr class="scRs">'+rS+'</tr><tr class="scRst">'+rSt+'</tr><tr class="scRsg">'+rG+'</tr><tr class="scRt5">'+rT+'</tr></tbody></table></div>'+
    '<div class="sgcats2">'+chip('Off tee',cat.ott)+chip('Approach',cat.app)+chip('Around grn',cat.atg)+chip('Putting',cat.putt)+chip('Total',cat.tot)+'</div>'+
-   '<div class="scHint ihShots">'+t('Tap any hole to see its shots.')+'</div>'+(NR&&opt&&opt.editable?netTog():''),shots:shots,pars:H.map(function(h){return h.par;})};
+   '<div class="scHint ihShots">'+t('Tap any hole to see its shots.')+(anyMiss?' <span class="scLegMiss"><i></i>'+(window.__LANG==='es'?'falta información que tenés activada':'missing information you have switched on')+'</span>':'')+'</div>'+(NR&&opt&&opt.editable?netTog():''),shots:shots,pars:H.map(function(h){return h.par;})};
 }
 /* net par on or off, right on the card (same switch as Settings) */
 function netTog(){var es=window.__LANG==='es',on=PROF.netPar!==false;return '<div class="netTog"><span>'+(es?'Par neto':'Net par')+'</span><button type="button" data-netpar="1" class="'+(on?'on':'')+'" aria-pressed="'+on+'"><i></i></button><em>'+(on?(es?'el score y el estado se leen contra tu par neto':'score and status are read against your net par'):(es?'apagado: par scratch en todos lados':'off: scratch par everywhere'))+'</em></div>';}
@@ -6960,7 +6974,7 @@ function rsSG(r){try{var v=(typeof sgView==='function')?sgView(r):r;if(v.sgtot==
    (v.sgtot!=null?'<div class="rsSgR tot"><span>'+T('Total','Total')+'</span><i></i><em class="'+(+v.sgtot<0?'n':'p')+'">'+f(v.sgtot)+'</em></div>':'')+
    (worst&&+worst[1]<0?'<p class="rsSgW">'+T('Most strokes went in ','La mayor pérdida fue en ')+'<b>'+worst[0].toLowerCase()+'</b>.</p>':'')+'</div>';}catch(e){return '';}}
 function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,b){return es?b:a;},ph=rsPH(r),hl=rsHl(r),card='',ic=null;
- try{if(hl&&hl.length)ic=importCard(hl,{ph:ph,course:r.course,editable:!!opt.edit});}catch(e){ic=null;}
+ try{if(hl&&hl.length)ic=importCard(hl,{ph:ph,course:r.course,editable:!!opt.edit,full:(Array.isArray(r.holes)?r.holes.filter(function(x){return x&&x.shots&&x.shots.some(function(y){return y.conf!==false;});}):null)});}catch(e){ic=null;}
  if(ic)card=ic.html;else if(r.hs&&r.hp)card=scoreCard(r.hp,r.hs,ph,r.course);
  var stp=r.stp!=null?r.stp:null,old=document.getElementById('rsheet');rsUnembed();if(old)old.remove();
  var el=document.createElement('div');el.id='rsheet';el.className='lgscope';
@@ -7083,7 +7097,7 @@ function rsEmbed(r,k,el,ic){try{var es=window.__LANG==='es',T=function(a,b){retu
 function rsEmbedClose(r,el,then){var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
   if(rsEmbedDirty()&&!rsAutoSave(r)){lgAsk(T('A hole is not finished','Hay un hoyo sin terminar'),T('The last changes cannot be saved until it is.','Los últimos cambios no se pueden guardar hasta terminarlo.'),[{t:T('Keep editing','Seguir editando'),main:true},{t:T('Discard those changes','Descartar esos cambios'),danger:true,fn:function(){rsEmbedDrop();if(then)then();}}]);return;}
   rsEmbedDrop();if(then)then();}
-function rsCardRefresh(r,el,rec){try{var c=el.querySelector('.rsCard');if(!c)return;var rr=rec?Object.assign({},r,rec):r,hl=rsHl(rr),ic2=hl&&hl.length?importCard(hl,{ph:rsPH(rr),course:r.course,editable:true}):null;if(ic2)c.innerHTML=ic2.html;
+function rsCardRefresh(r,el,rec){try{var c=el.querySelector('.rsCard');if(!c)return;var rr=rec?Object.assign({},r,rec):r,hl=rsHl(rr),ic2=hl&&hl.length?importCard(hl,{ph:rsPH(rr),course:r.course,editable:true,full:(Array.isArray(rr.holes)?rr.holes.filter(function(x){return x&&x.shots&&x.shots.some(function(y){return y.conf!==false;});}):null)}):null;if(ic2)c.innerHTML=ic2.html;
   var sc=el.querySelector('.rsScore');if(sc&&rr.score!=null){var stp=rr.stp!=null?rr.stp:null;sc.innerHTML='<b>'+(rr.score||'·')+'</b>'+(stp!=null?'<small>'+(stp>0?'+':'')+stp+'</small>':'');}}catch(e){}}
 function lgSnap(){try{return JSON.stringify([R.notes||'',R.lesson||'',!!R.tourn,!!R.noHcp,R.holes.map(function(h){return [h.pin||'M',h.teeOv||'',(h.shots||[]).filter(function(x){return x.conf!==false;}).map(function(x){return [x.lie,+x.dist,x.pen||0,x.club||'',x.comp===true?1:x.comp===false?0:'',(x.disp||'')+(x.dispYd!=null?x.dispYd:''),x.read||''];})];})]);}catch(e){return '';}}
 /* a round being played on this device: logged shots, not finished, not an edit of a saved round */
@@ -9327,7 +9341,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 10:37:41';
+ window.__BUILD='2026-12-09 10:49:41';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
