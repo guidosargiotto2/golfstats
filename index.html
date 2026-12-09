@@ -3295,7 +3295,7 @@ function renderSGExplorer(){
     'Off the tee':()=>{const fwa=R.map(r=>r.fw).filter(v=>v!=null),pena=R.map(r=>r.pen).filter(v=>v!=null);const fw=fwa.length?mean(fwa):null,pen=pena.length?mean(pena):0;return {where:LX(`accuracy${fw!=null?` — about ${fw.toFixed(1)} fairways a round`:''}${pen>=0.5?`, plus ~${pen.toFixed(1)} penalty strokes`:''}`,`precisión${fw!=null?` — unos ${fw.toFixed(1)} fairways por vuelta`:''}${pen>=0.5?`, más ~${pen.toFixed(1)} golpes de penalidad`:''}`),focus:LX('Driver dispersion and strike — tighter start line and a repeatable shape, not more distance. This is your single biggest lever.','Dispersión y contacto con el driver — línea de salida más ajustada y un efecto repetible, no más distancia. Es tu mayor palanca.')};},
     'Approach':()=>{const b=DIST.bands.filter(x=>x.from>=150&&x.from<=249).map(x=>({b:x,v:(x.sgr.fw||0)+(x.sgr.rough||0)+(x.sgr.bunker||0)})).sort((a,b)=>a.v-b.v)[0];return{where:b?LX(`long approaches (${bandLbl(b.b)} yd, esp. rough)`,`approaches largos (${bandLbl(b.b)} yd, sobre todo desde el rough)`):LX('long approaches','approaches largos'),focus:LX('150–200 yd approaches and recovery from rough — proximity, not just greens hit.','Approaches de 150–200 yd y recuperación desde el rough — cercanía, no solo greens acertados.')};},
     'Around green':()=>({where:LX('greenside (inside '+((window.SGE&&window.SGE.atgYd())||50)+' yd)','alrededor del green (menos de '+((window.SGE&&window.SGE.atgYd())||50)+' yd)'),focus:LX('Sharpen bunker technique and tight-lie chips; get the first one closer so putting is a tap-in.','Afinar la técnica de bunker y los chips desde lies apretados; dejar el primero más cerca para que el putt sea dado.')}),
-    'Putting':()=>{const w=(DIST.putt||[]).slice().sort((a,b)=>(a.sgp||0)-(b.sgp||0))[0];return{where:w?`${w.from}–${w.to} ft (${fmtSG(w.sgp)}/putt)`:LX('lag putting','putts largos'),focus:LX('Speed control from 25 ft and out. The target is the hole, not a circle around it: aim to hole it and the miss finishes close.','Control de velocidad desde 25 pies o más. El objetivo es el hoyo, no un círculo alrededor: apuntá a embocarlo y el error queda cerca.')};},
+    'Putting':()=>{const w=(DIST.putt||[]).slice().sort((a,b)=>(a.sgp||0)-(b.sgp||0))[0];return{where:w?`${w.from}–${w.to} ft (${fmtSG(w.sgp)}/putt)`:LX('lag putting','putts largos'),focus:LX('Speed control from 22 ft and out. The target is the hole, not a circle around it: aim to hole it and the miss finishes close.','Control de velocidad desde 22 pies o más. El objetivo es el hoyo, no un círculo alrededor: apuntá a embocarlo y el error queda cerca.')};},
   };
   const pc=ranked.slice(0,3).map((c,i)=>{const d=detail[c.lbl]?detail[c.lbl]():{where:'',focus:''};
     return `<div class="pcard p${i+1}"><div class="pr"><span class="pn">${i+1}</span><span class="pt">${TRX(c.lbl)}</span><span class="pv ${c.v<0?'sg-neg':'sg-pos'}">${sgn(c.v)}${LX("/rnd","/vta")}</span></div>
@@ -3586,7 +3586,7 @@ function dpCollect(rows){
      S.forEach(function(s,i){if(!s)return;var nx=S[i+1];
        if((s.comp===true||s.comp===false)&&compAsk(s)){var sg=null;if(E&&E.Estart){try{sg=E.Estart(s.lie,+s.dist)-(nx?E.Estart(nx.lie,+nx.dist):0)-1-(s.pen||0);}catch(e){sg=null;}}
          if(s.comp){comp.y++;ry++;if(sg!=null&&isFinite(sg))comp.sgY+=sg;}else{comp.n++;rn++;if(sg!=null&&isFinite(sg))comp.sgN+=sg;}}
-       if(s.lie==='putt'){if(+s.dist>=20&&(i===0||S[i-1].lie!=='putt')){var lv=(nx&&nx.lie==='putt')?+nx.dist:0;lag.n++;lag.sum+=lv;if(lv<=6)lag.in6++;if(S[i+2]&&S[i+2].lie==='putt')lag.three++;}
+       if(s.lie==='putt'){if(+s.dist>=22&&(i===0||S[i-1].lie!=='putt')){var lv=(nx&&nx.lie==='putt')?+nx.dist:0;lag.n++;lag.sum+=lv;if(lv<=6)lag.in6++;if(S[i+2]&&S[i+2].lie==='putt')lag.three++;}
          if(s.disp&&s.disp!=='ok'&&nx&&nx.lie==='putt')putts.push({code:s.disp,len:+s.dist,leave:+nx.dist});return;}
        if(i===0&&s.lie==='tee'&&h.par!==3){if(!nx)return;tee.n++;
          if(nx.lie==='fw'||nx.lie==='putt'){tee.fw++;return;}
@@ -5821,8 +5821,8 @@ var READ_LBL={DL:['DL','Downhill, left-to-right','BI','Bajada, de izquierda a de
 function readSel(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3))return '';var es=window.__LANG==='es'?2:0,codes=['DL','D','DR','L','F','R','UL','U','UR'],cur=READ_LBL[s.read]?s.read:'';
  return '<select class="readsel'+(cur?' set':'')+'" data-read="'+hi+':'+si+'" title="'+(cur?READ_LBL[cur][es+1]:(es?'Lectura: pendiente y caída del putt':'Read: slope and break of the putt'))+'"><option value="">·</option>'+
    codes.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+READ_LBL[c][es]+'\u2003\u2003\u2003'+READ_LBL[c][es+1]+'</option>';}).join('')+'</select>';}
-/* start line (Analyst): on every putt over 3 ft and short of lag range (under 25 ft), did it start on your line? Together with where it finished, it tells stroke, read and speed apart. From 25 ft the target is the hole and speed decides */
-function lineBtn(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3&&+s.dist<25))return '';var nxL=(R.holes[hi].shots||[]).slice(si+1).filter(function(x){return x.conf!==false;})[0];if(!nxL||nxL.lie!=='putt')return '';   /* a holed putt is not asked: it almost always started on line */var v=s.line===true?'y':s.line===false?'n':'',ES=window.__LANG==='es';
+/* start line (Analyst): on every putt over 3 ft and short of lag range (under 22 ft), did it start on your line? Together with where it finished, it tells stroke, read and speed apart. From 22 ft the target is the hole and speed decides */
+function lineBtn(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3&&+s.dist<22))return '';var nxL=(R.holes[hi].shots||[]).slice(si+1).filter(function(x){return x.conf!==false;})[0];if(!nxL||nxL.lie!=='putt')return '';   /* a holed putt is not asked: it almost always started on line */var v=s.line===true?'y':s.line===false?'n':'',ES=window.__LANG==='es';
  return '<button type="button" class="linebtn'+(v?' '+v:'')+'" data-line="'+hi+':'+si+'" title="'+(ES?'¿Salió por tu línea? Tocá: sí → no → sin respuesta. Si no salió por tu línea es el golpe o la puntería; si salió y se fue de costado, la lectura; si salió y quedó corto o largo, la velocidad.':'Did it start on your line? Tap: yes → no → blank. Off line = stroke or aim; on line but missed left or right = the read; on line but short or long = speed.')+'">'+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
 function compBtn(hi,si,s){if(!compAsk(s))return '';   /* compliance starts empty: only what the golfer marks counts, never an assumed yes */
  var v=s.comp===true?'y':s.comp===false?'n':'',ES=window.__LANG==='es';
@@ -6449,7 +6449,7 @@ function holeGaps(h){var out=[];try{if(!h||!Array.isArray(h.shots))return out;va
    if(PROF.trackClubs&&!putt&&!x.club)need.club=1;
    if(PROF.trackDisp&&!x.disp){if(putt){if(PM!=='off'&&nx&&nx.lie==='putt')need.disp=1;}else if(i===0&&x.lie==='tee'&&h.par!==3){if(nx&&nx.lie!=='putt')need.disp=1;}else if(DM!=='tee')need.disp=1;}
    if(putt&&PROF.trackRead&&+x.dist>3&&!x.read)need.read=1;
-   if(putt&&PM==='full'&&+x.dist>3&&+x.dist<25&&nx&&nx.lie==='putt'&&x.line!==true&&x.line!==false)need.line=1;});
+   if(putt&&PM==='full'&&+x.dist>3&&+x.dist<22&&nx&&nx.lie==='putt'&&x.line!==true&&x.line!==false)need.line=1;});
  var L={comp:es?'cumplimiento':'compliance',club:es?'palo':'club',disp:es?'dispersión':'dispersion',read:es?'lectura':'read',line:es?'línea':'line'};
  Object.keys(need).forEach(function(k){out.push(L[k]);});}catch(e){}return out;}
 function importCard(hl,opt){
@@ -6771,13 +6771,13 @@ function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a
    and what the two multiply to. Used on the Improve page, on each suggestion, and in the coach's report ===== */
 var OPPB=[['tee',['Tee shots, par 4 and 5','Salidas, par 4 y 5'],'t'],['a200',['Approach, 200+ yd','Approach, 200+ yd'],'a'],['a150',['Approach, 150–200 yd','Approach, 150–200 yd'],'a'],['a100',['Approach, 100–150 yd','Approach, 100–150 yd'],'a'],['a50',['Approach, under 100 yd','Approach, menos de 100 yd'],'a'],
   ['s20',['Short game, 20 yd to the green','Juego corto, de 20 yd al green'],'s'],['s0',['Short game, inside 20 yd','Juego corto, menos de 20 yd'],'s'],['bk',['Greenside bunker','Bunker al lado del green'],'s'],
-  ['p5',['Short putts, 5 ft and in','Putts cortos, hasta 5 pies'],'p'],['p10',['Short putts, 6–10 ft','Putts cortos, 6–10 pies'],'p'],['p24',['Putts, 11–24 ft','Putts, 11–24 pies'],'p'],['p99',['Lag putts, 25 ft and over','Putts largos, 25 pies o más'],'p']];
+  ['p5',['Short putts, 5 ft and in','Putts cortos, hasta 5 pies'],'p'],['p10',['Short putts, 6–10 ft','Putts cortos, 6–10 pies'],'p'],['p24',['Putts, 11–21 ft','Putts, 11–21 pies'],'p'],['p99',['Lag putts, 22 ft and over','Putts largos, 22 pies o más'],'p']];
 function oppAnalyze(rounds,bench){var R=(rounds||[]).filter(function(r){return r&&r.date&&(r.holesPlayed==null||r.holesPlayed>=18);}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(-20);
   var b=bench||'tour',B={},RN=0,leaves=[],ud=[0,0,0],cmp=[0,0];OPPB.forEach(function(x){B[x[0]]={k:x[0],lbl:x[1],grp:x[2],n:0,sg:0};});
   R.forEach(function(r){var H=rsShotList(r);if(!H.length)return;RN++;
     var adj=function(role){return benchShot(b,{date:r.date,hi:r.hi},role);};
     H.forEach(function(h){var s=h.s;for(var i=0;i<s.length;i++){var nx=s[i+1],role=roleOf(s,i,h.par),sg=Estart(s[i].lie,s[i].dist)-(nx?Estart(nx.lie,nx.dist):0)-1-(s[i].pen||0)+adj(role),d=s[i].dist,k;
-      if(s[i].lie==='putt')k=d<=5?'p5':d<=10?'p10':d<25?'p24':'p99';else if(role==='ott')k='tee';else if(d<=atgYd())k=s[i].lie==='sand'?'bk':d>=20?'s20':'s0';else k=d>=200?'a200':d>=150?'a150':d>=100?'a100':'a50';
+      if(s[i].lie==='putt')k=d<=5?'p5':d<=10?'p10':d<22?'p24':'p99';else if(role==='ott')k='tee';else if(d<=atgYd())k=s[i].lie==='sand'?'bk':d>=20?'s20':'s0';else k=d>=200?'a200':d>=150?'a150':d>=100?'a100':'a50';
       B[k].n++;B[k].sg+=sg;ud[sg>0.02?0:sg<-0.02?2:1]++;
       if(s[i].lie!=='putt'&&s[i].lie!=='rec'&&d>=100&&d<=200&&!(s[i].pen>0))leaves.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});
     if(Array.isArray(r.holes))r.holes.forEach(function(h){(h&&h.shots||[]).forEach(function(x){if(x&&!compAsk(x))return;if(x&&x.comp===true)cmp[0]++;else if(x&&x.comp===false)cmp[1]++;});});});
@@ -6818,7 +6818,7 @@ function fdAnalyze(rounds){var R=(rounds||[]).filter(function(r){return r&&r.dat
   var lag={n:0,t:0},sh={miss:0,short:0},op=[];
   R.forEach(function(r){var H=rsShotList(r);if(!H.length)return;RN++;var ones=0;
     H.forEach(function(hh){var s=hh.s,np=0;s.forEach(function(x,i){var nx=s[i+1];if(x.lie!=='putt')return;np++;var first=i===0||s[i-1].lie!=='putt';
-        if(first&&x.dist>=25){lag.n++;if(s[i+2]&&s[i+2].lie==='putt'&&nx&&nx.lie==='putt')lag.t++;}
+        if(first&&x.dist>=22){lag.n++;if(s[i+2]&&s[i+2].lie==='putt'&&nx&&nx.lie==='putt')lag.t++;}
         if(x.dist<=10&&nx&&nx.lie==='putt'&&x.disp){sh.miss++;if(/^S/.test(String(x.disp)))sh.short++;}});
       if(np<=1)ones++;});op.push(ones);});
   return {RN:RN,lag:lag,sh:sh,ones:op.length?op.reduce(function(a,b){return a+b;},0)/op.length:null};}
@@ -6843,8 +6843,8 @@ function improveFindings(rounds){try{var es=window.__LANG==='es',T=function(a,b)
     else if(x.pct>=ref+6)add(0,1+(x.pct-ref)/10,T('Strong from '+x.lbl,'Fuerte desde '+x.lbl),T(x.pct+'% against '+ref+'% for '+ref2+'.',x.pct+'% contra '+ref+'% de '+ref2+'.'),'');});
   /* putts left short */
   if(F.sh.miss>=10){var pc=Math.round(100*F.sh.short/F.sh.miss);if(pc>=25)add(1,1+pc/40,T('Short putts left short','Putts cortos que quedan cortos'),T(pc+'% of your missed putts inside 10 ft finish short of the hole.','El '+pc+'% de tus putts errados dentro de 10 pies queda corto.'),T('A putt that does not reach the hole never goes in. On short putts good putters\' misses finish about 1.5 ft past uphill and 2 to 2.5 ft past downhill: aim for that.','Un putt que no llega nunca entra. En putts cortos los errores de los buenos putters quedan a 1,5 pies pasados en subida y de 2 a 2,5 en bajada: apuntá a eso.'));}
-  /* lag putting: three-putts from 25 ft and over */
-  if(F.lag.n>=12){var t3=Math.round(100*F.lag.t/F.lag.n),r3=near?5:18;if(t3>=r3+6)add(1,1+(t3-r3)/12,T('Three-putts from long range','Tres putts desde lejos'),T(t3+'% of your putts from 25 ft and over take three, against about '+r3+'% for '+(near?T('a pro','un profesional'):T('a 90-golfer','quien juega 90'))+'.','El '+t3+'% de tus putts desde 25 pies o más lleva tres, contra un '+r3+'% de '+(near?'un profesional':'quien juega 90')+'.'),T('Speed decides lag putts. The target is the hole, not a circle around it: try to hole it and the miss finishes close.','La velocidad decide los putts largos. El objetivo es el hoyo, no un círculo alrededor: tratá de embocarlo y el error queda cerca.'));}
+  /* lag putting: three-putts from 22 ft and over */
+  if(F.lag.n>=12){var t3=Math.round(100*F.lag.t/F.lag.n),r3=near?5:18;if(t3>=r3+6)add(1,1+(t3-r3)/12,T('Three-putts from long range','Tres putts desde lejos'),T(t3+'% of your putts from 22 ft and over take three, against about '+r3+'% for '+(near?T('a pro','un profesional'):T('a 90-golfer','quien juega 90'))+'.','El '+t3+'% de tus putts desde 22 pies o más lleva tres, contra un '+r3+'% de '+(near?'un profesional':'quien juega 90')+'.'),T('Speed decides lag putts. The target is the hole, not a circle around it: try to hole it and the miss finishes close.','La velocidad decide los putts largos. El objetivo es el hoyo, no un círculo alrededor: tratá de embocarlo y el error queda cerca.'));}
   if(!out.length)return '';
   var bad=out.filter(function(x){return x.bad;}).sort(function(a,c){return c.size-a.size;}).slice(0,5),good=out.filter(function(x){return !x.bad;}).sort(function(a,c){return c.size-a.size;}).slice(0,3);
   return '<section class="oppBox fdBox"><div class="rsMoreK">'+T('What stands out','Qué se destaca')+' '+oppProto()+'</div><h3>'+(bad.length?T('Where your game differs from '+LN+'.','Donde tu juego se aparta de '+LN+'.'):T('Nothing below the usual for '+LN+'.','Nada por debajo de lo habitual de '+LN+'.'))+'</h3>'+
@@ -6857,7 +6857,7 @@ function puttTruths(rounds){try{var es=window.__LANG==='es',T=function(a,b){retu
   var row=function(lbl,o){return '<tr><td>'+lbl+'</td><td>'+o.freq.toFixed(1)+'</td><td class="'+(o.gap<0?'dn':'up')+'">'+oppF(o.gap)+'</td><td class="'+(o.per<0?'dn':'up')+'"><b>'+oppF(o.per,2)+'</b></td></tr>';};
   return '<section class="oppBox"><div class="rsMoreK">'+T('Which putts matter','Qué putts importan')+' '+oppProto()+'</div>'+
     '<h3>'+(sP<lag.per?T('Your short putts cost more than your lag putts.','Tus putts cortos te cuestan más que tus putts largos.'):T('Your lag putts cost more than your short ones.','Tus putts largos te cuestan más que los cortos.'))+'</h3>'+
-    '<table class="crT lvT"><tr><th></th><th>'+T('a round','por vuelta')+'</th><th>'+T('per putt','por putt')+'</th><th>'+T('strokes a round','golpes por vuelta')+'</th></tr>'+row(T('Short, 5 ft and in','Cortos, hasta 5 pies'),sh[0])+row(T('Short, 6–10 ft','Cortos, 6–10 pies'),sh[1])+row(T('11–24 ft','11–24 pies'),g('p24'))+row(T('Lag, 25 ft and over','Largos, 25 pies o más'),lag)+'</table>'+
+    '<table class="crT lvT"><tr><th></th><th>'+T('a round','por vuelta')+'</th><th>'+T('per putt','por putt')+'</th><th>'+T('strokes a round','golpes por vuelta')+'</th></tr>'+row(T('Short, 5 ft and in','Cortos, hasta 5 pies'),sh[0])+row(T('Short, 6–10 ft','Cortos, 6–10 pies'),sh[1])+row(T('11–21 ft','11–21 pies'),g('p24'))+row(T('Lag, 22 ft and over','Largos, 22 pies o más'),lag)+'</table>'+
     '<ul class="crL ptT"><li>'+T('<b>More one-putts beats fewer three-putts.</b> Holing the makeable ones gains more than avoiding the rare three-putt.','<b>Más putts de un golpe le gana a menos tres putts.</b> Embocar los que se pueden suma más que evitar el tres putts, que es raro.')+'</li>'+
     '<li>'+T('<b>Short putts matter more than lag putts.</b> A 4-footer matters about eight times as much as a 16-footer, because you face more of them and the gap to better golfers is bigger.','<b>Los putts cortos importan más que los largos.</b> Un putt de 4 pies importa unas ocho veces más que uno de 16, porque tenés más y la diferencia con mejores golfistas es mayor.')+'</li>'+
     '<li>'+T('<b>12 inches past is not the right speed.</b> On putts under 10 ft, good putters\' misses finish about 1.5 ft past uphill and 2 to 2.5 ft past downhill. Amateurs leave far more short putts short.','<b>30 cm pasado no es la velocidad justa.</b> En putts de menos de 10 pies, los errores de los buenos putters quedan a 1,5 pies pasado en subida y de 2 a 2,5 en bajada. Los amateurs dejan cortos muchos más putts cortos.')+'</li>'+
@@ -6869,9 +6869,24 @@ function statsExtra(tab){try{var R=window.ALLROUNDS?window.ALLROUNDS():[];
   if(tab==='home')return oppBlock(R)+lvBlock(R,null,{part:'tiles'});
   if(tab==='homeLite')return oppBlock(R,'lite');
   if(tab==='app')return lvBlock(R,null,{part:'app'});
-  if(tab==='short')return lvBlock(R,null,{part:'short'});
+  if(tab==='short')return sandBlock(R)+lvBlock(R,null,{part:'short'});
   if(tab==='putt')return puttTruths(R)+lvBlock(R,null,{part:'putt'});
   return '';}catch(e){return '';}}
+/* sand saves, taken apart with strokes gained: is it the bunker shot or the putt after it? */
+function sandBlock(rounds){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;},AT=Math.max(30,(typeof atgYd==='function')?atgYd():30);
+  var R=(rounds||[]).slice(-40),n=0,saved=0,sgB=0,sgP=0,nP=0,leave=[];
+  R.forEach(function(r){var H=rsShotList(r);H.forEach(function(h){var S=h.s;for(var i=0;i<S.length;i++){var x=S[i];if(x.lie!=='sand'||x.dist>AT)continue;var nx=S[i+1];
+    n++;var holedOut=!nx,onGreen=nx&&nx.lie==='putt';if(holedOut||(onGreen&&!S[i+2]))saved++;
+    sgB+=Estart('sand',x.dist)-(nx?Estart(nx.lie,nx.dist):0)-1-(x.pen||0);
+    if(onGreen){leave.push(+nx.dist);var nn=S[i+2];sgP+=Estart('putt',nx.dist)-(nn&&nn.lie==='putt'?Estart('putt',nn.dist):0)-1;nP++;}else if(holedOut)leave.push(0);
+    break;}});});
+  if(n<5)return '';
+  var pc=Math.round(100*saved/n),aB=sgB/n,aP=nP?sgP/nP:0,med=leave.length?leave.slice().sort(function(a,b){return a-b;})[Math.floor(leave.length/2)]:null,f2=function(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);};
+  var who=aB<aP-0.05?T('the bunker shot','el tiro de bunker'):aP<aB-0.05?T('the putt after it','el putt de después'):T('both about equally','los dos por igual');
+  return '<section class="oppBox"><div class="rsMoreK">'+T('Sand saves, taken apart','Salvadas de bunker, por partes')+' '+oppProto()+'</div>'+
+   '<h3>'+T('You save par from greenside sand '+pc+'% of the time. What costs you more: '+who+'.','Salvás el par desde el bunker de green el '+pc+'% de las veces. Lo que más te cuesta: '+who+'.')+'</h3>'+
+   '<div class="crTop">'+[[T('Bunker shots','Tiros de bunker'),n],[T('Saved','Salvadas'),pc+'%'],[T('SG of the bunker shot','SG del tiro de bunker'),f2(aB)],[T('SG of the putt after','SG del putt siguiente'),nP?f2(aP):'·'],[T('Median left after it','Mediana que queda'),med!=null?med+' ft':'·']].map(function(x){return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div>'+
+   '<p class="oppN">'+T('A sand save (bunker shot plus one putt, or holed) mixes two skills. Strokes gained splits them: each shot against what a PGA Tour player averages from the same spot, per shot. Greenside = within '+AT+' yards. Your last 40 rounds logged shot by shot.','Una salvada de bunker (tiro de bunker más un putt, o embocada) mezcla dos habilidades. Strokes gained las separa: cada tiro contra lo que promedia un jugador del PGA Tour desde el mismo lugar, por tiro. De green = a '+AT+' yardas o menos. Tus últimas 40 vueltas cargadas tiro por tiro.')+'</p></section>';}catch(e){return '';}}
 window.STX=statsExtra;window.FINDINGS=improveFindings;window.OPPF=oppF;window.LV_AWFUL=LV_AWFUL;
 /* one line for a suggestion: the costliest kind of shot inside that part of the game */
 var OPPC={n:-1,A:null};
@@ -9453,7 +9468,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 14:40:03';
+ window.__BUILD='2026-12-09 15:58:23';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11127,7 +11142,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    R.forEach(function(r){var HS=Array.isArray(r.holes)?r.holes:null;if(!HS)return;var any=false;HS.forEach(function(h){if(!h||!h.shots)return;var S=h.shots.filter(function(x){return x&&x.conf!==false;}),near=0;
      S.forEach(function(s,i){var nx=S[i+1],d=+s.dist;any=true;if(compAsk(s)){if(s.comp===true)cmpY++;else if(s.comp===false)cmpN++;}
        if(s.lie==='putt'){var miss=!!(nx&&nx.lie==='putt'),first=i===0||S[i-1].lie!=='putt';
-         if(first&&d>=25){P.lagN++;P.lagLv+=miss?+nx.dist:0;var b=d<30?25:d<40?30:d<50?40:50,o=P.band[b]=P.band[b]||{n:0,t:0};o.n++;if(S[i+2]&&S[i+2].lie==='putt'){o.t++;P.lag3++;}}
+         if(first&&d>=22){P.lagN++;P.lagLv+=miss?+nx.dist:0;var b=d<30?25:d<40?30:d<50?40:50,o=P.band[b]=P.band[b]||{n:0,t:0};o.n++;if(S[i+2]&&S[i+2].lie==='putt'){o.t++;P.lag3++;}}
          if(d<=10.5){P.sN++;if(!miss)P.sIn++;var q=Math.max(3,Math.round(d)),z=P.sd[q]=P.sd[q]||{n:0,m:0};z.n++;if(!miss)z.m++;}else if(d<25){P.mN++;if(!miss)P.mIn++;}
          if(miss&&s.disp){var c=String(s.disp);P.mm++;if(/^S/.test(c))P.ms++;else if(/^G/.test(c)&&+nx.dist>3)P.ml++;if(/L$/.test(c))P.mL++;if(/R$/.test(c))P.mR++;}
          if(s.line===true||s.line===false){P.lnN++;if(!s.line)P.lnOff++;}return;}
@@ -11145,7 +11160,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
      });if(any)shotRounds++;});
    out.shotRounds=shotRounds;
    if(P.lagN>=10){var al=P.lagLv/P.lagN,r3=P.lag3/P.lagN,wb=null;Object.keys(P.band).forEach(function(b){var o=P.band[b];if(o.n>=4&&(!wb||o.t/o.n>wb.r))wb={b:+b,r:o.t/o.n};});
-     if(al>[6,5,4][lv]||r3>0.15)put('p.lag',1.2+r3*4,'From 25 ft or more you leave it '+f1(al)+' ft away on average, and three-putt '+pc(P.lag3,P.lagN)+'% of them'+(wb&&wb.r>0?', most often from around '+wb.b+' ft':'')+'.','Desde 25 pies o más te la dejás a '+f1(al)+' pies en promedio, y hacés tres putts en el '+pc(P.lag3,P.lagN)+'%'+(wb&&wb.r>0?', sobre todo desde unos '+wb.b+' pies':'')+'.',wb?wb.b:35);}
+     if(al>[6,5,4][lv]||r3>0.15)put('p.lag',1.2+r3*4,'From 22 ft or more you leave it '+f1(al)+' ft away on average, and three-putt '+pc(P.lag3,P.lagN)+'% of them'+(wb&&wb.r>0?', most often from around '+wb.b+' ft':'')+'.','Desde 22 pies o más te la dejás a '+f1(al)+' pies en promedio, y hacés tres putts en el '+pc(P.lag3,P.lagN)+'%'+(wb&&wb.r>0?', sobre todo desde unos '+wb.b+' pies':'')+'.',wb?wb.b:35);}
    if(P.sN>=15){var mk=pc(P.sIn,P.sN),TM={3:96,4:88,5:77,6:66,7:58,8:50,9:45,10:40},wd=null;Object.keys(P.sd).forEach(function(q){var z=P.sd[q];if(z.n>=5&&TM[q]){var gap=TM[q]-100*z.m/z.n;if(!wd||gap>wd.g)wd={q:+q,g:gap,p:pc(z.m,z.n)};}});
      if(mk<[55,62,70][lv])put('p.short',1.3+([55,62,70][lv]-mk)/10,'You hole '+mk+'% of your short putts (10 ft and in)'+(wd?'; from '+wd.q+' ft, '+wd.p+'%':'')+'.','Embocás el '+mk+'% de tus putts cortos (10 pies o menos)'+(wd?'; desde '+wd.q+' pies, el '+wd.p+'%':'')+'.',wd?wd.q:4);}
    if(P.mN>=20&&pc(P.mIn,P.mN)<[18,24,30][lv])put('p.mid',0.9,'You hole '+pc(P.mIn,P.mN)+'% from 11 to 24 ft.','Embocás el '+pc(P.mIn,P.mN)+'% de 11 a 24 pies.',15);
