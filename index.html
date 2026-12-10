@@ -1140,7 +1140,7 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .lgscope select.dispsel.miss{border:1.5px solid var(--pine);background:#fff;color:var(--pine);}
 .lgscope select.readsel{width:50px;margin-left:4px;border:1px dashed var(--line);border-radius:7px;background:transparent;font-family:var(--cond);font-weight:700;font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 9px;-webkit-appearance:none;appearance:none;overflow:hidden;white-space:nowrap;text-overflow:clip;cursor:pointer;}
 .lgscope select.readsel.set{border:1.5px solid var(--pine);background:#fff;color:var(--pine);}
-.lgscope select.readsel,.lgscope select.dispsel{text-align:center;text-align-last:center;-moz-text-align-last:center}.lgscope select.readsel option,.lgscope select.dispsel option{text-align:left}   /* values centered in their box, like Start */
+.lgscope select.readsel,.lgscope select.dispsel{text-align:center;text-align-last:center;-moz-text-align-last:center;padding-left:3px!important;padding-right:3px!important}.lgscope select.readsel option,.lgscope select.dispsel option{text-align:left}   /* values centered in their box, like Start */
 .lgscope table.nocomp thead th:nth-child(13),.lgscope table.nocomp td.compc{display:none;}
 .lgscope button.dpSpzBar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 6px;background:#eee}.dpSpzBar i.s,.dpSpzLeg i.s{background:#d9a441}.dpSpzBar i.z,.dpSpzLeg i.z{background:#1f7a4d}.dpSpzBar i.l,.dpSpzLeg i.l{background:#c2502e}.dpSpzLeg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-soft)}.dpSpzLeg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .dpLine{background:#fff;border:1px solid var(--line);border-left:3px solid var(--fairway);border-radius:10px;padding:10px 14px;margin:10px 0}.dpLineH{font-size:15px}.dpLineH b{font-family:var(--serif);font-size:22px;color:var(--fairway)}.dpLineH span{color:var(--ink-soft);font-size:13px}
@@ -1307,7 +1307,9 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .lgscope #lgBody tr.shot td:nth-child(8),.lgscope #lgBody tr.shot td:nth-child(9),.lgscope #lgBody tr.shot td:nth-child(10){background-image:linear-gradient(rgba(184,154,82,.09),rgba(184,154,82,.09))}
 .lgscope #lgBody tr.shot td:nth-child(n+11):not(:last-child){background-image:linear-gradient(rgba(31,122,77,.055),rgba(31,122,77,.055))}
 .lgscope #lgBody tr.shot td:last-child{border-right:0}
-.lgscope #lgTable thead th.thTip{cursor:help;position:relative}.lgscope #lgTable thead th.thTip::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%) translateY(-4px);width:230px;padding:10px 12px;border-radius:10px;background:#0f3a2c;color:#f6f2e7;font:500 12.5px/1.45 var(--sans);letter-spacing:0;text-transform:none;text-align:left;white-space:normal;box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:60}.lgscope #lgTable thead th.thTip:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}.lgscope #lgTable thead th.thTip:first-of-type::after,.lgscope #lgTable thead th.thTip:nth-child(2)::after{left:0;transform:none}.lgscope #lgTable thead th.thTip:nth-last-child(-n+3)::after{left:auto;right:0;transform:none}
+.lgscope #lgTable thead th.thTip{cursor:help}
+.thTipBox{position:fixed;z-index:9999;max-width:240px;padding:10px 12px;border-radius:10px;background:#fffdf7;color:#20261f;border:1px solid #d9d2bb;font:500 12.5px/1.45 'Trebuchet MS',sans-serif;box-shadow:0 8px 22px rgba(15,58,44,.18);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+.thTipBox.on{opacity:1;transform:none}.thTipBox::after{content:'';position:absolute;left:var(--ax,50%);bottom:-7px;width:12px;height:12px;background:#fffdf7;border-right:1px solid #d9d2bb;border-bottom:1px solid #d9d2bb;transform:translateX(-50%) rotate(45deg)}
 .lgscope .linebtn.lnAuto{opacity:.55;cursor:default;pointer-events:none}
 .lgscope th.ghFt{cursor:help;text-decoration:underline dotted rgba(255,255,255,.45);text-underline-offset:4px}
 #impBar.impSoon{background:#a8452c!important}#impBar .impExt{background:#fff!important;color:#8f3418!important}
@@ -5157,6 +5159,13 @@ function lgTips(){try{var es0=window.__LANG==='es',TIP=[null,
    ['Did you follow your process on this shot (decision and routine)? ✓ or ✕, whatever the result.','¿Cumpliste tu proceso en este tiro (decisión y rutina)? ✓ o ✕, sea cual sea el resultado.']];
    document.querySelectorAll('#lgTable thead th').forEach(function(th,i){var t=TIP[i];if(!t)return;th.removeAttribute('title');th.setAttribute('data-tip',es0?t[1]:t[0]);th.classList.add('thTip');});}catch(e){}}
 window.lgTips=lgTips;
+(function(){var box=null,hide=function(){if(box)box.classList.remove('on');};
+ document.addEventListener('mouseover',function(e){var th=e.target.closest&&e.target.closest('#lgTable thead th.thTip');if(!th){hide();return;}
+   if(!box){box=document.createElement('div');box.className='thTipBox';document.body.appendChild(box);}
+   box.textContent=th.getAttribute('data-tip')||'';box.classList.remove('on');box.style.left='0px';box.style.top='0px';
+   var r=th.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight,x=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2)),y=r.top-h-10;if(y<6)y=r.bottom+10;
+   box.style.left=x+'px';box.style.top=y+'px';box.style.setProperty('--ax',(r.left+r.width/2-x)+'px');requestAnimationFrame(function(){box.classList.add('on');});},true);
+ window.addEventListener('scroll',hide,true);})();   /* the tip sits above the column, light, so it reads as a passing note */
 function applyI18n(){try{setTimeout(lgTips,0);document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.getAttribute('data-i18n'));});document.querySelectorAll('[data-i18n-ph]').forEach(function(el){el.setAttribute('placeholder',t(el.getAttribute('data-i18n-ph')));});}catch(e){}}
 window.applyI18n=applyI18n;
 function setLang(l){PROF.lang=(l==='es'?'es':'en');window.__LANG=PROF.lang;saveProf();try{location.reload();}catch(e){applyI18n();}}
@@ -9767,7 +9776,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 19:12:35';
+ window.__BUILD='2026-12-10 19:13:31';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
