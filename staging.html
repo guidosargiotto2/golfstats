@@ -6412,9 +6412,12 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
       <option value="on" ${PROF.netPar!==false?'selected':''}>${window.__LANG==='es'?'Sí — la tarjeta y cada hoyo muestran par neto y estado neto':'On — the scorecard and each hole show net par and net status'}</option>
       <option value="off" ${PROF.netPar===false?'selected':''}>${window.__LANG==='es'?'No — par scratch en todos lados':'Off — scratch par everywhere'}</option></select></label>
     <div class="hisub">${window.__LANG==='es'?'Neto es para el día a día: cómo jugaste hoy contra tu hándicap. Las Estadísticas siempre usan score gross y strokes gained contra el PGA Tour, para que la mejora se vea aunque tu hándicap baje.':'Net is for the day: how you played today against your handicap. Statistics always use gross scores and strokes gained against the PGA Tour, so improvement shows even as your handicap drops.'}</div>
-    <label>${window.__LANG==='es'?'Alrededor del green = a menos de (yd, 10–100)':'Around the green = within (yd, 10–100)'}<input id="pf_atg" type="number" min="10" max="100" step="5" value="${atgYd()}"></label>
-    <div class="hisub">${window.__LANG==='es'?'Separa Approach de Juego corto en strokes gained. El PGA TOUR usa 30 yardas; el valor por defecto es 50.':'Splits Approach from Around the green in strokes gained. The PGA TOUR uses 30 yards; the default is 50.'}</div>
     <div class="hisub">${window.__LANG==='es'?'El par neto reparte tu hándicap de juego según el hándicap de cada hoyo. Solo se ve cuando recibís golpes y la cancha tiene hándicap por hoyo.':'Net par spreads your playing handicap by stroke index. It only shows when you receive strokes and the course has a stroke index.'}</div>
+  </div>
+  <div class="hiblock">
+    <div class="hirow"><span>${window.__LANG==='es'?'Strokes gained':'Strokes gained'}</span></div>
+    <label>${window.__LANG==='es'?'Alrededor del green = a menos de (yd, 10–100)':'Around the green = within (yd, 10–100)'}<input id="pf_atg" type="number" min="10" max="100" step="5" value="${atgYd()}"></label>
+    <div class="hisub">${window.__LANG==='es'?'Separa Approach de Juego corto en strokes gained. El PGA TOUR usa 30 yardas, y es el valor por defecto.':'Splits Approach from Around the green in strokes gained. The PGA TOUR uses 30 yards, which is the default.'}</div>
   </div>
   <div class="hiblock">
     <div class="hirow"><span>${t('Language')}</span></div>
@@ -9624,7 +9627,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 10:06:33';
+ window.__BUILD='2026-12-10 10:07:23';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
