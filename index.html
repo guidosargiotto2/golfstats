@@ -4763,7 +4763,7 @@ function srMap(){ /* holeIndex -> strokes received, over the active holes */
  var PH=phForRound();if(!PH||!PROF.netPar)return map;
  if(COURSES[R.course]&&COURSES[R.course].noSI)return map;   /* no stroke index for this course yet: no handicap strokes */
  var sign=PH>0?1:-1,k=Math.abs(PH),n=hs.length;if(!n)return map;
- var order=hs.slice().sort(function(x,y){var hx=(R.holes[x].hcp||99),hy=(R.holes[y].hcp||99);return sign>0?hx-hy:hy-hx;});
+ var SIx=mySI(R.course,null);var order=hs.slice().sort(function(x,y){var hx=SIx?SIx[x]:(R.holes[x].hcp||99),hy=SIx?SIx[y]:(R.holes[y].hcp||99);return sign>0?hx-hy:hy-hx;});
  for(var j=0;j<k;j++){map[order[j%n]]+=sign;}
  return map;
 }
@@ -4968,7 +4968,7 @@ function cardDoc(lv){
  var two=S.club||S.disp!=='off'||S.read;   /* a second line under each shot */
  /* playing handicap from the index and the tee (rating, slope, par), and net par per hole when net par is on */
  var PHc=null,NP=null;try{var TT=CC&&CC.tees[O.tee],pr=CC&&CC.par?CC.par.reduce(function(a,b){return a+(+b||0);},0):72;if(hi!=null&&TT&&TT.slope&&TT.cr)PHc=Math.round(hi*TT.slope/113+(TT.cr-pr));
-   if(PHc!=null&&PROF.netPar!==false&&CC.hcp&&CC.hcp.length>=18){NP=CC.par.map(function(p,i){var si=+CC.hcp[i],a=Math.abs(PHc),base=Math.floor(a/18),ex=a%18,st=base+(PHc>=0?(si<=ex?1:0):(si>18-ex?1:0));return (+p)+(PHc>=0?st:-st);});}}catch(e){PHc=null;NP=null;}
+   if(PHc!=null&&PROF.netPar!==false&&CC.hcp&&CC.hcp.length>=18){var SIc=mySI(O.ck,CC.hcp);NP=CC.par.map(function(p,i){var si=+SIc[i],a=Math.abs(PHc),base=Math.floor(a/18),ex=a%18,st=base+(PHc>=0?(si<=ex?1:0):(si>18-ex?1:0));return (+p)+(PHc>=0?st:-st);});}}catch(e){PHc=null;NP=null;}
  /* one shot cell: distance on top (+ a ✓✕ box), below it the boxes this level asks for */
  var SMP=CARD_SAMPLE?cardSampleRound(S,N,es,CC,YD):null;
  var cell=function(k,hj){var e=SMP&&SMP[hj]&&SMP[hj].sh[k-1];
@@ -6479,6 +6479,9 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
     <label>${window.__LANG==='es'?'Par neto en la tarjeta':'Net par on the scorecard'}<select id="pf_netpar">
       <option value="on" ${PROF.netPar!==false?'selected':''}>${window.__LANG==='es'?'Sí — la tarjeta y cada hoyo muestran par neto y estado neto':'On — the scorecard and each hole show net par and net status'}</option>
       <option value="off" ${PROF.netPar===false?'selected':''}>${window.__LANG==='es'?'No — par scratch en todos lados':'Off — scratch par everywhere'}</option></select></label>
+    <label>${window.__LANG==='es'?'Dónde van tus golpes':'Where your strokes go'}<select id="pf_netsi">
+      <option value="card" ${PROF.netSI!=='mine'?'selected':''}>${window.__LANG==='es'?'Hándicap de cada hoyo de la tarjeta':'The stroke index on the card'}</option>
+      <option value="mine" ${PROF.netSI==='mine'?'selected':''}>${window.__LANG==='es'?'Mis hoyos más difíciles (con 5 vueltas o más en la cancha)':'The holes hardest for me (5 rounds or more on the course)'}</option></select></label>
     <div class="hisub">${window.__LANG==='es'?'Neto es para el día a día: cómo jugaste hoy contra tu hándicap. Las Estadísticas siempre usan score gross y strokes gained contra el PGA Tour, para que la mejora se vea aunque tu hándicap baje.':'Net is for the day: how you played today against your handicap. Statistics always use gross scores and strokes gained against the PGA Tour, so improvement shows even as your handicap drops.'}</div>
     <div class="hisub">${window.__LANG==='es'?'El par neto reparte tu hándicap de juego según el hándicap de cada hoyo. Solo se ve cuando recibís golpes y la cancha tiene hándicap por hoyo.':'Net par spreads your playing handicap by stroke index. It only shows when you receive strokes and the course has a stroke index.'}</div>
   </div>
@@ -6558,6 +6561,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
  var phr=document.getElementById('pf_hidered');if(phr)phr.addEventListener('change',e=>{PROF.hideRed=!!e.target.checked;saveProf();try{renderProf();}catch(_){}try{render();renderSel();}catch(_){}});
  var pag=document.getElementById('pf_atg');if(pag)pag.addEventListener('change',e=>{var v=Math.round(+e.target.value);if(!(v>=10&&v<=100)){e.target.value=atgYd();return;}PROF.atgYd=v;saveProf();try{if(typeof renderAll==='function')renderAll();}catch(_){}try{render();}catch(_){}});
  var psb=document.getElementById('pf_sgbase');if(psb)psb.addEventListener('change',e=>{PROF.sgBase=e.target.value;saveProf();try{if(typeof renderAll==='function')renderAll();}catch(_){}});
+ var pns=document.getElementById('pf_netsi');if(pns)pns.addEventListener('change',e=>{PROF.netSI=e.target.value==='mine'?'mine':'card';__mySIc={};saveProf();try{render();}catch(_){}});
  var pnp=document.getElementById('pf_netpar');if(pnp)pnp.addEventListener('change',e=>{PROF.netPar=(e.target.value!=='off');saveProf();try{render();}catch(_){}try{if(typeof draw==='function')draw();}catch(_){}} );
  var plg=document.getElementById('pf_lang');if(plg)plg.addEventListener('change',e=>{setLang(e.target.value);try{renderProf();}catch(_){}});
  document.getElementById('pf_himode').addEventListener('change',e=>{PROF.hiMode=e.target.value;saveProf();renderProf();});
@@ -6592,9 +6596,9 @@ function whyLbl(k){var es=window.__LANG==='es';return k==='yes'?(es?'Sí':'Yes')
 window.whyLbl=whyLbl;
 function scoreCard(pars,hs,ph,courseName){if(!pars||!hs||pars.length!==hs.length)return '';
  /* net par per hole: the strokes the playing handicap gives on each hole by stroke index (plus handicaps give strokes back on the easiest holes) */
- var SI=null;try{var ck=Object.keys(COURSES).filter(function(k){return COURSES[k].name===courseName;})[0];if(ck&&COURSES[ck].hcp&&COURSES[ck].hcp.length===18)SI=COURSES[ck].hcp;}catch(e){}
+ var SI=null;try{var ck=Object.keys(COURSES).filter(function(k){return COURSES[k].name===courseName;})[0];if(ck&&COURSES[ck].hcp&&COURSES[ck].hcp.length===18)SI=mySI(ck,COURSES[ck].hcp);}catch(e){}
  var rcv=function(i){if(SI==null||ph==null||isNaN(+ph))return null;var h=Math.round(+ph),si=SI[i];if(h>=0)return Math.floor(h/18)+(si<=h%18?1:0);return (si>18+h)?-1:0;};
- var hasNet=SI!=null&&ph!=null&&!isNaN(+ph),NB=hasNet&&PROF.netPar!==false,rN='<td class="scLbl">'+t('NET PAR')+'</td>',GN=0;
+ var hasNet=SI!=null&&ph!=null&&!isNaN(+ph),NB=hasNet&&PROF.netPar!==false,rN='<td class="scLbl">'+t('NET PAR')+((ck&&mySIinfo(ck))?'<sup class="mySIm" title="'+(window.__LANG==='es'?'Golpes en tus hoyos más difíciles':'Strokes on your hardest holes')+'">●</sup>':'')+'</td>',GN=0;
  function sym(st,sc){if(st<=-2)return '<span class="scEag">'+sc+'</span>';if(st===-1)return '<span class="scBir">'+sc+'</span>';if(st===1)return '<span class="scBog">'+sc+'</span>';if(st>=2)return '<span class="scDbl">'+sc+'</span>';return '<span>'+sc+'</span>';}
  var rH='<td class="scLbl">'+t('HOLE')+'</td>',rP='<td class="scLbl">'+t('PAR')+'</td>',rS='<td class="scLbl">'+t('SCORE')+'</td>',rSt='<td class="scLbl">'+t('STATUS')+'</td>',rT='<td class="scLbl">TIGER&#39;S 5</td>',run=0,G={tot:0,par:0,t5:0};
  function seg(a,b,label){var S={tot:0,par:0,t5:0};for(var i=a;i<b;i++){var p=+pars[i],sc=+hs[i],gst=sc-p,np=hasNet?p+rcv(i):null,st=NB?sc-np:gst;run+=st;   /* colors and status against net par when the setting is on; Tiger 5 stays gross */
@@ -6608,7 +6612,24 @@ function scoreCard(pars,hs,ph,courseName){if(!pars||!hs||pars.length!==hs.length
  var es=window.__LANG==='es';
  var net=G.tot-(GN-G.par),phs=(ph<0?'+'+(-ph):ph),netNote=NB?(es?' Par neto con hándicap de juego '+phs+' (score neto '+net+').':' Net par with playing handicap '+phs+' (net score '+net+').'):'';
  return '<div class="scWrap"><table class="scTbl"><tbody><tr class="scRh">'+rH+'</tr><tr class="scRp">'+rP+'</tr>'+(NB?'<tr class="scRn">'+rN+'</tr>':'')+'<tr class="scRs">'+rS+'</tr><tr class="scRst">'+rSt+'</tr><tr class="scRt5">'+rT+'</tr></tbody></table></div><div class="scHint">'+(es?'Tarjeta del portal del club: score por hoyo, sin tiros. Tiger 5: D = doble bogey o peor, P5 = bogey o peor en par 5.':'Club portal scorecard: score per hole, no shots. Tiger 5: D = double bogey or worse, P5 = bogey or worse on a par 5.')+netNote+'</div>';}
-function netRow(ph,courseName){var SI=null;try{var ck=Object.keys(COURSES).filter(function(k){return COURSES[k].name===courseName;})[0];if(ck&&COURSES[ck].hcp&&COURSES[ck].hcp.length===18)SI=COURSES[ck].hcp;}catch(e){}
+/* net par from the golfer's own difficulty: rank the holes by what each costs over par in their rounds on that course (5 full rounds or more), else the card's stroke index.
+   Display only: the handicap index and net double bogey always use the card, as WHS requires */
+function holeScoresOf(r){var P=[],S=[];try{if(Array.isArray(r.hp)&&Array.isArray(r.hs)){P=r.hp.map(Number);S=r.hs.map(function(v){return v==null?null:+v;});}
+  else if(Array.isArray(r.holes)){r.holes.forEach(function(h){if(!h){P.push(null);S.push(null);return;}var sh=(h.shots||[]).filter(function(x){return x.conf!==false;});P.push(+h.par);S.push(+h.card||(sh.length?sh.reduce(function(a,x){return a+1+(+x.pen||0);},0):null));});}
+  else if(Array.isArray(r.hl)){r.hl.forEach(function(a){var m=String(a[2]||'').match(/[tfrsxp][\d.]+/g),pn=(String(a[2]||'').match(/\*/g)||[]).length;P.push(+a[0]);S.push(m?m.length+pn:(+a[1]||null));});}}catch(e){}return {P:P,S:S};}
+var __mySIc={};
+function mySIinfo(ck){var on=PROF&&PROF.netSI==='mine';if(!on||!ck)return null;var C=(typeof COURSES!=='undefined')?COURSES[ck]:null,nm=C?String(C.name||''):'';
+  var all=[];try{if(window.__mySIa&&Date.now()-window.__mySIt<8000)all=window.__mySIa;else{all=window.ALLROUNDS?window.ALLROUNDS():[];window.__mySIa=all;window.__mySIt=Date.now();}}catch(e){all=[];}
+  var mine=all.filter(function(r){return r&&(r.course===ck||r.courseCode===ck||(nm&&r.course===nm))&&(r.holesPlayed==null||r.holesPlayed>=18);});
+  var key=ck+'|'+mine.length;if(__mySIc[key]!==undefined)return __mySIc[key];
+  var sum=[],n=[],full=0;for(var i=0;i<18;i++){sum[i]=0;n[i]=0;}
+  mine.forEach(function(r){var o=holeScoresOf(r),c=0;for(var i=0;i<18;i++){if(o.S[i]>0&&o.P[i]>0){sum[i]+=o.S[i]-o.P[i];n[i]++;c++;}}if(c>=18)full++;});
+  if(full<5)return (__mySIc[key]=null);
+  var card=C&&C.hcp?C.hcp.map(Number):[];var idx=[];for(var j=0;j<18;j++)idx.push(j);
+  idx.sort(function(a,b){var va=n[a]?sum[a]/n[a]:-9,vb=n[b]?sum[b]/n[b]:-9;return (vb-va)||((card[a]||99)-(card[b]||99));});
+  var si=[];idx.forEach(function(h,k){si[h]=k+1;});return (__mySIc[key]={si:si,n:full});}
+function mySI(ck,card){var m=mySIinfo(ck);return m?m.si:card;}
+function netRow(ph,courseName){var SI=null;try{var ck=Object.keys(COURSES).filter(function(k){return COURSES[k].name===courseName;})[0];if(ck&&COURSES[ck].hcp&&COURSES[ck].hcp.length===18)SI=mySI(ck,COURSES[ck].hcp);}catch(e){}
  if(SI==null||ph==null||isNaN(+ph))return null;var h=Math.round(+ph);return function(i){var si=SI[i];if(h>=0)return Math.floor(h/18)+(si<=h%18?1:0);return (si>18+h)?-1:0;};}
 /* what a finished hole still lacks, from the data the golfer has switched on (club, dispersion, read, start line, compliance) */
 function holeGaps(h){var out=[];try{if(!h||!Array.isArray(h.shots))return out;var S=h.shots.filter(function(x){return x&&x.conf!==false;});if(!S.length)return out;var es=window.__LANG==='es',DM=PROF.dispMode||'all',PM=pmode(),need={};
@@ -9693,7 +9714,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 13:45:55';
+ window.__BUILD='2026-12-10 13:50:52';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11576,7 +11597,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 .stGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .stTile{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;display:flex;flex-direction:column;gap:4px;min-width:0}
 .stTile:hover,.stTile:focus-visible{transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,58,44,.1);border-color:var(--sand-deep);outline:none}
-.stTile.fl{border-color:#d9c3a0}.crGridX{display:grid;grid-template-columns:minmax(0,auto) minmax(260px,1fr);gap:28px;align-items:start}@media(max-width:1000px){.crGridX{grid-template-columns:1fr}}.crRk{display:inline-flex;min-width:24px;height:22px;align-items:center;justify-content:center;border-radius:6px;font:700 12px/1 var(--cond);background:var(--line-soft,#eee9da);color:var(--ink-soft)}.crRk.h{background:#c2502e;color:#fff}.crRk.e{background:#1f7a4d;color:#fff}.crSI{color:var(--ink-soft)}.crAn{border:1px solid var(--line);border-top:4px solid var(--sand-deep,#b89a52);border-radius:0 0 14px 14px;background:var(--paper);padding:14px 16px;position:sticky;top:12px}.crAnI{border-left:3px solid var(--sand-deep,#b89a52);padding:2px 0 2px 12px;margin:12px 0}.crAnI.st{border-color:#c2502e}.crAnI.up{border-color:#1f7a4d}.crAnI b{font-family:var(--serif);font-size:16px;color:var(--pine);font-weight:600}.crAnI p{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink)}.crAnN{font-size:12px;color:var(--ink-soft);margin:10px 0 0}.stHid{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 2px}.stHid>span{font:700 10.5px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-right:4px}.stHid button{font:600 12.5px/1 var(--cond);padding:7px 12px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--ink-soft);cursor:pointer;transition:all .18s}.stHid button:hover{border-color:var(--sand-deep);color:var(--pine)}.stHid button.on{border-style:solid;background:var(--paper);color:var(--pine)}.stHid em{font-style:normal;font-size:12px;color:var(--ink-soft);flex-basis:100%}.stBmX{visibility:hidden}.stTH{display:flex;align-items:center;gap:7px;font-family:var(--cond);font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}.stTH span{flex:1;min-width:0}.stTH .stDot{margin-top:0}
+.stTile.fl{border-color:#d9c3a0}.mySIm{color:var(--sand-deep,#b89a52);font-size:8px;margin-left:2px;vertical-align:super}.crGridX{display:grid;grid-template-columns:minmax(0,auto) minmax(260px,1fr);gap:28px;align-items:start}@media(max-width:1000px){.crGridX{grid-template-columns:1fr}}.crRk{display:inline-flex;min-width:24px;height:22px;align-items:center;justify-content:center;border-radius:6px;font:700 12px/1 var(--cond);background:var(--line-soft,#eee9da);color:var(--ink-soft)}.crRk.h{background:#c2502e;color:#fff}.crRk.e{background:#1f7a4d;color:#fff}.crSI{color:var(--ink-soft)}.crAn{border:1px solid var(--line);border-top:4px solid var(--sand-deep,#b89a52);border-radius:0 0 14px 14px;background:var(--paper);padding:14px 16px;position:sticky;top:12px}.crAnI{border-left:3px solid var(--sand-deep,#b89a52);padding:2px 0 2px 12px;margin:12px 0}.crAnI.st{border-color:#c2502e}.crAnI.up{border-color:#1f7a4d}.crAnI b{font-family:var(--serif);font-size:16px;color:var(--pine);font-weight:600}.crAnI p{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink)}.crAnN{font-size:12px;color:var(--ink-soft);margin:10px 0 0}.stHid{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 2px}.stHid>span{font:700 10.5px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-right:4px}.stHid button{font:600 12.5px/1 var(--cond);padding:7px 12px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--ink-soft);cursor:pointer;transition:all .18s}.stHid button:hover{border-color:var(--sand-deep);color:var(--pine)}.stHid button.on{border-style:solid;background:var(--paper);color:var(--pine)}.stHid em{font-style:normal;font-size:12px;color:var(--ink-soft);flex-basis:100%}.stBmX{visibility:hidden}.stTH{display:flex;align-items:center;gap:7px;font-family:var(--cond);font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}.stTH span{flex:1;min-width:0}.stTH .stDot{margin-top:0}
 .stQ{flex:none;width:19px;height:19px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink-soft);font:700 11px var(--cond);cursor:pointer;padding:0;line-height:1}
 .stTV{display:flex;align-items:baseline;gap:9px}.stTV b{font-family:var(--serif);font-size:27px;color:var(--pine);line-height:1.1}.stTile.big .stTV b{font-size:34px}.stTV em{font-style:normal;font-size:12px;color:var(--ink-soft)}
 .stSpk{width:100%;height:42px;display:block}.stNeed{font-size:12px;color:var(--ink-soft);padding:8px 0 6px}.stTF{font-size:12px;font-weight:700;line-height:1.3}
