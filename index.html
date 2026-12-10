@@ -4914,12 +4914,12 @@ function cardInfoHTML(lv){var es=window.__LANG==='es',hi=cardHI(),n=cardRows(hi)
             :'<b>'+n+' shot rows per hole</b>'+(hi!=null?' for your index of '+hi:' (no index yet)')+'. Each shot: where from and distance'+(bits.length?'; also: '+bits.join(', '):'')+'.');}
 /* course printed on the card: home course by default, any favorite, or blank */
 function cardCourseDef(){var h=PROF.homeCourse;return (h&&COURSES[h])?h+'|'+teeFor(h,PROF.defaultTee):'';}
-function cardOpt(){var v=(PROF.cardCourse!==undefined&&PROF.cardCourse!==null)?PROF.cardCourse:cardCourseDef(),p=String(v||'').split('|');
+function cardOpt(){var v=(window.__cardCourse!=null)?window.__cardCourse:cardCourseDef()   /* the home course is always the default; another pick lasts only this visit */,p=String(v||'').split('|');
  if(!p[0]||!COURSES[p[0]]||!COURSES[p[0]].tees[p[1]])return null;return {ck:p[0],tee:p[1]};}
 function cardCourseSel(){var es=window.__LANG==='es',o=cardOpt(),cur=o?o.ck+'|'+o.tee:'',h='<option value="">'+(es?'En blanco: la completo a mano':'Blank: I fill it in by hand')+'</option>';
  favCourses().forEach(function(k){Object.keys(COURSES[k].tees).forEach(function(t){var v=k+'|'+t;h+='<option value="'+v+'"'+(v===cur?' selected':'')+'>'+(k===PROF.homeCourse?'⌂ ':(isFav(k)?'★ ':''))+COURSES[k].name+' · '+teeEN(k,t)+'</option>';});});
  return '<label class="ccLbl" style="margin:0">'+(es?'Cancha impresa en la tarjeta':'Course printed on the card')+'<select class="cardCourse">'+h+'</select></label>';}
-document.addEventListener('change',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('cardCourse')){PROF.cardCourse=t.value;saveProf();document.querySelectorAll('.cardCourse').forEach(function(x){if(x!==t)x.value=t.value;});}});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('cardCourse')){window.__cardCourse=t.value;document.querySelectorAll('.cardCourse').forEach(function(x){if(x!==t)x.value=t.value;});}});
 function cardBag(){var es=window.__LANG==='es',NM={Dr:'Driver',Pt:'Putter',PW:'Pitching W',GW:'Gap W',SW:'Sand W',LW:'Lob W',Hy:es?'Híbrido':'Hybrid'};
  try{return myClubs().map(function(x){var n=NM[x.c]||x.c.replace(/^(\d)i$/,es?'hierro $1':'$1 iron').replace(/^(\d)W$/,es?'madera $1':'$1 wood').replace(/^(\d)H$/,es?'híbrido $1':'$1 hybrid');var l=clubLbl(x.c);return '<b>'+l+'</b>'+(String(l).toLowerCase()===String(n).toLowerCase()?'':' '+n);}).join(' · ');}catch(e){return 'D, 3W, 7, SW, P…';}}
 /* a filled example card: the same card the golfer prints, written in as a real round would be, so they see what goes where */
@@ -9675,7 +9675,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 13:16:33';
+ window.__BUILD='2026-12-10 13:17:31';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
