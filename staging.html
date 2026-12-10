@@ -9529,7 +9529,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 22:14:22';
+ window.__BUILD='2026-12-09 22:18:38';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11465,7 +11465,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
   putt:[['Putting','Putt'],['SG: Putting','One-putt holes','Putts / round','Putts per GIR','Mistakes: 3-putts']]
  };
  var HOME=['Score to par','SG: Total','Mistakes: total','SG: Off tee','SG: Approach','SG: Around green','SG: Putting','Putts / round'];
- var TABS=[['home',['Overview','Resumen']],['score',AREAS.score[0]],['tee',AREAS.tee[0]],['app',AREAS.app[0]],['short',AREAS.short[0]],['putt',AREAS.putt[0]],['proc',['Process','Proceso']],['course',['Courses & holes','Canchas y hoyos']],['clubs',['Clubs','Palos']],['all',['All charts','Todos los gráficos']]];
+ var TABS=[['home',['Overview','Resumen']],['score',AREAS.score[0]],['tee',AREAS.tee[0]],['app',AREAS.app[0]],['short',AREAS.short[0]],['putt',AREAS.putt[0]],['proc',['Process','Proceso']],['course',['Courses','Canchas']],['clubs',['Clubs','Palos']],['all',['All charts','Todos los gráficos']]];
  var areaOf=function(k){for(var a in AREAS)if(AREAS[a][1].indexOf(k)>=0)return a;return 'score';};
  var name=function(k){return M[k]?T(M[k][0][0],M[k][0][1]):k;};
  var user=function(){return localStorage.getItem('app-user')||'';};
