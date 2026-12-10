@@ -2264,11 +2264,19 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #landing .effList b{font-family:var(--serif);font-size:19px;color:var(--pine)}#landing .effList span{font-size:16px;color:var(--ink-soft);line-height:1.5}
 #landing .effCard{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px 20px 16px;box-shadow:0 30px 60px -36px rgba(15,58,44,.55);max-width:420px;justify-self:end;width:100%}
 #landing .effHd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}#landing .effHd b{font-family:var(--serif);font-size:22px;color:var(--pine)}#landing .effHd span{font-size:13px;color:var(--ink-soft);letter-spacing:.06em}
-#landing .effRow{display:grid;grid-template-columns:26px 1fr auto 28px;gap:10px;align-items:center;padding:11px 12px;margin:7px 0;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:15px;opacity:0;animation:effIn 9s infinite}
+#landing .effRow{display:grid;grid-template-columns:22px 92px 1fr 54px 26px;gap:10px;align-items:center;padding:11px 12px;margin:7px 0;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:15px;opacity:0;animation:effIn 9s infinite}
 #landing .effRow i{font-style:normal;font-weight:700;color:var(--ink-soft);font-size:12px}#landing .effRow em{font-style:normal;font-weight:700;color:var(--pine)}
 #landing .effRow u{text-decoration:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--fairway);color:#fff;font-size:13px;transform:scale(0);animation:effOk 9s infinite}
 #landing .effRow.r2,#landing .effRow.r2 u{animation-delay:.9s}#landing .effRow.r3,#landing .effRow.r3 u{animation-delay:1.8s}#landing .effRow.r4,#landing .effRow.r4 u{animation-delay:2.7s}
 #landing .effFt{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink-soft);opacity:0;animation:effIn 9s 3.6s infinite}#landing .effFt b{font-family:var(--serif);font-size:20px;color:var(--fairway)}
+#landing .effTh{display:grid;grid-template-columns:22px 92px 1fr 54px 26px;gap:10px;padding:0 12px 2px;font:700 10.5px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}#landing .effTh i{font-style:normal}#landing .effTh span:nth-child(4){text-align:right}
+#landing .effLie{display:inline-block;justify-self:start;padding:4px 10px;border-radius:999px;font:700 12px/1 var(--cond);letter-spacing:.04em}#landing .effLie.lt{background:#e8e1cb;color:#5c5233}#landing .effLie.lf{background:#d9ead9;color:#1f5e3b}#landing .effLie.lg{background:#cfe6d6;color:#0f3a2c}
+#landing .effRow em{display:flex;align-items:baseline;gap:8px}#landing .effRow em s{text-decoration:none;font:600 10px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:#b0841a;animation:effPred 9s infinite;animation-delay:inherit}
+#landing .effSg{text-align:right;font:700 14px/1 var(--serif);opacity:0;animation:effSg 9s 3.6s infinite}#landing .effSg.p{color:var(--fairway)}#landing .effSg.n{color:#c2502e}
+#landing .effFt small{flex-basis:100%;text-align:right;font-size:12px;color:var(--ink-soft)}#landing .effFt{flex-wrap:wrap}
+#landing .effRow.r1 s{animation-delay:0s}#landing .effRow.r2 s{animation-delay:.9s}#landing .effRow.r3 s{animation-delay:1.8s}#landing .effRow.r4 s{animation-delay:2.7s}
+@keyframes effPred{0%,8%{opacity:1}12%,100%{opacity:0}}
+@keyframes effSg{0%{opacity:0}6%,60%{opacity:1}72%,100%{opacity:0}}
 @keyframes effIn{0%{opacity:0;transform:translateY(8px)}6%,85%{opacity:1;transform:none}95%,100%{opacity:0}}
 @keyframes effOk{0%,7%{transform:scale(0)}11%{transform:scale(1.25)}14%,85%{transform:scale(1)}95%,100%{transform:scale(0)}}
 @media(max-width:900px){#landing .effTwo{grid-template-columns:1fr;gap:30px}#landing .effCard{justify-self:start}}
@@ -2491,11 +2499,12 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
  </div>
  <div class="effCard" aria-hidden="true">
   <div class="effHd"><b data-l="Hole 4|Hoyo 4">Hole 4</b><span>Par 4 · 372 yd</span></div>
-  <div class="effRow r1"><i>1</i><span data-l="Tee → fairway|Tee → fairway">Tee → fairway</span><em>128 yd</em><u>✓</u></div>
-  <div class="effRow r2"><i>2</i><span data-l="Approach → green|Approach → green">Approach → green</span><em>18 ft</em><u>✓</u></div>
-  <div class="effRow r3"><i>3</i><span data-l="Putt|Putt">Putt</span><em>2 ft</em><u>✓</u></div>
-  <div class="effRow r4"><i>4</i><span data-l="Putt|Putt">Putt</span><em data-l="holed|adentro">holed</em><u>✓</u></div>
-  <div class="effFt"><span data-l="Predicted · 4 taps|Predicho · 4 toques">Predicted · 4 taps</span><b>Par</b></div>
+  <div class="effTh"><i>#</i><span data-l="Lie|Lie">Lie</span><span data-l="To the hole|Al hoyo">To the hole</span><span>SG</span><span></span></div>
+  <div class="effRow r1"><i>1</i><span class="effLie lt" data-l="Tee|Tee">Tee</span><em>372 yd</em><b class="effSg p">+0.09</b><u>✓</u></div>
+  <div class="effRow r2"><i>2</i><span class="effLie lf" data-l="Fairway|Fairway">Fairway</span><em><s data-l="predicted|predicho">predicted</s>128 yd</em><b class="effSg p">+0.03</b><u>✓</u></div>
+  <div class="effRow r3"><i>3</i><span class="effLie lg" data-l="Green|Green">Green</span><em><s data-l="predicted|predicho">predicted</s>18 ft</em><b class="effSg n">−0.18</b><u>✓</u></div>
+  <div class="effRow r4"><i>4</i><span class="effLie lg" data-l="Green|Green">Green</span><em><s data-l="predicted|predicho">predicted</s>2 ft</em><b class="effSg p">+0.01</b><u>✓</u></div>
+  <div class="effFt"><span data-l="Holed · 4 taps, no typing|Adentro · 4 toques, sin tipear">Holed · 4 taps, no typing</span><b>Par</b><small data-l="SG −0.05 vs a PGA Tour pro|SG −0,05 vs un profesional del PGA Tour">SG −0.05 vs a PGA Tour pro</small></div>
  </div>
 </div></section>
 
@@ -9731,7 +9740,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 14:30:59';
+ window.__BUILD='2026-12-10 14:35:00';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
