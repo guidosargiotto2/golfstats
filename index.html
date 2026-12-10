@@ -1918,6 +1918,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
  .scStack .scHalf td.sg-neg,.scStack .scHalf td.sg-pos{font-size:10.5px!important}
 }
 .rvBm b.eq{color:var(--ink)}
+@media (max-width:600px){.rsSbHd b{font-size:9px!important;letter-spacing:.02em!important}.rsSb,.rsSbHd{grid-template-columns:minmax(84px,110px) minmax(0,1fr) 44px 44px!important;column-gap:8px!important}}
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in Golfimbul.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
 <script>(function(){document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){e.preventDefault();e.stopPropagation();}},true);})();</script><style>
@@ -6844,7 +6845,7 @@ function rsShotList(r){var out=[];try{
   else{var hl=rsHl(r),LC={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};(hl||[]).forEach(function(row){var s=[],m,re=/([tfrsxp])([\d.]+)(\*+)?/g;while((m=re.exec(String(row[2]||''))))s.push({lie:LC[m[1]],dist:+m[2],pen:m[3]?m[3].length:0});if(s.length)out.push({par:+row[0]||4,s:s});});}
  }catch(e){}return out;}
 function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a,b){return es?b:a;},H=rsShotList(r);if(!H.length)return '';
-  var b=opt.public?'tour':sgBase(),adj=function(role){return benchShot(b,{date:r.date,hi:r.hi},role);};
+  var phLv=function(ph){ph=+ph;return !isFinite(ph)?'tour':ph<=1?'scratch0':ph<=7?'s80':ph<=12?'s85':ph<=17?'s90':ph<=22?'s95':'s100';},b=opt.public?phLv(r.ph):sgBase(),adj=function(role){return benchShot(b,{date:r.date,hi:r.hi},role);};
   var BL=b==='tour'?'PGA Tour':benchName(b,es);
   var K={ott:[0,0,0],app:[0,0,0],atg:[0,0,0],putt:[0,0,0]},leaves=[];
   H.forEach(function(h){var s=h.s;for(var i=0;i<s.length;i++){var nx=s[i+1],En=nx?Estart(nx.lie,nx.dist):0,role=roleOf(s,i,h.par),sg=Estart(s[i].lie,s[i].dist)-En-1-(s[i].pen||0)+adj(role);
@@ -6860,7 +6861,7 @@ function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a
     '<p class="rsSbN">'+T('Each shot is compared with what '+BL+' averages from the same lie and distance. Grey = level (within 0.02 of a stroke).','Cada tiro se compara con lo que promedia '+BL+' desde el mismo lie y distancia. Gris = parejo (dentro de 0,02 golpes).')+(b!=='tour'?' '+T('Against this benchmark the per-shot figure is an estimate.','Contra este benchmark el valor por tiro es una estimación.'):'')+'</p>';
   /* median leave from 100–200 yards, on Broadie's ladder */
   var lvH='';if(leaves.length>=3){leaves.sort(function(a,c){return a-c;});var m=leaves.length%2?leaves[(leaves.length-1)/2]:(leaves[leaves.length/2-1]+leaves[leaves.length/2])/2;m=Math.round(m);
-    var LAD0=[[23,'PGA Tour',71],[42,T('80-shooter','juega 80'),80],[56,T('90-shooter','juega 90'),90],[73,T('100-shooter','juega 100'),100],[93,T('110-shooter','juega 110'),110]],SC=lvScore(opt.public?'tour':sgBase()),ci=0;LAD0.forEach(function(l,i){if(Math.abs(l[2]-SC)<Math.abs(LAD0[ci][2]-SC))ci=i;});var LAD=LAD0.slice(Math.max(0,ci-1),ci+2),mx=Math.max(LAD[LAD.length-1][0]*1.25,m*1.15,30),X=function(v){return Math.max(0,Math.min(100,100*v/mx));};
+    var LAD0=[[23,'PGA Tour',71],[42,T('80-shooter','juega 80'),80],[56,T('90-shooter','juega 90'),90],[73,T('100-shooter','juega 100'),100],[93,T('110-shooter','juega 110'),110]],SC=lvScore(b),ci=0;LAD0.forEach(function(l,i){if(Math.abs(l[2]-SC)<Math.abs(LAD0[ci][2]-SC))ci=i;});var LAD=LAD0.slice(Math.max(0,ci-1),ci+2),mx=Math.max(LAD[LAD.length-1][0]*1.25,m*1.15,30),X=function(v){return Math.max(0,Math.min(100,100*v/mx));};
     var near=LAD.reduce(function(a,c){return Math.abs(c[0]-m)<Math.abs(a[0]-m)?c:a;});
     var ref=LAD0[ci][0],tone=m<=ref*0.95?'up':m>=ref*1.05?'dn':'eq';   /* against the golfer's own benchmark level: better, worse or level */
     lvH+='<div class="rsLv"><div class="rsLvT"><span>'+T('Median leave from 100–200 yards','Mediana de lo que te queda desde 100–200 yardas')+' · '+leaves.length+' '+T('shots','tiros')+'</span></div>'+
@@ -9618,7 +9619,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 10:04:07';
+ window.__BUILD='2026-12-10 10:05:04';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
