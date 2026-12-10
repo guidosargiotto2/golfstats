@@ -6353,7 +6353,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
     <div class="hisub">${window.__LANG==='es'?'Subida (S) o bajada (B), y hacia dónde cae: de izquierda a derecha (I) o de derecha a izquierda (D). Ej.: BI = bajada, de izquierda a derecha; – = plano y recto. Con esto, Estadísticas muestra qué tipo de putt te cuesta más. Opcional en cada putt.':'Uphill (U) or downhill (D), and which way it breaks: left-to-right (L) or right-to-left (R). E.g. DL = downhill, left-to-right; – = flat and straight. With this, Statistics shows which kind of putt costs you most. Optional on each putt.'}</div>
   </div>
   <div class="hiblock">
-    <div class="hirow"><span>${window.__LANG==='es'?'Marcas y bandera de cada hoyo':'Markers and flag on each hole'}</span><em class="estchip">${PROF.assumeSetup?'−10%':'+10%'} ${window.__LANG==='es'?'precisión':'accuracy'}</em></div>
+    <div class="hirow"><span>${window.__LANG==='es'?'Marcas y bandera de cada hoyo':'Markers and flag on each hole'}</span><em class="estchip">+1 min</em></div>
     <label>${window.__LANG==='es'?'En cada hoyo, ¿cargás dónde estaban las marcas y la bandera?':'On each hole, do you log where the markers and the flag were?'}<select id="pf_setup">
       <option value="on" ${PROF.assumeSetup?'':'selected'}>${window.__LANG==='es'?'Sí — elijo marcas y bandera en cada hoyo':'Yes — I set markers and flag on every hole'}</option>
       <option value="off" ${PROF.assumeSetup?'selected':''}>${window.__LANG==='es'?'No — asumir las marcas de mi tee y la bandera blanca (medio)':'No — assume the markers of my tee and the white flag (middle)'}</option></select></label>
@@ -9576,7 +9576,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 09:28:06';
+ window.__BUILD='2026-12-10 09:29:49';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
