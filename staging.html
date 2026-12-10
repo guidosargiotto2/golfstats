@@ -9697,7 +9697,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 13:34:53';
+ window.__BUILD='2026-12-10 13:37:16';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11640,12 +11640,13 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
   'Bogey avoidance %':[['Bogeys or worse','Bogeys o peor'],['Share of holes played over par.','Porcentaje de hoyos jugados sobre el par.'],['Bogeys and worse divided by 18.','Bogeys y peores dividido por 18.'],['Scoring is mostly avoiding these, not making birdies.','El score es sobre todo evitar estos, no hacer birdies.']],
   'Birdies / round':[['Birdies','Birdies'],['Birdies or better per round.','Birdies o mejor por vuelta.'],['Count per round.','Cantidad por vuelta.'],['Comes from approach play more than from putting.','Vienen más del approach que del putt.']]
  };
+ /* order in every tab: strokes gained and Broadie's measures first, then Tiger 5, then traditional stats */
  var AREAS={
   score:[['Scoring','Scoring'],['Score to par','SG: Total','Mistakes: total','Bogey avoidance %','Birdies / round']],
-  tee:[['Tee','Salida'],['SG: Off tee','Fairways / round','Tee shot distance','Penalties / round']],
-  app:[['Approach','Approach'],['SG: Approach','Approach median leave (ft)','Greens / round','Mistakes: 3+ from 150']],
-  short:[['Short game','Juego corto'],['SG: Around green','Scrambling %','Short-game proximity (ft)','Greenside inside 6 ft %','Greenside outside 15 ft %','Mistakes: 3+ from 40']],
-  putt:[['Putting','Putt'],['SG: Putting','One-putt holes','Putts / round','Putts per GIR','Mistakes: 3-putts']]
+  tee:[['Tee','Salida'],['SG: Off tee','Tee shot distance','Penalties / round','Fairways / round']],
+  app:[['Approach','Approach'],['SG: Approach','Approach median leave (ft)','Mistakes: 3+ from 150','Greens / round']],
+  short:[['Short game','Juego corto'],['SG: Around green','Short-game proximity (ft)','Greenside inside 6 ft %','Greenside outside 15 ft %','Mistakes: 3+ from 40','Scrambling %']],
+  putt:[['Putting','Putt'],['SG: Putting','Mistakes: 3-putts','One-putt holes','Putts per GIR','Putts / round']]
  };
  var HOME=['Score to par','SG: Total','Mistakes: total','SG: Off tee','SG: Approach','SG: Around green','SG: Putting','Putts / round'];
  var TABS=[['home',['Overview','Resumen']],['score',AREAS.score[0]],['tee',AREAS.tee[0]],['app',AREAS.app[0]],['short',AREAS.short[0]],['putt',AREAS.putt[0]],['proc',['Process','Proceso']],['course',['Courses','Canchas']],['clubs',['Clubs','Palos']],['all',['All charts','Todos los gráficos']]];
