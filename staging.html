@@ -2326,7 +2326,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 .hogQ::before{content:"";display:block;width:54px;height:2px;background:#b89a52;margin:0 auto 22px}
 .hogM{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-family:var(--serif);font-size:120px;line-height:1;color:rgba(184,154,82,.18);pointer-events:none}
 .hogQ blockquote{margin:0;font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(19px,2.2vw,26px);line-height:1.42;color:var(--pine,#0f3a2c);letter-spacing:-.005em}
-.hogQ .hogB{font-style:normal;font-weight:800;letter-spacing:.06em;color:#1f7a4d}.hogQ figcaption{margin-top:14px;font:700 12px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:#8a7440}
+.hogQ blockquote::before{content:"\201C";color:#b89a52;margin-right:.06em}.hogQ blockquote::after{content:"\201D";color:#b89a52;margin-left:.04em}.hogQ .hogB{font-style:normal;font-weight:800;letter-spacing:.06em;color:#1f7a4d}.hogQ figcaption{margin-top:14px;font:700 12px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:#8a7440}
 .hogQ figcaption b{color:var(--pine,#0f3a2c)}.hogQ figcaption i{font-style:normal;color:#8a7440}
 .valWrap{display:grid;grid-template-columns:1fr 1.05fr;gap:34px;align-items:center;}
 .lvlRow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 10px;counter-reset:lv}
@@ -2491,7 +2491,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 <section class="blk" id="l-simple"><div class="lw rv two effTwo">
  <div>
  <div class="kick" data-l="Effortless|Sin esfuerzo">Effortless</div>
- <h2 data-l="Less typing. More truth.|Menos tipeo. Más verdad.">Less typing. More truth.</h2>
+ <h2 data-l="Less time. More value.|Menos tiempo. Más valor.">Less time. More value.</h2>
  <p class="sub" data-l="Golfimbul predicts each shot from your own history, your bag and the course. You confirm, it learns.|Golfimbul predice cada tiro con tu historia, tu bolsa y la cancha. Vos confirmás, aprende.">Golfimbul predicts each shot from your own history, your bag and the course. You confirm, it learns.</p>
  <ul class="effList">
   <li><b data-l="Predicted|Predicho">Predicted</b><span data-l="The next shot is already filled in.|El próximo tiro ya viene completo.">The next shot is already filled in.</span></li>
@@ -9726,7 +9726,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 15:12:42';
+ window.__BUILD='2026-12-10 16:10:24';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
