@@ -1878,6 +1878,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 @media(max-width:1000px){#stBody .clbGrid{grid-template-columns:1fr}}
 #stBody .clbCard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;margin-bottom:14px}#stBody .clbCard .lvH{margin-top:0}
 #stBody .clbBox .crT2{width:100%}
+.lgscope table.mc td.mcS{position:relative}.lgscope table.mc small.mcLg{display:block;font:700 9.5px var(--cond);color:#b07d1a;line-height:1;margin-top:1px}.lgscope table.mc small.mcLg.over{color:#c2502e}.lgscope table.mc .mcCur small.mcLg{color:#f3d58a}
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in Golfimbul.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
 <script>(function(){document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){e.preventDefault();e.stopPropagation();}},true);})();</script><style>
@@ -5925,7 +5926,8 @@ function renderHoleNav(hi){
  /* the scorecard itself is the hole picker: tap a hole and it opens below. Computer: all eighteen with Out, In and Total.
     Phone: the nine being played, with a switch to the other nine */
  var ES=window.__LANG==='es',phone=lgTouch()&&!(window.matchMedia&&matchMedia('(orientation:landscape)').matches),a=R.hStart,b=R.hEnd,full=(b-a)===18;   /* sideways the card has the whole width: both nines */
- var st=function(h){var cs=confShots(h);if(h.done)return {s:holeSG(holeView(h)).strokes,k:'done'};if(cs.length>1||(confShots(h).length>=1&&R.cur===R.holes.indexOf(h)&&cs.length>1))return {s:holeSGlive(h).strokes,k:'ip'};return {s:null,k:'todo'};};
+ var st=function(h){var cs=confShots(h);if(+h.card>0){var lgK=cs.reduce(function(n,x){return n+1+(x.pen||0);},0);return {s:+h.card,k:'done',lg:lgK,card:+h.card};}   /* the card's score is the hole's score; the shots logged so far are shown next to it */
+   if(h.done)return {s:holeSG(holeView(h)).strokes,k:'done'};if(cs.length>1||(confShots(h).length>=1&&R.cur===R.holes.indexOf(h)&&cs.length>1))return {s:holeSGlive(h).strokes,k:'ip'};return {s:null,k:'todo'};};
  var sym=function(d,s,k){if(s==null)return '<i class="mcN">·</i>';var c=k==='ip'?'mcIp':d<=-2?'mcE':d===-1?'mcB':d===1?'mcG':d>=2?'mcD':'mcP';return '<i class="'+c+'">'+s+'</i>';};
  var nineOf=function(i){return (i-a)<9?0:1;};
  if(R._nineView==null||R._navHole!==hi){R._nineView=nineOf(hi);R._navHole=hi;}
@@ -5938,7 +5940,7 @@ function renderHoleNav(hi){
    for(var i=sg[0];i<sg[1];i++){var h=R.holes[i],o=st(h),np=netParOf(i),cur=i===hi?' mcCur':'';if(np!==h.par)anyNet=true;
      var mg=(h.done&&typeof holeGaps==='function')?holeGaps(h):[];
      rH+='<th class="mcH'+cur+(mg.length?' scMiss':'')+'" data-goto="'+i+'"'+(mg.length?' title="'+(window.__LANG==='es'?'Falta: ':'Missing: ')+mg.join(', ')+'"':'')+'>'+(i+1)+'</th>';rP+='<td class="'+cur.trim()+'" data-goto="'+i+'">'+h.par+'</td>';
-     rS+='<td class="mcS'+cur+'" data-goto="'+i+'">'+sym(o.s!=null?o.s-h.par:0,o.s,o.k)+'</td>';
+     rS+='<td class="mcS'+cur+'" data-goto="'+i+'">'+sym(o.s!=null?o.s-h.par:0,o.s,o.k)+(o.card&&o.lg!==o.card?'<small class="mcLg'+(o.lg>o.card?' over':'')+'" title="'+(ES?'Tiros cargados / score de la tarjeta':'Shots logged / card score')+'">'+o.lg+'/'+o.card+'</small>':'')+'</td>';
      var rv=runAt[i];rT+='<td class="mcT'+cur+'" data-goto="'+i+'">'+(rv==null?'':(rv>0?'+'+rv:rv===0?'E':rv))+'</td>';
      P+=h.par;NP+=np;if(o.k==='done'){S+=o.s;n++;}}
    var tp=n?S-0:null;rH+='<th class="mcTot" data-mcsc="1">'+sg[2]+'</th>';rP+='<td class="mcTot">'+P+'</td>';rS+='<td class="mcTot">'+(n?S:'')+'</td>';rT+='<td class="mcTot"></td>';G.p+=P;G.s+=S;G.np+=NP;G.n+=n;});
@@ -9544,7 +9546,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 23:15:41';
+ window.__BUILD='2026-12-09 23:21:49';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
