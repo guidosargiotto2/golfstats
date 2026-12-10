@@ -3601,7 +3601,11 @@ var BENCH_GAP={scratch0:{ott:1.12,app:1.56,atg:0.76,putt:0.56},s80:{ott:2.52,app
 function benchGap(b,r){if(b==='tour')return {ott:0,app:0,atg:0,putt:0,tot:0};var G=BENCH_GAP[b];if(!G){var H=benchH(r||{},b);if(H==null||isNaN(+H))H=0;var A=1.06*(+H+5),S=SGSHARE(+H);G={ott:A*S.ott,app:A*S.app,atg:A*S.atg,putt:A*S.putt};}return {ott:G.ott,app:G.app,atg:G.atg,putt:G.putt,tot:G.ott+G.app+G.atg+G.putt};}
 function benchShot(b,r,role){var G=benchGap(b,r),n={ott:14,app:24,atg:8,putt:31};return (G[role]||0)/(n[role]||1);}
 window.benchGap=benchGap;window.benchShot=benchShot;
-function benchAutoKey(){var hi=null;try{var x=window.SGE&&window.SGE.hi();if(x!=null&&x!==''&&!isNaN(+x))hi=+x;}catch(e){}if(hi==null){/* no index on file: the level the golfer actually scores at */try{var sc=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(r){return r&&r.score!=null&&(r.holesPlayed||18)>=18;}).slice(-20).map(function(r){return +r.score;});if(sc.length>=3){var av=sc.reduce(function(a,b){return a+b;},0)/sc.length;return av<=73?'tour':av<=77.5?'scratch0':av<=82.5?'s80':av<=87.5?'s85':av<=92.5?'s90':av<=97.5?'s95':'s100';}}catch(e){}return 'tour';}return hi<=-3?'tour':hi<=2.5?'scratch0':hi<=7.5?'s80':hi<=12.5?'s85':hi<=17.5?'s90':hi<=22.5?'s95':'s100';}
+function benchAutoKey(){var hi=null;try{var x=window.SGE&&window.SGE.hi();if(x!=null&&x!==''&&!isNaN(+x))hi=+x;}catch(e){}
+ /* the index the golfer typed counts even when the handicap mode is 'computed' and there are not 3 rounds yet; then their latest playing handicap */
+ if(hi==null){try{var pm=(typeof PROF!=='undefined'&&PROF)?PROF.hiManual:'';if(pm!==''&&pm!=null&&!isNaN(+pm))hi=+pm;}catch(e){}}
+ if(hi==null){try{var ph=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(r){return r&&r.ph!=null&&!isNaN(+r.ph);}).slice(-1)[0];if(ph)hi=+ph.ph;}catch(e){}}
+ if(hi==null){/* no index on file: the level the golfer actually scores at */try{var sc=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(r){return r&&r.score!=null&&(r.holesPlayed||18)>=18;}).slice(-20).map(function(r){return +r.score;});if(sc.length>=1){var av=sc.reduce(function(a,b){return a+b;},0)/sc.length;return av<=73?'tour':av<=77.5?'scratch0':av<=82.5?'s80':av<=87.5?'s85':av<=92.5?'s90':av<=97.5?'s95':'s100';}}catch(e){}return 's90';}   /* nothing known yet: the typical amateur, never the PGA Tour */return hi<=-3?'tour':hi<=2.5?'scratch0':hi<=7.5?'s80':hi<=12.5?'s85':hi<=17.5?'s90':hi<=22.5?'s95':'s100';}
 function benchStored(){var b='';try{b=localStorage.getItem('gs-bench2::'+(localStorage.getItem('app-user')||''))||'';}catch(e){}return (b==='tour'||BENCH_H[b]!=null)?b:'';}   /* each account keeps its own benchmark on a shared browser; the old "my handicap" and "my goal" choices now follow the handicap */
 function sgBase(){return benchStored()||benchAutoKey();}
 function benchH(r,b){if(BENCH_H[b]!=null)return BENCH_H[b];if(b==='goal')return +PROF.goalHI;return refHI(r);}
@@ -9627,7 +9631,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 10:07:23';
+ window.__BUILD='2026-12-10 10:08:07';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
