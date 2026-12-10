@@ -6944,7 +6944,7 @@ function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a
 /* ===== PROTOTYPE · opportunity = skill difference × frequency (Mark Broadie): how far each kind of shot is from the benchmark, how often it comes up in a round,
    and what the two multiply to. Used on the Improve page, on each suggestion, and in the coach's report ===== */
 var OPPB=[['tee',['Tee shots, par 4 and 5','Salidas, par 4 y 5'],'t'],['a200',['Approach, 200+ yd','Approach, 200+ yd'],'a'],['a150',['Approach, 150–200 yd','Approach, 150–200 yd'],'a'],['a100',['Approach, 100–150 yd','Approach, 100–150 yd'],'a'],['a50',['Approach, under 100 yd','Approach, menos de 100 yd'],'a'],
-  ['s20',['Short game, 20 yd to the green','Juego corto, de 20 yd al green'],'s'],['s0',['Short game, inside 20 yd','Juego corto, menos de 20 yd'],'s'],['bk',['Greenside bunker','Bunker al lado del green'],'s'],
+  ['s20',['Short game, 20 yd and over','Juego corto, 20 yd o más'],'s'],['s0',['Short game, inside 20 yd','Juego corto, menos de 20 yd'],'s'],['bk',['Greenside bunker','Bunker al lado del green'],'s'],
   ['p5',['Short putts, 5 ft and in','Putts cortos, hasta 5 pies'],'p'],['p10',['Short putts, 6–10 ft','Putts cortos, 6–10 pies'],'p'],['p24',['Putts, 11–21 ft','Putts, 11–21 pies'],'p'],['p99',['Lag putts, 22 ft and over','Putts largos, 22 pies o más'],'p']];
 function oppAnalyze(rounds,bench){var R=(rounds||[]).filter(function(r){return r&&r.date&&(r.holesPlayed==null||r.holesPlayed>=18);}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(-20);
   var b=bench||'tour',B={},RN=0,leaves=[],ud=[0,0,0],cmp=[0,0];OPPB.forEach(function(x){B[x[0]]={k:x[0],lbl:x[1],grp:x[2],n:0,sg:0};});
@@ -9689,7 +9689,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 13:21:05';
+ window.__BUILD='2026-12-10 13:21:57';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
