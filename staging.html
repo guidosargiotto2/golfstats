@@ -1310,6 +1310,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .lgscope #lgBody tr.shot td:nth-child(8),.lgscope #lgBody tr.shot td:nth-child(9),.lgscope #lgBody tr.shot td:nth-child(10){background-image:linear-gradient(rgba(184,154,82,.09),rgba(184,154,82,.09))}
 .lgscope #lgBody tr.shot td:nth-child(n+11):not(:last-child){background-image:linear-gradient(rgba(31,122,77,.055),rgba(31,122,77,.055))}
 .lgscope #lgBody tr.shot td:last-child{border-right:0}
+.lgscope #lgTable thead th.thTip{cursor:help;position:relative}.lgscope #lgTable thead th.thTip::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%) translateY(-4px);width:230px;padding:10px 12px;border-radius:10px;background:#0f3a2c;color:#f6f2e7;font:500 12.5px/1.45 var(--sans);letter-spacing:0;text-transform:none;text-align:left;white-space:normal;box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:60}.lgscope #lgTable thead th.thTip:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}.lgscope #lgTable thead th.thTip:first-of-type::after,.lgscope #lgTable thead th.thTip:nth-child(2)::after{left:0;transform:none}.lgscope #lgTable thead th.thTip:nth-last-child(-n+3)::after{left:auto;right:0;transform:none}
 .lgscope th.ghFt{cursor:help;text-decoration:underline dotted rgba(255,255,255,.45);text-underline-offset:4px}
 #impBar.impSoon{background:#a8452c!important}#impBar .impExt{background:#fff!important;color:#8f3418!important}
 .sgNone{background:var(--paper,#fffdf7);border:1px dashed var(--line);border-radius:14px;padding:22px 20px;font-size:15px;color:var(--ink-soft);margin:6px 0 12px}.sgNone b{color:var(--pine)}
@@ -2074,7 +2075,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
   {id:'done',ok:function(){return true;},h:function(){var nm=(A.name||'').trim().split(' ')[0];return '<div class="obDone"><div class="obBall"></div><h2>'+T('You\'re set, ','Listo, ')+esc(nm)+'.</h2><p class="obSub">'+T('Your profile is ready. One honest note: the analysis grows with your rounds. Round 1 already gives you strokes gained, your Tiger 5 and how you compare; from 5 rounds your normal starts to show, and every round after makes it sharper. Next, a short tour.','Tu perfil está listo. Una nota honesta: el análisis crece con tus vueltas. La vuelta 1 ya te da strokes gained, tu Tiger 5 y cómo te comparás; desde 5 vueltas empieza a verse tu normal, y cada vuelta que sigue lo hace más preciso. Ahora, un recorrido corto.')+'</p></div>';}}
  ];
  function parseHI(v){v=String(v||'').trim().replace(',','.');if(!v)return NaN;var plus=/^\+/.test(v);var n=parseFloat(v.replace('+',''));if(isNaN(n)||n<0||n>54)return NaN;return plus?-n:n;}
- function render(){try{var gft=document.querySelector('#lgTable th.ghFt');if(gft)gft.title=window.__LANG==='es'?'Los putts van en pies: 3 pies = 1 yarda (1 m ≈ 3,3 pies)':'Putts are in feet: 3 ft = 1 yard (1 m ≈ 3.3 ft)';}catch(e){}
+ function render(){try{if(window.lgTips)window.lgTips();}catch(e){}
    if(NOFIT){
      el.innerHTML='<div class="obCard" role="dialog" aria-modal="true"><div class="obLang"><button data-lang="en"'+(lang==='en'?' class="on"':'')+'>EN</button><button data-lang="es"'+(lang==='es'?' class="on"':'')+'>ES</button></div><div class="obBody">'+
        (NOFIT===1?
@@ -5142,7 +5143,23 @@ var I18N_ES={"Practice":"Práctica","Dispersion":"Dispersión","Where your shots
 };
 function t(s){try{if((window.__LANG||'en')==='es'&&I18N_ES[s])return I18N_ES[s];}catch(e){}return s;}
 window.t=t;
-function applyI18n(){try{document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.getAttribute('data-i18n'));});document.querySelectorAll('[data-i18n-ph]').forEach(function(el){el.setAttribute('placeholder',t(el.getAttribute('data-i18n-ph')));});}catch(e){}}
+/* header tips on the logging table: when to use each column and how */
+function lgTips(){try{var es0=window.__LANG==='es',TIP=[null,
+   ['First shot of the hole. Type the distance to the flag from the tee, in yards; on par 3s it is the hole length.','Primer tiro del hoyo. Escribí la distancia a la bandera desde el tee, en yardas; en los par 3 es el largo del hoyo.'],
+   ['Ball on the fairway (or the fringe). Type how many yards are left to the flag from there.','Pelota en el fairway (o el collar). Escribí cuántas yardas quedan a la bandera desde ahí.'],
+   ['Ball in the rough. Type the yards left to the flag. A lie you can still hit at the green.','Pelota en el rough. Escribí las yardas que quedan a la bandera. Un lie desde el que todavía podés ir al green.'],
+   ['Ball in a bunker, fairway or greenside. Type the yards left to the flag.','Pelota en un bunker, de fairway o de green. Escribí las yardas que quedan a la bandera.'],
+   ['Blocked or in trouble: trees, a bad lie, a punch-out. Use it when you cannot play at the green; type the yards left.','Tapado o en problemas: árboles, mal lie, sacarla de costado. Usalo cuando no podés ir al green; escribí las yardas que quedan.'],
+   ['On the green: type the putt length in feet (3 ft = 1 yard). Each putt is its own row.','En el green: escribí el largo del putt en pies (3 pies = 1 yarda). Cada putt va en su propia fila.'],
+   ['Penalty strokes on this shot: water, out of bounds, unplayable. Tap to add one; the next row starts from where you drop.','Golpes de penalidad en este tiro: agua, fuera de límites, injugable. Tocá para sumar uno; la fila siguiente arranca desde donde dropeás.'],
+   ['How far the shot went: this distance minus the next. Worked out for you; if it looks wrong, check the distances.','Cuánto avanzó el tiro: esta distancia menos la siguiente. Se calcula solo; si se ve mal, revisá las distancias.'],
+   ['Strokes gained of this shot against the benchmark: positive is better than expected from that lie and distance.','Strokes gained de este tiro contra la referencia: positivo es mejor de lo esperado desde ese lie y distancia.'],
+   ['Club you hit. Predicted from your bag and past rounds; change it only when it is wrong.','Palo que usaste. Se predice con tu bolsa y tus vueltas; cambialo solo si está mal.'],
+   ['Where the shot finished against your target: on line, left, right, short or long. On putts, also the read.','Dónde terminó el tiro respecto de tu objetivo: en línea, izquierda, derecha, corto o largo. En los putts, también la lectura.'],
+   ['Did you follow your process on this shot (decision and routine)? ✓ or ✕, whatever the result.','¿Cumpliste tu proceso en este tiro (decisión y rutina)? ✓ o ✕, sea cual sea el resultado.']];
+   document.querySelectorAll('#lgTable thead th').forEach(function(th,i){var t=TIP[i];if(!t)return;th.removeAttribute('title');th.setAttribute('data-tip',es0?t[1]:t[0]);th.classList.add('thTip');});}catch(e){}}
+window.lgTips=lgTips;
+function applyI18n(){try{setTimeout(lgTips,0);document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.getAttribute('data-i18n'));});document.querySelectorAll('[data-i18n-ph]').forEach(function(el){el.setAttribute('placeholder',t(el.getAttribute('data-i18n-ph')));});}catch(e){}}
 window.applyI18n=applyI18n;
 function setLang(l){PROF.lang=(l==='es'?'es':'en');window.__LANG=PROF.lang;saveProf();try{location.reload();}catch(e){applyI18n();}}
 window.setLang=setLang;window.__LANG=PROF.lang||'en';
@@ -9747,7 +9764,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 18:46:38';
+ window.__BUILD='2026-12-10 18:53:07';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
