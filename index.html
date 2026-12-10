@@ -4757,7 +4757,7 @@ var LOGLVL={order:['ess','ply','plus','ana'],
    var a=PROF.about||{};return this.recommend({hi:+hi,lessons:a.lessons,golfHrs:a.golfHrs,recall:a.recall,sit:a.sit,live:a.live});},
  current:function(){var k=null,me=this;this.order.forEach(function(x){var l=me.L[x];if(PROF.predict!==false&&pmode()===(l.putt||'off')&&!PROF.assumeSetup===!!l.setup&&!!PROF.trackComp===l.comp&&!!PROF.trackClubs===l.clubs&&!!PROF.trackRead===l.read&&(l.disp==='off'?!PROF.trackDisp:(!!PROF.trackDisp&&(PROF.dispMode||'all')===l.disp)))k=x;});return k;},
  apply:function(k){var l=this.L[k];if(!l)return;PROF.predict=true;PROF.puttMode=l.putt||'off';PROF.trackComp=l.comp;PROF.trackClubs=l.clubs;PROF.trackRead=l.read;PROF.trackDisp=l.disp!=='off';if(l.disp!=='off')PROF.dispMode=l.disp;PROF.assumeSetup=!l.setup;PROF.logLevel=k;saveProf();},   /* Essentials: the markers of your tee and the middle flag are assumed; from Player on, you set them per hole */
- mins:function(k){var l=this.L[k];return 5+(l.setup?0.5:0)+(l.comp?2:0)+(l.clubs?1:0)+(l.disp==='tee'?0.5:l.disp==='app'?1.2:l.disp==='all'?1.5:0)+(l.read?1:0);},
+ mins:function(k){var l=this.L[k];return 5+(l.setup?0.5:0)+(l.comp?1:0)+(l.clubs?1:0)+(l.disp==='tee'?0.5:l.disp==='app'?2.4:l.disp==='all'?3:0)+(l.read?1:0);},
  /* side-by-side comparison of the four levels */
  table:function(es,rec,cur){var me=this,Y='<i class="y">✓</i>',N='<i class="n">–</i>',O=this.order;
    var rows=[[['Suggested handicap index','Hándicap index sugerido'],['20+','10–19.9','5–9.9',['under 5','menos de 5'][es]]],
@@ -4776,7 +4776,7 @@ var LOGLVL={order:['ess','ply','plus','ana'],
    return '<div class="lvTblW"><table class="lvTbl"><colgroup><col class="c0"><col><col><col><col></colgroup><thead><tr><th></th>'+O.map(function(k){return '<th class="'+(k===cur?'cur ':'')+(k===rec?'rec':'')+'">'+(k===rec?'<small>'+(es?'recomendado':'recommended')+'</small>':'')+me.L[k].n[es]+'</th>';}).join('')+'</tr></thead><tbody>'+
      rows.map(function(r){return '<tr><td>'+r[0][es]+'</td>'+r[1].map(function(v,i){return '<td class="'+(O[i]===cur?'cur':'')+'">'+v+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';},
  html:function(){var es=window.__LANG==='es'?1:0,rec=this.mine(),cur=this.current(),me=this;
-   var cm=5+(PROF.predict===false?3:0)+(PROF.trackClubs?1:0)+(PROF.trackDisp?((PROF.dispMode==='tee')?0.5:(PROF.dispMode==='app')?1.2:1.5):0)+(PROF.trackRead?1:0)+(PROF.trackComp?2:0),ca=accCeil();
+   var cm=5+(PROF.predict===false?3:0)+(PROF.trackClubs?1:0)+(PROF.trackDisp?((PROF.dispMode==='tee')?0.5:(PROF.dispMode==='app')?2.4:3):0)+(PROF.trackRead?1:0)+(pmode()!=='off'?1:0)+(PROF.trackComp?1:0),ca=accCeil();
    var custom=cur?'':'<div class="lvCard on lvCustom"><b>'+(es?'Personalizado':'Custom')+'</b><span>'+(es?'Tu propia combinación de columnas.':'Your own mix of columns.')+'</span><small>≈ '+(cm%1?cm.toFixed(1):cm)+' min · '+ca+'% '+(es?'precisión':'accuracy')+'</small><i class="lvAcc"><i style="width:'+ca+'%"></i></i></div>';
    var nofit=this.nofit(PROF.about||{});
    var nohi=nofit?'<div class="noFit"><b>'+(es?'Con honestidad: hoy Golfimbul no te va a servir.':'Honestly, Golfimbul will not help you yet.')+'</b> '+(es?'Dijiste que no vas a cargar después de la vuelta ni anotar mientras jugás. Sin tus tiros solo podríamos mostrarte gráficos hechos de suposiciones, sea cual sea tu hándicap. Si cambiás de idea, actualizá tus respuestas en <b>Sobre tu juego</b>.':'You said you will not log after the round or note anything as you play. Without your shots we could only show you charts made of guesses, whatever your handicap. If that changes, update your answers in <b>About your game</b>.')+'</div>':rec?'':'<p class="hisub" style="margin:0 0 8px">'+(es?'Cargá tu hándicap index en <b>Mi juego y hándicap</b> y te recomendamos un nivel.':'Add your handicap index in <b>My game &amp; handicap</b> and we will recommend a level.')+'</p>';
@@ -4819,7 +4819,7 @@ function accHTML(){var es=window.__LANG==='es',a=accScore(),d=(ACC_PREV!=null&&A
  return '<div class="accBox"><div class="accTop"><span>'+(es?'Precisión de tus datos':'Accuracy of your data')+'</span><b>'+(es?'hasta ':'up to ')+a.ceil+'%</b>'+chip+'</div>'+bar+'<div class="accLine">'+line+'</div></div>';}
 window.ACC={lvl:accLvl,ceil:accCeil,score:accScore};
 /* rough time to log 18 holes with the current logging options (estimates, not measurements) */
-function logEstHTML(){var es=window.__LANG==='es',m=5+(PROF.predict===false?3:0)+(PROF.trackClubs?1:0)+(PROF.trackDisp?((PROF.dispMode==='tee')?0.5:(PROF.dispMode==='app')?1.2:1.5):0)+(PROF.trackRead?1:0)+(PROF.trackComp?2:0);
+function logEstHTML(){var es=window.__LANG==='es',m=5+(PROF.predict===false?3:0)+(PROF.trackClubs?1:0)+(PROF.trackDisp?((PROF.dispMode==='tee')?0.5:(PROF.dispMode==='app')?2.4:3):0)+(PROF.trackRead?1:0)+(pmode()!=='off'?1:0)+(PROF.trackComp?1:0);
  var parts=[(es?'base 5':'base 5')];if(PROF.predict===false)parts.push(es?'sin predicción +3':'no prediction +3');if(PROF.trackClubs)parts.push(es?'palo +1':'club +1');if(PROF.trackDisp){var dm=(PROF.dispMode==='tee')?'0.5':(PROF.dispMode==='app')?'1.2':'1.5';parts.push((es?'dispersión +':'dispersion +')+dm);}if(PROF.trackRead)parts.push(es?'lectura +1':'read +1');if(PROF.trackComp)parts.push(es?'cumplimiento +2':'compliance +2');
  return '<div class="estbig"><b>≈ '+(m%1?m.toFixed(1):m)+' min</b><span>'+parts.join(' · ')+'</span></div>';}
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('#pf_level [data-lvl]'):null;if(!b)return;var _ap=accCeil();LOGLVL.apply(b.getAttribute('data-lvl'));ACC_PREV=_ap;try{renderProf();}catch(_){}try{render();}catch(_){}try{if(window.PGRP&&window.PGRP.refresh)window.PGRP.refresh();}catch(_){}});
@@ -6329,23 +6329,23 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
     <div class="hisub">${window.__LANG==='es'?'Con Predicción activada el palo viene sugerido y solo lo corregís si cambia; apagada, lo elegís en cada tiro. Con más vueltas, Mi bolsa se arma con tus propios tiros. La abreviatura de cada palo se define en Mi bolsa.':'With Prediction on, the club comes pre-filled and you only change it when it differs; with it off, you pick it on every shot. Over time, My bag builds itself from your own shots. The short name of each club is set in My bag.'}</div>
   </div>
   <div class="hiblock">
-    <div class="hirow"><span>${window.__LANG==='es'?'Dispersión':'Dispersion'}</span><em class="estchip">+1.5 min</em></div>
+    <div class="hirow"><span>${window.__LANG==='es'?'Dispersión':'Dispersion'}</span><em class="estchip">+3 min</em></div>
     <label>${window.__LANG==='es'?'Registrar hacia dónde fallaste':'Record where you missed'}<select id="pf_disp">
       <option value="off" ${PROF.trackDisp?'':'selected'}>${window.__LANG==='es'?'No':'Off'}</option>
       <option value="tee" ${PROF.trackDisp&&PROF.dispMode==='tee'?'selected':''}>${window.__LANG==='es'?'Solo salidas — izquierda o derecha al fallar el fairway':'Tee shots only — left or right when you miss the fairway'}</option>
       <option value="app" ${PROF.trackDisp&&PROF.dispMode==='app'?'selected':''}>${window.__LANG==='es'?'Salidas y approaches (sin putts)':'Tee shots and approaches (no putts)'}</option>
       <option value="all" ${PROF.trackDisp&&(PROF.dispMode||'all')==='all'?'selected':''}>${window.__LANG==='es'?'Salidas, approaches y juego corto':'Tee shots, approaches and short game'}</option></select></label>
+    <div class="hisub">${window.__LANG==='es'?'Salida en par 4 y 5: solo si no quedó en el fairway, izquierda (I) o derecha (D). Todos los demás tiros salvo putts: corto/largo e izquierda/derecha — CI, CD, LI, LD — o ✓ si quedó en el objetivo. La dispersión se mide contra tu objetivo, no contra la bandera: si apuntás 20 yardas a la derecha del hoyo y la dejás ahí, es ✓. En cualquier fallo un casillero permite agregar a cuánto de tu objetivo quedaste (I 15). Un putt errado también tiene la celda (corto o largo, izquierda o derecha). Opcional en cada tiro.':'Tee shots on par 4s and 5s: only when you missed the fairway, left (L) or right (R). Every other shot except putts: short/long and left/right — SL, SR, LL, LR — or ✓ when it finished on target. Dispersion is measured against your target, not the flag: aim 20 yards right of the pin and hit it there, and that is ✓. On any miss a small box lets you add how far from the target you finished (L 15). A missed putt gets the cell too (short or long, left or right). Optional on each shot.'}</div>
+  </div>
+  <div class="hiblock">
+     <div class="hirow"><span>${window.__LANG==='es'?'Lectura y fallos del putt':'Putt read and misses'}</span><em class="estchip">+2 min</em></div>
+    <label>${window.__LANG==='es'?'Registrar pendiente y caída de cada putt':'Record the slope and break of each putt'}<select id="pf_read">
+      <option value="off" ${PROF.trackRead?'':'selected'}>${window.__LANG==='es'?'No':'Off'}</option>
+      <option value="on" ${PROF.trackRead?'selected':''}>${window.__LANG==='es'?'Sí — en putts de más de 3 ft, junto a la dispersión':'On — on putts longer than 3 ft, next to dispersion'}</option></select></label>
     <label>${window.__LANG==='es'?'Putts errados':'Missed putts'}<select id="pf_putt">
       <option value="off" ${pmode()==='off'?'selected':''}>${window.__LANG==='es'?'No':'Off'}</option>
       <option value="speed" ${pmode()==='speed'?'selected':''}>${window.__LANG==='es'?'Corto o pasado — tu velocidad (zona de velocidad)':'Short or past — your speed (speed zone)'}</option>
       <option value="full" ${pmode()==='full'?'selected':''}>${window.__LANG==='es'?'Corto, pasado y lado, y si salió por tu línea':'Short, past and side, and whether it started on your line'}</option></select></label>
-    <div class="hisub">${window.__LANG==='es'?'Salida en par 4 y 5: solo si no quedó en el fairway, izquierda (I) o derecha (D). Todos los demás tiros salvo putts: corto/largo e izquierda/derecha — CI, CD, LI, LD — o ✓ si quedó en el objetivo. La dispersión se mide contra tu objetivo, no contra la bandera: si apuntás 20 yardas a la derecha del hoyo y la dejás ahí, es ✓. En cualquier fallo un casillero permite agregar a cuánto de tu objetivo quedaste (I 15). Un putt errado también tiene la celda (corto o largo, izquierda o derecha). Opcional en cada tiro.':'Tee shots on par 4s and 5s: only when you missed the fairway, left (L) or right (R). Every other shot except putts: short/long and left/right — SL, SR, LL, LR — or ✓ when it finished on target. Dispersion is measured against your target, not the flag: aim 20 yards right of the pin and hit it there, and that is ✓. On any miss a small box lets you add how far from the target you finished (L 15). A missed putt gets the cell too (short or long, left or right). Optional on each shot.'}</div>
-  </div>
-  <div class="hiblock">
-    <div class="hirow"><span>${window.__LANG==='es'?'Lectura del putt':'Putt read'}</span><em class="estchip">+1 min</em></div>
-    <label>${window.__LANG==='es'?'Registrar pendiente y caída de cada putt':'Record the slope and break of each putt'}<select id="pf_read">
-      <option value="off" ${PROF.trackRead?'':'selected'}>${window.__LANG==='es'?'No':'Off'}</option>
-      <option value="on" ${PROF.trackRead?'selected':''}>${window.__LANG==='es'?'Sí — en putts de más de 3 ft, junto a la dispersión':'On — on putts longer than 3 ft, next to dispersion'}</option></select></label>
     <div class="hisub">${window.__LANG==='es'?'Subida (S) o bajada (B), y hacia dónde cae: de izquierda a derecha (I) o de derecha a izquierda (D). Ej.: BI = bajada, de izquierda a derecha; – = plano y recto. Con esto, Estadísticas muestra qué tipo de putt te cuesta más. Opcional en cada putt.':'Uphill (U) or downhill (D), and which way it breaks: left-to-right (L) or right-to-left (R). E.g. DL = downhill, left-to-right; – = flat and straight. With this, Statistics shows which kind of putt costs you most. Optional on each putt.'}</div>
   </div>
   <div class="hiblock">
@@ -6356,7 +6356,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
     <div class="hisub">${window.__LANG==='es'?'Si no las cargás, cada hoyo se toma con el largo de tu tee y la bandera al medio: más rápido, pero las distancias de tus salidas y approaches pueden quedar hasta unas 10 yardas corridas.':'If you do not log them, every hole uses the length of your tee and a middle flag: faster, but your tee-shot and approach distances can be off by up to about 10 yards.'}</div>
   </div>
   <div class="hiblock">
-    <div class="hirow"><span>${window.__LANG==='es'?'Cumplimiento del proceso':'Process compliance'}</span><em class="estchip">+2 min</em></div>
+    <div class="hirow"><span>${window.__LANG==='es'?'Cumplimiento del proceso':'Process compliance'}</span><em class="estchip">+1 min</em></div>
     <label>${window.__LANG==='es'?'Marcar en cada tiro si cumpliste tu proceso':'Mark on every shot whether you followed your process'}<select id="pf_comp">
       <option value="off" ${PROF.trackComp?'':'selected'}>${window.__LANG==='es'?'No':'Off'}</option>
       <option value="on" ${PROF.trackComp?'selected':''}>${window.__LANG==='es'?'Sí — columna ✓ / ✕ en cada tiro':'On — ✓ / ✕ column on every shot'}</option></select></label>
@@ -9572,7 +9572,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 09:30:30';
+ window.__BUILD='2026-12-10 09:32:03';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
