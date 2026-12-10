@@ -5025,7 +5025,7 @@ function cardDoc(lv){
  if(S.club)lines.push('<b>'+T('Club — your bag','Palo — tu bolsa')+'</b>: '+cardBag()+'.');
  if(S.disp==='tee')lines.push('<b>'+T('L/R','I/D')+'</b>: '+T('only on the tee shot, when it missed the fairway: L left or R right.','solo en la salida, si falló el fairway: I izquierda o D derecha.'));
  else if(S.disp!=='off')lines.push('<b>Disp</b>: '+T('where it finished against your target','dónde terminó respecto de tu objetivo')+' — '+T('<b>L</b> left · <b>R</b> right · <b>S</b> short · <b>LO</b> long · <b>SL</b> short-left · <b>SR</b> short-right · <b>LL</b> long-left · <b>LR</b> long-right · <b>✓</b> on target','<b>I</b> izquierda · <b>D</b> derecha · <b>C</b> corto · <b>L</b> largo · <b>CI</b> corto-izq. · <b>CD</b> corto-der. · <b>LI</b> largo-izq. · <b>LD</b> largo-der. · <b>✓</b> al objetivo')+(S.disp==='all'?T(', missed putts too.',', también putts errados.'):T(' (not on putts).',' (no en putts).')));
- if(S.read)lines.push('<b>'+T('Read','Lect.')+'</b>: '+T('putts over 3 ft: uphill U / downhill D, break L or R (e.g. DL); – flat and straight.','putts de más de 3 pies: subida S / bajada B, caída I o D (ej. BI = bajada, de izquierda a derecha); – plano y recto.'));
+ if(S.read)lines.push('<b>'+T('Break','Caída')+'</b>: '+T('putts over 3 ft: uphill U / downhill D, break L or R (e.g. DL); – flat and straight.','putts de más de 3 pies: subida S / bajada B, caída I o D (ej. BI = bajada, de izquierda a derecha); – plano y recto.'));
  var EX=[{d:'371',c:'D',x:T('R','D'),k:'✓'},{d:'P'},{d:'R140',c:'PW',x:T('SR','CD'),k:'✕'},{d:T('S15','B15'),c:'SW',x:'LO',k:'✓'},{d:'G8',c:'P',x:T('LO','L'),r:T('DL','BI'),k:'✓'},{d:'G2',c:'P',k:'✓'}];
  if(es)EX[2].x='L';
  var exCell=function(e,k){var top=(k===0?'<i class="tee">'+e.d+'</i>':'<span class="exv">'+e.d+'</span>')+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'')+'';if(e.d==='P')return '<span class="exv">P</span>';if(!two)return top;var b=[];
@@ -6052,7 +6052,7 @@ function renderShots(hi){
         if(pt&&CLB&&!s.club){try{s.club=predictClub(hi,si,s)||s.club;}catch(e){}}
         var ESp=window.__LANG==='es',cap=function(t,h){return pt?(h?'<span class="pkC"><em>'+t+'</em>'+h+'</span>':'<span class="pkC pkE" aria-hidden="true"></span>'):h;};   /* on a putt every control keeps its own column, empty or not, so Line, Read and Miss line up row after row */
         if(pt&&PROF.trackRead&&si>0&&(!s.read||s.readAuto)){var pv=R.holes[hi].shots[si-1],sameLine=pv&&pv.lie==='putt'&&pv.read&&/^(S|SL|SR)$/.test(pv.disp||'');if(sameLine){s.read=pv.read;s.readAuto=true;}else if(s.readAuto){delete s.read;delete s.readAuto;}}   /* left short: the next putt is on the same line, so it starts with the same read (change it if not) */   /* on a putt, each control says what it is: the three pillars, line, read and where it missed (speed) */
-        var dc=(pmode()==='full'?cap(ESp?'Línea':'Line',lineBtn(hi,si,s)):'')+(PROF.trackRead?cap(ESp?'Lectura':'Read',readSel(hi,si,s)):'')+(PROF.trackDisp?cap(ESp?'Falló':'Miss',dispSel(hi,si,s)):'');
+        var dc=(pmode()==='full'?cap(ESp?'Salida':'Start',lineBtn(hi,si,s)):'')+(PROF.trackRead?cap(ESp?'Caída':'Break',readSel(hi,si,s)):'')+(PROF.trackDisp?cap(ESp?'Falló':'Miss',dispSel(hi,si,s)):'');
         if(pt&&CLB&&dOn)return '<td class="clubc"></td><td class="dispc putt">'+dc+'</td>';   /* Line, Read and Miss sit in the Disp. column, like every other shot's dispersion */
         return '<td class="clubc">'+(CLB&&!pt?clubSel(hi,si,s):'')+'</td>'+'<td class="dispc">'+dc+'</td>';})()+
      '<td class="compc">'+(CMP?compBtn(hi,si,s):'')+'</td>'+
@@ -9766,7 +9766,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 18:57:39';
+ window.__BUILD='2026-12-10 19:03:06';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
