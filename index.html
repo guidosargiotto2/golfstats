@@ -9690,7 +9690,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 13:30:00';
+ window.__BUILD='2026-12-10 13:32:46';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11573,7 +11573,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 .stGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .stTile{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;display:flex;flex-direction:column;gap:4px;min-width:0}
 .stTile:hover,.stTile:focus-visible{transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,58,44,.1);border-color:var(--sand-deep);outline:none}
-.stTile.fl{border-color:#d9c3a0}.stTH{display:flex;align-items:center;gap:7px;font-family:var(--cond);font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}.stTH span{flex:1;min-width:0}.stTH .stDot{margin-top:0}
+.stTile.fl{border-color:#d9c3a0}.stBmX{visibility:hidden}.stTH{display:flex;align-items:center;gap:7px;font-family:var(--cond);font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}.stTH span{flex:1;min-width:0}.stTH .stDot{margin-top:0}
 .stQ{flex:none;width:19px;height:19px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink-soft);font:700 11px var(--cond);cursor:pointer;padding:0;line-height:1}
 .stTV{display:flex;align-items:baseline;gap:9px}.stTV b{font-family:var(--serif);font-size:27px;color:var(--pine);line-height:1.1}.stTile.big .stTV b{font-size:34px}.stTV em{font-style:normal;font-size:12px;color:var(--ink-soft)}
 .stSpk{width:100%;height:42px;display:block}.stNeed{font-size:12px;color:var(--ink-soft);padding:8px 0 6px}.stTF{font-size:12px;font-weight:700;line-height:1.3}
@@ -11679,7 +11679,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  function tile(o,big){if(!o)return '';var c=fcol(o),k=o.k;var bm=o.avg!=null?bmOf(k):null,bmC=bm?(((o.avg<bm.v)===lowerBetter(k))?'up':'dn'):'';
    return '<div class="stTile'+(big?' big':'')+(o.flag&&!snoozed(k)?' fl':'')+'" data-open="'+E(k)+'" tabindex="0" role="button">'+
      '<div class="stTH"><span>'+E(name(k))+'</span>'+(c?'<i class="stDot" style="background:'+c+'" title="'+E(o.flag.t)+'"></i>':'')+'<button type="button" class="stQ" data-info="'+E(k)+'" aria-label="'+T('About this number','Sobre este número')+'">?</button></div>'+
-     '<div class="stTV"><b>'+fmt(k,o.avg)+'</b>'+(o.n?'<em>'+T('last ','última ')+fmt(k,o.v[o.n-1])+'</em>':'')+'</div>'+(bm?'<div class="stBm '+bmC+'" title="'+T('Average of golfers at your benchmark level','Promedio de golfistas de tu nivel de referencia')+'">'+bm.lbl+': '+fmt(k,bm.v)+'</div>':'')+
+     '<div class="stTV"><b>'+fmt(k,o.avg)+'</b>'+(o.n?'<em>'+T('last ','última ')+fmt(k,o.v[o.n-1])+'</em>':'')+'</div>'+(bm?'<div class="stBm '+bmC+'" title="'+T('Average of golfers at your benchmark level','Promedio de golfistas de tu nivel de referencia')+'">'+bm.lbl+': '+fmt(k,bm.v)+'</div>':'<div class="stBm stBmX" aria-hidden="true">&nbsp;</div>')+   /* same line kept empty: every chart starts at the same height */
      (o.need?'<div class="stNeed">'+(o.n?T(o.need+' more round'+(o.need>1?'s':'')+' for its limits','faltan '+o.need+' vuelta'+(o.need>1?'s':'')+' para sus límites'):(noShots()&&NEEDS(k)?T('needs a round logged shot by shot','necesita una vuelta cargada tiro por tiro'):T('no data in this range','sin datos en este rango')))+'</div>':spark(o))+
      (o.flag?'<div class="stTF" style="color:'+c+'">'+E(o.flag.t)+(snoozed(k)?' · '+T('snoozed','en pausa'):'')+'</div>':'')+'</div>';}
   /* a golfer whose rounds are only club scorecards (imports): say why the boxes are empty, and what fills them */
