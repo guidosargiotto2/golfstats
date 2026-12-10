@@ -376,6 +376,15 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 .lgscope tr.totalrow td.t5c{text-align:left;white-space:nowrap;overflow:visible;padding-left:12px;}
 .lgscope .t5bad{display:inline-block;min-width:16px;padding:2px 5px;margin:1px;border-radius:6px;background:var(--clay);color:#fff;font-family:var(--cond);font-weight:700;font-size:11px;letter-spacing:.02em;}
 .lgscope .t5ok{color:var(--fairway);font-weight:700;}
+.lgscope .ledMid{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 18px}
+.lgscope .lsStrip{display:inline-flex;gap:10px}.lgscope .lsH{display:inline-flex;gap:3px}
+.lgscope .lsH i{font-style:normal;width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font:600 11px/1 var(--sans);color:var(--ink-soft);background:var(--line-soft,#eee9da);transition:transform .15s}
+.lgscope .ledrow:hover .lsH i{transform:translateY(-1px)}
+.lgscope .lsH i.lsB{background:var(--fairway,#1f7a4d);color:#fff}.lgscope .lsH i.lsE{background:var(--pine);color:#f3d27a}
+.lgscope .lsH i.lsO{background:rgba(194,80,46,.16);color:var(--clay)}.lgscope .lsH i.lsD{background:var(--clay);color:#fff}.lgscope .lsH i.lsN{background:transparent}
+.lgscope .lsT5{font:700 11px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--clay);white-space:nowrap}.lgscope .lsT5 b{font-size:14px}.lgscope .lsT5.z{color:var(--fairway)}
+@media(max-width:1100px){.lgscope .lsH i{width:16px;height:18px;font-size:10px}.lgscope .lsH{gap:2px}.lgscope .lsStrip{gap:6px}}
+@media(max-width:900px){.lgscope .ledMid{display:none}}
 .lgscope .ledcount{font-family:var(--cond);text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--ink-soft);margin:0 0 8px;}
 .lgscope .ledrow{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:var(--paper);cursor:pointer;transition:border-color .15s,box-shadow .15s;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;}
 .lgscope .ledrow:hover{border-color:var(--fairway);box-shadow:0 2px 10px rgba(0,0,0,.06);}
@@ -4343,9 +4352,19 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
    el.style.display=(mode==='list'&&all.length)?'none':'';
    if(mode==='list'&&all.length){try{buildTable();}catch(e){}return;}
    if(!all.length){el.innerHTML=ip?'':'<div style="font-family:var(--cond);color:var(--ink-soft)">'+T('No rounds yet.')+'</div>';return;}
+   /* the shape of the round in the middle of the row: one cell per hole, colored by result, then its Tiger 5 count */
+   function ledStrip(r){try{var P=[],S=[];
+     if(Array.isArray(r.hp)&&Array.isArray(r.hs)){P=r.hp;S=r.hs;}
+     else if(Array.isArray(r.holes)){r.holes.forEach(function(h){if(!h){P.push(null);S.push(null);return;}var sh=(h.shots||[]).filter(function(x){return x.conf!==false;});P.push(h.par);S.push(+h.card||(sh.length?sh.reduce(function(a,x){return a+1+(+x.pen||0);},0):null));});}
+     else if(Array.isArray(r.hl)){r.hl.forEach(function(a){var m=String(a[2]||'').match(/[tfrsxp][\d.]+/g),pn=(String(a[2]||'').match(/\*/g)||[]).length;P.push(a[0]);S.push(m?m.length+pn:null);});}
+     if(!S.some(function(v){return v>0;}))return '<div class="ledMid"></div>';
+     var cell=function(i){var v=S[i],pr=P[i];if(!(v>0)||!(pr>0))return '<i class="lsN">·</i>';var d=v-pr;return '<i class="'+(d<=-2?'lsE':d===-1?'lsB':d===0?'lsP':d===1?'lsO':'lsD')+'">'+v+'</i>';};
+     var half=function(a,b){var o='';for(var i=a;i<b&&i<S.length;i++)o+=cell(i);return o?'<span class="lsH">'+o+'</span>':'';};
+     var t5=(r.mtot!=null&&!r.t5part)?'<span class="lsT5'+(r.mtot===0?' z':'')+'" title="Tiger 5">T5 <b>'+r.mtot+'</b></span>':'';
+     return '<div class="ledMid"><span class="lsStrip">'+half(0,9)+half(9,18)+'</span>'+t5+'</div>';}catch(e){return '<div class="ledMid"></div>';}}
    el.innerHTML='<div class="ledcount">'+all.length+' '+T('rounds')+'</div>'+all.map(function(o,i){var r=o.r,stp=(r.stp>=0?'+':'')+r.stp,sg=r.sgtot,card=(o.src==='logged'&&r.holes),icard=(!card&&r.hl);
      return '<div class="ledrow" data-li="'+i+'">'+
-       '<div class="ledL"><span class="leddate">'+r.date+'</span><span class="ledcourse">'+esc(r.course||'')+'</span></div>'+
+       '<div class="ledL"><span class="leddate">'+r.date+'</span><span class="ledcourse">'+esc(r.course||'')+'</span></div>'+ledStrip(r)+
        '<div class="ledR"><span class="ledsc">'+r.score+' <small>('+stp+')</small></span>'+
        '<span class="ledsg '+((sg!=null&&sg<0)?'sg-neg':'sg-pos')+'">SG '+(sg!=null?fmt(sg):'·')+'</span>'+
        '<span class="ledsrc '+(o.src==='logged'?'lg':'im')+'">'+T(o.src)+'</span>'+
@@ -9635,7 +9654,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 12:34:19';
+ window.__BUILD='2026-12-10 12:57:07';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
