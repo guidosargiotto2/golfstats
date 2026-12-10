@@ -8522,13 +8522,13 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
    c.fillStyle=pine;c.fillRect(0,H-56,W,56);c.fillStyle='rgba(255,255,255,.8)';c.font="600 22px "+CON;c.textAlign='center';c.fillText('golfimbul.com',W/2,H-20);c.textAlign='left';
    var mode=opt.mode||'img',txt=roundText(r);
    /* Instagram story: the same card on a 9:16 page, so it fills the screen */
-   var stOK=false;if(mode==='ig'){try{cv=igStory(r,name,{pine:pine,cream:cream,clay:clay,fair:fair,sand:'#d8c48c',ink:ink,soft:soft,line:line,SER:SER,CON:CON});stOK=true;}catch(e){stOK=false;}}
+   var stOK=false;if(mode==='ig'||mode==='img'){try{cv=igStory(r,name,{pine:pine,cream:cream,clay:clay,fair:fair,sand:'#d8c48c',ink:ink,soft:soft,line:line,SER:SER,CON:CON});stOK=true;}catch(e){stOK=false;}}
    if(mode==='ig'&&!stOK){var st=document.createElement('canvas');st.width=1080;st.height=1920;var g=st.getContext('2d');g.fillStyle=pine;g.fillRect(0,0,1080,1920);
      g.fillStyle=sand;g.font="700 30px "+CON;g.textAlign='center';g.fillText(T('MY ROUND','MI VUELTA'),540,190);
      g.fillStyle='#fff';g.font="600 54px "+SER;g.fillText(T('Read by Golfimbul','Leída por Golfimbul'),540,262);
      g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=40;g.drawImage(cv,60,330,960,1200);g.restore();
      g.fillStyle='rgba(255,255,255,.85)';g.font="600 32px "+CON;g.fillText('golfimbul.com',540,1700);g.textAlign='left';cv=st;}
-   var fname='golfimbul-'+(r.date||'')+(mode==='ig'?'-story':'')+'.png';
+   var slug=String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),fname='golfimbul-'+(slug?slug+'-':'')+(r.date||'')+(mode==='ig'?'-story':'')+'.png';   /* whose round it is, in the file name */
    var save=function(blob){try{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);}catch(e){}};
    var hint=function(h){var o=document.getElementById('shToast');if(o)o.remove();o=document.createElement('div');o.id='shToast';o.innerHTML=h+'<button type="button" aria-label="close">✕</button>';document.body.appendChild(o);o.querySelector('button').onclick=function(){o.remove();};setTimeout(function(){if(o.parentNode)o.remove();},9000);};
    cv.toBlob(function(blob){if(!blob)return;var f=null;try{f=new File([blob],fname,{type:'image/png'});}catch(e){}
@@ -9565,7 +9565,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 09:04:49';
+ window.__BUILD='2026-12-10 09:08:18';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
