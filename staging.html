@@ -1902,6 +1902,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 .hiblock:has(#pf_level){grid-column:1 / -1}
 @media(min-width:900px){#pf_level .lvGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(min-width:1280px){.pgB.pform{grid-template-columns:repeat(3,minmax(0,1fr))!important}}   /* wide screens: settings three by three */
+#rsheet .rsLeaveBox .rsLv{border-top:0!important;margin-top:4px!important;padding-top:0!important}
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in Golfimbul.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
 <script>(function(){document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){e.preventDefault();e.stopPropagation();}},true);})();</script><style>
@@ -6822,13 +6823,13 @@ function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a
     row(T('All shots','Todos los tiros'),tot,true)+row(T('Off the tee','Desde el tee'),K.ott)+row('Approach',K.app)+row(T('Around the green','Alrededor del green'),K.atg)+row(T('Putting','Putt'),K.putt)+
     '<p class="rsSbN">'+T('Each shot is compared with what '+BL+' averages from the same lie and distance. Grey = level (within 0.02 of a stroke).','Cada tiro se compara con lo que promedia '+BL+' desde el mismo lie y distancia. Gris = parejo (dentro de 0,02 golpes).')+(b!=='tour'?' '+T('Against this benchmark the per-shot figure is an estimate.','Contra este benchmark el valor por tiro es una estimación.'):'')+'</p>';
   /* median leave from 100–200 yards, on Broadie's ladder */
-  if(leaves.length>=3){leaves.sort(function(a,c){return a-c;});var m=leaves.length%2?leaves[(leaves.length-1)/2]:(leaves[leaves.length/2-1]+leaves[leaves.length/2])/2;m=Math.round(m);
+  var lvH='';if(leaves.length>=3){leaves.sort(function(a,c){return a-c;});var m=leaves.length%2?leaves[(leaves.length-1)/2]:(leaves[leaves.length/2-1]+leaves[leaves.length/2])/2;m=Math.round(m);
     var LAD0=[[23,'PGA Tour',71],[42,T('80-shooter','juega 80'),80],[56,T('90-shooter','juega 90'),90],[73,T('100-shooter','juega 100'),100],[93,T('110-shooter','juega 110'),110]],SC=lvScore(opt.public?'tour':sgBase()),ci=0;LAD0.forEach(function(l,i){if(Math.abs(l[2]-SC)<Math.abs(LAD0[ci][2]-SC))ci=i;});var LAD=LAD0.slice(Math.max(0,ci-1),ci+2),mx=Math.max(LAD[LAD.length-1][0]*1.25,m*1.15,30),X=function(v){return Math.max(0,Math.min(100,100*v/mx));};
     var near=LAD.reduce(function(a,c){return Math.abs(c[0]-m)<Math.abs(a[0]-m)?c:a;});
-    html+='<div class="rsLv"><div class="rsLvT"><b>'+m+' ft</b><span>'+T('median leave from 100–200 yards','mediana de lo que te queda desde 100–200 yardas')+' · '+leaves.length+' '+T('shots','tiros')+'</span></div>'+
+    lvH+='<div class="rsLv"><div class="rsLvT"><b>'+m+' ft</b><span>'+T('median leave from 100–200 yards','mediana de lo que te queda desde 100–200 yardas')+' · '+leaves.length+' '+T('shots','tiros')+'</span></div>'+
       '<div class="rsLvS">'+LAD.map(function(l){return '<i style="left:'+X(l[0])+'%"><em>'+l[0]+'</em><u>'+l[1]+'</u></i>';}).join('')+'<s style="left:'+X(m)+'%"></s></div>'+
       '<p class="rsSbN">'+T((m<=23?'Today this number was at PGA Tour level. ':'Today this number was closest to a '+near[1]+'. ')+'Mark Broadie calls it the most telling number for a mid handicap: sort what you leave from 100–200 yards, closest to furthest, and take the middle one. Lower is better. One round is a small sample.',(m<=23?'Hoy este número estuvo a nivel PGA Tour. ':'Hoy este número estuvo más cerca de quien '+near[1]+'. ')+'Mark Broadie lo llama el número que más dice para un hándicap medio: ordená lo que te queda desde 100–200 yardas, de más cerca a más lejos, y tomá el del medio. Menos es mejor. Una vuelta es una muestra chica.')+'</p></div>';}
-  return html+'</div>';}catch(e){return '';}}
+  return html+'</div>'+(lvH?'<div class="rsShots rsLeaveBox"><div class="rsMoreK">'+T('Approach precision','Precisión de los approaches')+' '+oppProto()+'</div><h4>'+T('How close your approaches finished','Qué tan cerca quedaron tus approaches')+'</h4>'+lvH+'</div>':'');}catch(e){return '';}}   /* median leave is its own section, not part of shot by shot */
 /* ===== PROTOTYPE · opportunity = skill difference × frequency (Mark Broadie): how far each kind of shot is from the benchmark, how often it comes up in a round,
    and what the two multiply to. Used on the Improve page, on each suggestion, and in the coach's report ===== */
 var OPPB=[['tee',['Tee shots, par 4 and 5','Salidas, par 4 y 5'],'t'],['a200',['Approach, 200+ yd','Approach, 200+ yd'],'a'],['a150',['Approach, 150–200 yd','Approach, 150–200 yd'],'a'],['a100',['Approach, 100–150 yd','Approach, 100–150 yd'],'a'],['a50',['Approach, under 100 yd','Approach, menos de 100 yd'],'a'],
@@ -9580,7 +9581,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 09:34:09';
+ window.__BUILD='2026-12-10 09:40:02';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
