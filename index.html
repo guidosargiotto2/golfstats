@@ -2277,6 +2277,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #landing .effRow.r1 s{animation-delay:0s}#landing .effRow.r2 s{animation-delay:.9s}#landing .effRow.r3 s{animation-delay:1.8s}#landing .effRow.r4 s{animation-delay:2.7s}
 @keyframes effPred{0%,8%{opacity:1}12%,100%{opacity:0}}
 @keyframes effSg{0%{opacity:0}6%,60%{opacity:1}72%,100%{opacity:0}}
+#landing .deskWays{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px;counter-reset:dw}#landing .deskWays li{display:grid;grid-template-columns:34px 1fr;column-gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;counter-increment:dw}#landing .deskWays li::before{content:counter(dw);grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pine);color:#f6f2e7;font:700 13px/1 var(--cond)}#landing .deskWays li:first-child::before{background:var(--fairway)}#landing .deskWays b{font-family:var(--serif);font-size:19px;color:var(--pine)}#landing .deskWays span{font-size:15.5px;color:var(--ink-soft);line-height:1.5}
 @keyframes effIn{0%{opacity:0;transform:translateY(8px)}6%,85%{opacity:1;transform:none}95%,100%{opacity:0}}
 @keyframes effOk{0%,7%{transform:scale(0)}11%{transform:scale(1.25)}14%,85%{transform:scale(1)}95%,100%{transform:scale(0)}}
 @media(max-width:900px){#landing .effTwo{grid-template-columns:1fr;gap:30px}#landing .effCard{justify-self:start}}
@@ -2566,9 +2567,13 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 </div></section>
 <section class="blk" id="l-desk"><div class="lw rv deskWrap">
  <div class="deskTxt">
- <div class="kick" data-l="Phone or laptop?|¿Teléfono o laptop?">Phone or laptop?</div>
- <h2 data-l="Play on the course. Log at home.|Jugá en la cancha. Cargá en casa.">Play on the course. Log at home.</h2>
- <p class="sub" data-l="Keep the phone in the bag: a few marks on the scorecard are enough. Afterwards, the laptop is fastest. Prefer the phone? Log hole by hole as you play.|Dejá el teléfono en la bolsa: unas marcas en la tarjeta alcanzan. Después, la laptop es lo más rápido. ¿Preferís el teléfono? Cargá hoyo por hoyo mientras jugás.">Keep the phone in the bag: a few marks on the scorecard are enough. Afterwards, the laptop is fastest. Prefer the phone? Log hole by hole as you play.</p>
+ <div class="kick" data-l="Three ways to log|Tres formas de cargar">Three ways to log</div>
+ <h2 data-l="Play on the course. Log your way.|Jugá en la cancha. Cargá como quieras.">Play on the course. Log your way.</h2>
+ <ul class="deskWays">
+  <li><b data-l="Mark the card, log at home|Marcá la tarjeta, cargá en casa">Mark the card, log at home</b><span data-l="Phone in the bag, a few marks on the printed scorecard. Afterwards the laptop is fastest. Our favorite.|Teléfono en la bolsa, unas marcas en la tarjeta impresa. Después la laptop es lo más rápido. Nuestra favorita.">Phone in the bag, a few marks on the printed scorecard. Afterwards the laptop is fastest. Our favorite.</span></li>
+  <li><b data-l="Snap the card|Sacale una foto a la tarjeta">Snap the card</b><span data-l="Take a photo of your marked scorecard and Golfimbul reads it into shots. You only check and confirm.|Sacale una foto a tu tarjeta marcada y Golfimbul la convierte en tiros. Vos solo revisás y confirmás.">Take a photo of your marked scorecard and Golfimbul reads it into shots. You only check and confirm.</span></li>
+  <li><b data-l="Log as you play|Cargá mientras jugás">Log as you play</b><span data-l="Prefer the phone? Log hole by hole on the course; the next shot is already predicted.|¿Preferís el teléfono? Cargá hoyo por hoyo en la cancha; el próximo tiro ya viene predicho.">Prefer the phone? Log hole by hole on the course; the next shot is already predicted.</span></li>
+ </ul>
  </div>
  <svg class="deskArt" viewBox="0 0 440 300" role="img" aria-label="A phone buzzing with work email on the golf course, and a laptop showing a control chart">
   <defs><clipPath id="deskClip"><rect x="0" y="0" width="440" height="300" rx="22"/></clipPath><linearGradient id="deskSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6cc"/><stop offset="1" stop-color="#f8f3e4"/></linearGradient></defs>
@@ -9722,7 +9727,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 16:12:50';
+ window.__BUILD='2026-12-10 16:13:20';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
