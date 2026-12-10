@@ -1310,7 +1310,7 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .lgscope #lgTable thead th.thTip{cursor:help}
 .thTipBox{position:fixed;z-index:9999;max-width:240px;padding:10px 12px;border-radius:10px;background:#fffdf7;color:#20261f;border:1px solid #d9d2bb;font:500 12.5px/1.45 'Trebuchet MS',sans-serif;box-shadow:0 8px 22px rgba(15,58,44,.18);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
 .thTipBox.on{opacity:1;transform:none}.thTipBox::after{content:'';position:absolute;left:var(--ax,50%);bottom:-7px;width:12px;height:12px;background:#fffdf7;border-right:1px solid #d9d2bb;border-bottom:1px solid #d9d2bb;transform:translateX(-50%) rotate(45deg)}
-.lgscope .linebtn.lnAuto{opacity:.55;cursor:default;pointer-events:none}
+.lgscope .linebtn.sug{opacity:.5;border-style:dashed!important}
 .lgscope th.ghFt{cursor:help;text-decoration:underline dotted rgba(255,255,255,.45);text-underline-offset:4px}
 #impBar.impSoon{background:#a8452c!important}#impBar .impExt{background:#fff!important;color:#8f3418!important}
 .sgNone{background:var(--paper,#fffdf7);border:1px dashed var(--line);border-radius:14px;padding:22px 20px;font-size:15px;color:var(--ink-soft);margin:6px 0 12px}.sgNone b{color:var(--pine)}
@@ -6026,12 +6026,11 @@ function readSel(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3))return '';var es=w
  return '<select class="readsel'+(cur?' set':'')+'" data-read="'+hi+':'+si+'" title="'+(cur?READ_LBL[cur][es+1]:(es?'Lectura: pendiente y caída del putt':'Read: slope and break of the putt'))+'"><option value="">·</option>'+
    codes.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+READ_LBL[c][es]+'\u2003\u2003\u2003'+READ_LBL[c][es+1]+'</option>';}).join('')+'</select>';}
 /* start line (Analyst): on every putt over 3 ft and short of lag range (under 22 ft), did it start on your line? Together with where it finished, it tells stroke, read and speed apart. From 22 ft the target is the hole and speed decides */
-function lineBtn(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3))return '';var nxL=(R.holes[hi].shots||[]).slice(si+1).filter(function(x){return x.conf!==false;})[0],ES0=window.__LANG==='es';
- /* not asked, but shown: a holed putt started on line (tick); a missed putt from 22 ft and over is counted off line (cross) */
- if(!nxL)return '<span class="linebtn y lnAuto" title="'+(ES0?'Embocado: salió por la línea':'Holed: it started on line')+'">✓</span>';
- if(nxL.lie!=='putt')return '';
- if(+s.dist>=22)return '<span class="linebtn n lnAuto" title="'+(ES0?'Errado desde 22 pies o más: se cuenta fuera de línea':'Missed from 22 ft and over: counted off line')+'">✕</span>';   /* a holed putt is not asked: it almost always started on line */var v=s.line===true?'y':s.line===false?'n':'',ES=window.__LANG==='es';
- return '<button type="button" class="linebtn'+(v?' '+v:'')+'" data-line="'+hi+':'+si+'" title="'+(ES?'¿Salió por tu línea? Tocá: sí → no → sin respuesta. Si no salió por tu línea es el golpe o la puntería; si salió y se fue de costado, la lectura; si salió y quedó corto o largo, la velocidad.':'Did it start on your line? Tap: yes → no → blank. Off line = stroke or aim; on line but missed left or right = the read; on line but short or long = speed.')+'">'+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
+function lineBtn(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3))return '';var nxL=(R.holes[hi].shots||[]).slice(si+1).filter(function(x){return x.conf!==false;})[0];
+ if(nxL&&nxL.lie!=='putt')return '';
+ /* a suggestion, never a lock: holed = started on line, missed from 22 ft and over = off line; one tap sets the real answer */
+ var sug=!nxL?'y':(+s.dist>=22?'n':''),v=s.line===true?'y':s.line===false?'n':'',ES=window.__LANG==='es',sh=v||sug;
+ return '<button type="button" class="linebtn'+(sh?' '+sh:'')+(!v&&sug?' sug':'')+'" data-line="'+hi+':'+si+'" title="'+(!v&&sug?(ES?'Sugerido: tocá para confirmar o cambiar. ':'Suggested: tap to set or change. '):'')+(ES?'¿Salió por tu línea? Tocá: sí → no → sin respuesta. Si no salió por tu línea es el golpe o la puntería; si salió y se fue de costado, la lectura; si salió y quedó corto o largo, la velocidad.':'Did it start on your line? Tap: yes → no → blank. Off line = stroke or aim; on line but missed left or right = the read; on line but short or long = speed.')+'">'+(sh==='y'?'✓':sh==='n'?'✕':'·')+'</button>';}
 function compBtn(hi,si,s){if(!compAsk(s))return '';   /* compliance starts empty: only what the golfer marks counts, never an assumed yes */
  var v=s.comp===true?'y':s.comp===false?'n':'',ES=window.__LANG==='es';
  return '<button type="button" class="compbtn'+(v?' '+v:'')+'" data-comp="'+hi+':'+si+'" title="'+(ES?'¿Cumpliste tu proceso en este tiro? Tocá: sí, no, vacío':'Did you follow your process on this shot? Tap: yes, no, empty')+'">'+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
@@ -6279,7 +6278,8 @@ function wire(){
    });
  wireExtras();
  document.querySelectorAll('#lgBody button.linebtn').forEach(function(el){el.addEventListener('click',function(){var a=el.getAttribute('data-line').split(':'),sh=R.holes[+a[0]]&&R.holes[+a[0]].shots[+a[1]];if(!sh)return;
-   if(sh.line===true)sh.line=false;else if(sh.line===false)delete sh.line;else sh.line=true;var ES=window.__LANG==='es';
+   if(sh.line==null&&el.classList.contains('sug'))sh.line=el.classList.contains('y');   /* first tap on a suggestion confirms it */
+   else if(sh.line===true)sh.line=false;else if(sh.line===false)delete sh.line;else sh.line=true;var ES=window.__LANG==='es';
    el.className='linebtn'+(sh.line===true?' y':sh.line===false?' n':'');el.textContent=(sh.line===true?'✓':sh.line===false?'✕':'·');save();});});
  document.querySelectorAll('#lgBody button.compbtn').forEach(function(el){el.addEventListener('click',function(){var a=el.getAttribute('data-comp').split(':'),hh=R.holes[+a[0]],sh=hh&&hh.shots[+a[1]];if(!sh)return;
    if(sh.comp===true)sh.comp=false;else if(sh.comp===false)delete sh.comp;else sh.comp=true;   /* empty → yes → no → empty */
@@ -9776,7 +9776,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 19:13:31';
+ window.__BUILD='2026-12-10 19:15:23';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
