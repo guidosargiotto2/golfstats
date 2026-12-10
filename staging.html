@@ -9693,7 +9693,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 13:21:57';
+ window.__BUILD='2026-12-10 13:23:59';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11636,7 +11636,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
   'Birdies / round':[['Birdies','Birdies'],['Birdies or better per round.','Birdies o mejor por vuelta.'],['Count per round.','Cantidad por vuelta.'],['Comes from approach play more than from putting.','Vienen más del approach que del putt.']]
  };
  var AREAS={
-  score:[['Scoring','Scoring'],['Score to par','SG: Total','Mistakes: total','Mistakes: double bogeys','Mistakes: bogey par-5','Bogey avoidance %','Birdies / round']],
+  score:[['Scoring','Scoring'],['Score to par','SG: Total','Mistakes: total','Bogey avoidance %','Birdies / round']],
   tee:[['Tee','Salida'],['SG: Off tee','Fairways / round','Tee shot distance','Penalties / round']],
   app:[['Approach','Approach'],['SG: Approach','Greens / round','Mistakes: 3+ from 150']],
   short:[['Short game','Juego corto'],['SG: Around green','Scrambling %','Short-game proximity (ft)','Greenside inside 6 ft %','Greenside outside 15 ft %','Mistakes: 3+ from 40']],
