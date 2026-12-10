@@ -5725,6 +5725,10 @@ function renderSetup(){
  /* a saved round opened from Round Ledger and left unchanged is not "in progress": drop it quietly */
  if(inProg&&!R._editId){try{var act0=R.holes.slice(R.hStart,R.hEnd);if(act0.length&&act0.every(function(h){return h.done;})){var rr0=roundRecord(),hsig=function(H){return (H||[]).map(function(q){return (q&&q.shots||[]).filter(function(s){return s.conf!==false;}).map(function(s){return s.lie+(+s.dist||0)+'.'+(s.pen||0);}).join(',');}).join('|');},mine=hsig(R.holes.slice(R.hStart,R.hEnd)),dup=(window.getLoggedRounds()||[]).some(function(x){return x.date===rr0.date&&x.score===rr0.score&&(x.courseCode===R.course||x.course===R.courseName)&&Array.isArray(x.holes)&&hsig(x.holes)===mine;});
    if(dup){R._editId='dup';R._snap=lgSnap();}}}catch(e){}}   /* finished round identical to one already saved = leftover copy */
+ /* an edit of a saved round that can no longer be saved (an older session, or the saved copy is newer), or whose shots already match the saved round, is not "unsaved changes": drop it quietly */
+ if(inProg&&R._editId&&R._editId!=='dup'){try{var sv=(window.getLoggedRounds?window.getLoggedRounds():[]).filter(function(x){return x.id===R._editId;})[0],sg2=function(H){return (H||[]).map(function(q){return (q&&q.shots||[]).filter(function(x){return x.conf!==false;}).map(function(x){return x.lie+(+x.dist||0)+'.'+(x.pen||0);}).join(',');}).join('|');};
+   var a2=R.hStart||0,b2=R.hEnd!=null?R.hEnd:18,same=sv&&Array.isArray(sv.holes)&&sg2(R.holes.slice(a2,b2))===sg2(sv.holes.slice(a2,b2)),dead=!sv||R._stale||R._baseUpd==null||((+sv.upd||0)>(+R._baseUpd||0));
+   if(same||dead){R._snap=lgSnap();}}catch(e){}}
  if(inProg&&R._editId&&R._snap&&lgSnap()===R._snap){editRoundId=null;lgDropRound();(function(){var d=loadDefault();R=newRound(d.course,d.tee);})();inProg=false;}
  var rc=document.getElementById('resumeCard'),nf=document.getElementById('newRoundForm');
  if(inProg){
@@ -9631,7 +9635,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 10:09:16';
+ window.__BUILD='2026-12-10 10:33:41';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
