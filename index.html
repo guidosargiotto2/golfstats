@@ -5750,7 +5750,7 @@ function holeSGlive(h){var cs=confShots(h),tot=0,strokes=0;for(var i=0;i<cs.leng
 function teeList(course,keep,markers){var c=COURSES[course];if(!c)return [];var ks=Object.keys(c.tees);
  var len=function(k){var y=c.tees[k].yds||[];return y.reduce(function(a,b){return a+b;},0);};
  ks.sort(function(a,b){return len(b)-len(a);});
- if(PROF.hideRed&&PROF.gender==='m')ks=ks.filter(function(k){return !/red|roj/i.test(c.tees[k].label||k);});
+ if(PROF.hideRed)ks=ks.filter(function(k){return !/red|roj/i.test(c.tees[k].label||k);});
  if(!markers){if(PROF.teeSet==='back2')ks=ks.slice(0,2);else if(PROF.teeSet==='front2')ks=ks.slice(-2);}   /* markers on a hole: every tee, only red can be hidden */
  (Array.isArray(keep)?keep:[keep]).forEach(function(k){if(k&&c.tees[k]&&ks.indexOf(k)<0)ks.push(k);});
  return ks.sort(function(a,b){return len(b)-len(a);});}
@@ -6317,10 +6317,11 @@ function renderProf(){
   <div class="hiblock" id="pf_favbox"><div class="hirow"><span>${window.__LANG==='es'?'Canchas favoritas':'Favorite courses'}</span></div>${nearFavHTML()}<div class="hisub" style="margin:4px 0 8px">${favCourses().map(k=>(isFav(k)?'★ ':'')+COURSES[k].name).join(' · ')}</div><button type="button" class="pf_btn" id="pf_favbtn">${window.__LANG==='es'?'Elegir favoritas':'Choose favorites'}</button><div class="hisub" style="margin-top:8px">${window.__LANG==='es'?'Al cargar una vuelta solo ves tus favoritas, tu cancha principal y las canchas donde ya jugaste. Las demás se buscan.':'When you log a round you only see your favorites, your home course and courses you have already played. The rest are one search away.'}</div></div>
   <label>Default tee<select id="pf_tee">${teeOpts}</select></label>
   <label>${window.__LANG==='es'?'Tees a mostrar':'Tees to show'}<select id="pf_teeset">
-    <option value="all" ${PROF.teeSet!=='back2'&&PROF.teeSet!=='front2'?'selected':''}>${window.__LANG==='es'?'Todos':'All'}</option>
+    <option value="all" ${PROF.teeSet!=='back2'&&PROF.teeSet!=='front2'&&!PROF.hideRed?'selected':''}>${window.__LANG==='es'?'Todos':'All'}</option>
+    <option value="nored" ${PROF.teeSet!=='back2'&&PROF.teeSet!=='front2'&&PROF.hideRed?'selected':''}>${window.__LANG==='es'?'Todos menos los rojos':'All except red tees'}</option>
     <option value="back2" ${PROF.teeSet==='back2'?'selected':''}>${window.__LANG==='es'?'Los dos más largos':'The two longest'}</option>
     <option value="front2" ${PROF.teeSet==='front2'?'selected':''}>${window.__LANG==='es'?'Los dos más cortos':'The two shortest'}</option></select></label>
-${PROF.gender==='m'?`  <label class="chkrow" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="pf_hidered" ${PROF.hideRed?'checked':''} style="width:auto"> ${window.__LANG==='es'?'Ocultar los tees rojos (en general, de damas)':'Hide red tees (usually the women\'s tees)'}</label>`:''}
+   <!-- red tees: an option of 'Tees to show' -->
   <label>${window.__LANG==='es'?'Driver, total (yardas · 50–400)':'Driver, total (yards · 50–400)'}<input id="pf_drive" type="number" min="50" max="400" step="5" value="${driveYd()}"></label>
   <label>${window.__LANG==='es'?'Hierro 9 (yardas · 30–250)':'9 iron (yards · 30–250)'}<input id="pf_nine" type="number" min="30" max="250" step="5" value="${nineIron()}"></label>
   <label>${window.__LANG==='es'?'Mi objetivo: hándicap index':'My goal: handicap index'}<input id="pf_goal" type="text" inputmode="decimal" placeholder="${window.__LANG==='es'?'ej. 10':'e.g. 10'}" value="${PROF.goalHI!=null&&PROF.goalHI!==''&&!isNaN(+PROF.goalHI)?(+PROF.goalHI<0?'+'+(-PROF.goalHI):PROF.goalHI):''}"></label>
@@ -6478,7 +6479,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
  var pst=document.getElementById('pf_setup');if(pst)pst.addEventListener('change',e=>{PROF.assumeSetup=(e.target.value==='off');saveProf();try{render();}catch(_){}try{renderProf();}catch(_){}});
  var pcm=document.getElementById('pf_comp');if(pcm)pcm.addEventListener('change',e=>{PROF.trackComp=(e.target.value==='on');saveProf();try{render();}catch(_){}});
  var pcl=document.getElementById('pf_clubs');if(pcl)pcl.addEventListener('change',e=>{PROF.trackClubs=(e.target.value==='on');saveProf();try{render();}catch(_){}});
- var pts=document.getElementById('pf_teeset');if(pts)pts.addEventListener('change',e=>{PROF.teeSet=e.target.value;saveProf();try{renderProf();}catch(_){}try{render();renderSel();}catch(_){}});
+ var pts=document.getElementById('pf_teeset');if(pts)pts.addEventListener('change',e=>{var v=e.target.value;PROF.teeSet=v==='nored'?'all':v;PROF.hideRed=(v==='nored');saveProf();try{renderProf();}catch(_){}try{render();renderSel();}catch(_){}});
  var phr=document.getElementById('pf_hidered');if(phr)phr.addEventListener('change',e=>{PROF.hideRed=!!e.target.checked;saveProf();try{renderProf();}catch(_){}try{render();renderSel();}catch(_){}});
  var pag=document.getElementById('pf_atg');if(pag)pag.addEventListener('change',e=>{var v=Math.round(+e.target.value);if(!(v>=10&&v<=100)){e.target.value=atgYd();return;}PROF.atgYd=v;saveProf();try{if(typeof renderAll==='function')renderAll();}catch(_){}try{render();}catch(_){}});
  var psb=document.getElementById('pf_sgbase');if(psb)psb.addEventListener('change',e=>{PROF.sgBase=e.target.value;saveProf();try{if(typeof renderAll==='function')renderAll();}catch(_){}});
@@ -9619,7 +9620,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 10:05:04';
+ window.__BUILD='2026-12-10 10:06:33';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
