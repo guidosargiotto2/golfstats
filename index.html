@@ -4284,13 +4284,14 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
    if(mb){mb.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-m')===mode);});
      if(!mb._w){mb._w=1;mb.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;try{localStorage.setItem('ledger-mode',b.getAttribute('data-m'));}catch(_){ }window.LEDGER.render();});}}
    window.__ledgerRows=all.map(function(o){return o.r;}).slice().reverse();
+   var ip=(window.LGR&&window.LGR.inProgress)?window.LGR.inProgress():null,ES=window.__LANG==='es';
+   var ipH=ip?'<div class="ledrow ledIP" data-ip="1"><div class="ledL"><span class="ledIPb">● '+(ES?'En curso':'In progress')+'</span><span class="leddate">'+esc(ip.date||'')+'</span><span class="ledcourse">'+esc(ip.course||'')+'</span></div><div class="ledR"><span class="ledsc">'+ip.strokes+' <small>· '+(ES?ip.done+' de '+ip.of+' hoyos':ip.done+' of '+ip.of+' holes')+'</small></span><span class="ledgo">'+(ES?'Seguir cargando':'Keep logging')+' →</span></div></div>':'';
+    {var sl=document.getElementById('ledIPslot');if(!sl){sl=document.createElement('div');sl.id='ledIPslot';el.parentNode.insertBefore(sl,el);}sl.innerHTML=ipH;var ipr=sl.querySelector('[data-ip]');if(ipr)ipr.onclick=function(){if(window.showView)window.showView('log');setTimeout(function(){var br=document.getElementById('btnResume');if(br)br.click();},60);};}   /* the round in progress heads the list in every mode, even before the first saved round */
    if(gw)gw.style.display=(mode==='list'&&all.length)?'':'none';
    el.style.display=(mode==='list'&&all.length)?'none':'';
    if(mode==='list'&&all.length){try{buildTable();}catch(e){}return;}
-   if(!all.length){el.innerHTML='<div style="font-family:var(--cond);color:var(--ink-soft)">'+T('No rounds yet.')+'</div>';return;}
-   var ip=(window.LGR&&window.LGR.inProgress)?window.LGR.inProgress():null,ES=window.__LANG==='es';
-   var ipH=ip?'<div class="ledrow ledIP" data-ip="1"><div class="ledL"><span class="ledIPb">● '+(ES?'En curso':'In progress')+'</span><span class="leddate">'+esc(ip.date||'')+'</span><span class="ledcourse">'+esc(ip.course||'')+'</span></div><div class="ledR"><span class="ledsc">'+ip.strokes+' <small>· '+(ES?ip.done+' de '+ip.of+' hoyos':ip.done+' of '+ip.of+' holes')+'</small></span><span class="ledgo">'+(ES?'Seguir cargando':'Keep logging')+' →</span></div></div>':'';
-   el.innerHTML=ipH+'<div class="ledcount">'+all.length+' '+T('rounds')+'</div>'+all.map(function(o,i){var r=o.r,stp=(r.stp>=0?'+':'')+r.stp,sg=r.sgtot,card=(o.src==='logged'&&r.holes),icard=(!card&&r.hl);
+   if(!all.length){el.innerHTML=ip?'':'<div style="font-family:var(--cond);color:var(--ink-soft)">'+T('No rounds yet.')+'</div>';return;}
+   el.innerHTML='<div class="ledcount">'+all.length+' '+T('rounds')+'</div>'+all.map(function(o,i){var r=o.r,stp=(r.stp>=0?'+':'')+r.stp,sg=r.sgtot,card=(o.src==='logged'&&r.holes),icard=(!card&&r.hl);
      return '<div class="ledrow" data-li="'+i+'">'+
        '<div class="ledL"><span class="leddate">'+r.date+'</span><span class="ledcourse">'+esc(r.course||'')+'</span></div>'+
        '<div class="ledR"><span class="ledsc">'+r.score+' <small>('+stp+')</small></span>'+
@@ -4301,7 +4302,6 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
        '<span class="ledgo">'+((card||icard||r.hs)?T('Scorecard'):T('Details'))+' ⤢</span></div>'+
        '<div class="leddet" id="leddet_'+i+'" style="display:none"></div></div>';
    }).join('');
-   var ipr=el.querySelector('[data-ip]');if(ipr)ipr.onclick=function(){if(window.showView)window.showView('log');setTimeout(function(){var br=document.getElementById('btnResume');if(br)br.click();},60);};   /* the banner says Keep logging: it goes straight in */
    el.querySelectorAll('.ledrow:not([data-ip])').forEach(function(row){row.addEventListener('click',function(ev){
      var i=+row.getAttribute('data-li'),o=all[i],r=o.r;
      if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.ledrev')){if(window.LGR&&window.LGR.review)window.LGR.review(o.src==='logged'?r.id:{date:r.date,score:r.score,course:r.course});return;}
@@ -9546,7 +9546,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 23:21:49';
+ window.__BUILD='2026-12-09 23:30:56';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
