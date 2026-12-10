@@ -6626,7 +6626,7 @@ function holeScoresOf(r){var P=[],S=[];try{if(Array.isArray(r.hp)&&Array.isArray
 var __mySIc={};
 function mySIinfo(ck){var on=PROF&&PROF.netSI==='mine';if(!on||!ck)return null;var C=(typeof COURSES!=='undefined')?COURSES[ck]:null,nm=C?String(C.name||''):'';
   var all=[];try{if(window.__mySIa&&Date.now()-window.__mySIt<8000)all=window.__mySIa;else{all=window.ALLROUNDS?window.ALLROUNDS():[];window.__mySIa=all;window.__mySIt=Date.now();}}catch(e){all=[];}
-  var mine=all.filter(function(r){return r&&(r.course===ck||r.courseCode===ck||(nm&&r.course===nm))&&(r.holesPlayed==null||r.holesPlayed>=18);});
+  var nz=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();},nmz=nz(nm);var mine=all.filter(function(r){return r&&(r.course===ck||r.courseCode===ck||(nmz&&nz(r.course)===nmz))&&(r.holesPlayed==null||r.holesPlayed>=18);});
   var key=ck+'|'+mine.length;if(__mySIc[key]!==undefined)return __mySIc[key];
   var sum=[],n=[],full=0;for(var i=0;i<18;i++){sum[i]=0;n[i]=0;}
   mine.forEach(function(r){var o=holeScoresOf(r),c=0;for(var i=0;i<18;i++){if(o.S[i]>0&&o.P[i]>0){sum[i]+=o.S[i]-o.P[i];n[i]++;c++;}}if(c>=18)full++;});
@@ -9720,7 +9720,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 13:56:07';
+ window.__BUILD='2026-12-10 14:04:39';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11764,7 +11764,9 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
        var sc=sh.length?sh.reduce(function(a,x){return a+1+x.pen;},0):(+row[1]||0),sg=null;if(sh.length){try{var o=0;sh.forEach(function(x,k){var nx=sh[k+1];o+=Estart(x.lie,x.dist)-(nx?Estart(nx.lie,nx.dist):0)-1-x.pen;});sg=o;}catch(e){}}
        if(sc>0&&+row[0])out.push({i:(r.hStart||0)+i,par:+row[0],sc:sc,sg:sg});});}   /* rounds stored in the compact hole-by-hole format (club portal and older logs) */
    else if(Array.isArray(r.hs)&&Array.isArray(r.hp)){r.hs.forEach(function(v,i){if(v!=null&&!isNaN(+v)&&r.hp[i])out.push({i:i,par:+r.hp[i],sc:+v,sg:null});});}}catch(e){}return out;}
- function courseHTML(){var G={};(R||[]).forEach(function(r){var k=String(r.courseCode||r.course||'');if(!k)return;var H=crHoles(r);if(!H.length&&r.score==null)return;(G[k]=G[k]||{k:k,name:r.course||k,rs:[]}).rs.push({r:r,H:H});});
+ function courseHTML(){var G={},CS=(typeof COURSES!=='undefined'&&COURSES)||{},byN={};Object.keys(CS).forEach(function(c){var n=String(CS[c].name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();if(n&&!byN[n])byN[n]=c;});
+   var ckOf=function(r){if(r.courseCode&&CS[r.courseCode])return r.courseCode;if(r.course&&CS[r.course])return r.course;var n=String(r.course||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();return byN[n]||String(r.courseCode||r.course||'');};   /* one course, one list: logged rounds carry the code, imported cards only the name */
+   (R||[]).forEach(function(r){var k=ckOf(r);if(!k)return;var H=crHoles(r);if(!H.length&&r.score==null)return;(G[k]=G[k]||{k:k,name:(CS[k]&&CS[k].name)||r.course||k,rs:[]}).rs.push({r:r,H:H});});
    var L=Object.keys(G).map(function(k){return G[k];}).sort(function(a,b){return b.rs.length-a.rs.length;});if(!L.length)return '<p class="stProcP">'+T('No rounds with a course yet.','Todavía no hay vueltas con cancha.')+'</p>';
    var cur=G[ST.course]?G[ST.course]:L[0];ST.course=cur.k;
    var full=cur.rs.filter(function(x){return (x.r.holesPlayed||18)>=18&&x.r.score!=null;}),sc=full.map(function(x){return +x.r.score;}),avg=sc.length?sc.reduce(function(a,b){return a+b;},0)/sc.length:null,best=sc.length?Math.min.apply(null,sc):null;
