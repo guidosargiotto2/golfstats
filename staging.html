@@ -9584,7 +9584,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 09:43:35';
+ window.__BUILD='2026-12-10 09:44:56';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11589,6 +11589,10 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    var row=function(o){var z=snoozed(o.k);return '<div class="stAR'+(z?' z':'')+'"><i class="stDot" style="background:'+fcol(o)+'"></i><div><b>'+E(name(o.k))+'</b> <span class="stATag">'+E(T(AREAS[areaOf(o.k)][0][0],AREAS[areaOf(o.k)][0][1]))+'</span><div class="stAT">'+E(o.flag.t)+'. '+E(o.flag.m)+'</div></div>'+
      '<span class="stABtns"><button type="button" data-open="'+E(o.k)+'">'+T('See chart','Ver gráfico')+'</button><button type="button" data-snz="'+E(o.k)+'" title="'+T('Gray this out for 30 days: you already know and are working on it','Ponelo en gris 30 días: ya lo sabés y lo estás trabajando')+'">'+(z?T('Wake','Reactivar'):T('Snooze','Pausar'))+'</button></span></div>';};
    var bad=wrong();
+   /* no number has limits yet: nothing can be inside or outside a normal range, so say how far away the first reading is */
+   var EV=keys.map(ev).filter(function(o){return o;}),withLim=EV.filter(function(o){return !o.need&&o.S;});
+   if(!act.length&&!withLim.length){var nd=EV.map(function(o){return o.need||0;}).filter(function(x){return x>0;}),mn=nd.length?Math.min.apply(null,nd):8;
+     return '<div class="stAtt early"><div class="stAttH">'+T('Too early for signals','Todavía es pronto para señales')+'</div><p class="stAttP">'+T('Your normal range needs 8 rounds. '+mn+' more round'+(mn>1?'s':'')+' and Golfimbul starts telling you what is real and what is noise.','Tu rango normal necesita 8 vueltas. Con '+mn+' vuelta'+(mn>1?'s':'')+' más, Golfimbul empieza a decirte qué es real y qué es ruido.')+'</p></div>';}
    return '<div class="stAtt'+(act.length?'':' ok')+'"><div class="stAttH">'+(act.length?T('Needs your attention','Necesita tu atención')+' <em>'+act.length+'</em>':'✓ '+T('Nothing needs your attention','Nada necesita tu atención'))+'</div>'+
      (act.length?act.map(row).join(''):'<p class="stAttP">'+T('Every number'+(scope?' here':'')+' is inside your normal range. No signal, nothing to fix: keep playing your game.','Todos los números'+(scope?' de acá':'')+' están dentro de tu rango normal. Sin señales, nada que corregir: seguí jugando tu juego.')+'</p>')+
      (zz.length?'<div class="stAttZ">'+zz.map(row).join('')+'</div>':'')+
