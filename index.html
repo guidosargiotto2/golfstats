@@ -1899,6 +1899,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 @media(min-width:900px){#pf_level .lvGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(min-width:1280px){.pgB.pform{grid-template-columns:repeat(3,minmax(0,1fr))!important}}   /* wide screens: settings three by three */
 #rsheet .rsLeaveBox .rsLv{border-top:0!important;margin-top:4px!important;padding-top:0!important}
+.rvEarly .rvProg{height:10px;border-radius:5px;background:#ece6d4;overflow:hidden;margin:6px 0 10px}.rvEarly .rvProg i{display:block;height:100%;background:var(--fairway,#1f7a4d);border-radius:5px}
 </style>
 <style id="noprint">@media print{html,body{background:#fff!important}body>*{display:none!important}body::before{content:"Golfimbul \2014  printing is disabled. Your game lives in Golfimbul.";display:block!important;font:600 18px Georgia,serif;color:#0f3a2c;padding:40px;text-align:center}}</style>
 <script>(function(){document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){e.preventDefault();e.stopPropagation();}},true);})();</script><style>
@@ -5504,6 +5505,8 @@ function reviewParts(rec,all){
 window.REVIEWSNAP=function(rec){try{var all=window.ALLROUNDS?window.ALLROUNDS():[];var r=all.filter(function(x){return x.date===rec.date&&x.score===rec.score&&(x.course===rec.course||!rec.course);})[0]||rec;var p=reviewParts(r,all);
   return {enough:!!p.enough,n:p.n,head:String(p.head||'').replace(/<(?!\/?b>)[^>]*>/g,''),lead:String(p.lead||'').replace(/<(?!\/?b>)[^>]*>/g,''),rows:p.rows.map(function(x){var o={k:x.m[0],v:x.v||'',floor:!!x.floor};['today','typ','avg','sd','lo','hi','n','z'].forEach(function(q){if(x[q]!=null&&isFinite(x[q]))o[q]=Math.round(x[q]*1000)/1000;});return o;})};}catch(e){return null;}};
 function reviewInline(rec,all){try{var p=reviewParts(rec,all),es=window.__LANG==='es';
+  if(!p.enough){var k=Math.min(8,(+p.n||0)+1),pc=Math.round(100*k/8);   /* before there is a normal to compare with, a list of raw numbers says nothing: the scorecard and the report above already show them. Only the progress toward your normal */
+    return '<div class="rvInline rvEarly"><div class="rvKick">'+(es?'Tu vuelta, contra tu normalidad':'Your round, against your normal')+'</div><h3>'+(es?'Vuelta '+k+' de 8 para conocer tu normalidad.':'Round '+k+' of 8 toward your normal.')+'</h3><div class="rvProg"><i style="width:'+pc+'%"></i></div><p class="rvLead">'+(es?'Desde la vuelta 8, cada vuelta se lee contra tu propio juego: qué fue normal, qué se salió de tu rango y qué cambió de verdad. Hasta entonces, el informe de arriba la compara con golfistas de tu nivel.':'From round 8, every round is read against your own game: what was normal, what fell outside your range, and what really changed. Until then, the report above compares it with golfers at your level.')+'</p></div>';}
   return '<div class="rvInline"><div class="rvKick">'+(es?'Tu vuelta, contra tu normalidad':'Your round, against your normal')+(p.enough?' · '+(es?'contra tu etapa actual: ':'against your current stage: ')+p.n+(es?' vueltas':' rounds'):'')+'</div><h3>'+p.head+'</h3><p class="rvLead">'+p.lead+'</p>'+p.tbl+p.note+'</div>';}catch(e){return '';}}
 window.REVIEWINLINE=function(rec){var all=[];try{all=window.ALLROUNDS?window.ALLROUNDS():[];}catch(e){}var r=all.filter(function(x){return x.date===rec.date&&x.score===rec.score&&(x.course===rec.course||!rec.course);})[0]||rec;return reviewInline(r,all);};
 function showRoundReview(rec,all){
@@ -9577,7 +9580,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 09:40:02';
+ window.__BUILD='2026-12-10 09:43:35';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
