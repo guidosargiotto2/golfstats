@@ -6728,7 +6728,7 @@ function rsAnalysis(r,hl,ph){
 /* under the round: the next logging level, what it adds, and that it is only a little more typing */
 /* ===== the round inside the golfer's history: one round says little, the run of rounds says whether the game is changing.
    Paid plans see it; Free sees what it would say, and the way to get it ===== */
-function rsHist(r){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
+function rsHist(r){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;};var noLim=0;
   var pl=localStorage.getItem('gs-token')?(localStorage.getItem('gs-plan')||''):'',free=pl==='free';
   if(free)return '<div class="rsHist lock"><div class="rsMoreK">'+T('This round in your history','Esta vuelta en tu historia')+'</div><h4>'+T('Was this round you, or just a day?','¿Esta vuelta fuiste vos, o fue solo un día?')+'</h4>'+
     '<div class="rsHistFake" aria-hidden="true">'+[0,1,2].map(function(i){return '<div><span></span><svg viewBox="0 0 200 34"><path d="M4 '+(20-i*3)+' L30 12 L56 24 L82 15 L108 22 L134 '+(10+i*4)+' L160 19 L196 '+(14+i*3)+'" fill="none" stroke="#7c8a84" stroke-width="1.6"/></svg><b></b></div>';}).join('')+'</div>'+
@@ -6743,7 +6743,7 @@ function rsHist(r){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a
   var rows=[],sigN=0,shiftN=0;
   K.forEach(function(k){var o=null;try{o=window.STATSNAV.eval(k[0]);}catch(e){}if(!o||!o.n)return;
     var low=!!k[3],sign=k[0]!=='Mistakes: total',v=o.v.slice(-24),off=o.v.length-v.length,W=220,H=40;
-    if(o.need||!o.S){rows.push('<div class="rsHr"><span>'+k[1]+'</span><i class="nd">'+T((o.need||1)+' more round'+((o.need||1)>1?'s':'')+' and this line has limits',(o.need||1)===1?'falta 1 vuelta para tener límites':'faltan '+(o.need||1)+' vueltas para tener límites')+'</i><b>'+fm(o.avg,k[2],sign)+'</b><em></em></div>');return;}
+    if(o.need||!o.S){noLim++;rows.push('<div class="rsHr"><span>'+k[1]+'</span><i class="nd">'+T((o.need||1)+' more round'+((o.need||1)>1?'s':'')+' and this line has limits',(o.need||1)===1?'falta 1 vuelta para tener límites':'faltan '+(o.need||1)+' vueltas para tener límites')+'</i><b>'+fm(o.avg,k[2],sign)+'</b><em></em></div>');return;}
     var lo=Math.min.apply(null,v.concat([o.g.l])),hi=Math.max.apply(null,v.concat([o.g.u])),rg=(hi-lo)||1,x=function(i){return 5+i*(W-10)/Math.max(1,v.length-1);},y=function(q){return 4+(hi-q)/rg*(H-8);};
     var band='',cen='';o.S.segs.forEach(function(g){var a=Math.max(g.start-off,0),b=g.end-off;if(b<0)return;
       band+='<rect x="'+x(a).toFixed(1)+'" y="'+y(Math.min(hi,g.u)).toFixed(1)+'" width="'+Math.max(2,x(b)-x(a)).toFixed(1)+'" height="'+Math.max(1,y(Math.max(lo,g.l))-y(Math.min(hi,g.u))).toFixed(1)+'" fill="#e9e2cd" opacity=".7"/>';
@@ -6758,10 +6758,11 @@ function rsHist(r){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a
     else st=T('stable for '+len+' rounds','estable hace '+len+' vueltas');
     rows.push('<div class="rsHr"><span>'+k[1]+'</span>'+svg+'<b>'+fm(g.m,k[2],sign)+'</b><em class="'+cl+'">'+st+'</em></div>');});
   if(!rows.length)return '';
+  var early=noLim===rows.length;   /* no line has limits yet: nothing can be said about change, only that it is too early */
   /* where this score ranks among the last twenty */
   var rank='';try{var A=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(x){return x&&x.score!=null&&(x.holesPlayed||18)===(r.holesPlayed||18)&&String(x.date||'')<=String(r.date||'');}).sort(function(a,b){return String(a.date)<String(b.date)?-1:1;}).slice(-20);
     if(A.length>=5&&r.score!=null){var pos=A.filter(function(x){return +x.score<+r.score;}).length+1;rank=T('Of your last '+A.length+' rounds, this score is number '+pos+' from the best.','De tus últimas '+A.length+' vueltas, este score es el número '+pos+' desde el mejor.');}}catch(e){}
-  return '<div class="rsHist"><div class="rsMoreK">'+T('This round in your history','Esta vuelta en tu historia')+'</div><h4>'+(shiftN?T('Your history shows '+shiftN+' real change'+(shiftN>1?'s':'')+'.','Tu historia muestra '+shiftN+(shiftN>1?' cambios reales.':' cambio real.')):stripN?T('This round stood out in '+stripN+' number'+(stripN>1?'s':'')+'. Your run of rounds has not changed yet.','Esta vuelta se destacó en '+stripN+(stripN>1?' números':' número')+'. Tu serie de vueltas todavía no cambió.'):T('No part of your game has changed. This was your normal golf.','Ninguna parte de tu juego cambió. Este fue tu golf de siempre.'))+'</h4>'+
+  return '<div class="rsHist"><div class="rsMoreK">'+T('This round in your history','Esta vuelta en tu historia')+'</div><h4>'+(early?T('Too early to read your history: a few more rounds and each line gets its limits.','Todavía es pronto para leer tu historia: con unas vueltas más cada línea tiene sus límites.'):shiftN?T('Your history shows '+shiftN+' real change'+(shiftN>1?'s':'')+'.','Tu historia muestra '+shiftN+(shiftN>1?' cambios reales.':' cambio real.')):stripN?T('This round stood out in '+stripN+' number'+(stripN>1?'s':'')+'. Your run of rounds has not changed yet.','Esta vuelta se destacó en '+stripN+(stripN>1?' números':' número')+'. Tu serie de vueltas todavía no cambió.'):T('No part of your game has changed. This was your normal golf.','Ninguna parte de tu juego cambió. Este fue tu golf de siempre.'))+'</h4>'+
     '<p class="rsHistP">'+T('Each line is your last rounds, with your current average (dashes) and your normal range (band). The gold dot is this round. One round outside your range is a signal worth a look; a change in your game is when the run of rounds moves.','Cada línea son tus últimas vueltas, con tu promedio actual (guiones) y tu rango normal (banda). El punto dorado es esta vuelta. Una vuelta fuera de tu rango es una señal para mirar; un cambio en tu juego es cuando se mueve la serie de vueltas.')+(rank?' '+rank:'')+'</p>'+
     '<div class="rsHrs"><div class="rsHr hd"><span></span><i>'+T('your last rounds','tus últimas vueltas')+'</i><b>'+T('now','ahora')+'</b><em>'+T('what your history says','qué dice tu historia')+'</em></div>'+rows.join('')+'</div>'+
     '<button type="button" class="rsHistGo" data-rsstats="1">'+T('Open Statistics','Abrir Estadísticas')+' →</button></div>';}catch(e){return '';}}
@@ -9571,7 +9572,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 09:27:13';
+ window.__BUILD='2026-12-10 09:28:06';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
