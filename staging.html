@@ -1871,8 +1871,13 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #stBody .crT2 small.crN{font-size:10.5px;color:var(--ink-soft);margin-left:3px}
 .plSim{margin:14px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .plSimH{font:700 12px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
-.plSl{display:grid;grid-template-columns:minmax(150px,220px) 1fr 52px;align-items:center;gap:12px;padding:5px 0;font:600 13.5px var(--cond);color:var(--ink)}
-.plSl input{width:100%;accent-color:var(--fairway,#1f7a4d)}.plSl b{text-align:right;font-variant-numeric:tabular-nums;color:var(--pine)}
+.plSl{display:grid;grid-template-columns:minmax(150px,220px) 1fr 78px;align-items:center;gap:12px;padding:5px 0;font:600 13.5px var(--cond);color:var(--ink)}
+.plSl input{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;margin:0;cursor:pointer;touch-action:none;
+ background:linear-gradient(to right,#cfc8b3 0,#cfc8b3 var(--c),var(--fairway,#1f7a4d) var(--c),var(--fairway,#1f7a4d) var(--v),#eee9da var(--v),#eee9da 100%)}
+.plSl input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--fairway,#1f7a4d);box-shadow:0 2px 6px rgba(15,58,44,.25);transition:transform .12s}
+.plSl input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--fairway,#1f7a4d);box-shadow:0 2px 6px rgba(15,58,44,.25)}
+.plSl input:active::-webkit-slider-thumb{transform:scale(1.15)}
+.plSl b small{font-size:11px;color:var(--fairway,#1f7a4d);font-weight:700}.plSl b{text-align:right;font-variant-numeric:tabular-nums;color:var(--pine)}
 .plSimOut{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.plSimOut>div{border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:150px}
 .plSimOut span{display:block;font:600 11px var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
 .plSimOut b{font-family:var(--serif);font-size:24px;color:var(--pine)}.plSimOut b.up{color:var(--fairway,#1f7a4d)}
@@ -3928,16 +3933,17 @@ function parHTML(rows){
  /* simulator: raise any step and see the clean pars and the strokes a round it is worth */
  var nn=d.holes-d.cn,gapS=(nn&&d.cn)?(d.no/nn-d.co/d.cn):1.3,perR=D.RN?d.holes/D.RN:0;
  var sim=(few||!D.RN)?'':'<div class="plSim" data-rty="'+rty+'" data-gap="'+gapS.toFixed(3)+'" data-per="'+perR.toFixed(3)+'"><div class="plSimH">'+T('What if? Raise any step','¿Y si…? Subí cualquier paso')+'</div>'+
-   ST.map(function(s2,i){var cur=Math.round(rate[i]*100);return '<label class="plSl"><span>'+s2[1]+'</span><input type="range" min="'+cur+'" max="100" value="'+cur+'" data-cur="'+rate[i]+'" data-i="'+i+'"><b>'+cur+'%</b></label>';}).join('')+
+   ST.map(function(s2,i){var cur=Math.round(rate[i]*100);return '<label class="plSl"><span>'+s2[1]+'</span><input type="range" min="0" max="100" step="0.5" value="'+(rate[i]*100).toFixed(1)+'" data-cur="'+rate[i]+'" data-i="'+i+'" style="--c:'+(rate[i]*100).toFixed(1)+'%;--v:'+(rate[i]*100).toFixed(1)+'%" aria-label="'+s2[1]+'"><b>'+cur+'%</b></label>';}).join('')+
    '<div class="plSimOut"><div><span>'+T('Clean pars','Pares limpios')+'</span><b class="plA">'+pc(rty)+'%</b></div><div><span>'+T('Strokes gained a round','Golpes ganados por vuelta')+'</span><b class="plB">+0.0</b></div></div>'+
    '<p class="dpMute">'+T('Each extra clean par saves what a non-clean par '+par+' costs you over a clean one ('+gapS.toFixed(2)+' strokes), on your '+perR.toFixed(1)+' par '+par+'s a round. Strokes gained against your current game.','Cada par limpio de más ahorra lo que te cuesta un par '+par+' no limpio frente a uno limpio ('+gapS.toFixed(2)+' golpes), en tus '+perR.toFixed(1)+' pares '+par+' por vuelta. Golpes ganados contra tu juego actual.')+'</p></div>';
  return tabs+flow+read+sim+
    '<p class="dpMute">'+T('Each percentage is measured only on the holes that got that far. Multiplied, they give the share of holes where the whole line worked. "In play" means fairway, rough or green with no penalty.','Cada porcentaje se mide solo sobre los hoyos que llegaron hasta ese paso. Multiplicados, dan el porcentaje de hoyos donde funcionó toda la línea. "En juego" significa fairway, rough o green, sin penalidad.')+'</p>';}
 function renderPar(){var el=document.getElementById('panel_par');if(!el)return;el.innerHTML=parHTML(R);
  el.querySelectorAll('[data-parf]').forEach(function(b){b.onclick=function(){PARF.p=b.getAttribute('data-parf');renderPar();};});
- var sm=el.querySelector('.plSim');if(sm){var go=function(){var r0=+sm.dataset.rty,y=1;sm.querySelectorAll('input[type=range]').forEach(function(i){var v=(+i.value)/100;y*=v;i.nextElementSibling.textContent=i.value+'%';});
+ var sm=el.querySelector('.plSim');if(sm){var go=function(){var r0=+sm.dataset.rty,y=1;sm.querySelectorAll('input[type=range]').forEach(function(i){var c=+i.dataset.cur*100;if(+i.value<c)i.value=c;   /* each step starts where you are today and only goes up */
+     var v=(+i.value)/100,d=Math.round(+i.value)-Math.round(c);y*=v;i.style.setProperty('--v',(+i.value)+'%');i.nextElementSibling.innerHTML=Math.round(+i.value)+'%'+(d>0?' <small>+'+d+'</small>':'');});
    var gain=(y-r0)*(+sm.dataset.gap)*(+sm.dataset.per);sm.querySelector('.plA').textContent=Math.round(y*100)+'%';var b=sm.querySelector('.plB');b.textContent=(gain>=0.05?'+':'')+gain.toFixed(1);b.className='plB'+(gain>=0.05?' up':'');};
-   sm.querySelectorAll('input[type=range]').forEach(function(i){i.addEventListener('input',go);});go();}}
+   var raf=0;sm.querySelectorAll('input[type=range]').forEach(function(i){i.addEventListener('input',function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;go();});});});go();}}
 
 /* "How to read this chart": the control-chart guide for XmR charts, a CUSUM guide for the CUSUM ones */
 window.CHARTHELP=function(sfx){var g=GROUPS[sfx],k=g&&g.cur;if(k&&CUSUM_METRICS.has(k)&&(window.CHMODE||{})[k]!=='xmr'){cusumHelp(k);return;}if(window.TWOGOLF)TWOGOLF.modal();};
@@ -9718,7 +9724,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 13:53:29';
+ window.__BUILD='2026-12-10 13:56:07';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
