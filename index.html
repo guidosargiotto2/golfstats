@@ -5240,7 +5240,14 @@ function pmPick(c,tilt){if(!c||!c.n)return null;var pG=c.green/c.n,pH=c.holed/c.
   return c.leave.length?{lie:'putt',dist:pmMed(c.leave)}:null;}
 function pmHoleOver(hi){try{var M=pmModel(),h=M.hole[R.course+'#'+hi];return (h&&h.n>=5)?h.over/h.n:null;}catch(e){return null;}}
 function pmDrive(){try{var M=pmModel();return M.drive.length>=8?pmMed(M.drive):null;}catch(e){return null;}}
-function predictNext(hi){
+/* the score on the card is a fact: the prediction never asks for more strokes than the card has, and spends the last one on holing out */
+function predictNext(hi){var pr=predictNext0(hi);try{var h=R.holes[hi],card=+h.card;if(!PROF.predict||!(card>0))return pr;var cs=confShots(h);if(!cs.length)return pr;
+   var k=cs.reduce(function(n,x){return n+1+(x.pen||0);},0),rem=card-k,END={lie:'',dist:'',pen:0,conf:false},prev=cs[cs.length-1];
+   if(rem<=0)return END;   /* the card's strokes are all used: the hole is over */
+   if(rem===1&&pr.lie!=='putt'&&prev.lie!=='putt'){var gd=(prev.lie==='tee'||+prev.dist>60)?12:6;return {lie:'putt',dist:gd,pen:0,conf:false};}   /* one stroke left: on the green, holed with the next one */
+   if(rem>=2&&pr.lie===''&&prev.lie==='putt')return {lie:'putt',dist:Math.max(1,Math.min(3,Math.round(+prev.dist*0.3)||1)),pen:0,conf:false};   /* the card has more strokes than a holed putt: another one is coming */
+ }catch(e){}return pr;}
+function predictNext0(hi){
  var h=R.holes[hi],shots=confShots(h),idx=shots.length;
  if(!PROF.predict) return {lie:'',dist:'',pen:0,conf:false};
  var p=PROFILE[pkey(R.course,R.tee,hi)];
@@ -5981,7 +5988,7 @@ function lgStay(){try{var y=window.scrollY;var w=document.querySelector('#view-l
   if(w&&row){var r=row.getBoundingClientRect(),wr=w.getBoundingClientRect();if(r.bottom>wr.bottom-4)w.scrollTop+=r.bottom-wr.bottom+10;}
   if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);}catch(e){}}
 function focusTee(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){lgStay();if(Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0);},0);return;}setTimeout(function(){try{var hh=R.holes[R.cur];if(hh&&hh.done){var nb=document.getElementById('btnHoled');if(nb){nb.focus();return;}}var cs=hh?confShots(hh):[];if(hh&&!hh.done&&cs.length===1&&cs[0].lie==='tee'){var te=document.querySelector('input[data-ydtee="'+R.cur+'"]');if(te){te.focus();if(te.select)te.select();return;}}}catch(e){}focusEntry();},0);}
-function focusEntry(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){lgStay();if(Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0);},0);return;}setTimeout(function(){try{var fb=document.getElementById('btnHoled');var hh=R.holes[R.cur];var cs=hh?confShots(hh):[],l=cs[cs.length-1];var holed=(PROF.predict&&l&&l.lie==='putt'&&l.dist<=4)||(hh&&hh._sank);if(fb&&holed){fb.focus();return;}var on=document.querySelector('#lgBody tr.entry input.lc.on');var el=on||document.querySelector('#lgBody tr.entry input.lc[data-lie="fw"]')||document.querySelector('#lgBody tr.entry input.lc');if(el){el.focus({preventScroll:false});if(el.select)el.select();}}catch(e){}},0);}
+function focusEntry(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){lgStay();if(Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0);},0);return;}setTimeout(function(){try{var fb=document.getElementById('btnHoled');var hh=R.holes[R.cur];var cs=hh?confShots(hh):[],l=cs[cs.length-1];var holed=(PROF.predict&&l&&l.lie==='putt'&&l.dist<=4)||(hh&&hh._sank)||(hh&&+hh.card>0&&cs.reduce(function(n,x){return n+1+(x.pen||0);},0)>=+hh.card);if(fb&&holed){fb.focus();return;}var on=document.querySelector('#lgBody tr.entry input.lc.on');var el=on||document.querySelector('#lgBody tr.entry input.lc[data-lie="fw"]')||document.querySelector('#lgBody tr.entry input.lc');if(el){el.focus({preventScroll:false});if(el.select)el.select();}}catch(e){}},0);}
 /* on the predicted row, moving to another category takes the number already typed with it (the shot only moves to another lie); nothing is confirmed until Enter */
 function entryMove(from,to){var tr=from.closest('tr'),v=(from.value||'').trim();tr._moving=true;if(from.dataset.stage==='editing'&&v!=='')tr._carry=v;else if(v!==''){tr._prev=v;tr._prevLie=from.dataset.lie;}   /* the predicted value goes along, so the next category is never empty */
  if(from.dataset.typed){from.removeAttribute('data-typed');to.dataset.typed='1';}from.value='';from.classList.remove('on');to.focus();tr._moving=false;}
@@ -9533,7 +9540,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 22:21:46';
+ window.__BUILD='2026-12-09 22:56:53';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
