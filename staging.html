@@ -1904,6 +1904,10 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 @media(min-width:900px){#pf_level .lvGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(min-width:1280px){.pgB.pform{grid-template-columns:repeat(3,minmax(0,1fr))!important}}   /* wide screens: settings three by three */
 #rsheet .rsLeaveBox .rsLv{border-top:0!important;margin-top:4px!important;padding-top:0!important}
+/* one look for every report section: same card, same title, same subtitle */
+#rsheet .rsHcp .hpP{margin:22px 0 8px!important;border:1px solid var(--line)!important;border-top:4px solid var(--sand-deep,#b89a52)!important;border-radius:0 0 16px 16px!important;background:var(--paper,#fffdf7)!important;padding:16px 18px!important}
+#rsheet .rsShots h4,#rsheet .rsHcp .hpHd b{font-family:var(--serif)!important;font-size:20px!important;font-weight:600!important;color:var(--pine)!important;line-height:1.25!important;margin:4px 0 6px!important}
+#rsheet .rsHcp .hpHd span,#rsheet .rsLeaveBox .rsLvT span{font-family:inherit!important;letter-spacing:0!important;text-transform:none!important;font-weight:400!important;font-size:13.5px!important;color:var(--ink-soft)!important}
 .rvEarly .rvProg{height:10px;border-radius:5px;background:#ece6d4;overflow:hidden;margin:6px 0 10px}.rvEarly .rvProg i{display:block;height:100%;background:var(--fairway,#1f7a4d);border-radius:5px}
 .rvBm{border-collapse:collapse;font-family:var(--cond);font-size:14px;margin:6px 0 4px;width:100%;max-width:520px}.rvBm th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);text-align:right;padding:4px 14px}.rvBm td{padding:6px 14px;text-align:right;border-bottom:1px solid var(--line-soft,#eee7d6)}.rvBm td:first-child,.rvBm th:first-child{text-align:left;padding-left:0}.rvBm b{color:var(--pine)}.rvDot{display:inline-block;width:9px;height:9px;border-radius:50%}.rvDot.up{background:#1f7a4d}.rvDot.dn{background:#c2502e}.rvBmN{font:500 12px var(--cond);color:var(--ink-soft);margin:4px 0 0}
 .rsLvS.lvTop{margin-top:46px;height:44px}
@@ -6903,7 +6907,7 @@ function oppAnalyze(rounds,bench){var R=(rounds||[]).filter(function(r){return r
   return {RN:RN,rows:rows,leave:med,leaveN:leaves.length,ud:ud,cmp:cmp,bench:b};}
 function oppF(x,d){var t=Math.abs(x).toFixed(d==null?2:d);return (x<0?'−':x>0?'+':'')+t;}
 function oppBenchName(b,es){return b==='tour'?'PGA Tour':benchName(b,es);}
-function oppProto(){return '<span class="oppProto">'+(window.__LANG==='es'?'PROTOTIPO':'PROTOTYPE')+'</span>';}
+function oppProto(){return '';}   /* prototype labels retired */
 function oppLadder(m,n,es,sc){var T=function(a,b){return es?b:a;},LAD0=[[23,'PGA Tour',71],[42,T('80-shooter','juega 80'),80],[56,T('90-shooter','juega 90'),90],[73,T('100-shooter','juega 100'),100],[93,T('110-shooter','juega 110'),110]],SC=sc||lvScore(sgBase()),ci=0;LAD0.forEach(function(l,i){if(Math.abs(l[2]-SC)<Math.abs(LAD0[ci][2]-SC))ci=i;});var LAD=LAD0.slice(Math.max(0,ci-1),ci+2),mx=Math.max(LAD[LAD.length-1][0]*1.25,m*1.15,30),X=function(v){return Math.max(0,Math.min(100,100*v/mx));};
   return '<div class="rsLv"><div class="rsLvT"><b>'+m+' ft</b><span>'+T('median leave from 100–200 yards','mediana de lo que queda desde 100–200 yardas')+' · '+n+' '+T('shots','tiros')+'</span></div><div class="rsLvS">'+LAD.map(function(l){return '<i style="left:'+X(l[0])+'%"><em>'+l[0]+'</em><u>'+l[1]+'</u></i>';}).join('')+'<s style="left:'+X(m)+'%"></s></div></div>';}
 function oppTable(A,es,limit){var T=function(a,b){return es?b:a;},rows=A.rows.slice(0,limit||99),mx=Math.max.apply(null,A.rows.map(function(o){return Math.abs(o.per);}).concat([0.3]));
@@ -9313,7 +9317,7 @@ const BAG={};
  function mountCoach(el,username,rounds){if(!el||!username)return;el.innerHTML='<p class="frsub">…</p>';
    api('taskList',{user:username}).then(function(j){var L=(j&&j.tasks)||[];
      var mOpts=Object.keys(M).map(function(k){return '<option value="'+k+'">'+mName(k)+'</option>';}).join('');
-     el.innerHTML='<button type="button" class="crOpenB" id="crOpenB">'+T('Coach report','Informe para el profesor')+' <span class="oppProto">'+T('PROTOTYPE','PROTOTIPO')+'</span></button><div class="hwWrap"><div class="hwTitle">'+T('Homework & challenges','Tareas y desafíos')+' <small>'+L.filter(function(t){return t.status==='open';}).length+' '+T('open','abiertas')+'</small></div>'+
+     el.innerHTML='<button type="button" class="crOpenB" id="crOpenB">'+T('Coach report','Informe para el profesor')+'</button><div class="hwWrap"><div class="hwTitle">'+T('Homework & challenges','Tareas y desafíos')+' <small>'+L.filter(function(t){return t.status==='open';}).length+' '+T('open','abiertas')+'</small></div>'+
        L.map(function(t){return card(t,rounds,'coach');}).join('')+
        '<details class="hwNew"'+(L.length?'':' open')+'><summary>+ '+T('Assign new','Asignar nueva')+'</summary>'+
        '<div class="hwForm"><div class="hwSeg"><label><input type="radio" name="hwk" value="practice" checked> '+T('Practice','Práctica')+'</label><label><input type="radio" name="hwk" value="challenge"> '+T('Challenge (checked from rounds)','Desafío (se mide con las vueltas)')+'</label></div>'+
@@ -9635,7 +9639,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 10:45:53';
+ window.__BUILD='2026-12-10 12:07:38';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
