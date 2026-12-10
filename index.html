@@ -5628,7 +5628,7 @@ function renderScorecard(){
  sv.innerHTML=head+'<div class="scWrap"><table class="scTbl"><tbody>'+
    '<tr class="scRh">'+rowsHole+'</tr><tr class="scRp">'+rowsPar+'</tr>'+(netOn?'<tr class="scRp">'+rowsNP+'</tr>':'')+'<tr class="scRs">'+rowsSc+'</tr><tr class="scRst">'+rowsSt+'</tr><tr class="scRsg">'+rowsSg+'</tr><tr class="scRt5">'+rowsT5+'</tr></tbody></table></div>'+
    (netOn?'<div class="scHint">'+(window.__LANG==='es'?'El estado se lee contra tu par neto.':'Status is read against your net par.')+'</div>':'')+
-   catRow+
+   /* the strokes gained category chips were removed: the report below already reads them against your normal */
    (function(){try{   /* the report is built from the round as it is now (with your edits), not from the last saved copy */
      var all=window.ALLROUNDS?window.ALLROUNDS():(window.getLoggedRounds?window.getLoggedRounds():[]),rr=roundRecord(),ed=R._editId&&R._editId!=='dup';
      if(ed)rr.id=R._editId;var old=ed?all.filter(function(x){return x.id===R._editId;})[0]:null,rc=old?Object.assign({},old,rr):rr,all2=ed?all.map(function(x){return x.id===R._editId?rc:x;}):all.concat([rc]);
@@ -9546,7 +9546,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-09 23:30:56';
+ window.__BUILD='2026-12-09 23:42:18';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
