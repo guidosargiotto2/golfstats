@@ -464,6 +464,14 @@ module.exports = async (req, res) => {
         a.sort((x, y) => x.date < y.date ? -1 : 1); const last = a[a.length - 1];
         out.push({ user: h.username, player: NM[h.username] || player || String(DS[h.username] || '').toUpperCase(), saved: !!(NM[h.username] || player), n: a.length, last: last.date, lastScores: a.filter(x => x.date === last.date).map(x => Number(x.score)), course: last.course || '', tee: last.tee || '' });
       }
+      /* golfers with their federation license in the profile can be imported too, even before their first Digigolf round */
+      try {
+        const LP = await sql`select username, display, about from gs_profiles where about::text like '%golfId%'`;
+        for (const r of LP) { let ab = r.about; try { if (typeof ab === 'string') ab = JSON.parse(ab); } catch (e) { ab = null; }
+          const lic = ab && String(ab.golfId || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 20); if (!lic) continue;
+          const have = out.find(x => x.user === r.username); if (have) { have.lic = lic; continue; }
+          out.push({ user: r.username, player: String(r.display || '').toUpperCase(), saved: false, n: 0, last: '', lastScores: [], course: '', tee: '', lic }); }
+      } catch (e) {}
       return ok({ players: out.sort((p, q) => p.user < q.user ? -1 : 1) });
     }
     if (action === 'dgSearch' || action === 'dgCards' || action === 'dgSave') {
