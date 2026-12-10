@@ -5424,7 +5424,8 @@ function reviewParts(rec,all){
  var es=window.__LANG==='es',T=function(a,b){return es?b:a;},hp=rec.holesPlayed||18;
  var prev=(all||[]).filter(function(x){return x&&x.id!==rec.id&&(x.holesPlayed||18)===hp&&String(x.date||'')<=String(rec.date||'');}).sort(function(a,b){return String(a.date||'')<String(b.date||'')?-1:1;}).slice(-80);   /* enough history for the charts' stages */
  var M=[['score',T('Gross score','Score gross'),1,0],['stpNet',T('Against your par','Contra tu par'),1,0,true],['mtot',T("Tiger 5 mistakes","Errores Tiger 5"),1,0],['sgtot',T('Strokes gained','Strokes gained'),0,2],['ott',T('SG off the tee','SG desde el tee'),0,2],['app',T('SG approach','SG approach'),0,2],['atg',T('SG around the green','SG alrededor del green'),0,2],['putt',T('SG putting','SG putting'),0,2],
-   ['putts',T('Putts','Putts'),1,0],['p3',T('3-putts','3 putts'),1,0],['db',T('Double bogeys or worse','Dobles bogeys o peor'),1,0],['bogs',T('Holes at bogey or worse','Hoyos con bogey o peor'),1,0],['bp5',T('Bogeys on par 5s','Bogeys en par 5'),1,0],['bir',T('Birdies or better','Birdies o mejor'),0,0],['pen',T('Penalties','Penalidades'),1,0],
+   /* 3-putts, doubles and par-5 bogeys are inside Tiger 5 already; putts mostly mirror greens hit: left out so each line says something new */
+   ['bogs',T('Holes at bogey or worse','Hoyos con bogey o peor'),1,0],['bir',T('Birdies or better','Birdies o mejor'),0,0],['pen',T('Penalties','Penalidades'),1,0],
    ['fw',T('Fairways hit','Fairways'),0,0],['gir',T('Greens in regulation','Greens en regulación'),0,0]];
  var med=function(a){var b=a.slice().sort(function(x,y){return x-y;}),n=b.length;return n?(n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2):null;};
  var f=function(v,d){if(v==null||isNaN(v))return '·';var r=d?(+v).toFixed(d):String(Math.round(v*10)/10);return r;};
@@ -9580,7 +9581,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 09:44:56';
+ window.__BUILD='2026-12-10 09:46:45';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
