@@ -249,6 +249,7 @@ module.exports = async (req, res) => {
         putts: [9, 80], gir: [0, 18], fw: [0, 18], fwAtt: [0, 18], mtot: [0, 60], t5: [0, 60], bir: [0, 18], pars: [0, 18], bog: [0, 18], dbl: [0, 18], db: [0, 18], bp5: [0, 18], p3: [0, 18], f150: [0, 30], fx: [0, 30], pen: [0, 30], holesPlayed: [1, 18], dist: [0, 450], scrmb: [0, 100], pptgir: [0, 5] };
       Object.keys(NUMK).forEach(k => { const v = num(d[k], NUMK[k][0], NUMK[k][1]); if (v != null) data[k] = v; });
       if (d.t5part) data.t5part = true;
+      if (/^(tour|scratch0|s80|s85|s90|s95|s100)$/.test(String(d.bench || ''))) data.bench = String(d.bench);   /* the golfer's own benchmark level, so the public page compares like the golfer sees it */
       if (Array.isArray(d.hl)) data.hl = d.hl.slice(0, 18).map(h => [num(h && h[0], 3, 6) || 4, num(h && h[1], 0, 15) || 0, /^[tfrsxp0-9*]{0,240}$/.test(String(h && h[2] || '')) ? String(h[2] || '') : '']);
       if (Array.isArray(d.hs)) data.hs = d.hs.slice(0, 18).map(v => num(v, 1, 15));
       if (Array.isArray(d.hp)) data.hp = d.hp.slice(0, 18).map(v => num(v, 3, 6));
