@@ -9738,7 +9738,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 18:39:24';
+ window.__BUILD='2026-12-10 18:44:26';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11422,11 +11422,12 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    if(pen!=null&&pen>=[2.5,1.5,0.8][lv])put('t.pen',pen*1.2,f1(pen)+' penalty strokes a round.',f1(pen)+' golpes de penalidad por vuelta.');
    if(fw!=null&&fw<[4,6,7][lv])put('t.fw',([4,6,7][lv]-fw)*0.5+0.5,'You hit '+f1(fw)+' fairways a round.','Agarrás '+f1(fw)+' fairways por vuelta.');
    if(gir!=null&&gir<[4,8,11][lv])put('a.gir',([4,8,11][lv]-gir)*0.5+0.6,'You hit '+f1(gir)+' greens in regulation a round.','Agarrás '+f1(gir)+' greens en regulación por vuelta.');
+   if(dist!=null&&dist>120)out.teeK=dist>=[230,250,265][lv]?'t.fw':'t.dist';   /* long hitters lose tee strokes to direction, short hitters to distance */
    if(dist!=null&&dist>120&&dist<[200,225,245][lv])put('t.dist',1,'Your tee shots average '+Math.round(dist)+' yards.','Tus salidas promedian '+Math.round(dist)+' yardas.');
    /* strokes gained: the parts that play below the golfer's own level */
    var EX={};
    if(sg!=null&&window.SGSHARE){var sh=window.SGSHARE(H),G={ott:['t.gen','off the tee','desde el tee'],app:['a.gen','on approach shots','en los approaches'],atg:['s.gen','around the green','alrededor del green'],putt:['p.gen','on the greens','en el green']};
-     Object.keys(G).forEach(function(k){var a=av(k);if(a==null)return;var ex=a-sg*sh[k];EX[k]=ex;if(ex<-0.4)put(G[k][0],-ex,'You lose '+f1(-ex)+' strokes a round more '+G[k][1]+' than the rest of your game predicts.','Perdés '+f1(-ex)+' golpes por vuelta más '+G[k][2]+' de lo que predice el resto de tu juego.');});}
+     Object.keys(G).forEach(function(k){var a=av(k);if(a==null)return;var ex=a-sg*sh[k];EX[k]=ex;if(ex<-0.4){var lg=k==='ott'&&out.teeK==='t.fw'&&dist!=null;put(G[k][0],-ex,'You lose '+f1(-ex)+' strokes a round more '+G[k][1]+' than the rest of your game predicts.'+(lg?' At '+Math.round(dist)+' yards distance is not the problem: direction is.':''),'Perdés '+f1(-ex)+' golpes por vuelta más '+G[k][2]+' de lo que predice el resto de tu juego.'+(lg?' Con '+Math.round(dist)+' yardas la distancia no es el problema: la dirección sí.':''));}});}
    /* shot by shot */
    var DB={n:0,pen:0,rec:0,p3:0,fx:0};
    var P={lagN:0,lagLv:0,lag3:0,band:{},sN:0,sIn:0,sd:{},mN:0,mIn:0,ms:0,ml:0,mL:0,mR:0,mm:0,lnN:0,lnOff:0},Tm={L:0,R:0},Am={S:0,G:0,L:0,R:0,n:0},band={},SG={n:0,lv:0},BK={n:0,lv:0},PT={n:0,lv:0},wed={},c2=0,cmpY=0,cmpN=0,shotRounds=0;
@@ -11512,10 +11513,10 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    return out;}
  var week=function(){var d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,1))/6048e5);};
  /* drills for one situation: right level, nearest distance, rotating week by week */
- function drillsFor(c,lvl,skip){var K=c.use||c.k,L=D.filter(function(d){return (d.c.indexOf(K)>=0||d.id===c.first)&&(!skip||!skip[d.id]);});
-   var sc=function(d){var s=(d.id===c.first?-5:0)+(d.c[0]===K?0:2)+(d.lv&&d.lv!==lvl?Math.abs(d.lv-lvl)*1.5:0);if(c.pref!=null&&d.p)s+=Math.abs(d.p-c.pref)/(c.pref>60?25:c.pref>15?12:2);return s;};
+ function drillsFor(c,lvl,skip,S){var K=c.use||c.k;if(K==='t.gen'&&S&&S.teeK)K=S.teeK;var longT=S&&S.teeK==='t.fw',L=D.filter(function(d){return (d.c.indexOf(K)>=0||d.id===c.first)&&(!skip||!skip[d.id]);});
+   var sc=function(d){var s=(d.id===c.first?-5:0)+(d.c[0]===K?0:2)+(longT&&d.c[0]==='t.dist'?20:0)+(d.lv&&d.lv!==lvl?Math.abs(d.lv-lvl)*1.5:0);if(c.pref!=null&&d.p)s+=Math.abs(d.p-c.pref)/(c.pref>60?25:c.pref>15?12:2);return s;};
    L.sort(function(a,b){return sc(a)-sc(b);});var top=L.slice(0,6),w=c.first?0:week();return top.slice(w%Math.max(1,Math.min(3,top.length))).concat(top.slice(0,w%Math.max(1,Math.min(3,top.length)))).concat(L.slice(6));}
- function suggest(rounds,n,skip){var S=situation(rounds),out=[],used={};S.c.forEach(function(c){if(out.length>=(n||6))return;var L=drillsFor(c,S.lvl,skip).filter(function(d){return !used[d.id];});if(L.length){used[L[0].id]=1;out.push({d:L[0],c:c,alt:L.slice(1,6)});}});return {S:S,list:out};}
+ function suggest(rounds,n,skip){var S=situation(rounds),out=[],used={};S.c.forEach(function(c){if(out.length>=(n||6))return;var L=drillsFor(c,S.lvl,skip,S).filter(function(d){return !used[d.id];});if(L.length){used[L[0].id]=1;out.push({d:L[0],c:c,alt:L.slice(1,6)});}});return {S:S,list:out};}
  /* ---------- cards ---------- */
  var dots=function(l){return '<span class="prLv" title="'+T('Level','Nivel')+'">'+[1,2,3].map(function(i){return '<i class="'+(l===0||i<=l?'on':'')+'"></i>';}).join('')+'</span>';};
  var meta=function(d){return '<div class="prMeta"><span>'+E(T(PLACE[d.pl][0],PLACE[d.pl][1]))+'</span>'+(d.mn?'<span>'+d.mn+' min</span>':'<span>'+T('during a round','durante una vuelta')+'</span>')+(d.lv?dots(d.lv):'')+'</div>';};
