@@ -7361,7 +7361,7 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
    /* the golfer's own lesson comes first, right under the card: it is the one line in the report written by the golfer, and the one to carry to the next round */
    ((!opt.public&&r.lesson&&String(r.lesson).trim()&&String(r.lesson).trim()!=='·')?'<div class="rsLesson"><span>'+T('What I learned','Qué aprendí')+'</span><blockquote>'+rsE(r.lesson)+'</blockquote>'+(r.whyMet&&window.whyLbl?'<em>'+T('Gave you what you play for? ','¿Te dio lo que buscás en el golf? ')+window.whyLbl(r.whyMet)+'</em>':'')+'</div>':'')+
   rev+(rev?'':rsSG(r))+(function(){var sh=rsShots(r,opt)||'',k=sh.indexOf('<div class="rsShots rsLeaveBox">'),lv=k>=0?sh.slice(k):'';if(k>=0)sh=sh.slice(0,k);   /* median leave sits under the strokes-gained handicap */
-   var hp='';try{hp=(typeof hcpPartsHTML==='function')?'<div class="rsHcp">'+hcpPartsHTML([r],true)+'</div>':'';}catch(e){hp='';}return sh+hp+lv;})()+   /* even from one round: the handicap each part of the game played at */
+   return sh+lv;})()+   /* handicap by category stays in Statistics: one round has too few shots per category to rate it */   /* even from one round: the handicap each part of the game played at */
   '<h3 class="rsH">'+T('What this round says','Qué dice esta vuelta')+'</h3>'+rsAnalysis(r,hl,ph)+
   (opt.public?rsCTA(r):rsHist(r)+(rsOff(r)||rsMore(r)))+
   ((!opt.public&&r.notes)?'<div class="rsNotes"><div><span>'+T('Notes','Notas')+'</span>'+rsE(r.notes)+'</div></div>':'')+
@@ -9727,7 +9727,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 16:38:07';
+ window.__BUILD='2026-12-10 18:29:26';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
