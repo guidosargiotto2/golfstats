@@ -5559,8 +5559,8 @@ function reviewParts(rec,all){
    if(hi==null||!x.cr||!x.slope||x.par==null)return null;var n9=(x.holesPlayed||18)<=9,c9=hi*(+x.slope)/113+(+x.cr)-(n9?(+x.par)*2:(+x.par));return Math.round(n9?c9/2:c9);};
  /* strokes gained: the same numbers Statistics shows (rebuilt from the shots, against the chosen benchmark), so older rounds that never stored them count too */
  var SGK={sgtot:1,ott:1,app:1,atg:1,putt:1},SGC=new WeakMap(),sgOf=function(x){if(SGC.has(x))return SGC.get(x);var v=null;try{v=(typeof sgView==='function')?sgView(x):x;}catch(e){v=x;}SGC.set(x,v);return v;};
- var cpOf=function(x){var y=0,n=0;try{(x.holes||[]).forEach(function(h){(h&&h.shots||[]).forEach(function(sh){if(!sh||sh.conf===false)return;if((sh.comp===true||sh.comp===false)&&(typeof compAsk!=='function'||compAsk(sh))){if(sh.comp)y++;else n++;}});});}catch(e){}return (y+n)>=5?Math.round(100*y/(y+n)):null;};
- var vOf=function(x,k){if(k==='compPct')return cpOf(x);var v=SGK[k]?sgOf(x)[k]:k==='bogs'?(x.bog==null?null:(+x.bog)+(+x.dbl||0)):x[k];if(k==='stpNet'&&(v==null||isNaN(v))&&x.stp!=null){var p=phOf(x);if(p!=null)v=(+x.stp)-p;}return v;};
+ var cpOf=function(x,mn){var y=0,n=0;try{(x.holes||[]).forEach(function(h){(h&&h.shots||[]).forEach(function(sh){if(!sh||sh.conf===false)return;if((sh.comp===true||sh.comp===false)&&(typeof compAsk!=='function'||compAsk(sh))){if(sh.comp)y++;else n++;}});});}catch(e){}return (y+n)>=(mn||5)?Math.round(100*y/(y+n)):null;};
+ var vOf=function(x,k){if(k==='compPct')return cpOf(x,x===rec?1:5);   /* today shows from one answered shot; past rounds need 5 to count in the normal range */var v=SGK[k]?sgOf(x)[k]:k==='bogs'?(x.bog==null?null:(+x.bog)+(+x.dbl||0)):x[k];if(k==='stpNet'&&(v==null||isNaN(v))&&x.stp!=null){var p=phOf(x);if(p!=null)v=(+x.stp)-p;}return v;};
  M.forEach(function(m){var k=m[0],today=vOf(rec,k);if(today==null||isNaN(today))return;if(m[4]&&phOf(rec)==null)return;
    if(k==='mtot'&&rec.t5part)return;var hv=(k==='mtot'?prev.filter(function(x){return !x.t5part;}):prev).map(function(x){return vOf(x,k);}).filter(function(v){return v!=null&&!isNaN(v);});var row={m:m,today:+today};
    if(enough&&hv.length>=(SGK[k]?7:8)){   /* strokes gained: 7 earlier shot-by-shot rounds + today = the same 8 rounds the control charts ask for */
@@ -9770,7 +9770,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 19:03:06';
+ window.__BUILD='2026-12-10 19:10:50';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
