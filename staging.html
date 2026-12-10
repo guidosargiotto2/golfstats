@@ -393,6 +393,8 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 .lgscope .ledrow{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:var(--paper);cursor:pointer;transition:border-color .15s,box-shadow .15s;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;}
 .lgscope .ledrow:hover{border-color:var(--fairway);box-shadow:0 2px 10px rgba(0,0,0,.06);}
 .lgscope .ledL{display:flex;flex-direction:column;gap:2px;flex:1;min-width:150px;}
+@media(min-width:600px){.lgscope .ledL{flex-direction:row;align-items:baseline;gap:22px;flex:0 1 auto;min-width:0}.lgscope .ledL .leddate,.lgscope .ledL .ledIPb{flex:none;width:86px}.lgscope .ledL .ledcourse{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}}
+@media(min-width:600px) and (max-width:900px){.lgscope .ledL{flex:1}}
 .lgscope .leddate{font-family:var(--cond);font-size:12px;color:var(--ink-soft);letter-spacing:.04em;}
 .lgscope .ledcourse{font-family:var(--serif);font-size:16px;color:var(--pine);font-weight:600;}
 .lgscope .ledR{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
@@ -9677,7 +9679,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 13:07:33';
+ window.__BUILD='2026-12-10 13:16:33';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
