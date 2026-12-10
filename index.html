@@ -7001,6 +7001,13 @@ function oppBlock(rounds,mode){try{var es=window.__LANG==='es',T=function(a,b){r
     '<h3>'+(top?T('Your biggest opportunity: '+top.lbl[0].toLowerCase()+'.','Tu mayor oportunidad: '+top.lbl[1].toLowerCase()+'.'):T('No skill is costing you strokes against '+BN+'.','Ningún habilidad te está costando golpes contra '+BN+'.'))+'</h3>'+
     (top?'<p class="oppEq"><b>'+top.freq.toFixed(1)+'</b> '+T('a round','por vuelta')+' × <b>'+oppF(top.gap)+'</b> '+T('each','cada uno')+' = <b class="dn">'+oppF(top.per,1)+'</b> '+T('strokes a round','golpes por vuelta')+'</p>':'');
   /* on Improve: the one sentence that explains the suggestions below, and the way to the full table */
+  /* Statistics only points at the opportunity; the full Pareto and the plan live in Improve */
+  if(mode==='pointer'){if(!top)return '';var gI='try{if(window.showView)window.showView(\'practice\');window.scrollTo(0,0);}catch(e){}';
+    return '<section class="oppBox oppPtr"><div class="rsMoreK">'+T('Where the strokes are','Dónde están los golpes')+'</div><h3>'+T('Your biggest opportunity: '+top.lbl[0].toLowerCase()+'.','Tu mayor oportunidad: '+top.lbl[1].toLowerCase()+'.')+'</h3><p class="oppEq"><b>'+top.freq.toFixed(1)+'</b> '+T('a round','por vuelta')+' × <b>'+oppF(top.gap)+'</b> '+T('each','cada uno')+' = <b class="dn">'+oppF(top.per,1)+'</b> '+T('strokes a round','golpes por vuelta')+'</p><button type="button" class="oppGo" onclick="'+gI+'">'+T('See every skill ranked, and your plan, in Improve','Ver todas las habilidades ordenadas, y tu plan, en Mejorar')+' →</button></section>';}
+  if(mode==='improve'){var pz=oppBlock(rounds,'lite'),G2={t:[T('Off the tee','Desde el tee'),0],a:['Approach',0],s:[T('Short game','Juego corto'),0],p:[T('Putting','Putt'),0]};A.rows.forEach(function(o){if(G2[o.grp])G2[o.grp][1]+=o.per;});
+    var lose=Object.keys(G2).map(function(k){return {n:G2[k][0],v:G2[k][1]};}).filter(function(x){return x.v<-0.05;}).sort(function(a,b){return a.v-b.v;}),tt=lose.reduce(function(a,x){return a-x.v;},0);
+    var tm=tt?'<div class="anTime"><b>'+T('Your practice time, by where the strokes are:','Tu tiempo de práctica, según dónde están los golpes:')+'</b> '+lose.map(function(x){return '<span>'+x.n+' <i>'+Math.round(100*(-x.v)/tt)+'%</i></span>';}).join('')+'</div>':'';
+    return pz.replace(/<\/section>$/,tm+'</section>');}
   if(mode==='short'){
     /* Improve opens with the analysis: what was looked at, what it shows by part of the game, and the biggest opportunity that follows from it */
     var shots=A.rows.reduce(function(s,o){return s+o.n;},0),G={t:[T('Off the tee','Desde el tee'),0],a:['Approach',0],s:[T('Short game','Juego corto'),0],p:[T('Putting','Putt'),0]};A.rows.forEach(function(o){if(G[o.grp])G[o.grp][1]+=o.per;});
@@ -7078,7 +7085,7 @@ function puttTruths(rounds){try{var es=window.__LANG==='es',T=function(a,b){retu
 /* Statistics: each table sits on the tab of the part of the game it describes */
 function statsExtra(tab){try{var R=window.ALLROUNDS?window.ALLROUNDS():[];
   if(tab==='home')return oppBlock(R)+lvBlock(R,null,{part:'tiles'});
-  if(tab==='homeLite')return oppBlock(R,'lite');
+  if(tab==='homeLite')return oppBlock(R,'pointer');
   if(tab==='app')return lvBlock(R,null,{part:'app'});
   if(tab==='short')return sandBlock(R)+lvBlock(R,null,{part:'short'});
   if(tab==='putt')return puttTruths(R)+lvBlock(R,null,{part:'putt'});
@@ -9727,7 +9734,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 18:29:26';
+ window.__BUILD='2026-12-10 18:36:19';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11545,7 +11552,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    var sel=function(k,all,o){return '<select data-fs="'+k+'" class="'+(f[k]?'on':'')+'"><option value="">'+all+'</option>'+Object.keys(o).map(function(x){return '<option value="'+x+'"'+(f[k]===x?' selected':'')+'>'+E(T(o[x][0],o[x][1]))+'</option>';}).join('')+'</select>';};
    v.innerHTML='<div class="prWrap">'+
      '<header class="prHero"><div><div class="prKick">'+T('Improve','Mejorar')+'</div><h2>'+T('Work on what your rounds ask for.','Trabajá en lo que tus vueltas piden.')+'</h2><p>'+(S.n>=3?T('Built from your last '+S.n+' rounds'+(S.shotRounds?' ('+S.shotRounds+' logged shot by shot)':'')+'. The suggestions change as your game does.','Armado con tus últimas '+S.n+' vueltas'+(S.shotRounds?' ('+S.shotRounds+' cargadas tiro por tiro)':'')+'. Las sugerencias cambian cuando cambia tu juego.'):T('Log at least 3 rounds and this page starts choosing drills for you. Until then, browse the library below.','Cargá al menos 3 vueltas y esta página empieza a elegir ejercicios para vos. Mientras tanto, mirá la biblioteca de abajo.'))+'</p></div>'+
-       '<div class="prStats"><div><b>'+open.length+'</b><span>'+T('open','abiertas')+'</span></div><div><b>'+wkS+'</b><span>'+T('sessions this week','sesiones esta semana')+'</span></div><div><b>'+doneN+'</b><span>'+T('completed','completadas')+'</span></div></div></header>'+(window.OPP?window.OPP.block(myRounds(),'short'):'')+(window.FINDINGS?window.FINDINGS(myRounds()):'')+(window.BVY?window.BVY(myRounds()):'')+
+       '<div class="prStats"><div><b>'+open.length+'</b><span>'+T('open','abiertas')+'</span></div><div><b>'+wkS+'</b><span>'+T('sessions this week','sesiones esta semana')+'</span></div><div><b>'+doneN+'</b><span>'+T('completed','completadas')+'</span></div></div></header>'+(window.OPP?window.OPP.block(myRounds(),'improve'):'')+(window.FINDINGS?window.FINDINGS(myRounds()):'')+(window.BVY?window.BVY(myRounds()):'')+
      (rec?'<section><h3 class="prH">'+T('Suggested for you this week','Sugerido para vos esta semana')+'</h3><div class="prGrid rec">'+rec+'</div></section>':(S.n>=3?'<section><div class="prCalm">✓ '+T('Nothing stands out in your numbers right now. Keep your game sharp with any drill from the library.','Nada sobresale en tus números ahora. Mantené tu juego con cualquier ejercicio de la biblioteca.')+'</div></section>':''))+
      '<section><h3 class="prH">'+T('My plan','Mi plan')+'</h3>'+(open.length?'<div class="prTasks">'+open.map(function(t){return taskCard(t,S.lvl);}).join('')+'</div>':'<p class="prEmpty">'+T('Nothing yet. Add a suggestion, or pick one from the library.','Todavía nada. Sumá una sugerencia, o elegí una de la biblioteca.')+'</p>')+
        (closed.length?'<details class="prOld"><summary>'+T('Completed and closed','Completadas y cerradas')+' ('+closed.length+')</summary><div class="prTasks">'+closed.slice(0,20).map(function(t){return taskCard(t,S.lvl);}).join('')+'</div></details>':'')+'</section>'+
