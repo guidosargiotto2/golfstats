@@ -388,7 +388,8 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 .lgscope .lsH i.lsO{background:rgba(194,80,46,.16);color:var(--clay)}.lgscope .lsH i.lsD{background:var(--clay);color:#fff}.lgscope .lsH i.lsN{background:transparent}
 .lgscope .lsT5{font:700 11px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--clay);white-space:nowrap}.lgscope .lsT5 b{font-size:14px}.lgscope .lsT5.z{color:var(--fairway)}
 @media(max-width:1100px){.lgscope .lsH i{width:16px;height:18px;font-size:10px}.lgscope .lsH{gap:2px}.lgscope .lsStrip{gap:6px}}
-@media(max-width:900px){.lgscope .ledMid{display:none}}
+@media(max-width:1240px){.lgscope .ledMid{display:none}}
+.lgscope .ledMid{overflow:hidden}.lgscope .ledR{flex:none}
 .lgscope .ledcount{font-family:var(--cond);text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--ink-soft);margin:0 0 8px;}
 .lgscope .ledrow{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:var(--paper);cursor:pointer;transition:border-color .15s,box-shadow .15s;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;}
 .lgscope .ledrow:hover{border-color:var(--fairway);box-shadow:0 2px 10px rgba(0,0,0,.06);}
@@ -3176,7 +3177,7 @@ function segLimits(v,count){
  return {segs,segOf,mr,r1,r4,breaks,notes,signals,sigSet,outs};}
 function np(){return false;}   /* Statistics are always gross: a net figure follows the handicap, so it cannot show improvement over time. Net is for the round itself (scorecard, hole view). */
 /* scrambling, putts per GIR and greenside leaves: stored on new rounds; worked out from the shots for older ones */
-function medLeave(r){if(r._mlv!==undefined)return r._mlv;var L=[];try{(typeof rsShotList==='function'?rsShotList(r):[]).forEach(function(h){var s=h.s;for(var i=0;i<s.length;i++){var x=s[i],nx=s[i+1];if(x.lie!=='putt'&&x.lie!=='rec'&&x.dist>=100&&x.dist<=200&&!(x.pen>0))L.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});}catch(e){}
+function medLeave(r){if(r._mlv!==undefined)return r._mlv;var L=[];try{(shotsOf(r)||[]).forEach(function(h){var s=h.shots||[];for(var i=0;i<s.length;i++){var x=s[i],nx=s[i+1];if(x.lie!=='putt'&&x.lie!=='rec'&&x.dist>=100&&x.dist<=200&&!(x.pen>0))L.push(!nx?0:(nx.lie==='putt'?nx.dist:nx.dist*3));}});}catch(e){}
   if(L.length<3)return (r._mlv=null);L.sort(function(a,b){return a-b;});var m=L.length%2?L[(L.length-1)/2]:(L[L.length/2-1]+L[L.length/2])/2;return (r._mlv=Math.round(m));}   /* Broadie's median leave from 100-200 yd, round by round */
 function shortOf(r,k){if(r[k]!=null)return r[k];if(!Array.isArray(r.holes))return null;if(!r._ss){try{var AT=(typeof atgYd==='function')?atgYd():30,a=r.hStart||0,b=r.hEnd!=null?r.hEnd:r.holes.length,scA=0,scM=0,gP=0,gN=0,lv=[];
    r.holes.forEach(function(H){if(!H)return;var S2=(H.shots||[]).filter(function(x){return x&&x.conf!==false;});if(!S2.length||H.done===false)return;var np2=0,pe2=0,pu2=0,hp2=0;
@@ -5163,6 +5164,15 @@ function lgTips(){try{var es0=window.__LANG==='es',TIP=[null,
    ['How far the shot went: this distance minus the next. Worked out for you; if it looks wrong, check the distances.','Cuánto avanzó el tiro: esta distancia menos la siguiente. Se calcula solo; si se ve mal, revisá las distancias.']];
    document.querySelectorAll('#lgTable thead th').forEach(function(th,i){var t=TIP[i];if(!t)return;th.removeAttribute('title');th.setAttribute('data-tip',es0?t[1]:t[0]);th.classList.add('thTip');});}catch(e){}}
 window.lgTips=lgTips;
+(function(){var Q='select.dispsel,select.readsel';
+ function full(el){[].forEach.call(el.options,function(o){if(o.dataset.full!=null)o.text=o.dataset.full;});}
+ function short(el){[].forEach.call(el.options,function(o){if(o.dataset.full==null)o.dataset.full=o.text;o.text=o.dataset.full;});var o=el.options[el.selectedIndex];if(o&&o.value)o.text=String(o.dataset.full).split(/\s{2,}/)[0];}
+ function all(){try{document.querySelectorAll('#lgBody select.dispsel,#lgBody select.readsel').forEach(function(el){if(document.activeElement!==el)short(el);});}catch(e){}}
+ document.addEventListener('mousedown',function(e){var el=e.target.closest&&e.target.closest(Q);if(el)full(el);},true);
+ document.addEventListener('focusin',function(e){var el=e.target.closest&&e.target.closest(Q);if(el)full(el);});
+ document.addEventListener('change',function(e){var el=e.target.closest&&e.target.closest(Q);if(el)setTimeout(function(){if(document.body.contains(el))short(el);},0);});
+ document.addEventListener('focusout',function(e){var el=e.target.closest&&e.target.closest(Q);if(el)short(el);});
+ var arm=function(){var b=document.getElementById('lgBody');if(!b){setTimeout(arm,800);return;}new MutationObserver(function(){all();}).observe(b,{childList:true});all();};arm();})();   /* a chosen miss or break reads as its code, centered in the box */
 (function(){var box=null,hide=function(){if(box)box.classList.remove('on');};
  document.addEventListener('mouseover',function(e){var th=e.target.closest&&e.target.closest('#lgTable thead th.thTip');if(!th){hide();return;}
    if(!box){box=document.createElement('div');box.className='thTipBox';document.body.appendChild(box);}
@@ -6065,7 +6075,7 @@ function renderShots(hi){
         var ESp=window.__LANG==='es',cap=function(t,h){return pt?(h?'<span class="pkC"><em>'+t+'</em>'+h+'</span>':'<span class="pkC pkE" aria-hidden="true"></span>'):h;};   /* on a putt every control keeps its own column, empty or not, so Line, Read and Miss line up row after row */
         if(pt&&PROF.trackRead&&si>0&&(!s.read||s.readAuto)){var pv=R.holes[hi].shots[si-1],sameLine=pv&&pv.lie==='putt'&&pv.read&&/^(S|SL|SR)$/.test(pv.disp||'');if(sameLine){s.read=pv.read;s.readAuto=true;}else if(s.readAuto){delete s.read;delete s.readAuto;}}   /* left short: the next putt is on the same line, so it starts with the same read (change it if not) */   /* on a putt, each control says what it is: the three pillars, line, read and where it missed (speed) */
         var dc=(pmode()==='full'?cap(ESp?'Salida':'Start',lineBtn(hi,si,s)):'')+(PROF.trackRead?cap(ESp?'Caída':'Break',readSel(hi,si,s)):'')+(PROF.trackDisp?cap(ESp?'Falló':'Miss',dispSel(hi,si,s)):'');
-        if(pt&&CLB&&dOn)return '<td class="clubc"></td><td class="dispc putt">'+dc+'</td>';   /* Line, Read and Miss sit in the Disp. column, like every other shot's dispersion */
+        if(pt&&CLB&&dOn)return '<td class="dispc putt" colspan="2">'+dc+'</td>';   /* Line, Read and Miss sit in the Disp. column, like every other shot's dispersion */
         return '<td class="clubc">'+(CLB&&!pt?clubSel(hi,si,s):'')+'</td>'+'<td class="dispc">'+dc+'</td>';})()+
      '<td class="compc">'+(CMP?compBtn(hi,si,s):'')+'</td>'+
      '<td class="shd" title="'+(window.__LANG==='es'?'Cuánto recorrió el tiro (calculado)':'How far the shot went (worked out)')+'">'+shotLen(h,si)+'</td>'+
@@ -9775,7 +9785,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 19:25:02';
+ window.__BUILD='2026-12-10 19:29:53';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
