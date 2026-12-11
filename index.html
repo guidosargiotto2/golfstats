@@ -3732,7 +3732,7 @@ function dpCollect(rows){
          if(s.disp&&s.disp!=='ok'&&nx&&nx.lie==='putt')putts.push({code:s.disp,len:+s.dist,leave:+nx.dist});return;}
        if(i===0&&s.lie==='tee'&&h.par!==3){if(!nx)return;tee.n++;
          if(nx.lie==='fw'||nx.lie==='putt'){tee.fw++;return;}
-         if(s.disp==='L'){tee.L++;if(s.dispYd!=null&&!ydGuess(s,nx))tee.ydL.push(+s.dispYd);}else if(s.disp==='R'){tee.R++;if(s.dispYd!=null&&!ydGuess(s,nx))tee.ydR.push(+s.dispYd);}else tee.unk++;
+         if(s.disp==='L'){tee.L++;if(s.dispYd!=null&&!ydGuess(s,nx))tee.ydL.push(+s.dispYd);}else if(s.disp==='R'){tee.R++;if(s.dispYd!=null&&!ydGuess(s,nx))tee.ydR.push(+s.dispYd);}else if(s.disp==='ok')tee.aim=(tee.aim||0)+1;else tee.unk++;
          return;}
        if(!s.disp)return;
        var leave=nx?(nx.lie==='putt'?+nx.dist:+nx.dist*3):0;   /* feet left to the hole after this shot */
@@ -3780,7 +3780,7 @@ function dpHTML(rows){
        '<div class="dpAx side">'+T('Right','Der.')+'</div></div><div class="dpAx top">'+T('Short','Corto')+'</div></div>'};};
  /* ---- tee shots ---- */
  var known=t.fw+t.L+t.R;
- if(t.L+t.R+t.unk>0){
+ if(t.L+t.R+t.unk+(t.aim||0)>0){
    var seg=function(n,cls,txt){var w=known?Math.max(n?9:0,n/known*100):0;return n?'<div class="dpSeg '+cls+'" style="flex:'+w.toFixed(1)+' 1 0"><b>'+txt+'</b><span>'+(known>=MIN?pct(n,known)+'%':n)+'</span></div>':'';};
    var aL=avg(t.ydL),aR=avg(t.ydR);
    h+='<div class="dpBlock"><h3>'+T('Tee shots — par 4s and 5s','Salidas — pares 4 y 5')+'</h3>'+
@@ -3788,7 +3788,7 @@ function dpHTML(rows){
      '<div class="dpFacts"><span><b>'+t.fw+'/'+t.n+'</b> '+T('fairways hit','fairways')+'</span>'+
        '<span><b>'+t.L+'</b> '+T('left','a la izquierda')+(aL!=null?' · '+T('avg','prom.')+' '+toU(aL)+' '+unit():'')+'</span>'+
        '<span><b>'+t.R+'</b> '+T('right','a la derecha')+(aR!=null?' · '+T('avg','prom.')+' '+toU(aR)+' '+unit():'')+'</span>'+
-       (t.unk?'<span class="dpMute"><b>'+t.unk+'</b> '+T('missed, side not recorded','fallados sin lado cargado')+'</span>':'')+'</div>'+
+       (t.aim?'<span class="dpMute"><b>'+t.aim+'</b> '+T('off the fairway but on your target','fuera del fairway pero en tu objetivo')+'</span>':'')+(t.unk?'<span class="dpMute"><b>'+t.unk+'</b> '+T('missed, side not recorded','fallados sin lado cargado')+'</span>':'')+'</div>'+
      ((t.L+t.R)>=5&&Math.abs(t.L-t.R)>=Math.max(3,(t.L+t.R)*0.4)?'<p class="dpRead">'+(t.L>t.R?T('Your miss is one-sided: left. That is a pattern you can aim for.','Tu fallo es de un solo lado: izquierda. Es un patrón al que podés apuntarle.'):T('Your miss is one-sided: right. That is a pattern you can aim for.','Tu fallo es de un solo lado: derecha. Es un patrón al que podés apuntarle.'))+'</p>':'')+
      '</div>';}
  /* ---- approaches & short game ---- */
@@ -6040,7 +6040,7 @@ function dispSel(hi,si,s){var k=dispKind(hi,si,s);if(!k)return '';var es=window.
  if(pureLS&&s.dispYd==null&&!s._ydMan)s.dispAuto=true;
  if(s.dispAuto){if(pureLS&&nx0&&nx0.conf!==false&&+nx0.dist>0){var y0=nx0.lie==='putt'?Math.max(1,Math.round(+nx0.dist/3)):Math.round(+nx0.dist);if(y0<=150)s.dispYd=y0;else{delete s.dispYd;delete s.dispAuto;}}else{delete s.dispYd;delete s.dispAuto;}}
  else if(!pureLS&&window.ydGuess&&window.ydGuess(s,nx0)){delete s.dispYd;}
- var codes=k==='tee'?['L','R']:k==='teefw'?['ok','L','R']:k==='putt'?(pmode()==='speed'?['S','G']:['L','R','S','G','SL','SR','GL','GR']):['ok','L','R','S','G','SL','SR','GL','GR'],cur=(s.disp&&codes.indexOf(s.disp)>=0)?s.disp:'';
+ var codes=k==='tee'?['ok','L','R']:k==='teefw'?['ok','L','R']:k==='putt'?(pmode()==='speed'?['S','G']:['L','R','S','G','SL','SR','GL','GR']):['ok','L','R','S','G','SL','SR','GL','GR'],cur=(s.disp&&codes.indexOf(s.disp)>=0)?s.disp:'';
  return '<select class="dispsel'+(cur==='ok'?' ok':cur?' miss':'')+'" data-disp="'+hi+':'+si+'" data-kind="'+k+'" title="'+(cur?DISP_LBL[cur][es+1]:(es?'¿Dónde terminó respecto de tu objetivo?':'Where did it finish against your target?'))+'"><option value="">·</option>'+
    codes.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+DISP_LBL[c][es]+'\u2003\u2003\u2003'+DISP_LBL[c][es+1]+'</option>';}).join('')+'</select>'+
    '<input class="dispyd'+(s.dispAuto?' auto':'')+'" type="number" inputmode="numeric" min="0" max="150" data-dispyd="'+hi+':'+si+'" value="'+(s.dispYd!=null?Y2U(s.dispYd):'')+'" placeholder="'+distUnit('fw')+'"'+' title="'+(s.dispAuto?(es?'Sale de la distancia del tiro siguiente. Si apuntaste a otro lado que la bandera, escribí la real':'Taken from the next shot\'s distance. If you aimed somewhere other than the flag, type the real one')+(s.dispYd!=null&&/^(SL|SR|GL|GR)$/.test(s.disp||'')?(es?' · en diagonal: unas '+Y2U(Math.round(s.dispYd*0.707))+' corto/largo y '+Y2U(Math.round(s.dispYd*0.707))+' al costado':' · diagonal: about '+Y2U(Math.round(s.dispYd*0.707))+' short/long and '+Y2U(Math.round(s.dispYd*0.707))+' to the side'):''):(es?'¿A cuánto de tu objetivo? (opcional)':'How far from your target? (optional)'))+'" style="'+(k!=='putt'&&dispSide(cur)?'':'display:none')+'">';}   /* the info button is gone: the box's own tip says where the number comes from */
@@ -9815,7 +9815,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 15:00:01';
+ window.__BUILD='2026-12-11 15:02:05';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
