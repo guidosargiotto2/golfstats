@@ -7480,8 +7480,17 @@ function rsEmbedDirty(){try{return !!(R&&R._editId&&R._snap&&lgSnap()!==R._snap)
 function rsEmbedDrop(){try{editRoundId=null;lgDropRound();var d=loadDefault();R=newRound(d.course,d.tee);lgEntered=false;}catch(e){}rsUnembed();try{render();renderLogged();}catch(e){}}
 /* can the edit be saved as it stands? every hole of the round finished, with at least its tee shot */
 function rsEmbedValid(){try{var act=R.holes.slice(R.hStart||0,R.hEnd!=null?R.hEnd:18);return act.length>0&&act.every(function(x){return x.done&&confShots(x).length>=1;})&&!document.querySelector('#lgBody tr.entry input.lc[data-typed="1"]');}catch(e){return false;}}
+function rsHoleSig(h){try{return JSON.stringify(((h&&h.shots)||[]).filter(function(x){return x&&x.conf!==false;}).map(function(x){return [x.lie,+x.dist,x.pen||0,x.club||'',x.disp||'',x.dispYd==null?'':x.dispYd,x.read||'',x.line==null?'':x.line,x.comp==null?'':x.comp];}))+'|'+((h&&h.pin)||'')+'|'+((h&&h.card)||'');}catch(e){return '';}}
+/* a visible warning whenever what is on screen is not saved: never a silent loss */
+function rsWarn(txt){try{var b=document.getElementById('rsUnsaved');if(!txt){if(b)b.remove();return;}if(!b){b=document.createElement('div');b.id='rsUnsaved';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100050;max-width:92vw;background:#c2502e;color:#fff;border-radius:12px;padding:12px 16px;font:600 14px/1.4 Trebuchet MS,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.3);text-align:center';document.body.appendChild(b);}b.textContent=txt;}catch(e){}}
 function rsAutoSave(r){try{if(!R||!R._editId||!editRoundId||!rsEmbedDirty())return false;
   var arr=(window.getLoggedRounds?window.getLoggedRounds():[]),old=arr.filter(function(x){return x.id===editRoundId;})[0];if(!old)return false;
+  if(R._baseUpd!=null&&(+old.upd||0)>(+R._baseUpd||0)&&Array.isArray(R._base0)&&Array.isArray(old.holes)){
+    /* the round was saved somewhere else since this edit opened (another device, or the sync that arrived after opening it): merge hole by hole.
+       A hole changed here keeps what was typed here; a hole not touched here takes the newer saved version. Nothing typed is thrown away. */
+    var took=0;R.holes=R.holes.map(function(h,i){var oh=old.holes[i];if(!h||!oh||!Array.isArray(oh.shots)||!oh.shots.length)return h;if(rsHoleSig(h)!==R._base0[i])return h;
+      var nh=Object.assign({},h,{done:true,shots:oh.shots.map(function(x){return Object.assign({conf:true},x);})});if(oh.pin)nh.pin=oh.pin;if(oh.card)nh.card=oh.card;R._base0[i]=rsHoleSig(nh);took++;return nh;});
+    R._baseUpd=+old.upd||0;if(took){try{render();}catch(e){}}}
   if(R._baseUpd==null||(+old.upd||0)>(+R._baseUpd||0)){R._stale=true;return false;}   /* an older edit (another device saved since, or an edit opened by an older version): never written over the round */
   var rec;if(rsEmbedValid())rec=roundRecord();
   else{   /* a hole is open (a shot added or removed): everything else is saved now, that hole keeps its last saved version until it is finished */
@@ -7499,7 +7508,13 @@ function rsAutoSave(r){try{if(!R||!R._editId||!editRoundId||!rsEmbedDirty())retu
   if(r){Object.keys(rec).forEach(function(q){r[q]=rec[q];});}
   return true;}catch(e){try{console.error(e);}catch(_){}return false;}}
 (function(){var last='',chg=0;
-  function tick(force){try{if(!R||!R._editId||!editRoundId||R._stale)return;if(localStorage.getItem('gs-token')&&!window.__gsSynced)return;   /* first get this device up to date with the server, then save */var sg=lgSnap();if(sg!==last){last=sg;chg=Date.now();if(!force)return;}
+  var dirtyAt=0;
+  function tick(force){try{var ES=window.__LANG==='es';if(!R||!R._editId||!editRoundId){rsWarn('');dirtyAt=0;return;}
+    if(!R._base0&&Array.isArray(R.holes))R._base0=R.holes.map(rsHoleSig);   /* each hole as it was when the edit opened */
+    var dty=rsEmbedDirty();if(!dty){dirtyAt=0;rsWarn('');}else if(!dirtyAt)dirtyAt=Date.now();
+    if(R._stale){if(dty)rsWarn(ES?'Estos cambios NO se están guardando: la vuelta cambió en otro dispositivo. Anotá lo que cambiaste, recargá y volvé a cargarlo.':'These changes are NOT being saved: the round changed on another device. Note what you changed, reload, and enter it again.');return;}
+    if(localStorage.getItem('gs-token')&&!window.__gsSynced){if(dty&&Date.now()-dirtyAt>6000)rsWarn(ES?'Todavía no se guardó: esperando conexión. No cierres esta pantalla.':'Not saved yet: waiting for the connection. Keep this screen open.');return;}
+    if(dty&&Date.now()-dirtyAt>15000&&!document.querySelector('#lgBody tr.entry input.lc[data-typed="1"]'))rsWarn(ES?'Hay cambios sin guardar: terminá el hoyo abierto para que se guarden.':'There are unsaved changes: finish the open hole so they can be saved.');   /* first get this device up to date with the server, then save */var sg=lgSnap();if(sg!==last){last=sg;chg=Date.now();if(!force)return;}
     if((force||Date.now()-chg>1200)&&rsEmbedDirty()&&rsAutoSave(null)){try{if(window.GSYNC){if(force)window.GSYNC.run();else window.GSYNC.queue();}}catch(e){}}}catch(e){}}
   setInterval(function(){tick(false);},1000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')tick(true);});
@@ -7537,7 +7552,7 @@ function rsEmbedClose(r,el,then){var es=window.__LANG==='es',T=function(a,b){ret
   rsEmbedDrop();if(then)then();}
 function rsCardRefresh(r,el,rec){try{var c=el.querySelector('.rsCard');if(!c)return;var rr=rec?Object.assign({},r,rec):r,hl=rsHl(rr),ic2=hl&&hl.length?importCard(hl,{ph:rsPH(rr),course:r.course,editable:true,full:(Array.isArray(rr.holes)?rr.holes.filter(function(x){return x&&x.shots&&x.shots.some(function(y){return y.conf!==false;});}):null)}):null;if(ic2)c.innerHTML=ic2.html;
   var sc=el.querySelector('.rsScore');if(sc&&rr.score!=null){var stp=rr.stp!=null?rr.stp:null;sc.innerHTML='<b>'+(rr.score||'·')+'</b>'+(stp!=null?'<small>'+(stp>0?'+':'')+stp+'</small>':'');}}catch(e){}}
-function lgSnap(){try{return JSON.stringify([R.notes||'',R.lesson||'',!!R.tourn,!!R.noHcp,R.holes.map(function(h){return [h.pin||'M',h.teeOv||'',(h.shots||[]).filter(function(x){return x.conf!==false;}).map(function(x){return [x.lie,+x.dist,x.pen||0,x.club||'',x.comp===true?1:x.comp===false?0:'',(x.disp||'')+(x.dispYd!=null?x.dispYd:''),x.read||''];})];})]);}catch(e){return '';}}
+function lgSnap(){try{return JSON.stringify([R.notes||'',R.lesson||'',!!R.tourn,!!R.noHcp,R.holes.map(function(h){return [h.pin||'M',h.teeOv||'',(h.shots||[]).filter(function(x){return x.conf!==false;}).map(function(x){return [x.lie,+x.dist,x.pen||0,x.club||'',x.comp===true?1:x.comp===false?0:'',(x.disp||'')+(x.dispYd!=null?x.dispYd:''),x.read||'',x.line===true?1:x.line===false?0:''];})];})]);}catch(e){return '';}}   /* the putt's start line counts as a change too */
 /* a round being played on this device: logged shots, not finished, not an edit of a saved round */
 function lgLiveRound(){try{return !!(R&&R.phase==='play'&&!R._editId&&!R._tour&&typeof draftStarted==='function'&&draftStarted(R)&&!R.holes.slice(R.hStart,R.hEnd).every(function(h){return h.done;}));}catch(e){return false;}}
 function lgLiveBlock(){var es=window.__LANG==='es';lgAsk(es?'Tenés una vuelta en curso':'You have a round in progress',es?'Terminala o cancelala antes de editar otra vuelta, así no se pierde nada.':'Finish or cancel it before editing another round, so nothing is lost.',[{t:es?'Ir a mi vuelta':'Go to my round',main:true,fn:function(){try{var s=document.getElementById('rsheet');if(s){if(typeof rsUnembed==='function')rsUnembed();s.remove();document.documentElement.classList.remove('rsOpen');}if(window.showView)window.showView('log');}catch(e){}}},{t:es?'Cerrar':'Close'}]);}
@@ -9783,7 +9798,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 23:51:45';
+ window.__BUILD='2026-12-10 23:54:12';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
