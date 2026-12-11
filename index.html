@@ -6271,6 +6271,7 @@ function extrasStep(el,dir){var tr=el.closest('tr'),xs=rowExtras(tr),i=xs.indexO
 function wireExtras(){
  document.querySelectorAll('#lgBody select.clubsel, #lgBody select.dispsel, #lgBody input.dispyd, #lgBody select.readsel, #lgBody button.compbtn').forEach(function(el){el.addEventListener('keydown',function(e){
    var k=e.key,isSel=el.tagName==='SELECT',isRead=el.classList.contains('readsel'),isDisp=el.classList.contains('dispsel')||isRead,LBL=isRead?READ_LBL:DISP_LBL,OKC=isRead?'F':'ok',isYd=el.classList.contains('dispyd'),isCmp=el.classList.contains('compbtn');
+   if(k==='Enter'&&isCmp){e.preventDefault();el.click();try{el.focus();}catch(_){}return;}   /* Enter changes the compliance value (yes → no → blank); Tab moves on */
    if(k==='Enter'||k==='Tab'){e.preventDefault();if(isYd)el.dispatchEvent(new Event('change'));extrasStep(el,(k==='Tab'&&e.shiftKey)?-1:1);return;}
    if(k==='Escape'){e.preventDefault();el.blur();return;}
    if(k==='ArrowRight'&&!isYd){e.preventDefault();extrasStep(el,1);return;}
@@ -9814,7 +9815,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 14:57:37';
+ window.__BUILD='2026-12-11 14:59:40';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
