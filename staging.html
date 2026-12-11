@@ -6059,6 +6059,14 @@ function dispSide(c){return !!c&&c!=='ok';}   /* any miss except a putt can carr
 var READ_LBL={DL:['DL','Downhill, left-to-right','BI','Bajada, de izquierda a derecha'],D:['D','Downhill, straight','B','Bajada, recto'],DR:['DR','Downhill, right-to-left','BD','Bajada, de derecha a izquierda'],
   L:['L','Flat, left-to-right','I','Plano, de izquierda a derecha'],F:['F','Flat and straight','P','Plano y recto'],R:['R','Flat, right-to-left','D','Plano, de derecha a izquierda'],
   UL:['UL','Uphill, left-to-right','SI','Subida, de izquierda a derecha'],U:['U','Uphill, straight','S','Subida, recto'],UR:['UR','Uphill, right-to-left','SD','Subida, de derecha a izquierda']};
+/* the next putt's read, worked out from the last one. The green has one slope: the first read says which way it falls (uphill = falls back toward you, left-to-right = falls to the right).
+   Where the ball finished says which way the next putt travels, and the same slope is then seen from there:
+   short = same line, same read · long = the way back, so uphill becomes downhill and the break reverses · left or right of the hole = across the slope */
+function nextRead(read,miss){try{if(!READ_LBL[read]||!miss||miss==='ok')return null;if(read==='F')return 'F';
+  var e=/L$/.test(read)?1:/R$/.test(read)?-1:0,sl=/^U/.test(read)?1:/^D/.test(read)?-1:0,fx=e,fy=-sl;            /* fall of the green: east for left-to-right, south for uphill */
+  var py=/^S/.test(miss)?-1:/^G/.test(miss)?1:0,px=/L$/.test(miss)?-1:/R$/.test(miss)?1:0;if(py&&px)px*=0.4;if(!py&&!px)return null;   /* where the ball lies from the hole; a diagonal is mostly short or long */
+  var n=Math.sqrt(px*px+py*py),dx=-px/n,dy=-py/n,along=fx*dx+fy*dy,cross=fx*dy-fy*dx,T=0.35;                      /* the next putt runs from the ball to the hole */
+  var out=(along>T?'D':along<-T?'U':'')+(cross>T?'L':cross<-T?'R':'');return out||'F';}catch(e){return null;}}
 function readSel(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3))return '';var es=window.__LANG==='es'?2:0,codes=['DL','D','DR','L','F','R','UL','U','UR'],cur=READ_LBL[s.read]?s.read:'';
  return '<select class="readsel'+(cur?' set':'')+'" data-read="'+hi+':'+si+'" title="'+(cur?READ_LBL[cur][es+1]:(es?'Lectura: pendiente y caída del putt':'Read: slope and break of the putt'))+'"><option value="">·</option>'+
    codes.map(function(c){return '<option value="'+c+'"'+(c===cur?' selected':'')+'>'+READ_LBL[c][es]+'\u2003\u2003\u2003'+READ_LBL[c][es+1]+'</option>';}).join('')+'</select>';}
@@ -6096,7 +6104,7 @@ function renderShots(hi){
      (function(){var dOn=!!(PROF.trackDisp||PROF.trackRead),pt=s.lie==='putt';   /* on the green the club is the putter: set without asking, and its cell goes to the putt's miss, read and start line */
         if(pt&&CLB&&!s.club){try{s.club=predictClub(hi,si,s)||s.club;}catch(e){}}
         var ESp=window.__LANG==='es',cap=function(t,h){return pt?(h?'<span class="pkC"><em>'+t+'</em>'+h+'</span>':'<span class="pkC pkE" aria-hidden="true"></span>'):h;};   /* on a putt every control keeps its own column, empty or not, so Line, Read and Miss line up row after row */
-        if(pt&&PROF.trackRead&&si>0&&(!s.read||s.readAuto)){var pv=R.holes[hi].shots[si-1],sameLine=pv&&pv.lie==='putt'&&pv.read&&/^(S|SL|SR)$/.test(pv.disp||'');if(sameLine){s.read=pv.read;s.readAuto=true;}else if(s.readAuto){delete s.read;delete s.readAuto;}}   /* left short: the next putt is on the same line, so it starts with the same read (change it if not) */   /* on a putt, each control says what it is: the three pillars, line, read and where it missed (speed) */
+        if(pt&&PROF.trackRead&&si>0&&(!s.read||s.readAuto)){var pv=R.holes[hi].shots[si-1],sug=(pv&&pv.lie==='putt'&&pv.read&&pv.disp&&pv.disp!=='ok')?nextRead(pv.read,pv.disp):null;if(sug){s.read=sug;s.readAuto=true;}else if(s.readAuto){delete s.read;delete s.readAuto;}}   /* the comeback putt's slope and break follow from the putt before and where it missed: prefilled, change it if the green says otherwise */
         var dc=(pmode()==='full'?cap(ESp?'Salida':'Start',lineBtn(hi,si,s)):'')+(PROF.trackRead?cap(ESp?'Caída':'Break',readSel(hi,si,s)):'')+(PROF.trackDisp?cap(ESp?'Falló':'Miss',dispSel(hi,si,s)):'');
         if(pt&&CLB&&dOn)return '<td class="dispc putt" colspan="2">'+dc+'</td>';   /* Line, Read and Miss sit in the Disp. column, like every other shot's dispersion */
         return '<td class="clubc">'+(CLB&&!pt?clubSel(hi,si,s):'')+'</td>'+'<td class="dispc">'+dc+'</td>';})()+
@@ -9824,7 +9832,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 15:17:33';
+ window.__BUILD='2026-12-11 15:21:35';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
