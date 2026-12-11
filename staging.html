@@ -5534,11 +5534,14 @@ document.addEventListener('input',function(e){var el=e.target;if(!el||!el.matche
 function lgWarnRow(msg){var tb=document.getElementById('lgBody');if(!tb)return;var o=tb.querySelector('tr.lgWarnRow');if(o)o.remove();
  var tr=document.createElement('tr');tr.className='lgWarnRow';var ncol=0;try{document.querySelectorAll('#lgTable thead th').forEach(function(th){if(getComputedStyle(th).display!=='none')ncol++;});}catch(e){}tr.innerHTML='<td colspan="'+(ncol||13)+'"><div class="lgWarnIn"><span>⚠︎</span> '+msg+'</div></td>';   /* span only the columns on screen, or the table loses its widths */tb.appendChild(tr);}
 function lgCancelAsk(go){var e=window.__LANG==='es';lgAsk(e?'¿Cancelar la vuelta?':'Cancel the round?',e?'Se descarta todo lo cargado.':'Everything entered is discarded.',[{t:e?'Seguir cargando':'Keep logging',main:true},{t:e?'Cancelar la vuelta':'Cancel round',fn:go,danger:true}]);}
-function finishHole(adv){var h=R.holes[R.cur];
+/* the predicted row removed by the golfer (×, Delete): it is NOT logged; the hole closes on the shots confirmed so far and the cursor waits on the last of them. Enter there asks for the prediction again */
+function dropPred(){var h=R.holes[R.cur],n=confShots(h).length;window.__noPred=1;try{window.__xfSeen=window.__xfSeen||{};window.__xfSeen[(R._editId||'live')+'|'+R.cur+'|'+n]=1;finishHole(false);}finally{window.__noPred=0;}
+  h._predOff=true;setTimeout(function(){try{var rows=document.querySelectorAll('#lgBody tr.shot.conf'),lr=rows[rows.length-1],c=lr&&(lr.querySelector('input.lc.on')||lr.querySelector('input[data-ydtee]'));if(c){c.focus();if(c.select)c.select();}}catch(e){}},60);}
+function finishHole(adv){var h=R.holes[R.cur];h._rePred=false;
  /* a distance typed in the next-shot row but not confirmed with Enter is still a shot: finishing the hole keeps it */
  try{var te=document.querySelector('#lgBody tr.entry input.lc[data-typed="1"]');if(te&&+te.dataset.entry===R.cur&&confShots(h).length>=1){var tv=String(te.value||'').trim(),tn=parseInt(tv,10);
    if(tv!==''&&!isNaN(tn)&&tn>0){var tl=te.dataset.lie;h.shots=confShots(h);h.shots.push({lie:tl,dist:(tl==='putt')?tn:U2Y(tn),pen:0,conf:true});te.removeAttribute('data-typed');save();}}
-   else if(!h.done){   /* a predicted shot left as it stands when the hole is finished: the prediction was right, so it is logged */
+   else if(!h.done&&!window.__noPred){   /* a predicted shot left as it stands when the hole is finished: the prediction was right, so it is logged */
      var pe=document.querySelector('#lgBody tr.entry.pred input.lc.on');if(pe&&+pe.dataset.entry===R.cur&&confShots(h).length>=1){var pv=parseInt(String(pe.value||'').trim(),10),pl=pe.dataset.lie;
        if(pv>0&&pl&&pl!=='tee'){h.shots=confShots(h);h.shots.push({lie:pl,dist:(pl==='putt')?pv:U2Y(pv),pen:0,conf:true});save();}}}}catch(e){}
  if(confShots(h).length===0){lgWarnRow(window.__LANG==='es'?'Cargá al menos la salida.':'Enter at least the tee shot.');try{focusTee();}catch(e){}return;}
@@ -6115,7 +6118,7 @@ function renderShots(hi){
  /* add-a-shot row only while the hole is unfinished; a done hole uses the "+ Add a shot" button so there's no stray empty row */
  if(!h.done&&(confShots(h).length>1||teeArmed)){
    var cs2=confShots(h),last2=cs2[cs2.length-1];
-   var holed=(PROF.predict&&last2&&last2.lie==='putt'&&last2.dist<=4)||h._sank||(PROF.predict&&last2&&last2.lie==='putt'&&(function(){try{return predictNext(hi).lie==='';}catch(e){return false;}})());   /* the prediction says this putt goes in (your make rate from there, or the card's strokes are used up): no empty row with the cursor parked in Fairway */
+   var holed=h._rePred?false:(PROF.predict&&last2&&last2.lie==='putt'&&last2.dist<=4)||h._sank||(PROF.predict&&last2&&last2.lie==='putt'&&(function(){try{return predictNext(hi).lie==='';}catch(e){return false;}})());   /* the prediction says this putt goes in (your make rate from there, or the card's strokes are used up): no empty row with the cursor parked in Fairway */
    if(holed){
      /* the ball is holed → no extra row; the "✓ Holed it" button gets focus and Enter advances */
    } else {
@@ -6218,7 +6221,7 @@ function lgStay(){try{var y=window.scrollY;var w=document.querySelector('#view-l
   if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);}catch(e){}}
 function focusTee(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){lgStay();if(Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0);},0);return;}setTimeout(function(){try{var hh=R.holes[R.cur];if(hh&&hh.done){var nb=document.getElementById('btnHoled');if(nb){nb.focus();return;}}var cs=hh?confShots(hh):[];if(hh&&!hh.done&&cs.length===1&&cs[0].lie==='tee'){var te=document.querySelector('input[data-ydtee="'+R.cur+'"]');if(te){te.focus();if(te.select)te.select();return;}}}catch(e){}focusEntry();},0);}
 function focusEntry(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){lgStay();if(Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0);},0);return;}setTimeout(function(){try{var fb=document.getElementById('btnHoled');var hh=R.holes[R.cur];var cs=hh?confShots(hh):[],l=cs[cs.length-1];var holed=(PROF.predict&&l&&l.lie==='putt'&&l.dist<=4)||(hh&&hh._sank)||(hh&&+hh.card>0&&cs.reduce(function(n,x){return n+1+(x.pen||0);},0)>=+hh.card)||(PROF.predict&&l&&l.lie==='putt'&&(function(){try{return predictNext(R.cur).lie==='';}catch(e){return false;}})());
-  if(fb&&holed){   /* every shot of the hole is in: the cursor goes once to the first shot's club, so Tab or Enter walk the details shot by shot and end on Next hole */
+  if(fb&&holed&&!(hh&&hh._rePred)){   /* every shot of the hole is in: the cursor goes once to the first shot's club, so Tab or Enter walk the details shot by shot and end on Next hole */
     var xk=(R._editId||'live')+'|'+R.cur+'|'+cs.length;window.__xfSeen=window.__xfSeen||{};
     if(!window.__xfSeen[xk]){window.__xfSeen[xk]=1;var xr=Array.prototype.slice.call(document.querySelectorAll('#lgBody tr.shot.conf'));for(var xi=0;xi<xr.length;xi++){var xs=rowExtras(xr[xi]);if(xs.length){xs[0].focus();if(xs[0].select)xs[0].select();return;}}}
     fb.focus();return;}var on=document.querySelector('#lgBody tr.entry input.lc.on');var el=on||document.querySelector('#lgBody tr.entry input.lc[data-lie="fw"]')||document.querySelector('#lgBody tr.entry input.lc');if(el){el.focus({preventScroll:false});if(el.select)el.select();}}catch(e){}},0);}
@@ -6239,10 +6242,11 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
      /* Enter on the tee cell → commit the length, reveal the prediction, jump to it */
      if(el.dataset.ydtee!=null){var thi=+el.dataset.ydtee,raw=Math.max(20,parseInt(el.value||'0',10)||0),v=U2Y(raw),hole=R.holes[thi];hole.yd=v;if(hole.shots[0]&&hole.shots[0].lie==='tee')hole.shots[0].dist=v;teeArmed=true;hole._armed=true;save();render();focusEntry();return;}
      /* Enter on another confirmed shot → commit the edit and jump to the predicted next shot */
+     try{var hE=R.holes[R.cur];if(hE&&hE._predOff&&el.dataset.s!=null&&+el.dataset.s===confShots(hE).length-1){hE._predOff=false;hE.done=false;hE._sank=false;hE._rePred=true;scMode=false;el.blur();render();focusEntry();return;}}catch(_){}   /* the prediction was removed: Enter on the last shot brings it back */
      el.blur();focusEntry();return;}
    if(e.key==='Escape'){e.preventDefault();el.blur();finishHole(false);return;}
    if(e.key==='Delete'){var trr=el.closest('tr');
-     if(trr.classList.contains('entry')){e.preventDefault();finishHole(false);return;}
+     if(trr.classList.contains('entry')){e.preventDefault();dropPred();return;}
      if(el.dataset.s!=null&&(el.dataset.stage!=='editing'||(el.value||'')==='')){var hh=+el.dataset.h,ss=+el.dataset.s;if(ss>0){e.preventDefault();delShot(hh,ss);return;}}}
    if(e.key==='Backspace'&&el.dataset.entry!=null&&(el.value||'')===''){e.preventDefault();finishHole(false);return;}   /* the predicted row is not a shot yet: removing it means the shot above was the last one */
    if(e.key==='Backspace'&&el.dataset.s!=null){var hb=+el.dataset.h,sb=+el.dataset.s;
@@ -6373,7 +6377,7 @@ function wire(){
      R.holes[h].shots.push({lie:lie,dist:dist,pen:0,conf:true});render();focusEntry();});
  });
  document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){var a=b.dataset.del.split(':').map(Number);delShot(a[0],a[1]);};});
- document.querySelectorAll('[data-entryfin]').forEach(function(b){b.onclick=function(){finishHole(false);};});
+ document.querySelectorAll('[data-entryfin]').forEach(function(b){b.onclick=function(){dropPred();};});
  document.querySelectorAll('[data-ins]').forEach(function(b){b.onclick=function(){var a=b.dataset.ins.split(':').map(Number),h=a[0],si=a[1],sh=R.holes[h].shots,ins=si+1,before=sh[si],after=sh[ins];
    var lie=(before&&before.lie==='putt')?'putt':'fw';
    var d=(before&&after&&before.dist!=null&&after.dist!=null)?Math.round((before.dist+after.dist)/2):(before&&before.dist!=null?Math.max(1,Math.round(before.dist/2)):20);
@@ -9836,7 +9840,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 15:25:00';
+ window.__BUILD='2026-12-11 15:30:18';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
