@@ -5185,7 +5185,7 @@ function t(s){try{if((window.__LANG||'en')==='es'&&I18N_ES[s])return I18N_ES[s];
 window.t=t;
 /* header tips on the logging table: when to use each column and how */
 function lgTips(){try{var es0=window.__LANG==='es',TIP=[null,
-   ['First shot of the hole. Type the distance to the flag from the tee, in yards; on par 3s it is the hole length.','Primer tiro del hoyo. Escribí la distancia a la bandera desde el tee, en yardas; en los par 3 es el largo del hoyo.'],
+   ['First shot of the hole. It comes filled in with the hole length in yards, from the markers and the flag position you set above. Just check it matches how the hole played that day; change it only if it does not.','Primer tiro del hoyo. Ya viene cargado con el largo del hoyo en yardas, según las marcas y la posición de bandera que elegiste arriba. Solo revisá que coincida con cómo estaba el hoyo ese día; cambialo únicamente si no coincide.'],
    ['Ball on the fairway (or the fringe). Type how many yards are left to the flag from there.','Pelota en el fairway (o el collar). Escribí cuántas yardas quedan a la bandera desde ahí.'],
    ['Ball in the rough. Type the yards left to the flag. A lie you can still hit at the green.','Pelota en el rough. Escribí las yardas que quedan a la bandera. Un lie desde el que todavía podés ir al green.'],
    ['Ball in a bunker, fairway or greenside. Type the yards left to the flag.','Pelota en un bunker, de fairway o de green. Escribí las yardas que quedan a la bandera.'],
@@ -9895,7 +9895,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 20:54:34';
+ window.__BUILD='2026-12-11 20:56:11';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
