@@ -5030,7 +5030,7 @@ function cardDoc(lv){
  if(S.club)lines.push('<b>'+T('Club — your bag','Palo — tu bolsa')+'</b>: '+cardBag()+'.');
  if(S.disp==='tee')lines.push('<b>'+T('L/R','I/D')+'</b>: '+T('only on the tee shot, when it missed the fairway: L left or R right.','solo en la salida, si falló el fairway: I izquierda o D derecha.'));
  else if(S.disp!=='off')lines.push('<b>Disp</b>: '+T('where it finished against your target','dónde terminó respecto de tu objetivo')+' — '+T('<b>L</b> left · <b>R</b> right · <b>S</b> short · <b>LO</b> long · <b>SL</b> short-left · <b>SR</b> short-right · <b>LL</b> long-left · <b>LR</b> long-right · <b>✓</b> on target','<b>I</b> izquierda · <b>D</b> derecha · <b>C</b> corto · <b>L</b> largo · <b>CI</b> corto-izq. · <b>CD</b> corto-der. · <b>LI</b> largo-izq. · <b>LD</b> largo-der. · <b>✓</b> al objetivo')+(S.disp==='all'?T(', missed putts too.',', también putts errados.'):T(' (not on putts).',' (no en putts).')));
- if(S.read)lines.push('<b>'+T('Break','Caída')+'</b>: '+T('putts over 3 ft: uphill U / downhill D, break L or R (e.g. DL); – flat and straight.','putts de más de 3 pies: subida S / bajada B, caída I o D (ej. BI = bajada, de izquierda a derecha); – plano y recto.'));
+ if(S.read)lines.push('<b>'+T('Break','Caída')+'</b>: '+T('putts over 3 ft: uphill U / downhill D, break L or R (e.g. DL); F flat and straight.','putts de más de 3 pies: subida S / bajada B, caída I o D (ej. BI = bajada, de izquierda a derecha); P plano y recto.'));
  var EX=[{d:'371',c:'D',x:T('R','D'),k:'✓'},{d:'P'},{d:'R140',c:'PW',x:T('SR','CD'),k:'✕'},{d:T('S15','B15'),c:'SW',x:'LO',k:'✓'},{d:'G8',c:'P',x:T('LO','L'),r:T('DL','BI'),k:'✓'},{d:'G2',c:'P',k:'✓'}];
  if(es)EX[2].x='L';
  var exCell=function(e,k){var top=(k===0?'<i class="tee">'+e.d+'</i>':'<span class="exv">'+e.d+'</span>')+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'')+'';if(e.d==='P')return '<span class="exv">P</span>';if(!two)return top;var b=[];
@@ -6032,7 +6032,7 @@ function dispSide(c){return !!c&&c!=='ok';}   /* any miss except a putt can carr
 /* ===== putt read: slope and break, on putts longer than 3 ft. Codes are language-neutral:
    D/U = downhill/uphill, L = breaks left-to-right, R = right-to-left, F = flat and straight ===== */
 var READ_LBL={DL:['DL','Downhill, left-to-right','BI','Bajada, de izquierda a derecha'],D:['D','Downhill, straight','B','Bajada, recto'],DR:['DR','Downhill, right-to-left','BD','Bajada, de derecha a izquierda'],
-  L:['L','Flat, left-to-right','I','Plano, de izquierda a derecha'],F:['–','Flat and straight','–','Plano y recto'],R:['R','Flat, right-to-left','D','Plano, de derecha a izquierda'],
+  L:['L','Flat, left-to-right','I','Plano, de izquierda a derecha'],F:['F','Flat and straight','P','Plano y recto'],R:['R','Flat, right-to-left','D','Plano, de derecha a izquierda'],
   UL:['UL','Uphill, left-to-right','SI','Subida, de izquierda a derecha'],U:['U','Uphill, straight','S','Subida, recto'],UR:['UR','Uphill, right-to-left','SD','Subida, de derecha a izquierda']};
 function readSel(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3))return '';var es=window.__LANG==='es'?2:0,codes=['DL','D','DR','L','F','R','UL','U','UR'],cur=READ_LBL[s.read]?s.read:'';
  return '<select class="readsel'+(cur?' set':'')+'" data-read="'+hi+':'+si+'" title="'+(cur?READ_LBL[cur][es+1]:(es?'Lectura: pendiente y caída del putt':'Read: slope and break of the putt'))+'"><option value="">·</option>'+
@@ -6516,7 +6516,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
       <option value="off" ${pmode()==='off'?'selected':''}>${window.__LANG==='es'?'No':'Off'}</option>
       <option value="speed" ${pmode()==='speed'?'selected':''}>${window.__LANG==='es'?'Corto o pasado — tu velocidad (zona de velocidad)':'Short or past — your speed (speed zone)'}</option>
       <option value="full" ${pmode()==='full'?'selected':''}>${window.__LANG==='es'?'Corto, pasado y lado, y si salió por tu línea':'Short, past and side, and whether it started on your line'}</option></select></label>
-    <div class="hisub">${window.__LANG==='es'?'Subida (S) o bajada (B), y hacia dónde cae: de izquierda a derecha (I) o de derecha a izquierda (D). Ej.: BI = bajada, de izquierda a derecha; – = plano y recto. Con esto, Estadísticas muestra qué tipo de putt te cuesta más. Opcional en cada putt.':'Uphill (U) or downhill (D), and which way it breaks: left-to-right (L) or right-to-left (R). E.g. DL = downhill, left-to-right; – = flat and straight. With this, Statistics shows which kind of putt costs you most. Optional on each putt.'}</div>
+    <div class="hisub">${window.__LANG==='es'?'Subida (S) o bajada (B), y hacia dónde cae: de izquierda a derecha (I) o de derecha a izquierda (D). Ej.: BI = bajada, de izquierda a derecha; P = plano y recto. Con esto, Estadísticas muestra qué tipo de putt te cuesta más. Opcional en cada putt.':'Uphill (U) or downhill (D), and which way it breaks: left-to-right (L) or right-to-left (R). E.g. DL = downhill, left-to-right; F = flat and straight. With this, Statistics shows which kind of putt costs you most. Optional on each putt.'}</div>
   </div>
   <div class="hiblock">
     <div class="hirow"><span>${window.__LANG==='es'?'Marcas y bandera de cada hoyo':'Markers and flag on each hole'}</span><em class="estchip">+1 min</em></div>
@@ -9798,7 +9798,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-10 23:54:12';
+ window.__BUILD='2026-12-11 14:47:16';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
