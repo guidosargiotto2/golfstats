@@ -1929,7 +1929,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 .lgscope table.mc td.mcS{position:relative}.lgscope table.mc small.mcLg{display:block;font:700 9.5px var(--cond);color:#b07d1a;line-height:1;margin-top:1px}.lgscope table.mc small.mcLg.over{color:#c2502e}.lgscope table.mc .mcCur small.mcLg{color:#f3d58a}
 @media (min-width:900px) and (pointer:fine){
  /* logging on a computer: the course bar, the hole and the buttons share the width of the menu above, left edges aligned */
- #view-log.lgscope .bar,#view-log.lgscope .savebar,#view-log #holeView,#view-log #setupPanel{max-width:min(1560px,94vw)!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+ #view-log.lgscope .bar,#view-log.lgscope .savebar,#view-log #holeView,#view-log #setupPanel,#view-log #scorecardView{max-width:min(1560px,94vw)!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
  #view-log #setupPanel.setup{grid-template-columns:minmax(0,1fr) minmax(300px,420px)}
  #view-log.lgscope .bar{border-radius:14px;border:1px solid var(--line);border-bottom:2px solid var(--pine);margin-bottom:12px}
  #view-log .wrap{padding-left:0!important;padding-right:0!important}
@@ -9839,7 +9839,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 15:32:50';
+ window.__BUILD='2026-12-11 15:36:22';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
