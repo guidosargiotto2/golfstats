@@ -9845,7 +9845,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 16:13:46';
+ window.__BUILD='2026-12-11 16:16:19';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12206,7 +12206,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 #exBar b{color:#d8c48c}#exBar button{background:#d8c48c;color:#0f3a2c;border:0;border-radius:999px;padding:8px 16px;font:700 12.5px/1 'Trebuchet MS',sans-serif;letter-spacing:.04em;cursor:pointer}
 html.exMode body{padding-bottom:58px}
 /* read-only: nothing that edits, shares or logs is offered */
-html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exMode #ledLog,html.exMode #ledImp,html.exMode .rsDate,html.exMode [data-v="friends"],html.exMode [data-v="ideas"]{display:none!important}
+html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exMode #ledLog,html.exMode #ledImp,html.exMode .rsDate,html.exMode [data-v="friends"],html.exMode [data-v="ideas"],html.exMode #onbBar{display:none!important}
 .exCard{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 16px;padding:16px 18px;border-radius:14px;background:linear-gradient(120deg,#0f3a2c,#1f5a40);color:#f6f2e7;box-shadow:0 12px 26px -16px rgba(15,58,44,.7)}
 .exCard b{display:block;font-family:var(--serif,Georgia,serif);font-size:19px;font-weight:600;margin-bottom:3px}.exCard span{font-size:14px;opacity:.9;line-height:1.45}
 .exCard button{background:#d8c48c;color:#0f3a2c;border:0;border-radius:999px;padding:11px 18px;font:700 13px/1 'Trebuchet MS',sans-serif;letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:transform .15s}.exCard button:hover{transform:translateY(-1px)}
@@ -12246,7 +12246,7 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
  if(on()){var b=null;try{b=JSON.parse(localStorage.getItem('gs-ex-back')||'null');}catch(e){}
    if(!localStorage.getItem('gs-token')||!b){exit();return;}
    var bar=document.createElement('div');bar.id='exBar';bar.innerHTML='<span>'+(es()?'Estás viendo el juego de <b>':'You are viewing <b>')+String(b.name||'Guido').replace(/[<>&]/g,'')+(es()?'</b>: '+b.n+' vueltas reales · solo lectura, nada de lo que toques se guarda':'\'s game</b>: '+b.n+' real rounds · read-only, nothing you touch is saved')+'</span><button type="button" data-exback="1">'+(es()?'← Volver a mi juego':'← Back to my game')+'</button>';
-   var put=function(){document.body.appendChild(bar);};if(document.body)put();else document.addEventListener('DOMContentLoaded',put);}
+   var put=function(){document.body.appendChild(bar);setTimeout(function(){try{var n=window.ALLROUNDS?window.ALLROUNDS().length:0;if(n>b.n){b.n=n;bar.querySelector('span').innerHTML=bar.querySelector('span').innerHTML.replace(/\d+ (real rounds|vueltas reales)/,n+' $1');}}catch(e){}},2500);};if(document.body)put();else document.addEventListener('DOMContentLoaded',put);}
 })();
 </script>
 
