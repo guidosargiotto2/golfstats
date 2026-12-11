@@ -5559,9 +5559,9 @@ function finishHole(adv){var h=R.holes[R.cur];h._rePred=false;
  /* a distance typed in the next-shot row but not confirmed with Enter is still a shot: finishing the hole keeps it */
  try{var te=document.querySelector('#lgBody tr.entry input.lc[data-typed="1"]');if(te&&+te.dataset.entry===R.cur&&confShots(h).length>=1){var tv=String(te.value||'').trim(),tn=parseInt(tv,10);
    if(tv!==''&&!isNaN(tn)&&tn>0){var tl=te.dataset.lie;h.shots=confShots(h);h.shots.push({lie:tl,dist:(tl==='putt')?tn:U2Y(tn),pen:0,conf:true});te.removeAttribute('data-typed');save();}}
-   else if(!h.done&&!window.__noPred){   /* a predicted shot left as it stands when the hole is finished: the prediction was right, so it is logged */
+   else if(!h.done&&!window.__noPred&&h._predTaken!==confShots(h).length){   /* once only: if finishing stops for a question (a missing club, the card), the next attempt must not log another predicted shot */   /* a predicted shot left as it stands when the hole is finished: the prediction was right, so it is logged */
      var pe=document.querySelector('#lgBody tr.entry.pred input.lc.on');if(pe&&+pe.dataset.entry===R.cur&&confShots(h).length>=1){var pv=parseInt(String(pe.value||'').trim(),10),pl=pe.dataset.lie;
-       if(pv>0&&pl&&pl!=='tee'){h.shots=confShots(h);h.shots.push({lie:pl,dist:(pl==='putt')?pv:U2Y(pv),pen:0,conf:true});save();}}}}catch(e){}
+       if(pv>0&&pl&&pl!=='tee'){h.shots=confShots(h);h.shots.push({lie:pl,dist:(pl==='putt')?pv:U2Y(pv),pen:0,conf:true});h._predTaken=h.shots.length;try{var ptr=pe.closest('tr');if(ptr)ptr.classList.remove('pred');pe.classList.remove('on');}catch(_){}save();}}}}catch(e){}
  if(confShots(h).length===0){lgWarnRow(window.__LANG==='es'?'Cargá al menos la salida.':'Enter at least the tee shot.');try{focusTee();}catch(e){}return;}
  /* scores that almost never happen (a 1 on a par 4 or 5, a 2 on a par 5) are nearly always a missing shot: ask before accepting */
  var _st=confShots(h).reduce(function(n,x){return n+1+(x.pen||0);},0);
@@ -9891,7 +9891,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 16:59:14';
+ window.__BUILD='2026-12-11 20:54:02';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
