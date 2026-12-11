@@ -7183,11 +7183,41 @@ function puttTruths(rounds){try{var es=window.__LANG==='es',T=function(a,b){retu
     '<li>'+T('<b>On a lag putt, the target is the hole.</b> Not a circle around it.','<b>En un putt largo, el objetivo es el hoyo.</b> No un círculo alrededor.')+'</li>'+
     '<li>'+T('<b>Three things make a putt:</b> start line, speed and the read. Turn on the putt read in Settings and Golfimbul shows which one costs you.','<b>Tres cosas hacen un putt:</b> línea de salida, velocidad y lectura. Activá la lectura del putt en Configuración y Golfimbul te muestra cuál te cuesta.')+'</li></ul>'+
     '<p class="oppN lvCr">'+T('Your numbers: your last '+A.RN+' rounds logged shot by shot, against '+oppBenchName(A.bench,es)+'.','Tus números: tus últimas '+A.RN+' vueltas cargadas tiro por tiro, contra '+oppBenchName(A.bench,es)+'.')+'</p></section>';}catch(e){return '';}}
+/* ===== short-side misses: a missed green that finishes on the flag's side leaves no green to work with.
+   Needs the flag's position on the hole (depth, and side from the 3x3 picker) and the side the approach missed. Approaches from 50 yards and out, and par-3 tee shots,
+   that missed the green and finished within 50 yards of the flag ===== */
+function shortSideCollect(rounds){var A={n:0,ss:0,fat:0,fin:[0,0],ud:[0,0],sg:[0,0],rounds:0,holes:{},side:0};
+  (rounds||[]).forEach(function(r){if(!r||!Array.isArray(r.holes))return;var any=false;
+    r.holes.forEach(function(h,hi){if(!h||!Array.isArray(h.shots))return;var S=h.shots.filter(function(x){return x&&x.conf!==false;});
+      for(var i=0;i<S.length-1;i++){var x=S[i],nx=S[i+1];if(x.lie==='putt')continue;if(i===0&&x.lie==='tee'&&+h.par!==3)continue;if(!(+x.dist>=50))continue;
+        if(nx.lie==='putt'||+nx.dist>50)continue;var d=x.disp;if(!d||d==='ok')continue;
+        var pin=h.pin||'M',sd=h.pinSide||'C';if(pin==='M'&&sd==='C'&&!h.pinSet)continue;   /* flag not recorded on this hole */
+        var ss=(pin==='F'&&/^S/.test(d))||(pin==='B'&&/^G/.test(d))||(sd==='L'&&/L$/.test(d))||(sd==='R'&&/R$/.test(d)),k=ss?1:0;
+        var rem=0;for(var q=i+1;q<S.length;q++)rem+=1+(+S[q].pen||0);var sgn=null;try{sgn=Estart(nx.lie,+nx.dist)-(S[i+2]?Estart(S[i+2].lie,+S[i+2].dist):0)-1-(+nx.pen||0);}catch(e){}
+        A.n++;if(ss)A.ss++;else A.fat++;if(sd!=='C')A.side++;A.fin[k]+=rem;if(rem<=2)A.ud[k]++;if(sgn!=null&&isFinite(sgn))A.sg[k]+=sgn;any=true;
+        if(ss){var hk=(r.course||'')+'#'+(hi+1);A.holes[hk]=(A.holes[hk]||0)+1;}}});
+    if(any)A.rounds++;});
+  return A;}
+function shortSideBlock(rounds){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;},A=shortSideCollect(rounds),MIN=8;
+  var head='<section class="oppBox ssBox"><div class="rsMoreK">'+T('Short-side misses','Errores del lado corto')+'</div>';
+  if(A.n<MIN)return head+'<h3>'+T('Not enough marked misses yet','Todavía faltan errores marcados')+'</h3><p class="oppN">'+T('A short-side miss is a missed green that finishes on the flag\'s side: flag left and miss left, flag at the front and miss short. Golfimbul counts them from the flag position you set on each hole and the side you mark on each approach. So far: '+A.n+' of the '+MIN+' missed greens it needs.','Un error del lado corto es un green errado que termina del lado de la bandera: bandera a la izquierda y error a la izquierda, bandera adelante y error corto. Golfimbul los cuenta con la posición de bandera que cargás en cada hoyo y el lado que marcás en cada approach. Hasta ahora: '+A.n+' de los '+MIN+' greens errados que necesita.')+'</p></section>';
+  var pct=function(a,b){return b?Math.round(100*a/b):0;},f2=function(x){return (x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2);},fS=A.ss?A.fin[1]/A.ss:null,fF=A.fat?A.fin[0]/A.fat:null,cost=(fS!=null&&fF!=null)?fS-fF:null,perR=A.rounds?A.ss/A.rounds:0;
+  var both=A.ss>=4&&A.fat>=4,top=Object.keys(A.holes).map(function(k){return {k:k,n:A.holes[k]};}).sort(function(a,b){return b.n-a.n;}).filter(function(x){return x.n>=2;}).slice(0,3);
+  var h=head+'<h3>'+T(pct(A.ss,A.n)+'% of your missed greens finish on the short side','El '+pct(A.ss,A.n)+'% de tus greens errados quedan del lado corto')+'</h3>'+
+    '<div class="dpKpis"><div><span>'+T('Short-sided','Lado corto')+'</span><b class="'+(pct(A.ss,A.n)>=40?'neg':'')+'">'+A.ss+' / '+A.n+'</b><small>'+perR.toFixed(1)+' '+T('a round','por vuelta')+'</small></div>'+
+      '<div><span>'+T('Up and down, short-sided','Arriba y abajo, lado corto')+'</span><b>'+(A.ss?pct(A.ud[1],A.ss)+'%':'·')+'</b><small>'+T('fat side: ','lado ancho: ')+(A.fat?pct(A.ud[0],A.fat)+'%':'·')+'</small></div>'+
+      '<div><span>'+T('Strokes to hole out, short-sided','Golpes para embocar, lado corto')+'</span><b>'+(fS!=null?fS.toFixed(2):'·')+'</b><small>'+T('fat side: ','lado ancho: ')+(fF!=null?fF.toFixed(2):'·')+'</small></div>'+
+      '<div><span>'+T('What a short-side miss costs','Lo que cuesta un error del lado corto')+'</span><b class="'+(cost!=null&&cost>0?'neg':'pos')+'">'+(both&&cost!=null?f2(-cost):'·')+'</b><small>'+(both?T('strokes each, against a miss on the fat side','golpes cada uno, contra un error del lado ancho'):T('needs 4 misses on each side','necesita 4 errores de cada lado'))+'</small></div></div>';
+  if(both&&cost!=null&&cost>0.1)h+='<p class="dpRead">'+T('Aiming away from a tucked flag is worth about <b>'+(cost*perR).toFixed(1)+' strokes a round</b> to you: '+perR.toFixed(1)+' short-side misses a round × '+cost.toFixed(2)+' strokes each. When the flag is on an edge, your target is the middle of the green.','Apuntar lejos de una bandera escondida te vale unos <b>'+(cost*perR).toFixed(1)+' golpes por vuelta</b>: '+perR.toFixed(1)+' errores del lado corto por vuelta × '+cost.toFixed(2)+' golpes cada uno. Cuando la bandera está en un borde, tu objetivo es el centro del green.')+'</p>';
+  else if(both)h+='<p class="dpRead">'+T('So far a short-side miss costs you no more than a miss on the fat side. Keep marking: the picture firms up with more misses.','Por ahora un error del lado corto no te cuesta más que uno del lado ancho. Seguí marcando: con más errores el panorama se afirma.')+'</p>';
+  if(top.length)h+='<p class="oppN">'+T('Where it happens most: ','Dónde pasa más: ')+top.map(function(x){var q=x.k.split('#');return T('hole ','hoyo ')+q[1]+' ('+x.n+'×)';}).join(', ')+'.</p>';
+  h+='<p class="oppN">'+T('From '+A.n+' missed greens with the flag and the miss side marked, in '+A.rounds+' rounds. Approaches from 50 yards and out and par-3 tee shots. '+(A.side<A.n?'Only '+A.side+' have the flag\'s side (left or right): rounds logged before the 3×3 flag picker only know front and back.':''),'Con '+A.n+' greens errados con la bandera y el lado del error marcados, en '+A.rounds+' vueltas. Approaches desde 50 yardas o más y salidas de par 3. '+(A.side<A.n?'Solo '+A.side+' tienen el lado de la bandera (izquierda o derecha): las vueltas anteriores al selector 3×3 solo saben adelante y atrás.':''))+'</p></section>';
+  return h;}catch(e){return '';}}
 /* Statistics: each table sits on the tab of the part of the game it describes */
 function statsExtra(tab){try{var R=window.ALLROUNDS?window.ALLROUNDS():[];
   if(tab==='home')return oppBlock(R)+lvBlock(R,null,{part:'tiles'});
   if(tab==='homeLite')return oppBlock(R,'pointer');
-  if(tab==='app')return lvBlock(R,null,{part:'app'});
+  if(tab==='app')return shortSideBlock(R)+lvBlock(R,null,{part:'app'});
   if(tab==='short')return sandBlock(R)+lvBlock(R,null,{part:'short'});
   if(tab==='putt')return puttTruths(R)+lvBlock(R,null,{part:'putt'});
   return '';}catch(e){return '';}}
@@ -9845,7 +9875,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 16:20:46';
+ window.__BUILD='2026-12-11 16:26:37';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
