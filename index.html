@@ -5186,7 +5186,7 @@ function lgTips(){try{var es0=window.__LANG==='es',TIP=[null,
    ['Ball in the rough. Type the yards left to the flag. A lie you can still hit at the green.','Pelota en el rough. Escribí las yardas que quedan a la bandera. Un lie desde el que todavía podés ir al green.'],
    ['Ball in a bunker, fairway or greenside. Type the yards left to the flag.','Pelota en un bunker, de fairway o de green. Escribí las yardas que quedan a la bandera.'],
    ['Blocked or in trouble: trees, a bad lie, a punch-out. Use it when you cannot play at the green; type the yards left.','Tapado o en problemas: árboles, mal lie, sacarla de costado. Usalo cuando no podés ir al green; escribí las yardas que quedan.'],
-   ['On the green: type the putt length in FEET (3 ft = 1 yard). Every other column is the distance to the flag in yards. Each putt is its own row.','En el green: escribí el largo del putt en PIES (3 pies = 1 yarda). Todas las otras columnas son la distancia a la bandera en yardas. Cada putt va en su propia fila.'],
+   ['Ball on the green: the distance to the hole, in FEET (3 ft = 1 yard). Each putt is its own row.','Pelota en el green: la distancia al hoyo, en PIES (3 pies = 1 yarda). Cada putt va en su propia fila.'],
    ['Penalty strokes on this shot: water, out of bounds, unplayable. Tap to add one; the next row starts from where you drop.','Golpes de penalidad en este tiro: agua, fuera de límites, injugable. Tocá para sumar uno; la fila siguiente arranca desde donde dropeás.'],
    ['Strokes gained of this shot against the benchmark: positive is better than expected from that lie and distance.','Strokes gained de este tiro contra la referencia: positivo es mejor de lo esperado desde ese lie y distancia.'],
    ['Club you hit. Predicted from your bag and past rounds; change it only when it is wrong.','Palo que usaste. Se predice con tu bolsa y tus vueltas; cambialo solo si está mal.'],
@@ -9891,7 +9891,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 20:56:11';
+ window.__BUILD='2026-12-11 20:57:51';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
