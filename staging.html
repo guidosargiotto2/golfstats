@@ -6086,7 +6086,7 @@ function renderShots(hi){
      return '<td class="liec"><input class="lc'+(on?' on':'')+'" type="text" inputmode="numeric" data-h="'+hi+'" data-s="'+si+'" data-lie="'+lc+'" value="'+(on?shownDist:'')+'" placeholder="·"></td>';
    }).join('');
    html+='<tr class="shot conf'+(locked?' teerow':'')+'"><td class="sidx">'+(si+1)+'</td>'+cells+
-     ((s.lie==='putt'&&!s.pen)?'<td></td>':'<td><input class="p" type="number" inputmode="numeric" min="0" data-h="'+hi+'" data-s="'+si+'" value="'+(s.pen||'')+'" placeholder="0"></td>')+   /* no penalty box on the green; an old one already recorded there still shows, so it can be removed */
+     ((s.lie==='putt'&&!s.pen)?'<td></td>':'<td><input class="p" type="number" inputmode="numeric" min="0" max="9" maxlength="1" oninput="if(+this.value>9)this.value=9;if(this.value.length>1)this.value=this.value.slice(-1)" data-h="'+hi+'" data-s="'+si+'" value="'+(s.pen||'')+'" placeholder="0"></td>')+   /* no penalty box on the green; an old one already recorded there still shows, so it can be removed */
      '<td class="sgc '+(sgv==null?'':(sgv<0?'sg-neg':'sg-pos'))+'" title="'+(typeof benchLbl==='function'?benchLbl():'')+'">'+(sgv==null?'·':String(fmt(sgv)).replace(/^([+\-−]?)0\./,'$1.'))+'</td>'+   /* .17 instead of 0.17: the narrow column takes it, and every golfer reads it the same */
      (function(){var dOn=!!(PROF.trackDisp||PROF.trackRead),pt=s.lie==='putt';   /* on the green the club is the putter: set without asking, and its cell goes to the putt's miss, read and start line */
         if(pt&&CLB&&!s.club){try{s.club=predictClub(hi,si,s)||s.club;}catch(e){}}
@@ -6332,7 +6332,7 @@ function wire(){
      var raw=Math.max(1,parseInt(v,10)||1);sh.lie=lie;sh.dist=(lie==='putt')?raw:U2Y(raw);sh.conf=true;render();});
  });
  document.querySelectorAll('#lgBody input.p[data-s]').forEach(function(el){
-   el.addEventListener('change',function(){var h=+el.dataset.h,si=+el.dataset.s;if(!R.holes[h].shots[si])return;R.holes[h].shots[si].pen=Math.max(0,parseInt(el.value||'0',10)||0);render();});
+   el.addEventListener('change',function(){var h=+el.dataset.h,si=+el.dataset.s;if(!R.holes[h].shots[si])return;R.holes[h].shots[si].pen=Math.min(9,Math.max(0,parseInt(el.value||'0',10)||0));render();});
  });
  document.querySelectorAll('#lgBody input.lc[data-entry]').forEach(function(el){
    // click a different category on the predicted row → move the predicted value into it
@@ -9819,7 +9819,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 15:02:05';
+ window.__BUILD='2026-12-11 15:03:10';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
