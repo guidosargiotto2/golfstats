@@ -5579,7 +5579,7 @@ function finishHole(adv){var h=R.holes[R.cur];h._rePred=false;
  /* scorecard entered first: the shots logged on this hole must add up to it */
  if(h.card&&!DEMO_ON){var lg=h.shots.reduce(function(n,x){return n+1+(x.pen||0);},0);
    if(lg!==h.card){var es4=window.__LANG==='es';
-     lgAsk(es4?'Tu tarjeta dice '+h.card+', cargaste '+lg:'Card says '+h.card+', shots say '+lg,'',[{t:es4?'Revisar los tiros':'Check the shots',main:true},{t:es4?'Quedarme con '+lg:'Keep '+lg,fn:function(){h.card=lg;finishHole(adv);}}]);return;}}
+     lgAsk(es4?'Tu tarjeta dice '+h.card+', cargaste '+lg:'Card says '+h.card+', shots say '+lg,'',[{t:es4?'Revisar los tiros':'Check the shots',main:true,fn:function(){try{h.done=false;render();}catch(_){}}},{t:es4?'Quedarme con '+lg:'Keep '+lg,fn:function(){h.card=lg;finishHole(adv);}}]);return;}}
  h.done=true;
  /* every hole done: only the last hole leads to the scorecard — while reviewing or editing, Next hole really goes to the next hole */
  if(R.holes.slice(R.hStart,R.hEnd).every(function(x){return x.done;})){if((R._editId||editRoundId)&&!DEMO_ON&&R.lesson&&R.lesson.trim()){var sb=document.getElementById('lgSaveBtn');if(sb&&sb.onclick){sb.onclick();return;}}if(!(adv&&R.cur<R.hEnd-1)){scMode=true;render();return;}}
@@ -9891,7 +9891,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 20:54:02';
+ window.__BUILD='2026-12-11 20:54:34';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
