@@ -5478,6 +5478,8 @@ function predictNext0(hi){
  /* later shots: from this lie and distance, what usually happens for you (any course), tilted by how you score on this hole */
  var D=prev.dist;
  var tilt=(over!=null&&h.par>=4)?Math.max(0,(over-0.6)*0.35):0;
+ /* a chip or pitch from 30 yards and in: the next shot is a putt. Your own leave from there if there is enough of it, else half the distance in feet. Never "fairway, 4 yards" */
+ if(D<=30&&prev.lie!=='rec'){var o30=M&&M.next[prev.lie+'|'+pmBand(prev.lie,D)],lv30=(o30&&o30.leave&&o30.leave.length>=5)?pmMed(o30.leave):null;return P('putt',Math.max(2,Math.min(30,Math.round(lv30!=null?lv30:D*0.5))));}
  var own=M&&(M.next[prev.lie+'|'+pmBand(prev.lie,D)]);if((!own||own.n<6)&&(prev.lie==='fw'||prev.lie==='rough'))own=M&&M.next['play|'+pmBand(prev.lie,D)];
  if(own&&own.n>=10){var po=pmPick(own,tilt);if(po&&!po.holed)return P(po.lie,po.dist);}
  if(D<=260&&(prev.lie==='fw'||prev.lie==='rough'||prev.lie==='sand')){var ga=gApproach(D,prev.lie);if(ga)return P(ga.lie,ga.dist);}   /* what usually happens from here, from your watch */
@@ -9819,7 +9821,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 15:03:10';
+ window.__BUILD='2026-12-11 15:05:46';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12121,7 +12123,9 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
         var par=4,n=0;try{var pm=/Par\s*(\d)/i.exec((document.getElementById('holebar')||{}).textContent||'');if(pm)par=+pm[1];n=document.querySelectorAll('#lgBody tr.shot:not(.entry)').length;}catch(e){}
         var need=par>=5?3:2,can=n>=need&&!!document.getElementById('btnHoled');
         return '<button type="button" class="pk-tab pk-1" data-k="tab">'+(es()?'Otro lie':'Next lie')+'</button><button type="button" class="pk-ok pk-1" data-k="ok">✓ '+(es()?'Tiro':'Shot')+'</button><button type="button" class="pk-hole pk-1" data-k="hole"'+(can?'':' disabled')+'>'+(/Finish|Terminar/.test((document.getElementById('btnHoled')||{}).textContent||'')?(es()?'Terminar ✓':'Finish ✓'):(es()?'Hoyo →':'Hole →'))+'</button>';})()
-      :'<button type="button" class="pk-ok" data-k="ok" style="grid-column:1 / -1">✓ OK</button>');
+      :((el.classList.contains('lc')&&el.dataset.s!=null&&el.dataset.lie!=='tee')
+        ?'<button type="button" class="pk-tab" data-k="tab">'+(es()?'Otro lie →':'Next lie →')+'</button><button type="button" class="pk-ok" data-k="ok" style="grid-column:2 / -1">✓ OK</button>'   /* a shot already logged: move it to the next lie without leaving the pad */
+        :'<button type="button" class="pk-ok" data-k="ok" style="grid-column:1 / -1">✓ OK</button>'));
    pad.innerHTML=h;}
  function fitCol(){/* sideways while logging: the pad takes the place of the right-hand column instead of floating over it */
    var land=matchMedia('(orientation:landscape)').matches,hb=document.getElementById('holebar');
