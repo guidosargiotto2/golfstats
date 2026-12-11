@@ -6035,7 +6035,7 @@ var DISP_LBL={ok:['✓','On target','✓','En el objetivo'],L:['L','Left','I','I
   SL:['SL','Short left','CI','Corto izquierda'],SR:['SR','Short right','CD','Corto derecha'],GL:['LL','Long left','LI','Largo izquierda'],GR:['LR','Long right','LD','Largo derecha']};
 function dispKind(hi,si,s){var h=R.holes[hi],DM=PROF.dispMode||'all';if(!s)return '';
  if(s.lie==='putt'){if(pmode()==='off')return '';var np=h.shots[si+1];return (np&&np.lie==='putt')?'putt':'';}   /* a missed putt: the one that went in has nothing to mark */
- if(si===0&&s.lie==='tee'&&h.par!==3){var n=h.shots[si+1];if(!n||n.conf===false)return 'tee';   /* asked as soon as the drive is in, penalty or not: no need to log the next shot first */return n.lie==='fw'?'teefw':n.lie!=='putt'?'tee':'';}   /* a drive in the fairway can still finish left or right of the target: it is asked too, with On target as an answer */
+ if(si===0&&s.lie==='tee'&&h.par!==3){var n=h.shots[si+1];if(!n||n.conf===false||(+s.pen||0)>0)return 'tee';   /* a drive with a penalty is always asked, whatever the next lie */   /* asked as soon as the drive is in, penalty or not: no need to log the next shot first */return n.lie==='fw'?'teefw':n.lie!=='putt'?'tee':'';}   /* a drive in the fairway can still finish left or right of the target: it is asked too, with On target as an answer */
  return DM==='tee'?'':'app';}   /* every other non-putt shot, short game included */
 function dispSel(hi,si,s){var k=dispKind(hi,si,s);if(!k)return '';var es=window.__LANG==='es'?2:0;
  /* a pre-filled long/short miss follows the next shot: change that distance (or delete the shot) and the miss distance changes with it */
@@ -9820,7 +9820,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 15:09:57';
+ window.__BUILD='2026-12-11 15:11:16';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
