@@ -527,6 +527,15 @@ module.exports = async (req, res) => {
       await sql`insert into gs_settings (k, v) values (${'terms:' + me}, ${JSON.stringify({ v, at: new Date().toISOString() })}) on conflict (k) do update set v = excluded.v`;
       return ok({ v });
     }
+    if (action === 'example') {   // the founder's own game, open to every signed-in golfer as a read-only example of what Golfimbul shows after many rounds
+      const u = L.ADMIN, pj = v => (typeof v === 'string' ? JSON.parse(v) : v);
+      const rs = await sql`select data from gs_rounds where username = ${u} and not deleted`;
+      const h = await sql`select rounds, extra, upd from gs_history where username = ${u}`;
+      const p = await sql`select display, prefs from gs_profiles where username = ${u}`;
+      const prefs = p.length ? (pj(p[0].prefs) || null) : null;
+      if (prefs) { delete prefs.birthday; delete prefs.email; }   // identity details are not part of the game
+      return ok({ name: (p.length && p[0].display) || 'Guido', rounds: rs.map(x => pj(x.data)), hist: h.length ? { rounds: pj(h[0].rounds) || [], extra: pj(h[0].extra) || null, upd: Number(h[0].upd) || 0 } : null, prefs });
+    }
     if (action === 'myHistory') {   // a player's imported club history (rounds with a score per hole)
       const r = await sql`select rounds, extra, upd from gs_history where username = ${me}`;
       const pj = v => (typeof v === 'string' ? JSON.parse(v) : v);
