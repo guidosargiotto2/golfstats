@@ -1598,20 +1598,25 @@ html.rsOpen #playPanel,html.crOpen #playPanel{visibility:hidden!important}   /* 
 .hpGrid i.hpGoal{width:0;border-left:2px dashed #1f7a4d;background:none}.hpAxB em.hpGoalL{top:13px;color:#1f7a4d;font-weight:700;white-space:nowrap}.hpGoalC{border-color:#9ccdb1;background:#f3faf5}.hpGoalC b{color:#1f7a4d}.hpGoalC.hit{background:#e3f1e6}.hpNext{display:block;margin-top:8px;border:0;background:var(--pine);color:#fff;border-radius:9px;padding:7px 12px;font:700 12.5px var(--cond);cursor:pointer}
 
 .lgscope .ledhead{display:none}.lgscope .ledsg em{font-style:normal}
-@media(min-width:1240px){
+@media(min-width:1320px){
 .lgscope .ledhead{display:flex;align-items:flex-end;gap:10px 16px;padding:0 15px 6px;font:700 10.5px/1.2 var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 .lgscope .ledhead .leddate,.lgscope .ledhead .ledcourse,.lgscope .ledhead .ledsc,.lgscope .ledhead .ledsg,.lgscope .ledhead .lsT5{font:inherit;letter-spacing:inherit;color:inherit}
 .lgscope .ledhead .lsH i{background:transparent;color:var(--ink-soft);font-weight:700}
-.lgscope .ledrow .ledL,.lgscope .ledhead .ledL{flex:0 0 330px;min-width:0}
+.lgscope .ledrow .ledL,.lgscope .ledhead .ledL{flex:1 1 0;min-width:0}
+.lgscope .ledrow .ledMid,.lgscope .ledhead .ledMid{flex:none;padding:0 8px;gap:12px;overflow:visible}
 .lgscope .ledrow .lsStrip,.lgscope .ledhead .lsStrip{flex:none;width:418px;justify-content:flex-start}
 .lgscope .ledrow .lsT5,.lgscope .ledhead .lsT5{flex:none;width:58px;text-align:center}
 .lgscope .ledrow .ledR,.lgscope .ledhead .ledR{flex-wrap:nowrap}
 .lgscope .ledrow .ledsc,.lgscope .ledhead .ledsc{flex:none;width:84px;text-align:right}
 .lgscope .ledrow .ledsg,.lgscope .ledhead .ledsg{flex:none;width:76px;text-align:right}
 .lgscope .ledrow .ledsg em{display:none}
-.lgscope .ledrow .ledsrc,.lgscope .ledhead .ledsrc{flex:none;width:74px;text-align:center;box-sizing:border-box}
-.lgscope .ledrow .ledshare,.lgscope .ledhead .ledshare{flex:none;width:70px}
+.lgscope .ledrow .ledsrc,.lgscope .ledhead .ledsrc{display:none}
+.lgscope .ledrow .ledshare,.lgscope .ledhead .ledshare{flex:none;width:20px;overflow:hidden;white-space:nowrap}
 .lgscope .ledrow .ledgo,.lgscope .ledhead .ledgo{flex:none;width:104px;text-align:right}
+}
+@media(min-width:1500px){
+.lgscope .ledrow .ledsrc,.lgscope .ledhead .ledsrc{display:inline-block;flex:none;width:74px;text-align:center;box-sizing:border-box}
+.lgscope .ledrow .ledshare,.lgscope .ledhead .ledshare{width:70px}
 }
 </style>
 <style id="gimcss">
@@ -9993,7 +9998,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 22:03:49';
+ window.__BUILD='2026-12-11 22:06:15';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
