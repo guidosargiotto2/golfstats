@@ -7331,9 +7331,10 @@ function shortSideBlock(rounds){try{var es=window.__LANG==='es',T=function(a,b){
   var pct=function(a,b){return b?Math.round(100*a/b):0;},f2=function(x){return (x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2);},fS=A.ss?A.fin[1]/A.ss:null,fF=A.fat?A.fin[0]/A.fat:null,cost=(fS!=null&&fF!=null)?fS-fF:null,perR=A.rounds?A.ss/A.rounds:0;
   var both=A.ss>=4&&A.fat>=4,top=Object.keys(A.holes).map(function(k){return {k:k,n:A.holes[k]};}).sort(function(a,b){return b.n-a.n;}).filter(function(x){return x.n>=2;}).slice(0,3);
   var h=head+'<h3>'+T(pct(A.ss,A.n)+'% of your missed greens finish on the short side','El '+pct(A.ss,A.n)+'% de tus greens errados quedan del lado corto')+'</h3>'+
-    '<div class="dpKpis"><div><span>'+T('Short-sided','Lado corto')+'</span><b class="'+(pct(A.ss,A.n)>=40?'neg':'')+'">'+A.ss+' / '+A.n+'</b><small>'+perR.toFixed(1)+' '+T('a round','por vuelta')+'</small></div>'+
-      '<div><span>'+T('Up and down, short-sided','Arriba y abajo, lado corto')+'</span><b>'+(A.ss?pct(A.ud[1],A.ss)+'%':'·')+'</b><small>'+T('fat side: ','lado ancho: ')+(A.fat?pct(A.ud[0],A.fat)+'%':'·')+'</small></div>'+
-      '<div><span>'+T('Strokes to hole out, short-sided','Golpes para embocar, lado corto')+'</span><b>'+(fS!=null?fS.toFixed(2):'·')+'</b><small>'+T('fat side: ','lado ancho: ')+(fF!=null?fF.toFixed(2):'·')+'</small></div>'+
+    '<div class="dpKpis"><div><span>'+T('Short-sided','Lado corto')+'</span><b class="'+(pct(A.ss,A.n)>=40?'neg':'')+'">'+pct(A.ss,A.n)+'%</b><small>'+A.ss+' / '+A.n+' · '+perR.toFixed(1)+' '+T('a round','por vuelta')+'</small></div>'+
+      '<div><span>'+T('Up and down, short-sided','Arriba y abajo, lado corto')+'</span><b class="neg">'+(A.ss?pct(A.ud[1],A.ss)+'%':'·')+'</b><small>'+A.ud[1]+' / '+A.ss+'</small></div>'+
+      '<div><span>'+T('Up and down, correct side','Arriba y abajo, lado correcto')+'</span><b class="pos">'+(A.fat?pct(A.ud[0],A.fat)+'%':'·')+'</b><small>'+A.ud[0]+' / '+A.fat+'</small></div>'+
+      '<div><span>'+T('Strokes to hole out, short-sided','Golpes para embocar, lado corto')+'</span><b>'+(fS!=null?fS.toFixed(2):'·')+'</b><small>'+T('correct side: ','lado correcto: ')+(fF!=null?fF.toFixed(2):'·')+'</small></div>'+
       '<div><span>'+T('What a short-side miss costs','Lo que cuesta un error del lado corto')+'</span><b class="'+(cost!=null&&cost>0?'neg':'pos')+'">'+(both&&cost!=null?f2(-cost):'·')+'</b><small>'+(both?T('strokes each, against a miss on the fat side','golpes cada uno, contra un error del lado ancho'):T('needs 4 misses on each side','necesita 4 errores de cada lado'))+'</small></div></div>';
   if(both&&cost!=null&&cost>0.1)h+='<p class="dpRead">'+T('Aiming away from a tucked flag is worth about <b>'+(cost*perR).toFixed(1)+' strokes a round</b> to you: '+perR.toFixed(1)+' short-side misses a round × '+cost.toFixed(2)+' strokes each. When the flag is on an edge, your target is the middle of the green.','Apuntar lejos de una bandera escondida te vale unos <b>'+(cost*perR).toFixed(1)+' golpes por vuelta</b>: '+perR.toFixed(1)+' errores del lado corto por vuelta × '+cost.toFixed(2)+' golpes cada uno. Cuando la bandera está en un borde, tu objetivo es el centro del green.')+'</p>';
   else if(both)h+='<p class="dpRead">'+T('So far a short-side miss costs you no more than a miss on the fat side. Keep marking: the picture firms up with more misses.','Por ahora un error del lado corto no te cuesta más que uno del lado ancho. Seguí marcando: con más errores el panorama se afirma.')+'</p>';
@@ -10003,7 +10004,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-12 12:05:33';
+ window.__BUILD='2026-12-12 12:08:32';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11876,6 +11877,8 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 <style>
 #view-stats[data-st="tab"]>section,#view-stats[data-st="detail"]>section:not(.stShow){display:none!important}
 #view-stats[data-st="detail"]>section.stShow{display:block!important}
+#view-stats[data-st="tab"]>section.stHere{display:block!important;margin-top:6px;animation:pcIn .3s ease both}
+#view-stats .stMore button.on{background:var(--pine);color:#f6f2e7;border-color:var(--pine)}
 #stHost{margin:10px 0 6px}
 .stTabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1.5px solid var(--pine);padding:0 2px;scrollbar-width:none}.stTabs::-webkit-scrollbar{display:none}
 .stTabs button{flex:none;background:none;border:0;border-radius:10px 10px 0 0;padding:10px 15px 9px;font:700 12.5px var(--cond);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
@@ -12191,8 +12194,14 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    var an=src&&src.closest?src.closest('.stAtt'):null;if(!an){openMetric(k);return;}
    var old=document.querySelector('.stInl'),same=old&&old.getAttribute('data-inl')===k&&old.previousElementSibling===an;document.querySelectorAll('.stInl').forEach(function(x){x.remove();});document.querySelectorAll('.stTile.xiOn').forEach(function(x){x.classList.remove('xiOn');});if(same)return;
    var o=inlineHTML(k);an.insertAdjacentHTML('afterend',o.html);var el=an.nextElementSibling;drawInline(o.ids);try{el.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}}
- function openMetric(k){var sfx=null;for(var g in GROUPS)if(GROUPS[g].metrics.indexOf(k)>=0)sfx=g;if(!sfx)return;GROUPS[sfx].cur=k;GROUPS[sfx].pct=false;ST.back=ST.tab==='detail'?ST.back:ST.tab;ST.tab='detail';ST.sec=document.getElementById('panel_'+sfx).closest('section');ST.anchor='panel_'+sfx;apply(true);}
- function openSec(id){var s=secOf(id);if(!s)return;ST.back=ST.tab==='detail'?ST.back:ST.tab;ST.tab='detail';ST.sec=s;ST.anchor=null;apply(true);}
+ function openMetric(k){closeHere();var sfx=null;for(var g in GROUPS)if(GROUPS[g].metrics.indexOf(k)>=0)sfx=g;if(!sfx)return;GROUPS[sfx].cur=k;GROUPS[sfx].pct=false;ST.back=ST.tab==='detail'?ST.back:ST.tab;ST.tab='detail';ST.sec=document.getElementById('panel_'+sfx).closest('section');ST.anchor='panel_'+sfx;apply(true);}
+ /* "Go deeper" opens its section right under the tab it was asked from, and a second tap closes it; the section goes back to its own place afterwards */
+ var HERE=null;
+ function closeHere(){if(!HERE)return;try{HERE.sec.classList.remove('stHere');if(HERE.mark&&HERE.mark.parentNode){HERE.mark.parentNode.insertBefore(HERE.sec,HERE.mark);HERE.mark.remove();}}catch(e){}HERE=null;host.querySelectorAll('.stMore button.on').forEach(function(b){b.classList.remove('on');});}
+ function openHere(id){var s=secOf(id);if(!s)return;var same=HERE&&HERE.id===id;closeHere();if(same)return;
+   var mk=document.createComment('here');s.parentNode.insertBefore(mk,s);host.insertAdjacentElement('afterend',s);s.classList.add('stHere');s.classList.remove('col');var c=s.querySelector('h2 .caret');if(c)c.textContent='▾';HERE={id:id,sec:s,mark:mk};
+   setTimeout(function(){try{window.renderAll();}catch(e){}host.querySelectorAll('.stMore button[data-sec="'+id+'"]').forEach(function(b){b.classList.add('on');});try{s.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},30);}
+ function openSec(id){closeHere();var s=secOf(id);if(!s)return;ST.back=ST.tab==='detail'?ST.back:ST.tab;ST.tab='detail';ST.sec=s;ST.anchor=null;apply(true);}
  try{var _cp=document.getElementById('sec_cp'),_pa=document.getElementById('sec_par');if(_cp&&_pa&&_pa.parentNode===_cp.parentNode)_pa.parentNode.insertBefore(_cp,_pa);}catch(e){}
  var host=document.createElement('div');host.id='stHost';host.innerHTML='<div class="stTabs" id="stTabs" role="tablist"></div><div id="stBack"></div><div id="stBody"></div>';bench.parentNode.insertBefore(host,bench.nextSibling);
  var tabsEl=host.querySelector('#stTabs'),body=host.querySelector('#stBody'),backEl=host.querySelector('#stBack'),hcp=document.getElementById('hcpParts'),hcpHome=hcp?hcp.parentNode:null;
@@ -12216,9 +12225,9 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  if(typeof raw==='function'){window.renderAll=renderAll=function(){var r;try{r=raw.apply(this,arguments);}finally{try{paint();}catch(e){}}return r;};}
  host.addEventListener('click',function(e){var q=e.target.closest('[data-info]');if(q){e.stopPropagation();infoModal(q.getAttribute('data-info'));return;}
    var sg0=e.target.closest('[data-stgo]');if(sg0){if(sg0.getAttribute('data-stgo')==='log'){if(window.showView)window.showView('log');}else{if(window.showView)window.showView('profile');setTimeout(function(){try{if(window.PFMODE)window.PFMODE('set');if(window.PGRP)window.PGRP.open('logging');}catch(_){}},300);}return;}    var z=e.target.closest('[data-snz]');if(z){var k=z.getAttribute('data-snz');setSnz(k,!snoozed(k));paint();return;}
-   var t=e.target.closest('[data-tab]');if(t){ST.tab=t.getAttribute('data-tab');apply(ST.tab==='all'||ST.tab==='prog'||ST.tab==='proc');if(ST.tab!=='all')window.scrollTo(0,0);return;}
+   var t=e.target.closest('[data-tab]');if(t){closeHere();ST.tab=t.getAttribute('data-tab');apply(ST.tab==='all'||ST.tab==='prog'||ST.tab==='proc');if(ST.tab!=='all')window.scrollTo(0,0);return;}
    var ad=e.target.closest('[data-addstat]');if(ad){var ak=ad.getAttribute('data-addstat'),L=shown().slice(),ix=L.indexOf(ak);if(ix>=0)L.splice(ix,1);else L.push(ak);PROF.statsShow=L;try{saveProf();}catch(_){}apply(false);return;}
-   var s=e.target.closest('[data-sec]');if(s){openSec(s.getAttribute('data-sec'));return;}
+   var s=e.target.closest('[data-sec]');if(s){openHere(s.getAttribute('data-sec'));return;}
    var xc=e.target.closest('.xiCtl button[data-k]');if(xc){var cid=xc.parentNode.id.replace('ctrl_','');if(GROUPS[cid]){GROUPS[cid].cur=xc.getAttribute('data-k');try{drawXmr(cid);}catch(_){}}return;}
    var xx=e.target.closest('.xiX');if(xx){var pn=xx.closest('.stInl');document.querySelectorAll('.stTile.xiOn').forEach(function(t){t.classList.remove('xiOn');});if(pn)pn.remove();return;}
    var o=e.target.closest('[data-open]');if(o){if(o.classList.contains('stTile')&&o.closest('.stGrid')){toggleInline(o);return;}openInPlace(o.getAttribute('data-open'),o);}});
