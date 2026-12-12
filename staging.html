@@ -1462,7 +1462,7 @@ body.lgPlaying #holeView .holeadj .pinGrid .pgRow{grid-template-columns:34px rep
 /* iPhone draws the date box its own way: taller, centred and wider than its column. Same height and alignment as the other fields */
 .lgscope .setupgrid select,.lgscope .setupgrid input:not([type=checkbox]){height:46px;line-height:normal}
 .lgscope .setupgrid input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;text-align:left;padding-top:0!important;padding-bottom:0!important}
-.lgscope .setupgrid input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.lgscope .setupgrid input[type=date]{display:flex!important;align-items:center}.lgscope .setupgrid input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.3em;line-height:1.3;display:flex;align-items:center}
 .lgscope .setupgrid input[type=date]::-webkit-datetime-edit{padding:0}
 #payBox .pbGo.pbSt{background:#635bff}#payBox .pbFoot a{color:inherit}.payAdm .payH{font-family:var(--serif);color:var(--pine);font-size:17px;margin:16px 0 6px}
 .lgscope input.lcMax{outline:2px solid #c2502e!important;background:#fbefe9!important}
@@ -9796,7 +9796,7 @@ const BAG={};
        else{b.disabled=false;msg.textContent=T('Could not send — try again.','No se pudo enviar — probá de nuevo.');}}).catch(function(){b.disabled=false;msg.textContent=T('Offline — try again later.','Sin conexión — probá más tarde.');});};}
  /* the link under the course selector when starting a round */
  function addLink(){var sc=document.getElementById('selCourse');if(sc){var w=document.getElementById('crWarn'),c0=window.COURSES&&window.COURSES[sc.value],need=!!(c0&&(c0.noSI||c0.unverified));if(need&&!w){w=document.createElement('div');w.id='crWarn';w.className='crWarn';sc.parentNode.appendChild(w);}if(w){w.style.display=need?'':'none';if(need&&w.dataset.k!==sc.value+(c0.noSI?'n':'u')){w.dataset.k=sc.value+(c0.noSI?'n':'u');w.innerHTML='⚠︎ '+(c0.noSI?T('This course has no stroke index yet, so net par is off here. ','Esta cancha todavía no tiene hándicap por hoyo, así que el par neto está desactivado acá. '):T('This course has not been checked against a scorecard yet. ','Esta cancha todavía no fue revisada contra una tarjeta. '))+'<a href="#" class="crHelp">'+(c0.noSI?T('Have the scorecard? Add the stroke index','¿Tenés la tarjeta? Cargá el hándicap por hoyo'):T('Have the scorecard? Check it and report any error','¿Tenés la tarjeta? Revisala y avisá si hay un error'))+'</a>';w.querySelector('.crHelp').onclick=function(e){e.preventDefault();helpCourse(sc.value);};}}}
-   if(!sc||document.getElementById('crLink'))return;var a=document.createElement('a');a.id='crLink';a.href='#';a.className='crLink';a.textContent=T('Course not listed? Request it','¿No está tu cancha? Pedila');a.onclick=function(e){e.preventDefault();openRequest();};sc.parentNode.appendChild(a);
+   if(!sc)return;var a0=document.getElementById('crLink');if(a0){a0.textContent=T('Course not listed? Request it','¿No está tu cancha? Pedila');return;}var a=document.createElement('a');a.id='crLink';a.href='#';a.className='crLink';a.textContent=T('Course not listed? Request it','¿No está tu cancha? Pedila');a.onclick=function(e){e.preventDefault();openRequest();};sc.parentNode.appendChild(a);
    }   /* the GolfCourseAPI note lives in Help, not on the log screen */
  /* ---- admin: requests + course editor ---- */
  function adminPanel(el){if(!el)return;el.innerHTML='<p class="frsub">…</p>';if(!adminPanel._all){adminPanel._all=1;window.COURSEALL(function(){adminPanel(el);});return;}
@@ -10003,7 +10003,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 22:57:40';
+ window.__BUILD='2026-12-11 23:16:44';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
