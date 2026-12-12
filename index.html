@@ -10005,7 +10005,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-12 12:42:20';
+ window.__BUILD='2026-12-12 13:28:15';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12675,7 +12675,9 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
      '      <bpmndi:BPMNShape id="Lane_'+p+'_golfer_di" bpmnElement="Lane_'+p+'_golfer" isHorizontal="true"><dc:Bounds x="'+PH+'" y="0" width="'+(L.W-PH)+'" height="'+L.H+'"/></bpmndi:BPMNShape>\n'+sh+ed+'    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n';}
  window.PROCS={xml:xml,svg:svg,seq:seq,tpl:TPL,cur:CUR,draw:draw};
  function act(e){var b=e.target.closest&&e.target.closest('#procBox');if(!b)return false;
-   var nd=e.target.closest('[data-pcn]');if(nd){CUR.sel=nd.getAttribute('data-pcn');if(CUR.ed){CUR.ed=false;draw();}else redraw();return true;}
+   var nd=e.target.closest('[data-pcn]');if(nd){var nid=nd.getAttribute('data-pcn'),sn=null;seq(CUR.p).forEach(function(x){if(x.id===nid)sn=x;});
+     if(sn&&sn.t==='sub'&&sn.kids&&sn.kids.length===1&&!CUR.ed){CUR.p=sn.kids[0];CUR.sel=null;draw();return true;}   /* a sub-process opens its own diagram; one with several versions asks which */
+     CUR.sel=nid;if(CUR.ed){CUR.ed=false;draw();}else redraw();return true;}
    var vb=e.target.closest('[data-pcv]');if(vb){var P0=prof();if(P0){P0.procView=vb.getAttribute('data-pcv');try{if(typeof saveProf==='function')saveProf();}catch(x){}}CUR.ed=false;draw();return true;}
    var bt=e.target.closest('button');if(!bt||bt.disabled)return true;
    var pp=bt.getAttribute('data-pcp');if(pp&&TPL[pp]){CUR.p=pp;CUR.sel=null;CUR.ed=false;draw();try{b.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(x){}return true;}
@@ -12694,7 +12696,7 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
    return true;}
  document.addEventListener('click',function(e){try{if(act(e)){e.stopPropagation();}}catch(x){}
    try{var g=e.target.closest&&e.target.closest('.pcGo');if(g){e.preventDefault();if(window.showView)window.showView('procs');setTimeout(mount,0);}}catch(x){}},true);
- document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('data-pcn')){e.preventDefault();CUR.sel=e.target.getAttribute('data-pcn');redraw();}},true);
+ document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('data-pcn')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}},true);
  var tmr=0;document.addEventListener('input',function(e){var f=e.target&&e.target.getAttribute&&e.target.getAttribute('data-pcf');if(!f||!e.target.closest('#procBox'))return;e.stopPropagation();
    var row=e.target.closest('.pcRow'),i=row?+row.getAttribute('data-i'):-1,N=own(CUR.p),B=blocks(N);if(i<0||!B[i])return;if(f==='q'){if(B[i].g)B[i].g.n=e.target.value;}else B[i].a[f]=e.target.value;
    clearTimeout(tmr);tmr=setTimeout(function(){persist(CUR.p,N);var d=document.getElementById('pcDia');if(d){var sl=d.scrollLeft;d.innerHTML=svg(CUR.p);d.scrollLeft=sl;}},350);},true);
