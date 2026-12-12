@@ -2521,9 +2521,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
  <figure class="hogQ"><blockquote data-lh="Every golfer, at the bottom of his heart, wants to play the game relatively well. To do that takes some application, some thought, some effort, but the golfer who goes about this wisely… should go on to enjoy his golf increasingly the rest of his life. The greatest pleasure is obtained by <b class=&quot;hogB&quot;>IMPROVING</b>.|Todo golfista, en el fondo de su corazón, quiere jugar relativamente bien. Para eso hace falta algo de dedicación, algo de reflexión, algo de esfuerzo, pero el golfista que lo encara con inteligencia… debería disfrutar su golf cada vez más el resto de su vida. El mayor placer se obtiene <b class=&quot;hogB&quot;>MEJORANDO</b>.">Every golfer, at the bottom of his heart, wants to play the game relatively well. To do that takes some application, some thought, some effort, but the golfer who goes about this wisely… should go on to enjoy his golf increasingly the rest of his life. The greatest pleasure is obtained by <b class="hogB">IMPROVING</b>.</blockquote>
  <figcaption><b>Ben Hogan</b><i>Five Lessons</i></figcaption></figure>
 </div></section>
-<section class="blk lbig"><div class="lw rv">
- <p class="quote" data-l="One round proves nothing. A real change leaves a signature, and only Golfimbul knows how to spot it and show it.|Una vuelta no prueba nada. Un cambio real deja una firma, y solo Golfimbul sabe detectarla y mostrártela.">One round proves nothing. A real change leaves a signature, and only Golfimbul knows how to spot it and show it.</p>
-</div></section>
+
 
 <section class="blk" id="l-power"><div class="lw rv">
  <div class="kick" data-l="Method|Método">Method</div>
@@ -9921,7 +9919,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 21:30:06';
+ window.__BUILD='2026-12-11 21:31:42';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
