@@ -10005,7 +10005,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-12 12:24:03';
+ window.__BUILD='2026-12-12 12:28:50';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12448,6 +12448,24 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
 #procBox .pcDia .nd.on rect{fill:#e3f0e6;stroke:#1f7a4d;stroke-width:2.6}
 #procBox .pcDia .nd.on polygon{fill:#fbf3dc;stroke:#b0841a;stroke-width:2.6}
 #procBox .pcDia text{font-family:var(--cond)}
+#procBox .pcVw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:0 0 12px}
+#procBox .pcVw button{font:700 11.5px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;border:0;background:transparent;color:var(--ink-soft);cursor:pointer;transition:background .18s,color .18s}
+#procBox .pcVw button.on{background:var(--pine);color:#f6f2e7}
+#procBox .pcList{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:760px}
+#procBox .pcList li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+#procBox .pcList li.st{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px 13px;animation:pcIn .3s ease both}
+#procBox .pcList li.st:nth-child(2){animation-delay:.03s}#procBox .pcList li.st:nth-child(3){animation-delay:.06s}#procBox .pcList li.st:nth-child(4){animation-delay:.09s}#procBox .pcList li.st:nth-child(5){animation-delay:.12s}
+#procBox .pcList .num{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--pine);color:#f3e6bd;font:700 15px/1 var(--serif)}
+#procBox .pcList h4{font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.2;color:var(--pine);margin:4px 0 5px}
+#procBox .pcList h4 em{font:700 9.5px/1 var(--cond);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#8a7440;margin-left:6px;vertical-align:middle}
+#procBox .pcList p{font-family:var(--cond);font-size:15px;line-height:1.5;color:var(--ink);margin:0}
+#procBox .pcList p.lp{font-size:12.5px;color:var(--ink-soft);margin-top:6px}
+#procBox .pcList li.gw,#procBox .pcList li.ev{padding:2px 16px;font-family:var(--cond);font-size:13.5px;line-height:1.45;color:var(--ink-soft);align-items:center}
+#procBox .pcList li.gw span b{color:#8a6a14}
+#procBox .pcList i{justify-self:center;display:block}
+#procBox .pcList i.d{width:15px;height:15px;transform:rotate(45deg);border:1.8px solid #b0841a;background:#fffaf0}
+#procBox .pcList i.s{width:16px;height:16px;border-radius:50%;border:1.8px solid #1f7a4d;background:#fff}
+#procBox .pcList i.e{width:13px;height:13px;border-radius:50%;border:4px solid #c2502e;background:#fff}
 #procBox .pcHint{font:600 11.5px/1.4 var(--cond);color:var(--ink-soft);margin:8px 2px 0}
 #procBox .pcSide{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
 #procBox .pcSide.ed{grid-template-columns:1fr}
@@ -12532,6 +12550,7 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
  };
  var CUR={p:'rd',sel:null,ed:false};
  var prof=function(){try{return (typeof PROF!=='undefined')?PROF:null;}catch(e){return null;}};
+ var view=function(){var P=prof(),v=P&&P.procView;if(v==='list'||v==='bpmn')return v;try{return window.innerWidth<=760?'list':'bpmn';}catch(e){return 'bpmn';}};
  var custom=function(p){var P=prof();return (P&&P.bpmn&&Array.isArray(P.bpmn[p]))?P.bpmn[p]:null;};
  var tx=function(v){return Array.isArray(v)?T(v[0],v[1]):String(v==null?'':v);};
  var nodes=function(p){var c=custom(p);if(c)return c;return TPL[p].nodes.map(function(n){return {t:n.t,id:n.id,n:tx(n.n),d:n.d?tx(n.d):'',no:n.no||''};});};
@@ -12603,11 +12622,20 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
      '<div class="pcTabs"><span class="pcTl">'+T('Processes','Procesos')+'</span>'+MAIN.map(function(k){return '<button type="button" data-pcp="'+k+'" class="'+(k===p?'on':'')+'">'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>'+
      '<div class="pcTabs pcT2"><span class="pcTl">'+T('Inside Play Shot','Dentro de Jugar tiro')+'</span>'+SUBS.map(function(k){return '<button type="button" data-pcp="'+k+'" class="'+(k===p?'on':'')+'">'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>'+
      (TPL[p].up?'<p class="pcUp"><button type="button" class="pcBtn" data-pcp="'+TPL[p].up+'">← '+E(tx(TPL[TPL[p].up].n))+'</button></p>':'')+
-     '<div class="pcDia" id="pcDia">'+svg(p)+'</div><p class="pcHint">'+T('Reads left to right. Slide the diagram sideways to see it all.','Se lee de izquierda a derecha. Deslizá el diagrama para verlo entero.')+'</p>'+
-     '<div class="pcSide'+(CUR.ed?' ed':'')+'">'+(CUR.ed?'':'<div id="pcCard">'+card(p)+'</div>')+'<div>'+
+     '<div class="pcVw" role="group" aria-label="View"><button type="button" data-pcv="list" class="'+(view()==='list'?'on':'')+'">☰ '+T('List','Lista')+'</button><button type="button" data-pcv="bpmn" class="'+(view()==='bpmn'?'on':'')+'">◇ BPMN</button></div>'+
+     (view()==='list'&&!CUR.ed?listHTML(p):'<div class="pcDia" id="pcDia">'+svg(p)+'</div><p class="pcHint">'+T('Reads left to right. Slide the diagram sideways to see it all.','Se lee de izquierda a derecha. Deslizá el diagrama para verlo entero.')+'</p>')+
+     '<div class="pcSide'+(CUR.ed||view()==='list'?' ed':'')+'">'+(CUR.ed||view()==='list'?'':'<div id="pcCard">'+card(p)+'</div>')+'<div>'+
        '<div class="pcTools"><button type="button" class="pcBtn'+(CUR.ed?' go':'')+'" data-pc="edit">'+(CUR.ed?'✓ '+T('Done','Listo'):'✎ '+T('Make it yours','Hacelo tuyo'))+'</button>'+(cu?'<button type="button" class="pcBtn" data-pc="reset">'+T('Back to the template','Volver a la plantilla')+'</button>':'')+'<button type="button" class="pcBtn" data-pc="bpmn" title="BPMN 2.0">↓ .bpmn</button></div>'+
        (CUR.ed?'<p class="pcNote">'+T('Every change is saved as you type. Name each activity with a verb and a noun.','Cada cambio se guarda mientras escribís. Nombrá cada actividad con un verbo y un sustantivo.')+'</p>'+editor(p):'<p class="pcNote">'+(cu?T('This is your own version.','Esta es tu propia versión.'):T('This is the Golfimbul template.','Esta es la plantilla de Golfimbul.'))+' '+T('BPMN 2.0: thin circle = start, box = activity, diamond = exclusive gateway, thick circle = end.','BPMN 2.0: círculo fino = inicio, caja = actividad, rombo = compuerta exclusiva, círculo grueso = fin.')+'</p>')+
      '</div></div>';}
+ function listHTML(p){var F=seq(p),k=0,h='<ol class="pcList">',st=F[0];
+   if(st.k==='timer')h+='<li class="ev"><i class="s"></i><span>'+T('Starts: ','Empieza: ')+E(st.n)+'</span></li>';
+   F.forEach(function(n,i){if(n.t==='task'||n.t==='sub'){k++;
+       h+='<li class="st'+(CUR.sel===n.id?' on':'')+'" data-pcl="'+E(n.id)+'"><b class="num">'+k+'</b><div><h4>'+E(n.n)+(n.t==='sub'?' <em>'+T('sub-process','subproceso')+'</em>':'')+'</h4><p>'+E(n.d||'')+'</p>'+
+         (n.loop?'<p class="lp">↻ '+E(n.loop)+'</p>':'')+(n.t==='sub'&&n.kids?'<div class="pcNav">'+n.kids.map(function(q){return '<button type="button" class="pcBtn" data-pcp="'+q+'">'+E(tx(TPL[q].n))+' →</button>';}).join('')+'</div>':'')+'</div></li>';}
+     else if(n.t==='gw'){var tg=null;F.forEach(function(x){if(x.id===n.no)tg=x;});
+       h+='<li class="gw"><i class="d"></i><span><b>'+E(n.n)+'</b> '+T('Yes: carry on. No: back to “','Sí: seguí. No: volvé a “')+E(tg?tg.n:'')+'”.</span></li>';}});
+   return h+'<li class="ev"><i class="e"></i><span>'+T('Ends: ','Termina: ')+E(F[F.length-1].n)+'</span></li></ol>';}
  function focusSel(){try{var d=document.getElementById('pcDia'),g=d&&CUR.sel?d.querySelector('[data-pcn="'+CUR.sel+'"]'):null;if(!g)return;var r=g.getBoundingClientRect(),dr=d.getBoundingClientRect();d.scrollTo({left:d.scrollLeft+(r.left-dr.left)-(dr.width-r.width)/2,behavior:'smooth'});}catch(e){}}
  function draw(){var b=document.getElementById('procBox');if(b){b.innerHTML=html();focusSel();}}
  function redraw(){var d=document.getElementById('pcDia');if(d){var sl=d.scrollLeft;d.innerHTML=svg(CUR.p);d.scrollLeft=sl;}var c=document.getElementById('pcCard');if(c)c.innerHTML=card(CUR.p);focusSel();}
@@ -12634,6 +12662,7 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
  window.PROCS={xml:xml,svg:svg,seq:seq,tpl:TPL,cur:CUR,draw:draw};
  function act(e){var b=e.target.closest&&e.target.closest('#procBox');if(!b)return false;
    var nd=e.target.closest('[data-pcn]');if(nd){CUR.sel=nd.getAttribute('data-pcn');if(CUR.ed){CUR.ed=false;draw();}else redraw();return true;}
+   var vb=e.target.closest('[data-pcv]');if(vb){var P0=prof();if(P0){P0.procView=vb.getAttribute('data-pcv');try{if(typeof saveProf==='function')saveProf();}catch(x){}}CUR.ed=false;draw();return true;}
    var bt=e.target.closest('button');if(!bt||bt.disabled)return true;
    var pp=bt.getAttribute('data-pcp');if(pp&&TPL[pp]){CUR.p=pp;CUR.sel=null;CUR.ed=false;draw();try{b.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(x){}return true;}
    var a=bt.getAttribute('data-pc');if(!a)return true;var p=CUR.p,S=stepList(p),ix=S.map(function(x){return x.id;}).indexOf(CUR.sel);
