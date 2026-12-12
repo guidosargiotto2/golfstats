@@ -2295,7 +2295,17 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #landing .effRow em{display:flex;align-items:baseline;gap:8px}#landing .effRow em s{text-decoration:none;font:600 10px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:#b0841a;animation:effPred 9s infinite;animation-delay:inherit}
 #landing .effSg{text-align:right;font:700 14px/1 var(--serif);opacity:0;animation:effSg 9s 3.6s infinite}#landing .effSg.p{color:var(--fairway)}#landing .effSg.n{color:#c2502e}
 #landing .effFt small{flex-basis:100%;text-align:right;font-size:12px;color:var(--ink-soft)}#landing .effFt{flex-wrap:wrap}
-#landing .effRow.r1 s{animation-delay:0s}#landing .effRow.r2 s{animation-delay:.9s}#landing .effRow.r3 s{animation-delay:1.8s}#landing .effRow.r4 s{animation-delay:2.7s}
+#landing .effRow.r1 s{animation-delay:0s}
+#landing .effCard{max-width:500px}
+#landing .effTh,#landing .effRow{grid-template-columns:18px repeat(5,minmax(0,1fr)) 48px 24px;gap:6px}
+#landing .effTh span{text-align:center;white-space:nowrap}
+#landing .effRow{padding:8px 10px}
+#landing .effRow em.c{display:block;height:32px;line-height:32px;text-align:center;border-radius:8px;background:#f4f1e6;border:1px solid transparent;font:700 15px/32px var(--cond);color:var(--pine)}
+#landing .effRow em.lt{background:#e8e1cb;color:#5c5233}
+#landing .effRow em.lf,#landing .effRow em.lg{background:#cfe6d6;color:#0f3a2c}
+#landing .effRow em.pv{animation:effPv 9s infinite;animation-delay:inherit}
+@keyframes effPv{0%,8%{border-color:#b0841a;border-style:dashed;background:#fbf3dc;color:#8a6a14}12%,100%{border-color:transparent}}
+@media(max-width:520px){#landing .effTh,#landing .effRow{gap:4px;grid-template-columns:14px repeat(5,minmax(0,1fr)) 42px 22px}#landing .effTh span{font-size:9px;letter-spacing:0;text-transform:none}#landing .effRow em.c{font-size:13px}#landing .effSg{font-size:12.5px}}#landing .effRow.r2 s{animation-delay:.9s}#landing .effRow.r3 s{animation-delay:1.8s}#landing .effRow.r4 s{animation-delay:2.7s}
 @keyframes effPred{0%,8%{opacity:1}12%,100%{opacity:0}}
 @keyframes effSg{0%{opacity:0}6%,60%{opacity:1}72%,100%{opacity:0}}
 #landing .deskWays{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px;counter-reset:dw}#landing .deskWays li{display:grid;grid-template-columns:34px 1fr;column-gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;counter-increment:dw}#landing .deskWays li::before{content:counter(dw);grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pine);color:#f6f2e7;font:700 13px/1 var(--cond)}#landing .deskWays li:first-child::before{background:var(--fairway)}#landing .deskWays b{font-family:var(--serif);font-size:19px;color:var(--pine)}#landing .deskWays span{font-size:15.5px;color:var(--ink-soft);line-height:1.5}
@@ -2531,12 +2541,12 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
  </div>
  <div class="effCard" aria-hidden="true">
   <div class="effHd"><b data-l="Hole 4|Hoyo 4">Hole 4</b><span>Par 4 · 372 yd</span></div>
-  <div class="effTh"><i>#</i><span data-l="Lie|Lie">Lie</span><span data-l="To the hole|Al hoyo">To the hole</span><span>SG</span><span></span></div>
-  <div class="effRow r1"><i>1</i><span class="effLie lt" data-l="Tee|Tee">Tee</span><em>372 yd</em><b class="effSg p">+0.09</b><u>✓</u></div>
-  <div class="effRow r2"><i>2</i><span class="effLie lf" data-l="Fairway|Fairway">Fairway</span><em><s data-l="predicted|predicho">predicted</s>128 yd</em><b class="effSg p">+0.03</b><u>✓</u></div>
-  <div class="effRow r3"><i>3</i><span class="effLie lg" data-l="Green|Green">Green</span><em><s data-l="predicted|predicho">predicted</s>18 ft</em><b class="effSg n">−0.18</b><u>✓</u></div>
-  <div class="effRow r4"><i>4</i><span class="effLie lg" data-l="Green|Green">Green</span><em><s data-l="predicted|predicho">predicted</s>2 ft</em><b class="effSg p">+0.01</b><u>✓</u></div>
-  <div class="effFt"><span data-l="Holed · 4 taps, no typing|Adentro · 4 toques, sin tipear">Holed · 4 taps, no typing</span><b>Par</b><small data-l="SG −0.05 vs a PGA Tour pro|SG −0,05 vs un profesional del PGA Tour">SG −0.05 vs a PGA Tour pro</small></div>
+  <div class="effTh"><i>#</i><span data-l="Tee|Tee">Tee</span><span data-l="Fairway|Fairway">Fairway</span><span data-l="Rough|Rough">Rough</span><span data-l="Sand|Arena">Sand</span><span data-l="Green|Green">Green</span><span>SG</span><span></span></div>
+  <div class="effRow r1"><i>1</i><em class="c lt">372</em><em class="c"></em><em class="c"></em><em class="c"></em><em class="c"></em><b class="effSg p">+0.09</b><u>✓</u></div>
+  <div class="effRow r2"><i>2</i><em class="c"></em><em class="c lf pv">128</em><em class="c"></em><em class="c"></em><em class="c"></em><b class="effSg p">+0.03</b><u>✓</u></div>
+  <div class="effRow r3"><i>3</i><em class="c"></em><em class="c"></em><em class="c"></em><em class="c"></em><em class="c lg pv">18</em><b class="effSg n">−0.18</b><u>✓</u></div>
+  <div class="effRow r4"><i>4</i><em class="c"></em><em class="c"></em><em class="c"></em><em class="c"></em><em class="c lg pv">2</em><b class="effSg p">+0.01</b><u>✓</u></div>
+  <div class="effFt"><span data-l="Holed · 4 taps, no typing · yards, feet on the green|Adentro · 4 toques, sin tipear · yardas, pies en el green">Holed · 4 taps, no typing · yards, feet on the green</span><b>Par</b><small data-l="SG −0.05 vs a PGA Tour pro|SG −0,05 vs un profesional del PGA Tour">SG −0.05 vs a PGA Tour pro</small></div>
  </div>
 </div></section>
 
@@ -9892,7 +9902,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 21:16:23';
+ window.__BUILD='2026-12-11 21:19:02';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
