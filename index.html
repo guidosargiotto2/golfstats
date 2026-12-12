@@ -871,6 +871,19 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .dpR{position:relative;flex:1 1 0;max-width:34px;height:100%;display:flex;align-items:flex-end}
 .dpR i{display:block;width:100%;background:var(--fairway);border-radius:5px 5px 0 0;animation:dpGrow .6s ease both;transform-origin:bottom}
 .dpR span{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-family:var(--cond);font-size:11px;color:var(--ink-soft)}
+.dpComp .dpRw{gap:10px;height:150px;padding-bottom:22px;margin-top:4px;border-bottom:0}
+.dpComp .dpRw .dpR{max-width:72px;flex-direction:column;justify-content:flex-end;align-items:stretch;border-bottom:1.5px solid var(--pine)}
+.dpComp .dpRw .dpR b{font:700 12.5px/1 var(--cond);color:var(--pine);text-align:center;margin-bottom:5px}
+.dpComp .dpRw .dpR i{border-radius:6px 6px 0 0;flex:none}
+.dpComp .dpRw .dpR span{bottom:-20px;font-size:10.5px;letter-spacing:.02em}
+.dpComp .dpRw .dpR{height:calc(100% - 0px)}
+.dpComp .dpCatT{margin-top:0}
+.dpComp .dpCatT th,.dpComp .dpCatT td{padding:10px 12px}
+.dpComp .dpCatT td:first-child{font-family:var(--serif);font-weight:600;font-size:15.5px;color:var(--pine)}
+.dpComp .dpCb{display:inline-block;vertical-align:middle;width:90px;height:7px;border-radius:99px;background:var(--line);margin-right:10px;overflow:hidden}
+.dpComp .dpCb i{display:block;height:100%;border-radius:99px;background:var(--fairway)}
+.dpComp .dpCatT tr.dpWorst td{background:rgba(194,80,46,.07)}
+@media(max-width:640px){.dpComp .dpCb{display:none}.dpComp .dpRw{gap:5px}.dpComp .dpRw .dpR b{font-size:10.5px}}
 .dpH4{font-family:var(--cond);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:18px 0 10px}
 .dpTbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
 .dpTbl th{font-family:var(--cond);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);text-align:right;padding:6px 8px;border-bottom:1.5px solid var(--pine);white-space:nowrap}
@@ -1583,6 +1596,23 @@ html.rsOpen #playPanel,html.crOpen #playPanel{visibility:hidden!important}   /* 
 .hpCard b{font-family:var(--serif);font-size:24px;color:var(--pine);margin-right:6px}.hpCard em{font-style:normal;font-size:13px;color:var(--ink-soft)}.hpCard.best b{color:var(--fairway,#1f7a4d)}.hpCard.worst b{color:var(--clay,#c2502e)}
 @media(max-width:760px){.hpBody{grid-template-columns:1fr}.hpSide{flex-direction:row;flex-wrap:wrap}.hpCard{flex:1 1 140px}.hpMain .hpR{grid-template-columns:104px minmax(0,1fr) 46px}}
 .hpGrid i.hpGoal{width:0;border-left:2px dashed #1f7a4d;background:none}.hpAxB em.hpGoalL{top:13px;color:#1f7a4d;font-weight:700;white-space:nowrap}.hpGoalC{border-color:#9ccdb1;background:#f3faf5}.hpGoalC b{color:#1f7a4d}.hpGoalC.hit{background:#e3f1e6}.hpNext{display:block;margin-top:8px;border:0;background:var(--pine);color:#fff;border-radius:9px;padding:7px 12px;font:700 12.5px var(--cond);cursor:pointer}
+
+.lgscope .ledhead{display:none}.lgscope .ledsg em{font-style:normal}
+@media(min-width:1240px){
+.lgscope .ledhead{display:flex;align-items:flex-end;gap:10px 16px;padding:0 15px 6px;font:700 10.5px/1.2 var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.lgscope .ledhead .leddate,.lgscope .ledhead .ledcourse,.lgscope .ledhead .ledsc,.lgscope .ledhead .ledsg,.lgscope .ledhead .lsT5{font:inherit;letter-spacing:inherit;color:inherit}
+.lgscope .ledhead .lsH i{background:transparent;color:var(--ink-soft);font-weight:700}
+.lgscope .ledrow .ledL,.lgscope .ledhead .ledL{flex:0 0 330px;min-width:0}
+.lgscope .ledrow .lsStrip,.lgscope .ledhead .lsStrip{flex:none;width:418px;justify-content:flex-start}
+.lgscope .ledrow .lsT5,.lgscope .ledhead .lsT5{flex:none;width:58px;text-align:center}
+.lgscope .ledrow .ledR,.lgscope .ledhead .ledR{flex-wrap:nowrap}
+.lgscope .ledrow .ledsc,.lgscope .ledhead .ledsc{flex:none;width:84px;text-align:right}
+.lgscope .ledrow .ledsg,.lgscope .ledhead .ledsg{flex:none;width:76px;text-align:right}
+.lgscope .ledrow .ledsg em{display:none}
+.lgscope .ledrow .ledsrc,.lgscope .ledhead .ledsrc{flex:none;width:74px;text-align:center;box-sizing:border-box}
+.lgscope .ledrow .ledshare,.lgscope .ledhead .ledshare{flex:none;width:70px}
+.lgscope .ledrow .ledgo,.lgscope .ledhead .ledgo{flex:none;width:104px;text-align:right}
+}
 </style>
 <style id="gimcss">
 .gimTag{font:600 10px/1 var(--sans,inherit);letter-spacing:.08em;background:var(--pine);color:#fff;border-radius:20px;padding:4px 8px;vertical-align:3px;margin-left:6px}
@@ -2252,6 +2282,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #landing .ctas{display:flex;gap:12px;flex-wrap:wrap;}
 #landing .lbuilt{margin-top:26px;padding:12px 16px;border-left:3px solid var(--sand-deep);background:rgba(216,196,140,.14);border-radius:0 10px 10px 0;font-size:14.5px;line-height:1.5;color:var(--ink-soft);max-width:520px;}
 #landing .lbuilt b{font-family:var(--serif);font-size:16.5px;color:var(--pine);}
+#landing .lEarly{margin-top:22px;max-width:520px;padding:14px 16px 12px;border-radius:14px;background:linear-gradient(170deg,#0f3a2c,#174c3a);color:#f6f2e7;box-shadow:0 18px 34px -22px rgba(15,58,44,.7)}#landing .lEarly[hidden]{display:none}#landing .lEarlyT{display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.45}#landing .lEarlyT>b{font-family:var(--serif);font-size:18px;color:#f3e6bd}#landing .lEarlyT strong{font-family:var(--serif);font-size:19px;color:#f3e6bd}#landing .lEarlyBar{display:block;height:6px;border-radius:999px;background:rgba(255,255,255,.16);margin-top:10px;overflow:hidden}#landing .lEarlyBar b{display:block;height:100%;width:0;border-radius:999px;background:#d8c48c;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}#landing .lEarly+.lbuilt{margin-top:14px}
 #landing .lbuilt.lfast{border-left-color:var(--fairway);background:rgba(31,122,77,.08)}#landing .lbuilt.lfast+.lbuilt{margin-top:10px}
 #landing .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 30px 60px -36px rgba(15,58,44,.55);transform:rotate(1.2deg);}
 #landing .card .ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;}
@@ -2532,6 +2563,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
   <h1 data-lh="<em>Did you get better, or just have a good day?</em><span class=&quot;h1sub&quot;>Only Golfimbul can tell the difference.</span>|<em>¿Mejoraste, o solo tuviste un buen día?</em><span class=&quot;h1sub&quot;>Solo Golfimbul puede ver la diferencia.</span>"><em>Did you get better, or just have a good day?</em><span class="h1sub">Only Golfimbul can tell the difference.</span></h1>
   <p class="lead" data-l="Golfimbul is a golf improvement system. It reads your rounds as a business process and tells you three things: your baseline, your constraints, and your real improvements.|Golfimbul es un sistema para mejorar tu golf. Lee tus vueltas como un proceso de negocio y te dice tres cosas: tu línea de base, tus restricciones y tus mejoras reales.">Golfimbul is a golf improvement system. It reads your rounds as a business process and tells you three things: your baseline, your constraints, and your real improvements.</p>
   <div class="ctas"><button class="btn1" data-go="up" data-l="Start free|Empezá gratis">Start free</button><button class="btn2" data-go="in" data-l="I have an account|Ya tengo cuenta">I have an account</button></div>
+  <div class="lEarly" id="lEarly" hidden><div class="lEarlyT"><b data-l="First 30 golfers get 6 months of Pro free.|Los primeros 30 golfistas tienen 6 meses de Pro gratis.">First 30 golfers get 6 months of Pro free.</b><span><strong id="lEarlyN">0</strong> <span data-l="of 30 spots taken. Log one round to claim yours.|de 30 lugares ocupados. Cargá una vuelta y quedate con el tuyo.">of 30 spots taken. Log one round to claim yours.</span></span></div><i class="lEarlyBar"><b id="lEarlyB"></b></i></div>
   <div class="lbuilt"><b data-l="Built by a golfer, for golfers.|Hecha por un golfista, para golfistas.">Built by a golfer, for golfers.</b> <span data-l="A golfer who improves processes for a living, applying the same method to his own game.|Un golfista que mejora procesos como profesión, aplicando el mismo método a su propio juego.">A golfer who improves processes for a living, applying the same method to his own game.</span></div>
  </div>
  <div class="card rv" aria-hidden="true">
@@ -3979,12 +4011,12 @@ function dpHTML(rows){
      (sy!=null&&sn!=null&&c.y>=MIN&&c.n>=MIN?'<p class="dpRead">'+T('The price of skipping your process: '+f(sn-sy)+' strokes per shot.','El precio de saltearte el proceso: '+f(sn-sy)+' golpes por tiro.')+'</p>':'<p class="dpMute">'+T('The comparison becomes meaningful with at least '+MIN+' shots on each side.','La comparación empieza a decir algo con al menos '+MIN+' tiros de cada lado.')+'</p>')+
      (function(){var CN={ott:T('Off the tee','Desde el tee'),app:'Approach',atg:T('Around the green','Alrededor del green'),putt:T('Putting','Putt')},ks=['ott','app','atg','putt'].filter(function(k){return c.cat[k].y+c.cat[k].n>0;});if(!ks.length)return '';
        var worst=null;ks.forEach(function(k){var q=c.cat[k];if(q.y>=MIN&&q.n>=MIN){var gap=q.sgN/q.n-q.sgY/q.y;if(worst==null||gap<worst.g)worst={k:k,g:gap};}});
-       return '<div class="crW"><table class="crT2 dpCatT"><thead><tr><th>'+T('Category','Categoría')+'</th><th>'+T('Followed','Cumplido')+'</th><th>'+T('SG per shot ✓','SG por tiro ✓')+'</th><th>'+T('SG per shot ✕','SG por tiro ✕')+'</th><th>'+T('Price of skipping','Precio de saltearlo')+'</th></tr></thead><tbody>'+
+       return '<h4 class="dpH4">'+T('By part of the game','Por parte del juego')+'</h4><div class="frscroll"><table class="dpTbl dpCatT"><thead><tr><th>'+T('Category','Categoría')+'</th><th>'+T('Followed','Cumplido')+'</th><th>'+T('SG per shot ✓','SG por tiro ✓')+'</th><th>'+T('SG per shot ✕','SG por tiro ✕')+'</th><th>'+T('Price of skipping','Precio de saltearlo')+'</th></tr></thead><tbody>'+
          ks.map(function(k){var q=c.cat[k],t=q.y+q.n,a=q.y?q.sgY/q.y:null,b=q.n?q.sgN/q.n:null,ok=q.y>=MIN&&q.n>=MIN,gp=(a!=null&&b!=null)?b-a:null;
-           return '<tr'+(worst&&worst.k===k&&worst.g<0?' class="dpWorst"':'')+'><td><b>'+CN[k]+'</b></td><td>'+pct(q.y,t)+'% <small>'+q.y+'/'+t+'</small></td><td class="'+(a==null?'':a<0?'neg':'pos')+'">'+(a==null?'—':f(a))+'</td><td class="'+(b==null?'':b<0?'neg':'pos')+'">'+(b==null?'—':f(b))+'</td><td class="'+(gp==null||!ok?'':gp<0?'neg':'pos')+'">'+(gp==null?'—':(ok?f(gp):'<small>'+T('needs '+MIN+' each side','faltan '+MIN+' por lado')+'</small>'))+'</td></tr>';}).join('')+'</tbody></table></div>'+
+           return '<tr'+(worst&&worst.k===k&&worst.g<0?' class="dpWorst"':'')+'><td>'+CN[k]+'</td><td><span class="dpCb"><i style="width:'+pct(q.y,t)+'%"></i></span>'+pct(q.y,t)+'% <small>'+q.y+'/'+t+'</small></td><td class="'+(a==null?'':a<0?'neg':'pos')+'">'+(a==null?'—':f(a))+'</td><td class="'+(b==null?'':b<0?'neg':'pos')+'">'+(b==null?'—':f(b))+'</td><td class="'+(gp==null||!ok?'':gp<0?'neg':'pos')+'">'+(gp==null?'—':(ok?f(gp):'<small>'+T('needs '+MIN+' each side','faltan '+MIN+' por lado')+'</small>'))+'</td></tr>';}).join('')+'</tbody></table></div>'+
          (worst&&worst.g<0?'<p class="dpRead">'+T('Skipping your process costs the most in <b>'+CN[worst.k].toLowerCase()+'</b>: '+f(worst.g)+' strokes per shot. That is where your routine pays.','Saltearte el proceso cuesta más en <b>'+CN[worst.k].toLowerCase()+'</b>: '+f(worst.g)+' golpes por tiro. Ahí es donde tu rutina rinde.')+'</p>':'');})()+
-     '<div class="dpRounds">'+c.rounds.slice(-20).map(function(r){var p=pct(r.y,r.n);return '<div class="dpR" title="'+r.date+' · '+r.y+'/'+r.n+'"><i style="height:'+Math.max(4,p)+'%"></i><span>'+p+'</span></div>';}).join('')+'</div>'+
-     '<p class="dpMute">'+T('Compliance % per round, oldest to newest.','Cumplimiento % por vuelta, de la más antigua a la más reciente.')+'</p></div>';}
+     '<h4 class="dpH4">'+T('Compliance by round, oldest to newest','Cumplimiento por vuelta, de la más antigua a la más reciente')+'</h4>'+
+     '<div class="dpRounds dpRw">'+c.rounds.slice(-20).map(function(r){var p=pct(r.y,r.n),dd=String(r.date||'').slice(5).split('-').reverse().join('/');return '<div class="dpR" title="'+r.date+' · '+r.y+'/'+r.n+'"><b>'+p+'%</b><i style="height:'+Math.max(4,Math.round(p*0.84))+'%"></i><span>'+dd+'</span></div>';}).join('')+'</div></div>';}
  return h;}
 /* compliance by category table */
 (function(){try{var st=document.createElement('style');st.textContent='.dpCatT td small{color:var(--ink-soft);font-size:11px;margin-left:4px}.dpCatT tr.dpWorst td{background:rgba(194,80,46,.07)}.dpCatT td.neg{color:var(--clay)}.dpCatT td.pos{color:var(--fairway)}';document.head.appendChild(st);}catch(e){}})();
@@ -4522,13 +4554,14 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
      if(!S.some(function(v){return v>0;}))return '<div class="ledMid"></div>';
      var cell=function(i){var v=S[i],pr=P[i];if(!(v>0)||!(pr>0))return '<i class="lsN">·</i>';var d=v-pr;return '<i class="'+(d<=-2?'lsE':d===-1?'lsB':d===0?'lsP':d===1?'lsO':'lsD')+'">'+v+'</i>';};
      var half=function(a,b){var o='';for(var i=a;i<b&&i<S.length;i++)o+=cell(i);return o?'<span class="lsH">'+o+'</span>':'';};
-     var t5=(r.mtot!=null&&!r.t5part)?'<span class="lsT5'+(r.mtot===0?' z':'')+'" title="Tiger 5">T5 <b>'+r.mtot+'</b></span>':'';
+     var t5=(r.mtot!=null&&!r.t5part)?'<span class="lsT5'+(r.mtot===0?' z':'')+'" title="Tiger 5"><b>'+r.mtot+'</b></span>':'<span class="lsT5"></span>';
      return '<div class="ledMid"><span class="lsStrip">'+half(0,9)+half(9,18)+'</span>'+t5+'</div>';}catch(e){return '<div class="ledMid"></div>';}}
-   el.innerHTML='<div class="ledcount">'+all.length+' '+T('rounds')+'</div>'+all.map(function(o,i){var r=o.r,stp=(r.stp>=0?'+':'')+r.stp,sg=r.sgtot,card=(o.src==='logged'&&r.holes),icard=(!card&&r.hl);
+   var _es=window.__LANG==='es',_hn=function(a,b){var o='';for(var i=a;i<=b;i++)o+='<i>'+i+'</i>';return '<span class="lsH">'+o+'</span>';};
+   el.innerHTML='<div class="ledcount">'+all.length+' '+T('rounds')+'</div>'+(all.length?'<div class="ledhead" aria-hidden="true"><div class="ledL"><span class="leddate">'+(_es?'Fecha':'Date')+'</span><span class="ledcourse">'+(_es?'Cancha':'Course')+'</span></div><div class="ledMid"><span class="lsStrip">'+_hn(1,9)+_hn(10,18)+'</span><span class="lsT5">Tiger 5</span></div><div class="ledR"><span class="ledsc">Score</span><span class="ledsg">'+(_es?'Golpes ganados':'Strokes gained')+'</span><span class="ledsrc"></span><span class="ledshare"></span><span class="ledgo"></span></div></div>':'')+all.map(function(o,i){var r=o.r,stp=(r.stp>=0?'+':'')+r.stp,sg=r.sgtot,card=(o.src==='logged'&&r.holes),icard=(!card&&r.hl);
      return '<div class="ledrow" data-li="'+i+'">'+
        '<div class="ledL"><span class="leddate">'+r.date+'</span><span class="ledcourse">'+esc(r.course||'')+'</span></div>'+ledStrip(r)+
        '<div class="ledR"><span class="ledsc">'+r.score+' <small>('+stp+')</small></span>'+
-       '<span class="ledsg '+((sg!=null&&sg<0)?'sg-neg':'sg-pos')+'">SG '+(sg!=null?fmt(sg):'·')+'</span>'+
+       '<span class="ledsg '+((sg!=null&&sg<0)?'sg-neg':'sg-pos')+'"><em>SG </em>'+(sg!=null?fmt(sg):'·')+'</span>'+
        '<span class="ledsrc '+(o.src==='logged'?'lg':'im')+'">'+T(o.src)+'</span>'+
        /* no separate Review: the scorecard already holds the round against your normal */
        '<span class="ledshare" data-sh="1" title="WhatsApp · PNG"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> '+T('Share')+'</span>'+
@@ -8573,7 +8606,7 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
  }
  function planHTML(){
    var p=ME.plan||'free',N={free:'Free',lite:'Lite',plus:'Plus',pro:'Pro'},tr=!!ME.trial||localStorage.getItem('gs-trial')==='1',trn=ME.trialRounds!=null?ME.trialRounds:+(localStorage.getItem('gs-trounds')||0),upf=ME.upgradeFrom||localStorage.getItem('gs-upfrom'),dl=upf?Math.ceil((new Date(upf)-Date.now())/864e5):null;
-   return sec(T('Your plan','Tu plan')+': '+N[p]+(tr&&dl>0?' — '+T('free until round 8 · '+Math.min(trn,8)+'/8','gratis hasta la vuelta 8 · '+Math.min(trn,8)+'/8'):''),reviewHTML()+'<div id="plChooser"></div>'+teamHTML());
+   return sec(T('Your plan','Tu plan')+': '+N[p]+(tr&&dl>0?' — '+(ME.early?T('first 30 golfers · free for six months','primeros 30 golfistas · gratis por seis meses'):T('free until round 8 · '+Math.min(trn,8)+'/8','gratis hasta la vuelta 8 · '+Math.min(trn,8)+'/8')):''),reviewHTML()+'<div id="plChooser"></div>'+teamHTML());
  }
  function reviewHTML(){
    if(ME.admin)return '';
@@ -9012,7 +9045,8 @@ function locked(view){var p=plan();if(!p)return false;if(view==='friends'&&local
    var h='';
    var upf=localStorage.getItem('gs-upfrom'),upD=upf?new Date(upf):null,daysLeft=upD?Math.ceil((upD-Date.now())/864e5):null,trial=(localStorage.getItem('gs-trial')==='1'&&daysLeft!=null&&daysLeft>0),trn=+(localStorage.getItem('gs-trounds')||0);   /* Pro, free, until the 8th shot-by-shot round (30–60 days) */
    var fmtD=function(d){try{return d.toLocaleDateString(ES()?'es-AR':'en-GB',{day:'numeric',month:'long'});}catch(e){return d.toISOString().slice(0,10);}};
-   h+='<div class="plTrial">'+(trial?T('<b>Pro</b> is free until your 8th shot-by-shot round: <b>'+Math.min(trn,8)+' of 8</b> logged. It runs at least 30 days and at most 60 (until '+fmtD(upD)+'). Around round 8 you get a 30-minute meeting with Guido Sargiotto, the founder of Golfimbul, to go through your numbers, and then you decide which plan works best for you.','<b>Pro</b> es gratis hasta tu 8.ª vuelta tiro a tiro: llevás <b>'+Math.min(trn,8)+' de 8</b>. Dura al menos 30 días y como máximo 60 (hasta el '+fmtD(upD)+'). Cerca de la vuelta 8 tenés una reunión de 30 minutos con Guido Sargiotto, el fundador de Golfimbul, para revisar tus números, y después decidís qué plan te sirve más.'):T('Every account gets <b>Pro</b> free until its 8th shot-by-shot round (30 to 60 days). Around round 8 you get a 30-minute meeting with Guido Sargiotto, the founder of Golfimbul, and then you decide which plan works best for you.','Toda cuenta tiene <b>Pro</b> gratis hasta su 8.ª vuelta tiro a tiro (de 30 a 60 días). Cerca de la vuelta 8 tenés una reunión de 30 minutos con Guido Sargiotto, el fundador de Golfimbul, y después decidís qué plan te sirve más.'))+'</div>';
+   var early=trial&&localStorage.getItem('gs-early')==='1';
+   h+='<div class="plTrial">'+(early?T('You are one of the first 30 golfers: <b>Pro</b> is free for you for six months, until '+fmtD(upD)+'. After that you decide which plan works best for you.','Sos uno de los primeros 30 golfistas: <b>Pro</b> es gratis para vos por seis meses, hasta el '+fmtD(upD)+'. Después decidís qué plan te sirve más.'):trial?T('<b>Pro</b> is free until your 8th shot-by-shot round: <b>'+Math.min(trn,8)+' of 8</b> logged. It runs at least 30 days and at most 60 (until '+fmtD(upD)+'). Around round 8 you get a 30-minute meeting with Guido Sargiotto, the founder of Golfimbul, to go through your numbers, and then you decide which plan works best for you.','<b>Pro</b> es gratis hasta tu 8.ª vuelta tiro a tiro: llevás <b>'+Math.min(trn,8)+' de 8</b>. Dura al menos 30 días y como máximo 60 (hasta el '+fmtD(upD)+'). Cerca de la vuelta 8 tenés una reunión de 30 minutos con Guido Sargiotto, el fundador de Golfimbul, para revisar tus números, y después decidís qué plan te sirve más.'):T('Every account gets <b>Pro</b> free until its 8th shot-by-shot round (30 to 60 days). Around round 8 you get a 30-minute meeting with Guido Sargiotto, the founder of Golfimbul, and then you decide which plan works best for you.','Toda cuenta tiene <b>Pro</b> gratis hasta su 8.ª vuelta tiro a tiro (de 30 a 60 días). Cerca de la vuelta 8 tenés una reunión de 30 minutos con Guido Sargiotto, el fundador de Golfimbul, y después decidís qué plan te sirve más.'))+'</div>';
    h+='<div class="plGrid">';
    PLANS.forEach(function(p){var me=cur===p.k,usd=p.balls*BALL_USD;
      h+='<div class="plCard pl-'+p.k+(me?' on':'')+'">'+
@@ -9020,7 +9054,7 @@ function locked(view){var p=plan();if(!p)return false;if(view==='friends'&&local
        '<div class="plBalls">'+(p.balls?('<span class="plIcons">'+ball(26)+'</span><span class="plQty">'+(p.balls===1?T('1 ball','1 pelota'):(p.balls===6?T('6 balls','6 pelotas'):(p.balls===12?T('12 balls','12 pelotas'):p.balls+T(' balls',' pelotas'))))+'<small>'+T(' / month',' / mes')+'</small></span>'):'<span class="plIcons plNone">'+ball(26)+'</span><span class="plQty">'+T('Free','Gratis')+'</span>')+'</div>'+
        '<div class="plUsd">'+(p.balls?'≈ US$'+usd.toFixed(2)+T(' a month · annual: 10 months',' por mes · anual: 10 meses'):'&nbsp;')+'</div>'+
        '<ul>'+(ES()?p.es:p.en).map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+(p.note?'<div class="plNote">'+(ES()?p.note[1]:p.note[0])+'</div>':'')+
-       (me?'<div class="plCur">'+(trial?T('Your plan — free until round 8','Tu plan — gratis hasta la vuelta 8'):T('Your plan','Tu plan'))+'</div>':(!cur?'':(trial?'<button class="plBtn" disabled>'+T('You choose after your meeting','Elegís después de tu reunión')+'</button>':(trial&&rank(p.k)>rank(cur))?'<button class="plBtn" disabled>'+T('Available from '+fmtD(upD),'Disponible desde el '+fmtD(upD))+'</button>':'<button class="plBtn plGo" data-to="'+p.k+'">'+T('Switch to ','Cambiar a ')+p.name+'</button>')))+
+       (me?'<div class="plCur">'+(early?T('Your plan — free for six months','Tu plan — gratis por seis meses'):trial?T('Your plan — free until round 8','Tu plan — gratis hasta la vuelta 8'):T('Your plan','Tu plan'))+'</div>':(!cur?'':(trial?'<button class="plBtn" disabled>'+T('You choose after your meeting','Elegís después de tu reunión')+'</button>':(trial&&rank(p.k)>rank(cur))?'<button class="plBtn" disabled>'+T('Available from '+fmtD(upD),'Disponible desde el '+fmtD(upD))+'</button>':'<button class="plBtn plGo" data-to="'+p.k+'">'+T('Switch to ','Cambiar a ')+p.name+'</button>')))+
      '</div>';});
    h+='</div>';
    el.innerHTML=h;
@@ -9039,11 +9073,11 @@ function locked(view){var p=plan();if(!p)return false;if(view==='friends'&&local
  function refreshPlan(){
    if(!localStorage.getItem('gs-token'))return;
    fetch('/api/social',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('gs-token')},body:JSON.stringify({action:'me'})})
-     .then(function(r){return r.json();}).then(function(j){if(j&&j.ok&&j.plan){var was=localStorage.getItem('gs-plan');localStorage.setItem('gs-plan',j.plan);if(j.upgradeFrom)localStorage.setItem('gs-upfrom',j.upgradeFrom);try{localStorage.setItem('gs-coach',j.coach?'1':'');localStorage.setItem('gs-trial',j.trial?'1':'');if(j.trialRounds!=null)localStorage.setItem('gs-trounds',String(j.trialRounds));}catch(e){}paintNav();r8(j);var pb=document.getElementById('plansBody');if(pb&&pb.offsetParent)render('');
+     .then(function(r){return r.json();}).then(function(j){if(j&&j.ok&&j.plan){var was=localStorage.getItem('gs-plan');localStorage.setItem('gs-plan',j.plan);if(j.upgradeFrom)localStorage.setItem('gs-upfrom',j.upgradeFrom);try{localStorage.setItem('gs-coach',j.coach?'1':'');localStorage.setItem('gs-trial',j.trial?'1':'');localStorage.setItem('gs-early',j.early?'1':'');if(j.trialRounds!=null)localStorage.setItem('gs-trounds',String(j.trialRounds));}catch(e){}paintNav();r8(j);var pb=document.getElementById('plansBody');if(pb&&pb.offsetParent)render('');
        if(was!==j.plan){var v=document.querySelector('#tabnav button.on');if(v&&locked(v.dataset.v)&&window.showView)window.showView(v.dataset.v);}}}).catch(function(){});
  }
  function paintPill(){try{var pl=document.getElementById('acctPill'),mi=document.getElementById('acctPlan'),p=plan(),upf=localStorage.getItem('gs-upfrom'),dl=upf?Math.ceil((new Date(upf)-Date.now())/864e5):null,tr=localStorage.getItem('gs-trial')==='1'&&dl!=null&&dl>0,N={free:'Free',lite:'Lite',plus:'Plus',pro:'Pro'};
-   if(pl){if(!p){pl.hidden=true;}else{pl.hidden=false;pl.className='acctPill pp-'+p+(tr?' trial':'');var trn=Math.min(+(localStorage.getItem('gs-trounds')||0),8);pl.textContent=N[p]+(tr?' · '+T('free','gratis')+' '+trn+'/8':'');pl.title=tr?T('Pro is free until your 8th shot-by-shot round ('+trn+' of 8). At most '+dl+' more day'+(dl===1?'':'s')+'.','Pro es gratis hasta tu 8.ª vuelta tiro a tiro ('+trn+' de 8). Como máximo '+(dl===1?'1 día más':dl+' días más')+'.'):T('Your plan: ','Tu plan: ')+N[p];}}
+   if(pl){if(!p){pl.hidden=true;}else{pl.hidden=false;pl.className='acctPill pp-'+p+(tr?' trial':'');var trn=Math.min(+(localStorage.getItem('gs-trounds')||0),8);var ey=tr&&localStorage.getItem('gs-early')==='1';pl.textContent=N[p]+(ey?' · '+T('free','gratis'):tr?' · '+T('free','gratis')+' '+trn+'/8':'');pl.title=ey?T('One of the first 30 golfers: Pro is free for six months ('+dl+' days left).','Uno de los primeros 30 golfistas: Pro es gratis por seis meses (quedan '+dl+' días).'):tr?T('Pro is free until your 8th shot-by-shot round ('+trn+' of 8). At most '+dl+' more day'+(dl===1?'':'s')+'.','Pro es gratis hasta tu 8.ª vuelta tiro a tiro ('+trn+' de 8). Como máximo '+(dl===1?'1 día más':dl+' días más')+'.'):T('Your plan: ','Tu plan: ')+N[p];}}
    if(mi&&p)mi.textContent=T('Plan','Plan')+' · '+N[p]+(tr?' ('+T('trial, ','prueba, ')+dl+T(' d left',' d')+')':'');}catch(e){}}
  function paintNav(){paintPill();document.querySelectorAll('#tabnav button[data-v]').forEach(function(b){var l=locked(b.dataset.v);b.classList.toggle('pllocked',l);});}
  /* gate the views: a locked tab opens the Plans page instead */
@@ -9959,7 +9993,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 21:52:36';
+ window.__BUILD='2026-12-11 22:03:49';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12368,6 +12402,12 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
    var bar=document.createElement('div');bar.id='exBar';bar.innerHTML='<span>'+(es()?'Estás viendo el juego de <b>':'You are viewing <b>')+String(b.name||'Guido').replace(/[<>&]/g,'')+(es()?'</b>: '+b.n+' vueltas reales · solo lectura, nada de lo que toques se guarda':'\'s game</b>: '+b.n+' real rounds · read-only, nothing you touch is saved')+'</span><button type="button" data-exback="1">'+(es()?'← Volver a mi juego':'← Back to my game')+'</button>';
    var put=function(){document.body.appendChild(bar);setTimeout(function(){try{var n=window.ALLROUNDS?window.ALLROUNDS().length:0;if(n>b.n){b.n=n;bar.querySelector('span').innerHTML=bar.querySelector('span').innerHTML.replace(/\d+ (real rounds|vueltas reales)/,n+' $1');}}catch(e){}},2500);};if(document.body)put();else document.addEventListener('DOMContentLoaded',put);}
 })();
+</script>
+<script>
+/* first-golfers offer: the real count of spots taken, from the server; hidden when it cannot be read or all are gone */
+(function(){try{var el=document.getElementById('lEarly');if(!el||localStorage.getItem('gs-token'))return;
+ fetch('/api/r?early=1').then(function(x){return x.json();}).then(function(d){if(!d||d.taken==null||!(d.max>0)||d.taken>=d.max)return;
+  document.getElementById('lEarlyN').textContent=d.taken;el.hidden=false;setTimeout(function(){document.getElementById('lEarlyB').style.width=Math.max(3,Math.round(d.taken/d.max*100))+'%';},250);}).catch(function(){});}catch(e){}})();
 </script>
 </body>
 </html>

@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
       }
       {   /* free Pro until the 8th shot-by-shot round (30 to 60 days) */
         const ts = await L.trialState(sql, me, p.plan);
-        out.trial = ts.on; out.coach = isCoach; out.coachOff = await L.coachDiscount(sql, me); out.trialRounds = ts.rounds; out.trialNeed = ts.need;
+        out.trial = ts.on; out.coach = isCoach; out.coachOff = await L.coachDiscount(sql, me); out.trialRounds = ts.rounds; out.trialNeed = ts.need; out.early = !!ts.early;
         out.upgradeFrom = new Date(ts.end || (created.getTime() + L.TRIAL_DAYS * 864e5)).toISOString();
       }
       const rc = await sql`select count(*)::int as n from gs_rounds where username = ${me} and deleted = false`;

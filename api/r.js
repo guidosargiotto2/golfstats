@@ -75,6 +75,11 @@ module.exports = async (req, res) => {
   const base = L.SITE;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('X-Robots-Tag', 'noindex');
+  if ((req.query || {}).early) {   /* public: how many of the first-golfer spots are taken (a count only, no names) */
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    try { if (!L.hasDb()) throw 0; await L.init(); const e = await L.earlyInfo(L.db()); res.setHeader('Cache-Control', 'public, max-age=120'); return res.status(200).send(JSON.stringify(e)); }
+    catch (e) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).send(JSON.stringify({ taken: null, max: L.EARLY_MAX })); }
+  }
   try {
     if (!id || !L.hasDb()) throw 0;
     await L.init();

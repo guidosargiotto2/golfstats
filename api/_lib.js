@@ -74,6 +74,7 @@ async function init() {
       await s`create table if not exists gs_draft_bak (username text not null, at bigint not null, data jsonb not null)`;   // rounds in progress that were replaced by a shorter copy or cancelled, kept 30 days
       await s`create table if not exists gs_history (username text primary key, rounds jsonb not null, src text, upd bigint not null default 0)`;
       await s`alter table gs_history add column if not exists extra jsonb`;   // a player's own bag and per-hole tendencies, kept with their history
+      await s`create table if not exists gs_early (username text primary key, at bigint not null)`;   // the first golfers to log a shot-by-shot round: Pro free for six months from that day
       await s`create table if not exists gs_identities (provider text not null, sub text not null, username text not null, email text, created timestamptz default now(), primary key (provider, sub))`;
     })().catch(e => { ready = null; throw e; });
   }
@@ -91,11 +92,29 @@ async function shotRounds(sql, user) {   /* rounds logged shot by shot (they car
   const r = await sql`select count(*)::int as n from gs_rounds where username = ${user} and deleted = false and coalesce(data->>'ott', '') <> '' and coalesce(data->>'src', '') <> 'template'`;
   return r[0].n || 0;
 }
+/* The first EARLY_MAX golfers (everyone but the founder's own account and test accounts) who log a shot-by-shot round get Pro free for EARLY_DAYS from the day the spot is taken.
+   Spots are written once and never move: one statement fills whatever is still open, in order of first round. */
+const EARLY_MAX = 30, EARLY_DAYS = 183;
+async function earlySync(sql) {
+  const skip = [ADMIN].concat(Object.keys(TESTERS));
+  await sql`insert into gs_early (username, at)
+    select q.username, ${Date.now()}::bigint from (
+      select r.username, min(r.data->>'date') as d from gs_rounds r join gs_users u on u.username = r.username
+      where r.deleted = false and coalesce(r.data->>'ott', '') <> '' and coalesce(r.data->>'src', '') <> 'template' and u.gone = false
+        and not (r.username = any(${skip})) and not exists (select 1 from gs_early e where e.username = r.username)
+      group by r.username order by d nulls last, r.username
+      limit greatest(0, ${EARLY_MAX} - (select count(*) from gs_early))::int) q
+    on conflict do nothing`;
+}
+async function earlyInfo(sql) { await earlySync(sql); const r = await sql`select count(*)::int as n from gs_early`; return { taken: Math.min(EARLY_MAX, r[0].n || 0), max: EARLY_MAX }; }
+async function earlySpot(sql, user) { try { await earlySync(sql); const r = await sql`select at from gs_early where username = ${user}`; return r.length ? Number(r[0].at) : null; } catch (e) { return null; } }
 async function trialState(sql, user, plan) {
   const rounds = await shotRounds(sql, user);
   const off = { on: false, rounds, need: TRIAL_ROUNDS, end: null };
   if (plan === 'free' || plan === 'lite' || plan === 'plus' || plan === 'pro') return off;      // a plan was decided: no trial
   if (user === ADMIN || LEGACY[user]) return off;                                // founders are simply Pro
+  const es = await earlySpot(sql, user);
+  if (es) { const eend = es + EARLY_DAYS * 864e5; return { on: Date.now() < eend, rounds, need: TRIAL_ROUNDS, end: eend, early: true }; }
   const cu = await sql`select created from gs_users where username = ${user}`;
   if (!cu.length || !cu[0].created) return off;
   const c = new Date(cu[0].created).getTime(), end = rounds >= TRIAL_ROUNDS ? c + TRIAL_DAYS * 864e5 : c + TRIAL_MAX * 864e5;
@@ -194,4 +213,4 @@ async function coachDiscount(sql, user) {
   const r = await sql`select p.professor, c.display, coalesce(c.coach, false) as coach from gs_profiles p join gs_profiles c on c.username = p.professor where p.username = ${user} and p.prof_status = 'accepted'`;
   return r.length && r[0].coach ? { off: COACH_OFF, coach: r[0].professor, coachName: r[0].display } : null;
 }
-module.exports = { SITE, COACH_OFF, coachDiscount, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
+module.exports = { SITE, COACH_OFF, coachDiscount, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, earlyInfo, EARLY_MAX, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
