@@ -2356,7 +2356,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #landing .lHogan .hogQ blockquote{color:#f6f2e7}
 #landing .lHogan .hogQ blockquote::before,#landing .lHogan .hogQ blockquote::after{color:#d8c48c}
 #landing .lHogan .hogQ .hogB{color:#d8c48c}
-#landing .lHogan .hogQ figcaption{color:#b9ad86}#landing .lHogan .hogQ figcaption b{color:#f6f2e7}#landing .lHogan .hogQ figcaption i{color:#b9ad86}
+#landing .lHogan .hogQ figcaption{color:#b9ad86}#landing .lHogan .hogQ figcaption b{color:#f6f2e7}.hogQ figcaption b{display:block;font-family:'Snell Roundhand','Segoe Script','Brush Script MT','Lucida Handwriting','Dancing Script',cursive;font-weight:400;font-size:clamp(34px,4.2vw,46px);line-height:1.1;letter-spacing:0;text-transform:none;margin:4px 0 8px}#landing .lHogan .hogQ figcaption i{color:#b9ad86}
 .valWrap{display:grid;grid-template-columns:1fr 1.05fr;gap:34px;align-items:center;}
 .lvlRow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 10px;counter-reset:lv}
 .lvlC{position:relative;background:#fffdf7;border:1px solid #e2ddcc;border-radius:14px;padding:16px 16px 14px;transition:transform .25s,box-shadow .25s,border-color .25s}
@@ -2491,7 +2491,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 
 <section class="blk lHogan"><div class="lw rv">
  <figure class="hogQ"><span class="hogM" aria-hidden="true">“</span><blockquote data-lh="Every golfer, at the bottom of his heart, wants to play the game relatively well. To do that takes some application, some thought, some effort, but the golfer who goes about this wisely… should go on to enjoy his golf increasingly the rest of his life. The greatest pleasure is obtained by <b class=&quot;hogB&quot;>IMPROVING</b>.|Todo golfista, en el fondo de su corazón, quiere jugar relativamente bien. Para eso hace falta algo de dedicación, algo de reflexión, algo de esfuerzo, pero el golfista que lo encara con inteligencia… debería disfrutar su golf cada vez más el resto de su vida. El mayor placer se obtiene <b class=&quot;hogB&quot;>MEJORANDO</b>.">Every golfer, at the bottom of his heart, wants to play the game relatively well. To do that takes some application, some thought, some effort, but the golfer who goes about this wisely… should go on to enjoy his golf increasingly the rest of his life. The greatest pleasure is obtained by <b class="hogB">IMPROVING</b>.</blockquote>
- <figcaption><b>Ben Hogan</b> · <i>Five Lessons</i></figcaption></figure>
+ <figcaption><b>Ben Hogan</b><i>Five Lessons</i></figcaption></figure>
 </div></section>
 <section class="blk lbig"><div class="lw rv">
  <p class="quote" data-l="One round proves nothing. A real change leaves a signature, and only Golfimbul knows how to spot it and show it.|Una vuelta no prueba nada. Un cambio real deja una firma, y solo Golfimbul sabe detectarla y mostrártela.">One round proves nothing. A real change leaves a signature, and only Golfimbul knows how to spot it and show it.</p>
@@ -9892,7 +9892,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 21:09:11';
+ window.__BUILD='2026-12-11 21:11:33';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
