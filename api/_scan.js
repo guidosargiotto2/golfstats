@@ -5,7 +5,7 @@
 
 const MODEL = () => process.env.SCAN_MODEL || 'claude-sonnet-5-5';
 const ready = () => !!process.env.ANTHROPIC_API_KEY;
-const LIMIT = 5;   // photos per player per day
+const LIMIT = 6;   // photos per player per day
 
 const LIES = ['tee', 'fw', 'rough', 'sand', 'rec', 'putt'];
 const DISP = ['ok', 'L', 'R', 'S', 'G', 'SL', 'SR', 'GL', 'GR'];
@@ -14,7 +14,7 @@ const READ = ['DL', 'D', 'DR', 'L', 'F', 'R', 'UL', 'U', 'UR'];
 function prompt(ctx) {
   const es = ctx.lang === 'es';
   const clubs = (ctx.clubs || []).slice(0, 20).map(c => `${c.label} = ${c.code}`).join(', ');
-  return `You are reading a photo of a golf scorecard filled in by hand. It is a Golfimbul card: A4, portrait, two tables (holes 1-9 on top, 10-18 below). Columns are holes. Rows are "Shot 1" to "Shot ${ctx.rows || 8}", then "Score". The card is written in ${es ? 'Spanish' : 'English'}.
+  return `You are reading a photo of a golf scorecard filled in by hand. It is a Golfimbul card. The current card is A4 landscape, folded in half: holes 1-9 on the left half, 10-18 on the right half; the photo may show the whole sheet or only one half, with fold creases. Older cards are A4 portrait, holes 1-9 on top and 10-18 below. Columns are holes; take each hole number from the printed header row and return only the holes visible in this photo. Rows are "Shot 1" to "Shot ${ctx.rows || 8}", then "Score". The card is written in ${es ? 'Spanish' : 'English'}.
 
 Each shot cell has, on top, where the shot was played from plus the distance to the hole:
 - T tee, F fairway, R rough, ${es ? 'B bunker (sand)' : 'S sand'}, X recovery: distance in ${ctx.units === 'm' ? 'meters' : 'yards'}.
