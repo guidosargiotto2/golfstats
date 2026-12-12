@@ -26,12 +26,12 @@ ${ctx.comp ? '- A small box in the top-right corner may carry a tick (process fo
     : 'L left, R right, S short, LO long, SL short-left, SR short-right, LL long-left, LR long-right, a tick = on target.'} A number next to it is how far it missed.${ctx.disp === 'tee' ? ' Only the tee shot has this box (left or right).' : ''}\n` : ''}${ctx.read ? `- Read box (putts only): slope and break. ${es
     ? 'S uphill, B downhill, I breaks left, D breaks right (BI = downhill, breaking left); a dash = flat and straight.'
     : 'U uphill, D downhill, L breaks left, R breaks right (DL = downhill, breaking left); a dash = flat and straight.'}\n` : ''}
-Empty shot rows mean the hole was finished with fewer shots. "Score" is the strokes on the hole.
+${ctx.flag ? `- Row "${es ? 'Bandera' : 'Flag'}" (under the stroke index): one small square per hole, a 3 x 3 grid drawn as the green, the front of the green at the BOTTOM of the square. A dot or mark in one of the nine cells is where the flag was. Return "pin": "F" for the bottom row (front), "M" middle row, "B" top row (back); and "pinSide": "L" left column, "C" middle column, "R" right column. Both null if the square is empty.\n` : ''}Empty shot rows mean the hole was finished with fewer shots. "Score" is the strokes on the hole.
 A shot cell holding only "P" is a penalty stroke, not a shot: return it as {"lie":"pen","n":1}; "2P" is {"lie":"pen","n":2}. Example, out of bounds off the tee: Shot 1 "371" (with its miss), Shot 2 "P", Shot 3 "T371".
 The header may have Player, Course, Date, Tees and Playing handicap, printed or handwritten.
 
 Return ONLY a JSON object, no prose, in this exact shape:
-{"date":"YYYY-MM-DD or null","course":"text or null","tee":"text or null","holes":[{"n":1,"score":4,"pen":0,"unsure":false,"shots":[{"lie":"tee|fw|rough|sand|rec|putt|pen","dist":372,"club":"code or null","disp":"ok|L|R|S|G|SL|SR|GL|GR or null","dispYd":null,"read":"DL|D|DR|L|F|R|UL|U|UR or null","comp":true,"unsure":false}]}]}
+{"date":"YYYY-MM-DD or null","course":"text or null","tee":"text or null","holes":[{"n":1,"score":4,"pen":0,"unsure":false,"pin":"F|M|B or null","pinSide":"L|C|R or null","shots":[{"lie":"tee|fw|rough|sand|rec|putt|pen","dist":372,"club":"code or null","disp":"ok|L|R|S|G|SL|SR|GL|GR or null","dispYd":null,"read":"DL|D|DR|L|F|R|UL|U|UR or null","comp":true,"unsure":false}]}]}
 
 Rules:
 - Use the codes above exactly: long is "G" in disp (so long-left is "GL"); flat and straight read is "F"; comp is true for a tick, false for a cross, null if empty.
@@ -67,7 +67,9 @@ function clean(j) {
       if (s.unsure || (o.dist == null && i > 0)) o.unsure = true;
       return o;
     }).filter(Boolean);
-    out.holes.push({ n, score: num(h.score, 1, 20), pen: shots.reduce((t, x) => t + (x && x.pen || 0), 0), unsure: !!h.unsure, shots });
+    const ho = { n, score: num(h.score, 1, 20), pen: shots.reduce((t, x) => t + (x && x.pen || 0), 0), unsure: !!h.unsure, shots };
+    if (['F', 'M', 'B'].includes(h.pin)) { ho.pin = h.pin; ho.pinSide = ['L', 'C', 'R'].includes(h.pinSide) ? h.pinSide : 'C'; }
+    out.holes.push(ho);
   });
   out.holes.sort((a, b) => a.n - b.n);
   return out;
