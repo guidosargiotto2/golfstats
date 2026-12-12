@@ -3985,8 +3985,8 @@ function renderPar(){var el=document.getElementById('panel_par');if(!el)return;e
  var sm=el.querySelector('.plSim');if(sm){var go=function(){var r0=+sm.dataset.rty,y=1;sm.querySelectorAll('input[type=range]').forEach(function(i){var c=+i.dataset.cur*100;if(+i.value<c)i.value=c;   /* each step starts where you are today and only goes up */
      var v=(+i.value)/100,d=Math.round(+i.value)-Math.round(c);y*=v;i.style.setProperty('--v',(+i.value)+'%');i.nextElementSibling.innerHTML=Math.round(+i.value)+'%'+(d>0?' <small>+'+d+'</small>':'');});
    var gain=(y-r0)*(+sm.dataset.gap)*(+sm.dataset.per);sm.querySelector('.plA').textContent=Math.round(y*100)+'%';var b=sm.querySelector('.plB');b.textContent=(gain>=0.05?'+':'')+gain.toFixed(1);b.className='plB'+(gain>=0.05?' up':'');
-     var hb=sm.querySelector('.plC'),h0=sm.dataset.hi===''?null:+sm.dataset.hi;if(hb){if(h0==null){hb.parentNode.style.display='none';}else{var h1=h0-gain/1.06,fi=function(x){return (Math.round(x*10)/10).toFixed(1);};   /* one stroke a round is worth about 0.94 of a handicap point (the same model as the handicap-by-category card) */
-       hb.innerHTML=gain>=0.05?fi(h0)+' → <span class="up">'+fi(h1)+'</span>':fi(h0);hb.className='plC';}}};
+     var hb=sm.querySelector('.plC'),h0=sm.dataset.hi===''?null:+sm.dataset.hi;if(hb){if(h0==null){hb.parentNode.style.display='none';}else{var h1=h0-gain/1.06,fi=function(x){var v=Math.round(x*10)/10;return (v<0?'+':'')+Math.abs(v).toFixed(1);};   /* one stroke a round is worth about 0.94 of a handicap point (the same model as the handicap-by-category card) */
+       hb.innerHTML=gain>=0.05?'<span class="up">'+fi(h1)+'</span>':fi(h0);hb.className='plC';}}};
    var raf=0;sm.querySelectorAll('input[type=range]').forEach(function(i){i.addEventListener('input',function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;go();});});});go();}}
 
 /* "How to read this chart": the control-chart guide for XmR charts, a CUSUM guide for the CUSUM ones */
@@ -9892,7 +9892,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 21:02:13';
+ window.__BUILD='2026-12-11 21:09:11';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12033,7 +12033,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
      '<dl><dt>'+T('What it is','Qué es')+'</dt><dd>'+E(T(m[1][0],m[1][1]))+'</dd><dt>'+T('How it is counted','Cómo se cuenta')+'</dt><dd>'+E(T(m[2][0],m[2][1]))+'</dd><dt>'+T('Why it matters','Por qué importa')+'</dt><dd>'+E(T(m[3][0],m[3][1]))+'</dd>'+
      (o&&o.g?'<dt>'+T('Your normal range now','Tu rango normal ahora')+'</dt><dd><b>'+fmt(k,o.g.l)+'</b> '+T('to','a')+' <b>'+fmt(k,o.g.u)+'</b>, '+T('average','promedio')+' <b>'+fmt(k,o.g.m)+'</b> · '+(o.g.end-o.g.start+1)+T(' rounds in this stage. Inside it, a round needs no explanation.',' vueltas en esta etapa. Adentro, una vuelta no necesita explicación.')+'</dd>':'')+
      '<dt>'+T('Better is','Mejor es')+'</dt><dd>'+(lowerBetter(k)?T('lower','más bajo'):T('higher','más alto'))+'</dd></dl><button type="button" class="stInfoGo" data-open="'+E(k)+'">'+T('Open its control chart','Abrir su gráfico de control')+' →</button></div>';
-   document.body.appendChild(d);d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.stInfoX')){d.remove();return;}var g=e.target.closest('[data-open]');if(g){d.remove();openMetric(g.getAttribute('data-open'));}});}
+   document.body.appendChild(d);d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.stInfoX')){d.remove();return;}var g=e.target.closest('[data-open]');if(g){d.remove();openInPlace(g.getAttribute('data-open'),null);}});}
  var secOf=function(id){if(id==='t5')return document.getElementById('panel_t5').closest('section');if(id==='drivers')return document.getElementById('driversChart').closest('section');return document.getElementById(id);};
  function showSec(sec){view.querySelectorAll(':scope > section.stShow').forEach(function(s){s.classList.remove('stShow');});if(!sec)return;(Array.isArray(sec)?sec:[sec]).forEach(function(x){if(!x)return;x.classList.add('stShow');x.classList.remove('col');var c=x.querySelector('h2 .caret');if(c)c.textContent='▾';});}
  /* a tile opens its chart right below it, in place: one chart for one stat; the total opens its parts too */
@@ -12072,6 +12072,11 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    document.querySelectorAll('.stTile.xiOn').forEach(function(t){t.classList.remove('xiOn');});
    if(open){var same=open.getAttribute('data-inl')===k;open.remove();if(same)return;}
    tile.classList.add('xiOn');var o=inlineHTML(k);grid.insertAdjacentHTML('afterend',o.html);var el=grid.nextElementSibling;try{var tr=tile.getBoundingClientRect(),gr=el.getBoundingClientRect();el.style.setProperty('--ax',Math.max(16,tr.left-gr.left+tr.width/2-10)+'px');}catch(e){}drawInline(o.ids);try{el.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}}
+ function openInPlace(k,src){var tl=null;document.querySelectorAll('#view-stats .stGrid .stTile').forEach(function(x){if(!tl&&x.getAttribute('data-open')===k&&x.offsetParent)tl=x;});
+   if(tl){if(!tl.classList.contains('xiOn'))toggleInline(tl);else{var op=document.querySelector('.stInl');if(op)try{op.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}}return;}
+   var an=src&&src.closest?src.closest('.stAtt'):null;if(!an){openMetric(k);return;}
+   var old=document.querySelector('.stInl'),same=old&&old.getAttribute('data-inl')===k&&old.previousElementSibling===an;document.querySelectorAll('.stInl').forEach(function(x){x.remove();});document.querySelectorAll('.stTile.xiOn').forEach(function(x){x.classList.remove('xiOn');});if(same)return;
+   var o=inlineHTML(k);an.insertAdjacentHTML('afterend',o.html);var el=an.nextElementSibling;drawInline(o.ids);try{el.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}}
  function openMetric(k){var sfx=null;for(var g in GROUPS)if(GROUPS[g].metrics.indexOf(k)>=0)sfx=g;if(!sfx)return;GROUPS[sfx].cur=k;GROUPS[sfx].pct=false;ST.back=ST.tab==='detail'?ST.back:ST.tab;ST.tab='detail';ST.sec=document.getElementById('panel_'+sfx).closest('section');ST.anchor='panel_'+sfx;apply(true);}
  function openSec(id){var s=secOf(id);if(!s)return;ST.back=ST.tab==='detail'?ST.back:ST.tab;ST.tab='detail';ST.sec=s;ST.anchor=null;apply(true);}
  try{var _cp=document.getElementById('sec_cp'),_pa=document.getElementById('sec_par');if(_cp&&_pa&&_pa.parentNode===_cp.parentNode)_pa.parentNode.insertBefore(_cp,_pa);}catch(e){}
@@ -12102,8 +12107,8 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    var s=e.target.closest('[data-sec]');if(s){openSec(s.getAttribute('data-sec'));return;}
    var xc=e.target.closest('.xiCtl button[data-k]');if(xc){var cid=xc.parentNode.id.replace('ctrl_','');if(GROUPS[cid]){GROUPS[cid].cur=xc.getAttribute('data-k');try{drawXmr(cid);}catch(_){}}return;}
    var xx=e.target.closest('.xiX');if(xx){var pn=xx.closest('.stInl');document.querySelectorAll('.stTile.xiOn').forEach(function(t){t.classList.remove('xiOn');});if(pn)pn.remove();return;}
-   var o=e.target.closest('[data-open]');if(o){if(o.classList.contains('stTile')&&o.closest('.stGrid')){toggleInline(o);return;}openMetric(o.getAttribute('data-open'));}});
- host.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('stTile')){e.preventDefault();openMetric(e.target.getAttribute('data-open'));}});
+   var o=e.target.closest('[data-open]');if(o){if(o.classList.contains('stTile')&&o.closest('.stGrid')){toggleInline(o);return;}openInPlace(o.getAttribute('data-open'),o);}});
+ host.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('stTile')){e.preventDefault();if(e.target.closest('.stGrid'))toggleInline(e.target);else openInPlace(e.target.getAttribute('data-open'),e.target);}});
  window.STATSNAV={paint:paint,open:openMetric,tab:function(t){ST.tab=t;apply(true);},eval:evalM};
  try{paint();}catch(e){}
 })();
