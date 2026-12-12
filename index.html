@@ -2305,6 +2305,51 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #landing .effRow em.lf,#landing .effRow em.lg{background:#cfe6d6;color:#0f3a2c}
 #landing .effRow em.pv{animation:effPv 9s infinite;animation-delay:inherit}
 @keyframes effPv{0%,8%{border-color:#b0841a;border-style:dashed;background:#fbf3dc;color:#8a6a14}12%,100%{border-color:transparent}}
+
+#landing .effCard{position:relative;overflow:hidden}
+@keyframes effR1{0%,0%{opacity:0;transform:translateY(8px)}4%,50%{opacity:1;transform:none}54%,100%{opacity:0;transform:none}}
+@keyframes effK1{0%,5%{transform:scale(0)}7%{transform:scale(1.25)}9%,50%{transform:scale(1)}54%,100%{transform:scale(0)}}
+@keyframes effP1{0%,5%{border-color:#b0841a;border-style:dashed;background:#fbf3dc;color:#8a6a14}8%,100%{border-color:transparent}}
+#landing .effRow.r1{animation:effR1 12s infinite;animation-delay:0s}#landing .effRow.r1 u{animation:effK1 12s infinite;animation-delay:0s}#landing .effRow.r1 em.pv{animation:effP1 12s infinite;animation-delay:0s}
+@keyframes effR2{0%,7.5%{opacity:0;transform:translateY(8px)}11.5%,50%{opacity:1;transform:none}54%,100%{opacity:0;transform:none}}
+@keyframes effK2{0%,12.5%{transform:scale(0)}14.5%{transform:scale(1.25)}16.5%,50%{transform:scale(1)}54%,100%{transform:scale(0)}}
+@keyframes effP2{0%,12.5%{border-color:#b0841a;border-style:dashed;background:#fbf3dc;color:#8a6a14}15.5%,100%{border-color:transparent}}
+#landing .effRow.r2{animation:effR2 12s infinite;animation-delay:0s}#landing .effRow.r2 u{animation:effK2 12s infinite;animation-delay:0s}#landing .effRow.r2 em.pv{animation:effP2 12s infinite;animation-delay:0s}
+@keyframes effR3{0%,15%{opacity:0;transform:translateY(8px)}19%,50%{opacity:1;transform:none}54%,100%{opacity:0;transform:none}}
+@keyframes effK3{0%,20%{transform:scale(0)}22%{transform:scale(1.25)}24%,50%{transform:scale(1)}54%,100%{transform:scale(0)}}
+@keyframes effP3{0%,20%{border-color:#b0841a;border-style:dashed;background:#fbf3dc;color:#8a6a14}23%,100%{border-color:transparent}}
+#landing .effRow.r3{animation:effR3 12s infinite;animation-delay:0s}#landing .effRow.r3 u{animation:effK3 12s infinite;animation-delay:0s}#landing .effRow.r3 em.pv{animation:effP3 12s infinite;animation-delay:0s}
+@keyframes effR4{0%,22.5%{opacity:0;transform:translateY(8px)}26.5%,50%{opacity:1;transform:none}54%,100%{opacity:0;transform:none}}
+@keyframes effK4{0%,27.5%{transform:scale(0)}29.5%{transform:scale(1.25)}31.5%,50%{transform:scale(1)}54%,100%{transform:scale(0)}}
+@keyframes effP4{0%,27.5%{border-color:#b0841a;border-style:dashed;background:#fbf3dc;color:#8a6a14}30.5%,100%{border-color:transparent}}
+#landing .effRow.r4{animation:effR4 12s infinite;animation-delay:0s}#landing .effRow.r4 u{animation:effK4 12s infinite;animation-delay:0s}#landing .effRow.r4 em.pv{animation:effP4 12s infinite;animation-delay:0s}
+@keyframes effF2{0%,30%{opacity:0}34%,50%{opacity:1}54%,100%{opacity:0}}
+@keyframes effH2{0%,50%{opacity:1}54%,96%{opacity:0}100%{opacity:1}}
+@keyframes effS2{0%,58%{opacity:0;transform:translateY(10px)}63%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+#landing .effFt,#landing .effSg{animation:effF2 12s infinite;animation-delay:0s}
+#landing .effHd,#landing .effTh{animation:effH2 12s infinite}
+#landing .effSum{position:absolute;inset:0;padding:22px 20px;display:flex;flex-direction:column;justify-content:center;gap:14px;opacity:0;animation:effS2 12s infinite;pointer-events:none}
+#landing .effSumK{font:700 11px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:#8a7440}
+#landing .effSc{display:grid;grid-template-columns:44px repeat(9,minmax(0,1fr)) 34px;row-gap:6px;align-items:center;text-align:center;font:600 13px/1 var(--cond);color:var(--ink-soft);border:1px solid var(--line);border-radius:12px;padding:10px 8px;background:#fff}
+#landing .effSc span{text-align:left;font:700 9.5px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase}
+#landing .effSc i{font-style:normal}
+#landing .effSc b{justify-self:center;display:grid;place-items:center;width:22px;height:22px;font:700 13px/1 var(--cond);color:var(--pine);border:1.5px solid transparent}
+#landing .effSc b.bd{border-color:var(--fairway);border-radius:50%}
+#landing .effSc b.bg{border-color:#c2502e}
+#landing .effSc b.db{border-color:#c2502e;outline:1.5px solid #c2502e;outline-offset:2px}
+#landing .effSc .t{font-weight:800;color:var(--pine);width:auto;border:0}
+#landing .effTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#landing .effTiles>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+#landing .effTiles span{display:block;font:700 9.5px/1.2 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+#landing .effTiles b{display:block;font:700 26px/1.15 var(--serif);color:var(--pine)}
+#landing .effTiles b.n,#landing .effCats b.n{color:#c2502e}#landing .effCats b.p{color:var(--fairway)}
+#landing .effTiles small{font-size:11px;color:var(--ink-soft)}
+#landing .effCats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font:600 12px/1.2 var(--cond)}
+#landing .effCats span{display:flex;flex-direction:column;gap:3px;border-top:2px solid var(--line);padding-top:6px}
+#landing .effCats em{font-style:normal;color:var(--ink-soft);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase}
+#landing .effCats b{font:700 15px/1 var(--serif)}
+@media(max-width:520px){#landing .effSum{padding:16px 12px;gap:10px}#landing .effSc{grid-template-columns:34px repeat(9,minmax(0,1fr)) 26px;font-size:11.5px;padding:8px 5px}#landing .effSc b{width:19px;height:19px;font-size:11.5px}#landing .effTiles b{font-size:21px}#landing .effTiles>div{padding:8px}#landing .effTiles small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#landing .effSum{display:none}#landing .effRow,#landing .effFt,#landing .effSg,#landing .effRow u{animation:none!important;opacity:1;transform:none}}
 @media(max-width:520px){#landing .effTh,#landing .effRow{gap:4px;grid-template-columns:14px repeat(5,minmax(0,1fr)) 42px 22px}#landing .effTh span{font-size:9px;letter-spacing:0;text-transform:none}#landing .effRow em.c{font-size:13px}#landing .effSg{font-size:12.5px}}#landing .effRow.r2 s{animation-delay:.9s}#landing .effRow.r3 s{animation-delay:1.8s}#landing .effRow.r4 s{animation-delay:2.7s}
 @keyframes effPred{0%,8%{opacity:1}12%,100%{opacity:0}}
 @keyframes effSg{0%{opacity:0}6%,60%{opacity:1}72%,100%{opacity:0}}
@@ -2550,6 +2595,12 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
   <div class="effRow r3"><i>3</i><em class="c"></em><em class="c"></em><em class="c"></em><em class="c"></em><em class="c lg pv">18</em><b class="effSg n">−0.18</b><u>✓</u></div>
   <div class="effRow r4"><i>4</i><em class="c"></em><em class="c"></em><em class="c"></em><em class="c"></em><em class="c lg pv">2</em><b class="effSg p">+0.01</b><u>✓</u></div>
   <div class="effFt"><span data-l="Holed · 4 taps, no typing · yards, feet on the green|Adentro · 4 toques, sin tipear · yardas, pies en el green">Holed · 4 taps, no typing · yards, feet on the green</span><b>Par</b><small data-l="SG −0.05 vs a PGA Tour pro|SG −0,05 vs un profesional del PGA Tour">SG −0.05 vs a PGA Tour pro</small></div>
+   <div class="effSum">
+   <div class="effSumK" data-l="Round saved · front nine|Vuelta guardada · ida">Round saved · front nine</div>
+   <div class="effSc"><span data-l="Hole|Hoyo">Hole</span><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i class="t" data-l="Out|Ida">Out</i><span>Par</span><i>4</i><i>5</i><i>4</i><i>4</i><i>3</i><i>4</i><i>4</i><i>3</i><i>4</i><i class="t">35</i><span data-l="Score|Score">Score</span><b class="sc">4</b><b class="sc">5</b><b class="sc bg">5</b><b class="sc">4</b><b class="sc">3</b><b class="sc">4</b><b class="sc bd">3</b><b class="sc">3</b><b class="sc db">6</b><b class="t">37</b></div>
+   <div class="effTiles"><div><span data-l="Score|Score">Score</span><b>37</b><small>+2</small></div><div><span data-l="Strokes gained|Golpes ganados">Strokes gained</span><b class="n">−1.4</b><small data-l="vs a PGA Tour pro|vs un profesional del PGA Tour">vs a PGA Tour pro</small></div><div><span>Tiger 5</span><b class="n">2</b><small data-l="1 three-putt · 1 double|1 tres putts · 1 doble">1 three-putt · 1 double</small></div></div>
+   <div class="effCats"><span><em data-l="Tee|Salida">Tee</em><b class="p">+0.3</b></span><span><em data-l="Approach|Approach">Approach</em><b class="n">−0.9</b></span><span><em data-l="Short game|Juego corto">Short game</em><b class="p">+0.1</b></span><span><em data-l="Putting|Putt">Putting</em><b class="n">−0.9</b></span></div>
+  </div>
  </div>
 </div></section>
 
@@ -9915,7 +9966,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 21:31:42';
+ window.__BUILD='2026-12-11 21:34:27';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
