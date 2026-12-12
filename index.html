@@ -10005,7 +10005,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-12 12:38:48';
+ window.__BUILD='2026-12-12 12:42:20';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12510,7 +12510,7 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
  var MAIN=['rd','shot'],SUBR=['prep','warm','refl'],SUBS=['ptee','papp','patg','pputt','exe'];
  var SEL_T={n:['Select Target','Elegir objetivo']},SEL_C={n:['Select Club','Elegir palo']};
  var TPL={
-  rd:{n:['Play Round','Jugar vuelta'],s:{t:'timer',n:['Round day','Día de vuelta']},e:['Lesson Recorded','Aprendizaje anotado'],nodes:[
+  rd:{n:['Play Golf','Jugar golf'],s:{t:'timer',n:['Round day','Día de vuelta']},e:['Golf Played','Golf jugado'],nodes:[
    {t:'sub',id:'t1',n:['Prepare for Round','Prepararse para la vuelta'],kids:['prep'],d:['Everything you can settle before you leave for the course, so nothing bothers you once you are there: plan, bag, food, water, sunscreen.','Todo lo que puedas resolver antes de salir para la cancha, para que nada te moleste una vez ahí: plan, bolsa, comida, agua, protector.']},
    {t:'sub',id:'t2',n:['Warm Up at Course','Entrar en calor en la cancha'],kids:['warm'],d:['Arrive one hour before your tee time. Pay, stretch, then long game, short game and putter, in that order, without rushing.','Llegá una hora antes de tu horario. Pagá, elongá, y después juego largo, juego corto y putter, en ese orden, sin apuro.']},
    {t:'task',id:'t3',n:['Express Gratitude','Agradecer'],d:['Before the first tee, stop for a moment and remember why you play: the place, the people, the chance to get better. Whatever the card says later, you are lucky to be here.','Antes del tee del 1, pará un momento y acordate de por qué jugás: el lugar, la gente, la oportunidad de mejorar. Diga lo que diga la tarjeta después, tenés suerte de estar acá.']},
@@ -12578,15 +12578,16 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
  var own=function(p){var c=custom(p);if(c)return c;c=nodes(p).map(function(n){return {t:n.t,id:n.id,n:n.n,d:n.d,no:n.no};});persist(p,c);return c;};
  var wrap=function(s,max,lines){var w=String(s).split(/\s+/),o=[],c='';w.forEach(function(x){if((c+' '+x).trim().length>max&&c){o.push(c);c=x;}else c=(c+' '+x).trim();});if(c)o.push(c);if(o.length>lines){o=o.slice(0,lines);o[lines-1]=o[lines-1].replace(/.{0,2}$/,'…');}return o;};
  /* left to right, one lane; the happy path is one straight line; rework runs back above it */
- var LH=30,TW=116,TH=72,GAP=38,ER=16,GR=22;
- function layout(p){var F=seq(p),loop=F.some(function(n){return n.t==='merge'||n.loop;}),CY=loop?118:66,x=LH+38,pos={};
+ var PH=28,LH=30,TW=116,TH=72,GAP=38,ER=16,GR=22;
+ function layout(p){var F=seq(p),loop=F.some(function(n){return n.t==='merge'||n.loop;}),CY=loop?118:66,x=PH+LH+38,pos={};
    F.forEach(function(n){var w=n.t==='start'||n.t==='end'?ER*2:(n.t==='gw'||n.t==='merge')?GR*2:TW;n.x=x;n.w=w;n.cx=x+w/2;pos[n.id]=n;x+=w+GAP;});
    return {F:F,pos:pos,CY:CY,W:x-GAP+30,H:CY+TH/2+54,loop:loop};}
  function svg(p){var L=layout(p),F=L.F,CY=L.CY,o='',ink='#0f3a2c',gold='#b0841a';
    o+='<defs><marker id="pcAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+ink+'"/></marker></defs>';
    /* pool with one lane: the performer */
-   o+='<rect x="1" y="1" width="'+(L.W-2)+'" height="'+(L.H-2)+'" fill="#fffdf7" stroke="'+ink+'" stroke-width="1.6"/><rect x="1" y="1" width="'+LH+'" height="'+(L.H-2)+'" fill="#f1ecdc" stroke="'+ink+'" stroke-width="1.6"/>'+
-      '<text transform="translate('+(LH/2+5)+' '+(L.H/2)+') rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="'+ink+'" letter-spacing=".06em">'+T('Golfer','Golfista')+'</text>';
+   o+='<rect x="1" y="1" width="'+(L.W-2)+'" height="'+(L.H-2)+'" fill="#fffdf7" stroke="'+ink+'" stroke-width="1.6"/><rect x="1" y="1" width="'+PH+'" height="'+(L.H-2)+'" fill="#0f3a2c" stroke="'+ink+'" stroke-width="1.6"/><rect x="'+(1+PH)+'" y="1" width="'+LH+'" height="'+(L.H-2)+'" fill="#f1ecdc" stroke="'+ink+'" stroke-width="1.6"/>'+
+      '<text transform="translate('+(PH/2+5)+' '+(L.H/2)+') rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f3e6bd" letter-spacing=".05em">'+E(wrap(tx(TPL[p].n),Math.max(10,Math.floor(L.H/8.5)),1)[0])+'</text>'+
+      '<text transform="translate('+(PH+LH/2+5)+' '+(L.H/2)+') rotate(-90)" text-anchor="middle" font-size="12" font-weight="700" fill="'+ink+'" letter-spacing=".06em">'+T('Golfer','Golfista')+'</text>';
    F.forEach(function(n,i){var nx=F[i+1];if(nx){var x1=n.x+n.w,x2=nx.x-2;o+='<line x1="'+x1+'" y1="'+CY+'" x2="'+x2+'" y2="'+CY+'" stroke="'+ink+'" stroke-width="1.6" marker-end="url(#pcAr)"/>';
        if(n.t==='gw')o+='<path d="M'+(x1+5)+' '+(CY+5)+'l5 -10" stroke="'+ink+'" stroke-width="1.6"/><text x="'+(x1+3)+'" y="'+(CY-9)+'" font-size="10.5" font-weight="700" fill="#1f7a4d">'+T('Yes','Sí')+'</text>';}
      if(n.t==='gw'){var m=L.pos['m_'+n.no];if(m){var yl=CY-TH/2-30;
@@ -12630,9 +12631,9 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
    return h+'<button type="button" class="pcBtn pcAdd" data-pc="add">+ '+T('Add an activity','Agregar una actividad')+'</button></div>';}
  function html(){var p=CUR.p,cu=!!custom(p);
    return '<div class="pcK">'+T('Processes','Procesos')+'</div><h3>'+T('The routine behind every ✓','La rutina detrás de cada ✓')+'</h3>'+
-     '<p class="pcSub">'+T('Every golf book tells you to follow your process. Here it is, modeled in BPMN. The round is five steps: prepare, warm up, be grateful, play, reflect. Every shot is four: plan, commit, execute, reflect. A ✓ in the Compliance column means you ran Play Shot on that shot.','Todos los libros de golf te dicen que sigas tu proceso. Acá está, modelado en BPMN. La vuelta son cinco pasos: prepararse, entrar en calor, agradecer, jugar, reflexionar. Cada tiro son cuatro: planear, comprometerse, ejecutar, reflexionar. Un ✓ en la columna Cumplimiento significa que hiciste Jugar tiro en ese tiro.')+'</p>'+
+     '<p class="pcSub">'+T('Every golf book tells you to follow your process. Here it is, modeled in BPMN. A golf day is five steps: prepare, warm up, be grateful, play, reflect. Every shot is four: plan, commit, execute, reflect. A ✓ in the Compliance column means you ran Play Shot on that shot.','Todos los libros de golf te dicen que sigas tu proceso. Acá está, modelado en BPMN. La vuelta son cinco pasos: prepararse, entrar en calor, agradecer, jugar, reflexionar. Cada tiro son cuatro: planear, comprometerse, ejecutar, reflexionar. Un ✓ en la columna Cumplimiento significa que hiciste Jugar tiro en ese tiro.')+'</p>'+
      '<div class="pcTabs"><span class="pcTl">'+T('Processes','Procesos')+'</span>'+MAIN.map(function(k){return '<button type="button" data-pcp="'+k+'" class="'+(k===p?'on':'')+'">'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>'+
-     '<div class="pcTabs pcT2 pcT1"><span class="pcTl">'+T('Inside Play Round','Dentro de Jugar vuelta')+'</span>'+SUBR.map(function(k){return '<button type="button" data-pcp="'+k+'" class="'+(k===p?'on':'')+'">'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>'+
+     '<div class="pcTabs pcT2 pcT1"><span class="pcTl">'+T('Inside Play Golf','Dentro de Jugar golf')+'</span>'+SUBR.map(function(k){return '<button type="button" data-pcp="'+k+'" class="'+(k===p?'on':'')+'">'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>'+
      '<div class="pcTabs pcT2"><span class="pcTl">'+T('Inside Play Shot','Dentro de Jugar tiro')+'</span>'+SUBS.map(function(k){return '<button type="button" data-pcp="'+k+'" class="'+(k===p?'on':'')+'">'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>'+
      (TPL[p].up?'<p class="pcUp"><button type="button" class="pcBtn" data-pcp="'+TPL[p].up+'">← '+E(tx(TPL[TPL[p].up].n))+'</button></p>':'')+
      '<div class="pcVw" role="group" aria-label="View"><button type="button" data-pcv="list" class="'+(view()==='list'?'on':'')+'">☰ '+T('List','Lista')+'</button><button type="button" data-pcv="bpmn" class="'+(view()==='bpmn'?'on':'')+'">◇ BPMN</button></div>'+
@@ -12670,8 +12671,8 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
      '  <bpmn:collaboration id="Collaboration_'+p+'"><bpmn:participant id="Participant_'+p+'" name="'+pn+'" processRef="Process_'+p+'"/></bpmn:collaboration>\n'+
      '  <bpmn:process id="Process_'+p+'" name="'+pn+'" isExecutable="false">\n    <bpmn:laneSet id="LaneSet_'+p+'">\n      <bpmn:lane id="Lane_'+p+'_golfer" name="'+T('Golfer','Golfista')+'">\n'+refs+'      </bpmn:lane>\n    </bpmn:laneSet>\n'+el+fl+'  </bpmn:process>\n'+
      '  <bpmndi:BPMNDiagram id="Diagram_'+p+'">\n    <bpmndi:BPMNPlane id="Plane_'+p+'" bpmnElement="Collaboration_'+p+'">\n'+
-     '      <bpmndi:BPMNShape id="Participant_'+p+'_di" bpmnElement="Participant_'+p+'" isHorizontal="true"><dc:Bounds x="-30" y="0" width="'+(L.W+30)+'" height="'+L.H+'"/></bpmndi:BPMNShape>\n'+
-     '      <bpmndi:BPMNShape id="Lane_'+p+'_golfer_di" bpmnElement="Lane_'+p+'_golfer" isHorizontal="true"><dc:Bounds x="0" y="0" width="'+L.W+'" height="'+L.H+'"/></bpmndi:BPMNShape>\n'+sh+ed+'    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n';}
+     '      <bpmndi:BPMNShape id="Participant_'+p+'_di" bpmnElement="Participant_'+p+'" isHorizontal="true"><dc:Bounds x="0" y="0" width="'+L.W+'" height="'+L.H+'"/></bpmndi:BPMNShape>\n'+
+     '      <bpmndi:BPMNShape id="Lane_'+p+'_golfer_di" bpmnElement="Lane_'+p+'_golfer" isHorizontal="true"><dc:Bounds x="'+PH+'" y="0" width="'+(L.W-PH)+'" height="'+L.H+'"/></bpmndi:BPMNShape>\n'+sh+ed+'    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n';}
  window.PROCS={xml:xml,svg:svg,seq:seq,tpl:TPL,cur:CUR,draw:draw};
  function act(e){var b=e.target.closest&&e.target.closest('#procBox');if(!b)return false;
    var nd=e.target.closest('[data-pcn]');if(nd){CUR.sel=nd.getAttribute('data-pcn');if(CUR.ed){CUR.ed=false;draw();}else redraw();return true;}
