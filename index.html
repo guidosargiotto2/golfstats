@@ -5088,12 +5088,13 @@ function cardRows(hi){if(hi==null||isNaN(hi))return 8;return hi<=5?6:hi<=12?7:hi
 function cardHI(){try{return playerHI();}catch(e){return null;}}
 /* what one card asks for, by detail level (or the player's own switches): compliance box, club, dispersion (tee only / every shot / incl. putts), putt read */
 function cardSpec(lv){var L=(typeof LOGLVL!=='undefined'&&LOGLVL.L[lv])||null;
- if(L)return {key:lv,name:L.n,comp:L.comp,club:L.clubs,disp:L.disp,read:L.read,flag:!!L.setup};
- return {key:'custom',name:['Your settings','Tu configuración'],comp:!!PROF.trackComp,club:!!PROF.trackClubs,disp:(PROF.trackDisp||PROF.trackRead)?(PROF.dispMode||'all'):'off',read:!!PROF.trackRead,flag:!PROF.assumeSetup};}
+ if(L)return {key:lv,name:L.n,comp:L.comp,club:L.clubs,disp:L.disp,read:L.read,flag:!!L.setup,putt:L.putt||'off'};
+ return {key:'custom',name:['Your settings','Tu configuración'],comp:!!PROF.trackComp,club:!!PROF.trackClubs,disp:(PROF.trackDisp||PROF.trackRead)?(PROF.dispMode||'all'):'off',read:!!PROF.trackRead,flag:!PROF.assumeSetup,putt:pmode()};}
 function cardLevelNow(){try{return LOGLVL.current()||'custom';}catch(e){return 'custom';}}
 function cardInfoHTML(lv){var es=window.__LANG==='es',hi=cardHI(),n=cardRows(hi),S=cardSpec(lv||cardLevelNow()),bits=[];
  if(S.comp)bits.push(es?'✓ / ✕ de cumplimiento':'✓ / ✕ compliance');if(S.club)bits.push(es?'palo':'club');
- if(S.disp==='tee')bits.push(es?'fallo de la salida':'tee-shot miss');else if(S.disp==='app')bits.push(es?'dispersión de cada tiro':'dispersion on every shot');else if(S.disp==='all')bits.push(es?'dispersión, también en putts':'dispersion, putts included');
+ if(S.disp==='tee')bits.push(es?'fallo de la salida':'tee-shot miss');else if(S.disp==='app'||S.disp==='all')bits.push(es?'fallo de cada tiro':'miss on every shot');
+ if(S.putt==='speed')bits.push(es?'velocidad del putt (corto o largo)':'putt speed (short or long)');else if(S.putt==='full')bits.push(es?'fallo y línea de salida del putt':'putt miss and start line');
  if(S.read)bits.push(es?'lectura del putt':'putt read');
  return (es?'<b>'+n+' filas de tiros por hoyo</b>'+(hi!=null?' para tu índice '+hi:' (sin índice cargado)')+'. Cada tiro: desde dónde y distancia'+(bits.length?'; además: '+bits.join(', '):'')+'.'
             :'<b>'+n+' shot rows per hole</b>'+(hi!=null?' for your index of '+hi:' (no index yet)')+'. Each shot: where from and distance'+(bits.length?'; also: '+bits.join(', '):'')+'.');}
@@ -5115,7 +5116,7 @@ function cardSampleRound(S,N,es,CC,YD){var par=CC?CC.par:[4,5,4,3,4,4,4,3,4,3,4,
  /* a believable round for a mid handicap: mostly bogeys and pars, one birdie, a double with a penalty, a three-putt, a bunker */
  var plan=[{a:0},{a:1},{a:2,pen:1},{a:0},{a:3},{a:0},{a:4},{a:0},{a:5},{a:1},{a:0},{a:6},{a:0},{a:3},{a:0},{a:1},{a:0},{a:7}];
  return par.map(function(p,i){var y=yd[i],t=plan[i].a,sh=[],dr=Math.min(y-40,250+(i%3)*8),left=Math.max(25,y-dr);
-   var put=function(ft,k){sh.push({d:'G'+ft,c:'P',x:ft>6?L[k||'S']:'',r:ft>3?RD[(i+sh.length)%5]:'',k:'✓'});};
+   var put=function(ft,k){sh.push({d:'G'+ft,c:'P',x:ft>6?L[k||'S']:'',r:ft>3?RD[(i+sh.length)%5]:'',l:ft>3?(ft>=22&&k==='LO'?'✕':'✓'):'',k:'✓'});};
    if(p===3){sh.push({d:String(y),c:club(y),x:t===3?L.SR:L.ok,k:t===3?'✕':'✓'});
      if(t===3){sh.push({d:SAND+'14',c:'SW',x:L.LO,k:'✓'});put(9,'S');put(2);}else{put(t===1?24:18);put(2);}}
    else{sh.push({d:String(y),c:'D',x:t===2?L.R:(i%4===1?L.L:L.ok),k:t===2?'✕':'✓'});
@@ -5130,27 +5131,25 @@ function cardSampleRound(S,N,es,CC,YD){var par=CC?CC.par:[4,5,4,3,4,4,4,3,4,3,4,
    var pen=plan[i].pen||0;if(pen)sh.splice(1,0,{d:'P'});sh=sh.slice(0,N);return {sh:sh,score:sh.length,pen:pen};});}
 function cardDoc(lv){
  var es=window.__LANG==='es',hi=cardHI(),N=cardRows(hi),S=cardSpec(lv||cardLevelNow()),T=function(a,b){return es?b:a;},O=cardOpt(),CC=O?COURSES[O.ck]:null,YD=O?CC.tees[O.tee].yds:null;
- var two=S.club||S.disp!=='off'||S.read;   /* a second line under each shot */
+ var two=S.club||S.disp!=='off'||S.read||S.putt!=='off';   /* a second line under each shot */
  /* playing handicap from the index and the tee (rating, slope, par), and net par per hole when net par is on */
  var PHc=null,NP=null;try{var TT=CC&&CC.tees[O.tee],pr=CC&&CC.par?CC.par.reduce(function(a,b){return a+(+b||0);},0):72;if(hi!=null&&TT&&TT.slope&&TT.cr)PHc=Math.round(hi*TT.slope/113+(TT.cr-pr));
    if(PHc!=null&&PROF.netPar!==false&&CC.hcp&&CC.hcp.length>=18){var SIc=mySI(O.ck,CC.hcp);NP=CC.par.map(function(p,i){var si=+SIc[i],a=Math.abs(PHc),base=Math.floor(a/18),ex=a%18,st=base+(PHc>=0?(si<=ex?1:0):(si>18-ex?1:0));return (+p)+(PHc>=0?st:-st);});}}catch(e){PHc=null;NP=null;}
  /* one shot cell: distance on top (+ a ✓✕ box), below it the boxes this level asks for */
  var SMP=CARD_SAMPLE?cardSampleRound(S,N,es,CC,YD):null;
+ var isP=function(e){return !!(e&&/^G/.test(e.d||''));};
+ /* the boxes under each shot, the same for the blank card, the filled example and the worked example: club (on a putt over 3 ft: the start line), miss, read */
+ var slots=function(k){return {a:S.club||S.putt==='full',m:k===1?S.disp!=='off':(S.disp==='app'||S.disp==='all'||S.putt!=='off'),r:S.read&&k>1};};
+ var boxes=function(k,e){var o=slots(k),b=[],w=function(c,v){return '<span class="bx'+c+(e?' exh':'')+'">'+(e&&v!=null?v:'')+'</span>';},pt=isP(e);
+   if(o.a)b.push(w(' w2',e?(pt?(S.putt==='full'?(e.l||''):''):(S.club?e.c:'')):''));
+   if(o.m)b.push(w('',e?(pt?(S.putt==='speed'?(/^(S|C|LO|L)$/.test(e.x||'')&&e.x!==T('L','I')?e.x:''):S.putt==='full'?e.x:''):(k===1||S.disp!=='tee'?e.x:'')):''));
+   if(o.r)b.push(w(' rd',e&&pt?e.r:''));
+   return b.length?'<div class="b">'+b.join('')+'</div>':'';};
  var cell=function(k,hj){var e=SMP&&SMP[hj]&&SMP[hj].sh[k-1];
-   if(e){var tp=(k===1?'<i class="tee">'+T('Tee','Salida')+'</i>':'<span class="exv">'+e.d+'</span>')+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'')+'';if(e.d==='P')return '<span class="exv">P</span>';if(!two)return tp;var bb=[];
-     if(S.club)bb.push('<span class="bx w2 exh">'+e.c+'</span>');
-     if(S.disp==='tee'){if(k===1)bb.push('<span class="bx exh">'+(e.x==='✓'?'':e.x)+'</span>');}
-     else if(S.disp!=='off'){var sx=(e.d.charAt(0)==='G'&&S.disp!=='all')?'':e.x;bb.push('<span class="bx exh">'+(sx||'')+'</span>');}
-     if(S.read&&k>1)bb.push('<span class="bx rd exh">'+(e.r||'')+'</span>');
-     return tp+'<div class="b">'+bb.join('')+'</div>';}
+   if(e){if(e.d==='P')return '<span class="exv">P</span>';var tp=(k===1?'<i class="tee">'+T('Tee','Salida')+'</i>':'<span class="exv">'+e.d+'</span>')+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'');return two?tp+boxes(k,e):tp;}
    var top=(k===1?'<i class="tee">'+T('Tee','Salida')+'</i>':'')+(S.comp?'<span class="cbx"></span>':'');
-   if(!two)return top;var b=[];
-   if(S.club)b.push('<span class="bx w2"></span>');
-   if(S.disp==='tee'){if(k===1)b.push('<span class="bx"></span>');}
-   else if(S.disp!=='off')b.push('<span class="bx"></span>');
-   if(S.read&&k>1)b.push('<span class="bx rd"></span>');
-   return top+'<div class="b">'+b.join('')+'</div>';};
- var lbk=function(k){var a=[];if(S.club)a.push(T('club','palo'));if(S.disp==='tee'){if(k===1)a.push(T('miss','fallo'));}else if(S.disp!=='off')a.push(T('miss','fallo'));if(S.read&&k>1)a.push(T('read','lect.'));return a.length?'<div class="lbk">'+a.join(' · ')+'</div>':'';};
+   return two?top+boxes(k,null):top;};
+ var lbk=function(k){var o=slots(k),a=[];if(o.a)a.push(k===1?(S.club?T('club','palo'):''):(S.club&&S.putt==='full'?T('club / line','palo / línea'):S.club?T('club','palo'):T('line','línea')));if(o.m)a.push(T('miss','fallo'));if(o.r)a.push(T('read','lect.'));a=a.filter(Boolean);return a.length?'<div class="lbk">'+a.join(' · ')+'</div>':'';};
  var panel=function(from,tot){var h='<table class="pnl"><tr class="hd"><th class="lb">'+T('Hole','Hoyo')+'</th>';for(var i=from;i<from+9;i++)h+='<th>'+i+'</th>';h+='</tr>';
    if(CC){var sum=function(a){var t=0;for(var q=from-1;q<from+8;q++)t+=(+a[q]||0);return t;};
      [[T('Yards','Yardas'),YD,true],['Par',CC.par,true],[T('Stroke index','Hcp hoyo'),CC.hcp,false]].concat(NP?[[T('Net par','Par neto'),NP,true]]:[]).forEach(function(r){if(!r[1])return;h+='<tr class="ci"><td class="lb">'+r[0]+'</td>';for(var q=from-1;q<from+8;q++)h+='<td>'+(r[1][q]||'')+'</td>';h+='</tr>';});}
@@ -5180,17 +5179,14 @@ function cardDoc(lv){
  if(S.flag)lines.push('<b>'+T('Flag','Bandera')+'</b>: '+T('a dot where the flag was; the bottom of the square is the front of the green, the side you play from.','un punto donde estaba la bandera; la base del cuadrado es el frente del green, el lado desde donde jugás.'));
  if(S.comp)lines.push('<b>'+T('Process box','Casilla de proceso')+'</b>: '+T('a tick ✓ if you followed your process on that shot, a cross ✕ if you did not. Process, not result.','una tilde ✓ si seguiste tu proceso en ese tiro, una cruz ✕ si no. Proceso, no resultado.'));
  if(S.club)lines.push('<b>'+T('Club — your bag','Palo — tu bolsa')+'</b>: '+cardBag()+'.');
- if(S.disp==='tee')lines.push('<b>'+T('L/R','I/D')+'</b>: '+T('only on the tee shot, when it missed the fairway: L left or R right, then how far off (R30).','solo en la salida, si falló el fairway: I izquierda o D derecha, y a cuánto (D30).'));
- else if(S.disp!=='off')lines.push('<b>'+T('Miss','Fallo')+'</b>: '+T('where it finished against your target, then how far off it in '+(PROF.units==='m'?'meters':'yards')+' (R30 = 30 right)','dónde terminó respecto de tu objetivo, y a cuántas '+(PROF.units==='m'?'metros':'yardas')+' (D30 = 30 a la derecha)')+' — '+T('<b>L</b> left · <b>R</b> right · <b>S</b> short · <b>LO</b> long · <b>SL</b> short-left · <b>SR</b> short-right · <b>LL</b> long-left · <b>LR</b> long-right · <b>✓</b> on target','<b>I</b> izquierda · <b>D</b> derecha · <b>C</b> corto · <b>L</b> largo · <b>CI</b> corto-izq. · <b>CD</b> corto-der. · <b>LI</b> largo-izq. · <b>LD</b> largo-der. · <b>✓</b> al objetivo')+(S.disp==='all'?T(', missed putts too.',', también putts errados.'):T(' (not on putts).',' (no en putts).')));
+ if(S.disp==='tee')lines.push('<b>'+T('Tee-shot miss','Fallo de salida')+'</b>: '+T('only on the tee shot, when it missed the fairway: L left or R right, then how far off (R30).','solo en la salida, si falló el fairway: I izquierda o D derecha, y a cuánto (D30).'));
+ else if(S.disp!=='off')lines.push('<b>'+T('Miss','Fallo')+'</b>: '+T('where it finished against your target, then how far off it in '+(PROF.units==='m'?'meters':'yards')+' (R30 = 30 right)','dónde terminó respecto de tu objetivo, y a cuántas '+(PROF.units==='m'?'metros':'yardas')+' (D30 = 30 a la derecha)')+' — '+T('<b>L</b> left · <b>R</b> right · <b>S</b> short · <b>LO</b> long · <b>SL</b> short-left · <b>SR</b> short-right · <b>LL</b> long-left · <b>LR</b> long-right · <b>✓</b> on target','<b>I</b> izquierda · <b>D</b> derecha · <b>C</b> corto · <b>L</b> largo · <b>CI</b> corto-izq. · <b>CD</b> corto-der. · <b>LI</b> largo-izq. · <b>LD</b> largo-der. · <b>✓</b> al objetivo')+'.');
+ if(S.putt==='speed')lines.push('<b>'+T('Missed putt','Putt errado')+'</b>: '+T('in the miss box, <b>S</b> short or <b>LO</b> long (past the hole). A holed putt gets nothing.','en la casilla de fallo, <b>C</b> corto o <b>L</b> largo (pasado del hoyo). Un putt embocado no lleva nada.'));
+ else if(S.putt==='full')lines.push('<b>'+T('Missed putt','Putt errado')+'</b>: '+T('in the miss box, where it finished, same letters, no distance (e.g. <b>LO</b>, <b>SL</b>). A holed putt gets nothing.','en la casilla de fallo, dónde terminó, mismas letras, sin distancia (ej. <b>L</b>, <b>CI</b>). Un putt embocado no lleva nada.')+' <b>'+T('Line','Línea')+'</b>: '+T('putts over 3 ft, in the club box: ✓ it started on your line, ✕ it did not.','putts de más de 3 pies, en la casilla del palo: ✓ salió por tu línea, ✕ no.'));
  if(S.read)lines.push('<b>'+T('Break','Caída')+'</b>: '+T('putts over 3 ft: uphill U / downhill D, break L or R (e.g. DL); F flat and straight.','putts de más de 3 pies: subida S / bajada B, caída I o D (ej. BI = bajada, de izquierda a derecha); P plano y recto.'));
- var EX=[{d:'371',c:'D',x:T('R30','D30'),k:'✓'},{d:'P'},{d:'R140',c:'PW',x:T('SR','CD'),k:'✕'},{d:T('S15','B15'),c:'SW',x:'LO',k:'✓'},{d:'G8',c:'P',x:T('LO','L'),r:T('DL','BI'),k:'✓'},{d:'G2',c:'P',k:'✓'}];
+ var EX=[{d:'371',c:'D',x:T('R30','D30'),k:'✓'},{d:'P'},{d:'R140',c:'PW',x:T('SR','CD'),k:'✕'},{d:T('S15','B15'),c:'SW',x:'LO',k:'✓'},{d:'G8',c:'P',x:T('LO','L'),r:T('DL','BI'),k:'✓',l:'✓'},{d:'G2',c:'P',k:'✓'}];
  if(es)EX[2].x='L';
- var exCell=function(e,k){var top=(k===0?'<i class="tee">'+e.d+'</i>':'<span class="exv">'+e.d+'</span>')+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'')+'';if(e.d==='P')return '<span class="exv">P</span>';if(!two)return top;var b=[];
-   if(S.club)b.push('<span class="bx w2 exh">'+e.c+'</span>');
-   if(S.disp==='tee'){if(k===0)b.push('<span class="bx exh">'+e.x+'</span>');}
-   else if(S.disp!=='off'){var show=e.x&&(k<4||S.disp==='all');b.push('<span class="bx exh">'+(show?e.x:'')+'</span>');}
-   if(S.read&&k>0)b.push('<span class="bx rd exh">'+(e.r||'')+'</span>');
-   return top+'<div class="b">'+b.join('')+'</div>';};
+ var exCell=function(e,k){if(e.d==='P')return '<span class="exv">P</span>';var top=(k===0?'<i class="tee">'+e.d+'</i>':'<span class="exv">'+e.d+'</span>')+(S.comp?'<span class="cbx exk">'+e.k+'</span>':'');return two?top+boxes(k+1,e):top;};
  var example='<table class="ex"><tr class="hd"><th class="lb"></th><th>'+T('Example · hole 9, par 4','Ejemplo · hoyo 9, par 4')+'</th></tr>'+EX.map(function(e,k){return '<tr class="sh'+(two?' two':'')+'"><td class="lb">'+T('Shot','Tiro')+' '+(k+1)+'</td><td>'+exCell(e,k)+'</td></tr>';}).join('')+'<tr class="ft sc"><td class="lb">Score</td><td><span class="exv">6</span></td></tr></table>'+
    '<p class="exn">'+T('Drive right into the penalty area: 1 penalty stroke, drop in the rough at 140. Approach short-right into the bunker, out long to 8 ft, two putts: 6, a double bogey.','Salida a la derecha al área de penalidad: 1 golpe de penalidad, drop en el rough a 140. Approach corto a la derecha al bunker, salida larga a 8 pies, dos putts: 6, doble bogey.')+'</p>';
  lines.push('<b>P</b>: '+T('a penalty stroke takes its own row. Out of bounds: shot 1 the drive (just its miss), shot 2 <b>P</b>, shot 3 <b>T</b> (from the tee again).','un golpe de penalidad ocupa su propia fila. Fuera de límites: tiro 1 el drive (solo su error), tiro 2 <b>P</b>, tiro 3 <b>T</b> (de nuevo desde el tee).'));
@@ -7876,7 +7872,7 @@ function scanCardHTML(){var es=window.__LANG==='es';
   '<div class="scanMsg" id="scanMsg"></div></div><button type="button" id="scanOpen">'+(es?'Leer una foto':'Read a photo')+'</button><input type="file" id="scanFile" accept="image/*" multiple hidden></div>';}
 function scanCourse(){var o=null;try{o=cardOpt();}catch(e){}if(o)return o;try{if(COURSES[R.course]&&COURSES[R.course].tees[R.tee])return {ck:R.course,tee:R.tee};}catch(e){}return null;}
 function scanCtx(){var S=cardSpec(cardLevelNow()),n=8,cl=[];try{n=cardRows(playerHI());}catch(e){}try{cl=myClubs().map(function(x){return {code:x.c,label:String(clubLbl(x.c))};});}catch(e){}
- return {lang:window.__LANG==='es'?'es':'en',units:PROF.units==='m'?'m':'yd',rows:n,comp:!!S.comp,club:!!S.club,disp:S.disp||'off',read:!!S.read,flag:!!S.flag,clubs:cl};}
+ return {lang:window.__LANG==='es'?'es':'en',units:PROF.units==='m'?'m':'yd',rows:n,comp:!!S.comp,club:!!S.club,disp:S.disp||'off',read:!!S.read,flag:!!S.flag,putt:S.putt||'off',clubs:cl};}
 /* shrink on the device: long side 2200px, JPEG; a phone photo drops from several MB to a few hundred KB and the handwriting stays readable */
 function scanShrink(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onerror=rej;fr.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var M=2200,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);var q=.86,d=c.toDataURL('image/jpeg',q);while(d.length>3400000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q);}res(d);};im.src=fr.result;};fr.readAsDataURL(file);});}
 /* what the reader returned → a round in the logger. Nothing is saved: every hole the reader doubted, or whose shots do not add up to the score written, is left open for the golfer */
@@ -7886,7 +7882,7 @@ function scanBuild(card,o){var c=COURSES[o.ck],t=c.tees[o.tee],by={},bad=[];(car
    if(!h||!h.shots||!h.shots.length){holes.push({par:par,yd:yd,shots:[]});bad.push({i:i,why:'empty'});continue;}
    var why='',shots=h.shots.map(function(x,k){var putt=x.lie==='putt',s={lie:k===0?'tee':x.lie,dist:x.dist==null?((k===0||x.lie==='tee')?yd:0):(putt?x.dist:U2Y(x.dist)),pen:x.pen||0};
      if(k===0&&(!s.dist||Math.abs(s.dist-yd)>60))s.dist=s.dist||yd;
-     if(x.club){s.club=x.club;s.clubSet=true;}if(x.disp)s.disp=x.disp;if(x.dispYd)s.dispYd=U2Y(x.dispYd);if(x.read)s.read=x.read;if(x.comp===true||x.comp===false)s.comp=x.comp;
+     if(x.club){s.club=x.club;s.clubSet=true;}if(x.disp)s.disp=x.disp;if(x.dispYd)s.dispYd=U2Y(x.dispYd);if(x.read)s.read=x.read;if(putt&&(x.line===true||x.line===false))s.line=x.line;if(x.comp===true||x.comp===false)s.comp=x.comp;
      if(x.unsure||!s.dist)why='unsure';return s;});
    if(h.pen>0&&!shots.some(function(z){return z.pen;})){shots[0].pen=h.pen;why=why||'pen';}
    if(h.unsure)why='unsure';
@@ -10030,7 +10026,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-12 19:59:27';
+ window.__BUILD='2026-12-12 20:05:11';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
