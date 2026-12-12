@@ -4017,7 +4017,7 @@ function dpHTML(rows){
  var c=D.comp,ct=c.y+c.n;
  if(ct){var f=function(x){return (x>0?'+':'')+x.toFixed(2);},sy=c.y?c.sgY/c.y:null,sn=c.n?c.sgN/c.n:null;
    h+='<div class="dpBlock dpComp"><h3>'+T('Process compliance','Cumplimiento del proceso')+'</h3>'+
-     '<div class="dpKpis"><div><span>'+T('Followed your process','Cumpliste tu proceso')+'</span><b>'+pct(c.y,ct)+'%</b><small>'+c.y+' / '+ct+' '+T('shots answered','tiros respondidos')+'</small></div>'+
+     '<p class="dpMute" style="margin:0 0 12px"><a href="#" class="pcGo" style="color:var(--fairway);font-weight:700">'+T('See the routines a ✓ refers to →','Mirá las rutinas a las que se refiere un ✓ →')+'</a></p>'+'<div class="dpKpis"><div><span>'+T('Followed your process','Cumpliste tu proceso')+'</span><b>'+pct(c.y,ct)+'%</b><small>'+c.y+' / '+ct+' '+T('shots answered','tiros respondidos')+'</small></div>'+
        '<div><span>'+T('Strokes gained per shot — ✓','Golpes ganados por tiro — ✓')+'</span><b class="'+(sy==null?'':sy<0?'neg':'pos')+'">'+(sy==null?'—':f(sy))+'</b><small>'+c.y+' '+T('shots','tiros')+'</small></div>'+
        '<div><span>'+T('Strokes gained per shot — ✕','Golpes ganados por tiro — ✕')+'</span><b class="'+(sn==null?'':sn<0?'neg':'pos')+'">'+(sn==null?'—':f(sn))+'</b><small>'+c.n+' '+T('shots','tiros')+'</small></div></div>'+
      (sy!=null&&sn!=null&&c.y>=MIN&&c.n>=MIN?'<p class="dpRead">'+T('The price of skipping your process: '+f(sn-sy)+' strokes per shot.','El precio de saltearte el proceso: '+f(sn-sy)+' golpes por tiro.')+'</p>':'<p class="dpMute">'+T('The comparison becomes meaningful with at least '+MIN+' shots on each side.','La comparación empieza a decir algo con al menos '+MIN+' tiros de cada lado.')+'</p>')+
@@ -10007,7 +10007,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-11 23:30:41';
+ window.__BUILD='2026-12-12 09:23:31';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12424,6 +12424,206 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
  fetch('/api/r?early=1').then(function(x){return x.json();}).then(function(d){if(!d||d.taken==null||!(d.max>0)||d.taken>=d.max)return;
   T.forEach(function(t){document.getElementById(t[1]).textContent=d.taken;document.getElementById(t[0]).hidden=false;});setTimeout(function(){T.forEach(function(t){document.getElementById(t[2]).style.width=Math.max(3,Math.round(d.taken/d.max*100))+'%';});},250);}).catch(function(){});}catch(e){}})();
 </script>
+<style>
+/* ===== processes: BPMN models of the round day and the shot routines ===== */
+#procBox{margin:18px 0 26px;border:1px solid var(--line);border-radius:20px;background:var(--paper);padding:22px 22px 18px;box-shadow:0 22px 44px -34px rgba(15,58,44,.5)}
+#procBox .pcK{font:700 11px/1 var(--cond);letter-spacing:.16em;text-transform:uppercase;color:#8a7440}
+#procBox h3{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15;color:var(--pine);margin:6px 0 6px}
+#procBox .pcSub{font-family:var(--cond);font-size:15px;line-height:1.5;color:var(--ink-soft);margin:0 0 14px;max-width:720px}
+#procBox .pcTabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+#procBox .pcTabs button{font:700 12px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-soft);cursor:pointer;transition:background .18s,color .18s,transform .18s}
+#procBox .pcTabs button:hover{transform:translateY(-1px);color:var(--pine)}
+#procBox .pcTabs button.on{background:var(--pine);border-color:var(--pine);color:#f6f2e7}
+#procBox .pcTabs button i{font-style:normal;opacity:.6;margin-right:6px}
+#procBox .pcBody{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:26px;align-items:start}
+#procBox .pcDia{background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(15,58,44,.035) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(15,58,44,.035) 23px 24px),#fbf9f1;border:1px solid var(--line);border-radius:16px;padding:10px 6px}
+#procBox .pcDia svg{display:block;width:100%;height:auto}
+#procBox .pcDia .nd{cursor:pointer}
+#procBox .pcDia .nd rect,#procBox .pcDia .nd polygon{transition:fill .18s,stroke .18s}
+#procBox .pcDia .nd:hover rect{fill:#f1f6ee}
+#procBox .pcDia .nd.on rect{fill:#e3f0e6;stroke:#1f7a4d;stroke-width:2.6}
+#procBox .pcDia .nd.on polygon{fill:#fbf3dc;stroke:#b0841a;stroke-width:2.6}
+#procBox .pcDia text{font-family:var(--cond)}
+#procBox .pcDia .flow{stroke-dasharray:6 5;animation:pcFlow 1.4s linear infinite}
+@keyframes pcFlow{to{stroke-dashoffset:-22}}
+#procBox .pcSide{position:sticky;top:76px}
+#procBox .pcCard{border:1px solid var(--line);border-radius:16px;background:#fff;padding:18px 20px 16px;animation:pcIn .28s ease both}
+@keyframes pcIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#procBox .pcStepK{font:700 10.5px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--fairway)}
+#procBox .pcCard h4{font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.2;color:var(--pine);margin:6px 0 8px}
+#procBox .pcCard p{font-family:var(--cond);font-size:15.5px;line-height:1.55;color:var(--ink);margin:0}
+#procBox .pcNav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#procBox .pcBtn{font:700 11.5px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--pine);cursor:pointer}
+#procBox .pcBtn:hover{border-color:var(--fairway)}
+#procBox .pcBtn.go{background:var(--pine);color:#f6f2e7;border-color:var(--pine)}
+#procBox .pcBtn[disabled]{opacity:.35;cursor:default}
+#procBox .pcTools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+#procBox .pcNote{font-family:var(--cond);font-size:12.5px;color:var(--ink-soft);margin:10px 0 0;line-height:1.5}
+#procBox .pcEd{margin-top:14px;display:grid;gap:10px}
+#procBox .pcRow{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 10px 8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start}
+#procBox .pcRow.gw{background:#fdf8e8;border-color:#e6d6a2}
+#procBox .pcMv{display:flex;flex-direction:column;gap:4px}
+#procBox .pcMv button,#procBox .pcDel{width:28px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--paper);color:var(--pine);font:700 13px/1 var(--cond);cursor:pointer}
+#procBox .pcDel{color:#c2502e}
+#procBox .pcRow input,#procBox .pcRow textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:600 14px/1.4 var(--cond);color:var(--ink);background:#fff}
+#procBox .pcRow textarea{font-weight:400;min-height:58px;resize:vertical;margin-top:6px}
+#procBox .pcRow small{display:block;font:700 9.5px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:#8a7440;margin-bottom:5px}
+#procBox .pcAdd{justify-self:start}
+@media(max-width:860px){#procBox{padding:16px 12px 14px;border-radius:16px}#procBox h3{font-size:22px}#procBox .pcBody{grid-template-columns:1fr;gap:14px}#procBox .pcSide{position:sticky;top:auto;bottom:8px;z-index:3}#procBox .pcSide.ed{position:static}#procBox .pcCard{box-shadow:0 14px 30px -14px rgba(15,58,44,.45)}#procBox .pcDia{max-width:380px;margin:0 auto;width:100%;box-sizing:border-box}}
+@media(prefers-reduced-motion:reduce){#procBox .pcDia .flow{animation:none}}
+</style>
+<script>
+/* ===== PROCESSES: the round day and the four shot routines as BPMN models the golfer can make their own.
+   A ✓ in the Compliance column means "I ran my routine on this shot": these are those routines, written down.
+   Nothing here is scored. Custom versions live in PROF.procs and follow the golfer to every device. ===== */
+(function(){try{
+ var es=function(){return window.__LANG==='es';},T=function(a,b){return es()?b:a;};
+ var E=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+ var ORDER=['rd','tee','app','atg','putt'];
+ var END=[['Accept and reset','Aceptar y soltar'],['Watch where it finishes and take the information. Club back in the bag: that shot is over, and the next one starts fresh.','Mirá dónde termina y tomá la información. Palo a la bolsa: ese tiro terminó, y el siguiente empieza de cero.']];
+ var COMMIT=[['Fully committed?','¿Totalmente decidido?']];
+ var TPL={
+  rd:{n:['Round day','Día de vuelta'],s:['Round booked','Vuelta agendada'],e:['Lesson written','Aprendizaje anotado'],nodes:[
+   {t:'task',id:'t1',n:['Prepare the day before','Preparar el día anterior'],d:['Check the tee time and the weather. Pack the bag: balls, glove, water, food. Open Improve and choose one or two priorities for tomorrow.','Revisá el horario y el clima. Armá la bolsa: pelotas, guante, agua, comida. Abrí Mejorar y elegí una o dos prioridades para mañana.']},
+   {t:'task',id:'t2',n:['Arrive one hour early','Llegar una hora antes'],d:['One hour is what the steps below take without rushing. Rushing to the first tee is the first broken step of most bad rounds.','Una hora es lo que llevan los pasos de abajo sin apuro. Llegar corriendo al tee del 1 es el primer paso roto de la mayoría de las malas vueltas.']},
+   {t:'task',id:'t3',n:['Pre-workout','Entrada en calor física'],d:['Ten minutes before you touch a club: hips, upper back, shoulders, then something that raises your pulse. The first swing of the day should not be the warm-up.','Diez minutos antes de tocar un palo: caderas, espalda alta, hombros, y algo que suba las pulsaciones. El primer swing del día no debería ser la entrada en calor.']},
+   {t:'gw',id:'g1',n:['Time for the full warm-up?','¿Hay tiempo para la entrada completa?'],no:'t6'},
+   {t:'task',id:'t4',n:['Range','Práctica'],d:['Fifteen minutes, wedges up to driver. Finish with the club and the shot of the first tee. You are finding today\'s ball flight, not fixing your swing.','Quince minutos, de los wedges al driver. Terminá con el palo y el tiro del tee del 1. Estás buscando el vuelo de hoy, no arreglando el swing.']},
+   {t:'task',id:'t5',n:['Short game','Juego corto'],d:['Ten minutes of chips and pitches to see how the ball lands and rolls on today\'s grass.','Diez minutos de chips y pitches para ver cómo cae y rueda la pelota en el pasto de hoy.']},
+   {t:'task',id:'t6',n:['Putting green','Putting green'],d:['Speed first: long putts to the fringe until the pace feels right. Then a few short ones to watch the ball go in.','Primero la velocidad: putts largos hasta el borde hasta sentir el ritmo. Después unos cortos para ver entrar la pelota.']},
+   {t:'task',id:'t7',n:['Set the plan','Definir el plan'],d:['On the first tee: today\'s priorities, one thought, and the commitment to run your routine on every shot.','En el tee del 1: las prioridades de hoy, una sola idea, y el compromiso de hacer tu rutina en cada tiro.']},
+   {t:'sub',id:'t8',n:['Play the round','Jugar la vuelta'],d:['Hole by hole: plan the hole, run your routine on each shot, mark the card. Each shot has its own process: open it below.','Hoyo por hoyo: planeá el hoyo, hacé tu rutina en cada tiro, anotá la tarjeta. Cada tiro tiene su propio proceso: abrilo abajo.']},
+   {t:'task',id:'t9',n:['Reflect','Reflexionar'],d:['The same day: log the round, read the report, and write one lesson. One, not five.','El mismo día: cargá la vuelta, leé el informe y anotá un aprendizaje. Uno, no cinco.']}]},
+  tee:{n:['Tee shot','Salida'],s:['On the tee','En el tee'],e:['Shot played','Tiro jugado'],nodes:[
+   {t:'task',id:'t1',n:['Read the hole','Leer el hoyo'],d:['Where is the trouble, where is the widest landing area, and what does the next shot need from this one.','Dónde está el problema, dónde está la zona más ancha, y qué necesita el próximo tiro de este.']},
+   {t:'task',id:'t2',n:['Pick the target and the safe miss','Elegir objetivo y error seguro'],d:['A precise target, and the side where a miss still leaves you a shot.','Un objetivo preciso, y el lado donde un error todavía te deja un tiro.']},
+   {t:'task',id:'t3',n:['Pick the club','Elegir el palo'],d:['The club that fits that target. Not always the driver, and not the one the scorecard distance suggests.','El palo que encaja con ese objetivo. No siempre el driver, ni el que sugiere la distancia de la tarjeta.']},
+   {t:'gw',id:'g1',n:COMMIT[0],no:'t2'},
+   {t:'task',id:'t4',n:['Rehearse','Ensayar'],d:['One rehearsal with the feel of the shot, eyes on the target.','Un ensayo con la sensación del tiro, mirando el objetivo.']},
+   {t:'task',id:'t5',n:['Set up and hit','Pararse y pegar'],d:['Aim the clubface first, then your body. One look at the target, and go.','Primero apuntá la cara del palo, después el cuerpo. Una mirada al objetivo, y pegá.']},
+   {t:'task',id:'t6',n:END[0],d:END[1]}]},
+  app:{n:['Approach','Approach'],s:['Ball in play','Pelota en juego'],e:['Shot played','Tiro jugado'],nodes:[
+   {t:'task',id:'t1',n:['Get the numbers','Tomar los números'],d:['Distance to the flag, to the front of the green, and to your target. Then the lie, the wind and the slope.','Distancia a la bandera, al frente del green y a tu objetivo. Después el lie, el viento y la pendiente.']},
+   {t:'task',id:'t2',n:['Find the short side','Ubicar el lado corto'],d:['Where is the flag, and which miss leaves the easy next shot. That is the side you can miss on.','Dónde está la bandera, y qué error deja el próximo tiro fácil. Ese es el lado donde podés errar.']},
+   {t:'task',id:'t3',n:['Pick the target and the club','Elegir objetivo y palo'],d:['The target is where your usual pattern fits. The club is the one that gets there with a normal strike, not your best one.','El objetivo es donde entra tu dispersión habitual. El palo es el que llega con un golpe normal, no con el mejor.']},
+   {t:'gw',id:'g1',n:COMMIT[0],no:'t3'},
+   {t:'task',id:'t4',n:['Rehearse','Ensayar'],d:['One rehearsal with the feel of the shot, eyes on the target.','Un ensayo con la sensación del tiro, mirando el objetivo.']},
+   {t:'task',id:'t5',n:['Set up and hit','Pararse y pegar'],d:['Aim the clubface first, then your body. One look at the target, and go.','Primero apuntá la cara del palo, después el cuerpo. Una mirada al objetivo, y pegá.']},
+   {t:'task',id:'t6',n:END[0],d:END[1]}]},
+  atg:{n:['Short game','Juego corto'],s:['Green missed','Green errado'],e:['Shot played','Tiro jugado'],nodes:[
+   {t:'task',id:'t1',n:['Read the lie','Leer el lie'],d:['The lie decides which shots are possible. Look at it before you picture anything.','El lie decide qué tiros son posibles. Miralo antes de imaginar nada.']},
+   {t:'task',id:'t2',n:['Pick the landing spot','Elegir dónde cae'],d:['One spot on the green, and the roll from there to the hole.','Un punto en el green, y la rodada desde ahí hasta el hoyo.']},
+   {t:'task',id:'t3',n:['Pick the club and the flight','Elegir palo y vuelo'],d:['The lowest flight that the lie and the green allow.','El vuelo más bajo que permitan el lie y el green.']},
+   {t:'task',id:'t4',n:['Rehearse the landing','Ensayar la caída'],d:['Beside the ball, on the same grass, until you feel the ball landing on your spot.','Al lado de la pelota, en el mismo pasto, hasta sentir que la pelota cae en tu punto.']},
+   {t:'task',id:'t5',n:['Hit to the spot','Pegarle al punto'],d:['Your eyes and your mind stay on the landing spot, not on the hole.','Los ojos y la cabeza quedan en el punto de caída, no en el hoyo.']},
+   {t:'task',id:'t6',n:END[0],d:END[1]}]},
+  putt:{n:['Putt','Putt'],s:['Ball on the green','Pelota en el green'],e:['Putt played','Putt jugado'],nodes:[
+   {t:'task',id:'t1',n:['Read slope and break','Leer pendiente y caída'],d:['From behind the ball and from the low side. Uphill or downhill first, then how much it turns.','Desde atrás de la pelota y desde el lado bajo. Primero subida o bajada, después cuánto dobla.']},
+   {t:'task',id:'t2',n:['Pick the speed','Elegir la velocidad'],d:['Decide where the ball should stop if it misses: just past the hole.','Decidí dónde debería parar la pelota si no entra: apenas pasado el hoyo.']},
+   {t:'task',id:'t3',n:['Pick the start line','Elegir la línea de salida'],d:['A spot a few inches in front of the ball. That spot is your target, not the hole.','Un punto unos centímetros delante de la pelota. Ese punto es tu objetivo, no el hoyo.']},
+   {t:'gw',id:'g1',n:['Read clear?','¿Lectura clara?'],no:'t1'},
+   {t:'task',id:'t4',n:['Rehearse the speed','Ensayar la velocidad'],d:['Practice strokes looking at the hole, until the length of the stroke matches the putt.','Ensayos mirando el hoyo, hasta que el largo del golpe coincida con el putt.']},
+   {t:'task',id:'t5',n:['Aim, look, stroke','Apuntar, mirar, golpear'],d:['Putter face on the start line. One look, and go.','Cara del putter en la línea de salida. Una mirada, y golpeá.']},
+   {t:'task',id:'t6',n:['Accept and reset','Aceptar y soltar'],d:['A putt that starts on your line at your speed is a good putt, in or out.','Un putt que sale por tu línea a tu velocidad es un buen putt, entre o no.']}]}
+ };
+ var CUR={p:'rd',sel:null,ed:false};
+ var prof=function(){try{return (typeof PROF!=='undefined')?PROF:null;}catch(e){return null;}};
+ var custom=function(p){var P=prof();return (P&&P.procs&&Array.isArray(P.procs[p]))?P.procs[p]:null;};
+ var tx=function(v){return Array.isArray(v)?T(v[0],v[1]):String(v==null?'':v);};
+ var nodes=function(p){var c=custom(p);if(c)return c;return TPL[p].nodes.map(function(n){return {t:n.t,id:n.id,n:tx(n.n),d:n.d?tx(n.d):'',no:n.no||''};});};
+ var full=function(p){var N=nodes(p),ok={};N.forEach(function(n){ok[n.id]=1;});
+   return [{t:'start',id:'s0',n:tx(TPL[p].s)}].concat(N.filter(function(n){return n.t!=='gw'||ok[n.no];}).map(function(n){return {t:n.t,id:n.id,n:n.n,d:n.d||'',no:n.no||''};})).concat([{t:'end',id:'e0',n:tx(TPL[p].e)}]);};
+ var persist=function(p,arr){var P=prof();if(!P)return;P.procs=P.procs||{};if(arr)P.procs[p]=arr;else delete P.procs[p];try{if(typeof saveProf==='function')saveProf();}catch(e){}};
+ var own=function(p){var c=custom(p);if(c)return c;c=nodes(p).map(function(n){return {t:n.t,id:n.id,n:n.n,d:n.d,no:n.no};});persist(p,c);return c;};
+ var wrap=function(s,max,lines){var w=String(s).split(/\s+/),o=[],c='';w.forEach(function(x){if((c+' '+x).trim().length>max&&c){o.push(c);c=x;}else c=(c+' '+x).trim();});if(c)o.push(c);if(o.length>lines){o=o.slice(0,lines);o[lines-1]=o[lines-1].replace(/.{0,2}$/,'…');}return o;};
+ /* vertical layout: one column, the "no" branch of a gateway runs down or up the right side */
+ var CX=150,TW=220,LANE=302,VW=330;
+ function layout(p){var F=full(p),y=14,pos={};
+   F.forEach(function(n){var h=n.t==='start'||n.t==='end'?34:n.t==='gw'?48:n.t==='sub'?64:56;n.y=y;n.h=h;n.cy=y+h/2;pos[n.id]=n;y+=h+28;});
+   return {F:F,pos:pos,H:y-28+14};}
+ function svg(p){var L=layout(p),F=L.F,o='',ink='#0f3a2c';
+   o+='<defs><marker id="pcAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+ink+'"/></marker><marker id="pcAr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b0841a"/></marker></defs>';
+   F.forEach(function(n,i){var nx=F[i+1];if(nx){o+='<line class="flow" x1="'+CX+'" y1="'+(n.y+n.h)+'" x2="'+CX+'" y2="'+(nx.y-2)+'" stroke="'+ink+'" stroke-width="1.6" marker-end="url(#pcAr)"/>';
+       if(n.t==='gw')o+='<text x="'+(CX+8)+'" y="'+(n.y+n.h+17)+'" font-size="10.5" font-weight="700" fill="#1f7a4d">'+T('Yes','Sí')+'</text>';}
+     if(n.t==='gw'&&L.pos[n.no]){var tg=L.pos[n.no],x0=CX+24,x1=CX+TW/2;
+       o+='<path d="M'+x0+' '+n.cy+'H'+LANE+'V'+tg.cy+'H'+(x1+3)+'" fill="none" stroke="#b0841a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#pcAr2)"/><text x="'+(x0+8)+'" y="'+(n.cy-6)+'" font-size="10.5" font-weight="700" fill="#b0841a">No</text>';}});
+   F.forEach(function(n,i){var on=CUR.sel===n.id?' on':'';
+     if(n.t==='start'||n.t==='end'){o+='<circle cx="'+CX+'" cy="'+n.cy+'" r="15" fill="#fff" stroke="'+(n.t==='end'?'#c2502e':'#1f7a4d')+'" stroke-width="'+(n.t==='end'?4.5:1.8)+'"/><text x="'+(CX+26)+'" y="'+(n.cy+4)+'" font-size="11.5" font-weight="700" fill="#5c6357" letter-spacing=".04em">'+E(n.n)+'</text>';return;}
+     o+='<g class="nd'+on+'" data-pcn="'+E(n.id)+'" tabindex="0" role="button" aria-label="'+E(n.n)+'">';
+     if(n.t==='gw'){var r=24;o+='<polygon points="'+CX+','+(n.cy-r)+' '+(CX+r)+','+n.cy+' '+CX+','+(n.cy+r)+' '+(CX-r)+','+n.cy+'" fill="#fffaf0" stroke="#b0841a" stroke-width="1.8"/><path d="M'+(CX-7)+' '+(n.cy-7)+'L'+(CX+7)+' '+(n.cy+7)+'M'+(CX+7)+' '+(n.cy-7)+'L'+(CX-7)+' '+(n.cy+7)+'" stroke="#b0841a" stroke-width="2.4" stroke-linecap="round"/>';
+       var gl=wrap(n.n,17,3);gl.forEach(function(l,k){o+='<text x="'+(CX-32)+'" y="'+(n.cy+4-(gl.length-1)*6.5+k*13)+'" text-anchor="end" font-size="11" font-weight="700" fill="#8a6a14">'+E(l)+'</text>';});}
+     else{var ls=wrap(n.n,26,2),ty=n.cy+(n.t==='sub'?-4:0);
+       o+='<rect x="'+(CX-TW/2)+'" y="'+n.y+'" width="'+TW+'" height="'+n.h+'" rx="11" fill="#fff" stroke="'+ink+'" stroke-width="'+(n.t==='sub'?2.4:1.6)+'"/>';
+       ls.forEach(function(l,k){o+='<text x="'+CX+'" y="'+(ty+4.5-(ls.length-1)*8+k*16)+'" text-anchor="middle" font-size="13.5" font-weight="700" fill="'+ink+'">'+E(l)+'</text>';});
+       if(n.t==='sub')o+='<rect x="'+(CX-7)+'" y="'+(n.y+n.h-17)+'" width="14" height="14" rx="2" fill="#fff" stroke="'+ink+'" stroke-width="1.3"/><path d="M'+(CX-4)+' '+(n.y+n.h-10)+'h8M'+CX+' '+(n.y+n.h-14)+'v8" stroke="'+ink+'" stroke-width="1.5"/>';}
+     o+='</g>';});
+   return '<svg viewBox="0 0 '+VW+' '+L.H+'" role="img" aria-label="'+E(tx(TPL[p].n))+' — BPMN">'+o+'</svg>';}
+ function stepList(p){return full(p).filter(function(n){return n.t==='task'||n.t==='sub';});}
+ function card(p){var F=full(p),S=stepList(p),n=null;F.forEach(function(x){if(x.id===CUR.sel)n=x;});
+   if(!n){return '<div class="pcCard"><div class="pcStepK">'+E(tx(TPL[p].n))+' · '+S.length+' '+T('steps','pasos')+'</div><h4>'+T('Tap any step','Tocá cualquier paso')+'</h4><p>'+T('Each one opens with what to do and why. Or walk it from the start.','Cada uno se abre con qué hacer y por qué. O recorrelo desde el principio.')+'</p><div class="pcNav"><button type="button" class="pcBtn go" data-pc="first">'+T('Start','Empezar')+' →</button></div></div>';}
+   if(n.t==='gw'){var tg=null;F.forEach(function(x){if(x.id===n.no)tg=x;});
+     return '<div class="pcCard"><div class="pcStepK">'+T('Decision','Decisión')+'</div><h4>'+E(n.n)+'</h4><p>'+T('<b>Yes</b>: carry on. <b>No</b>: go to “','<b>Sí</b>: seguí. <b>No</b>: andá a “')+E(tg?tg.n:'')+T('”. A doubt you swing through is a shot without a process.','”. Una duda que no resolvés es un tiro sin proceso.')+'</p></div>';}
+   var i=S.map(function(x){return x.id;}).indexOf(n.id);
+   return '<div class="pcCard"><div class="pcStepK">'+T('Step '+(i+1)+' of '+S.length,'Paso '+(i+1)+' de '+S.length)+'</div><h4>'+E(n.n)+'</h4><p>'+E(n.d||'')+'</p>'+
+     (n.t==='sub'?'<div class="pcNav">'+['tee','app','atg','putt'].map(function(k){return '<button type="button" class="pcBtn" data-pcp="'+k+'">'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>':'')+
+     '<div class="pcNav"><button type="button" class="pcBtn" data-pc="prev"'+(i<=0?' disabled':'')+'>← '+T('Back','Anterior')+'</button><button type="button" class="pcBtn go" data-pc="next"'+(i>=S.length-1?' disabled':'')+'>'+T('Next','Siguiente')+' →</button></div></div>';}
+ function editor(p){var N=own(p),h='<div class="pcEd">';
+   N.forEach(function(n,i){h+='<div class="pcRow'+(n.t==='gw'?' gw':'')+'" data-i="'+i+'"><div class="pcMv"><button type="button" data-pc="up" aria-label="up"'+(i===0?' disabled':'')+'>↑</button><button type="button" data-pc="down" aria-label="down"'+(i===N.length-1?' disabled':'')+'>↓</button></div>'+
+     '<div><small>'+(n.t==='gw'?T('Decision','Decisión'):n.t==='sub'?T('Sub-process','Subproceso'):T('Step','Paso'))+'</small><input type="text" data-pcf="n" value="'+E(n.n)+'" maxlength="60">'+(n.t==='gw'?'':'<textarea data-pcf="d" maxlength="400" placeholder="'+T('What to do in this step, and why','Qué hacer en este paso, y por qué')+'">'+E(n.d||'')+'</textarea>')+'</div>'+
+     '<button type="button" class="pcDel" data-pc="del" aria-label="remove">✕</button></div>';});
+   return h+'<button type="button" class="pcBtn pcAdd" data-pc="add">+ '+T('Add a step','Agregar un paso')+'</button></div>';}
+ function html(){var p=CUR.p,cu=!!custom(p);
+   return '<div class="pcK">'+T('Your processes','Tus procesos')+'</div><h3>'+T('The routine behind every ✓','La rutina detrás de cada ✓')+'</h3>'+
+     '<p class="pcSub">'+T('Every golf book tells you to follow your process. Here it is, drawn. A ✓ in the Compliance column means you ran your routine on that shot. Start from these, then make them yours.','Todos los libros de golf te dicen que sigas tu proceso. Acá está, dibujado. Un ✓ en la columna Cumplimiento significa que hiciste tu rutina en ese tiro. Empezá con estos y hacelos tuyos.')+'</p>'+
+     '<div class="pcTabs">'+ORDER.map(function(k,i){return '<button type="button" data-pcp="'+k+'" class="'+(k===p?'on':'')+'"><i>'+(i===0?'◎':'●')+'</i>'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>'+
+     '<div class="pcBody"><div class="pcDia" id="pcDia">'+svg(p)+'</div><div class="pcSide'+(CUR.ed?' ed':'')+'">'+(CUR.ed?'':'<div id="pcCard">'+card(p)+'</div>')+
+       '<div class="pcTools"><button type="button" class="pcBtn'+(CUR.ed?' go':'')+'" data-pc="edit">'+(CUR.ed?'✓ '+T('Done','Listo'):'✎ '+T('Make it yours','Hacelo tuyo'))+'</button>'+(cu?'<button type="button" class="pcBtn" data-pc="reset">'+T('Back to the template','Volver a la plantilla')+'</button>':'')+'<button type="button" class="pcBtn" data-pc="bpmn" title="BPMN 2.0">↓ .bpmn</button></div>'+
+       (CUR.ed?'<p class="pcNote">'+T('Every change is saved as you type.','Cada cambio se guarda mientras escribís.')+'</p>'+editor(p):'<p class="pcNote">'+(cu?T('This is your own version.','Esta es tu propia versión.'):T('This is the Golfimbul template.','Esta es la plantilla de Golfimbul.'))+' '+T('BPMN 2.0: circle = start and end, box = step, diamond = decision.','BPMN 2.0: círculo = inicio y fin, caja = paso, rombo = decisión.')+'</p>')+
+     '</div></div>';}
+ function draw(){var b=document.getElementById('procBox');if(b)b.innerHTML=html();}
+ function redraw(){var d=document.getElementById('pcDia');if(d)d.innerHTML=svg(CUR.p);var c=document.getElementById('pcCard');if(c)c.innerHTML=card(CUR.p);}
+ /* BPMN 2.0 XML with diagram interchange, so the model opens in any BPMN tool */
+ function xml(p){var L=layout(p),F=L.F,X=function(s){return E(s);},id=function(n){return (n.t==='start'?'StartEvent_':n.t==='end'?'EndEvent_':n.t==='gw'?'Gateway_':n.t==='sub'?'CallActivity_':'Task_')+p+'_'+n.id;},el='',fl='',sh='',ed='',k=0;
+   var B=function(n){return n.t==='start'||n.t==='end'?[CX-18,n.cy-18,36,36]:n.t==='gw'?[CX-25,n.cy-25,50,50]:[CX-TW/2,n.y,TW,n.h];};
+   F.forEach(function(n,i){var tag=n.t==='start'?'startEvent':n.t==='end'?'endEvent':n.t==='gw'?'exclusiveGateway':n.t==='sub'?'callActivity':'task';
+     el+='    <bpmn:'+tag+' id="'+id(n)+'" name="'+X(n.n)+'">'+(n.d?'<bpmn:documentation>'+X(n.d)+'</bpmn:documentation>':'')+'</bpmn:'+tag+'>\n';
+     var b=B(n);sh+='      <bpmndi:BPMNShape id="'+id(n)+'_di" bpmnElement="'+id(n)+'"'+(n.t==='gw'?' isMarkerVisible="true"':'')+'><dc:Bounds x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+b[3]+'"/></bpmndi:BPMNShape>\n';
+     var nx=F[i+1];if(nx){var f='Flow_'+p+'_'+(++k),b2=B(nx);fl+='    <bpmn:sequenceFlow id="'+f+'" sourceRef="'+id(n)+'" targetRef="'+id(nx)+'"'+(n.t==='gw'?' name="'+T('Yes','Sí')+'"':'')+'/>\n';
+       ed+='      <bpmndi:BPMNEdge id="'+f+'_di" bpmnElement="'+f+'"><di:waypoint x="'+CX+'" y="'+(b[1]+b[3])+'"/><di:waypoint x="'+CX+'" y="'+b2[1]+'"/></bpmndi:BPMNEdge>\n';}
+     if(n.t==='gw'&&L.pos[n.no]){var tg=L.pos[n.no],f2='Flow_'+p+'_'+(++k);fl+='    <bpmn:sequenceFlow id="'+f2+'" name="No" sourceRef="'+id(n)+'" targetRef="'+id(tg)+'"/>\n';
+       ed+='      <bpmndi:BPMNEdge id="'+f2+'_di" bpmnElement="'+f2+'"><di:waypoint x="'+(CX+25)+'" y="'+n.cy+'"/><di:waypoint x="'+LANE+'" y="'+n.cy+'"/><di:waypoint x="'+LANE+'" y="'+tg.cy+'"/><di:waypoint x="'+(CX+TW/2)+'" y="'+tg.cy+'"/></bpmndi:BPMNEdge>\n';}});
+   return '<?xml version="1.0" encoding="UTF-8"?>\n<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_golfimbul_'+p+'" targetNamespace="https://golfimbul.com/bpmn" exporter="Golfimbul" exporterVersion="1">\n'+
+     '  <bpmn:process id="Process_'+p+'" name="'+X(tx(TPL[p].n))+'" isExecutable="false">\n'+el+fl+'  </bpmn:process>\n  <bpmndi:BPMNDiagram id="Diagram_'+p+'">\n    <bpmndi:BPMNPlane id="Plane_'+p+'" bpmnElement="Process_'+p+'">\n'+sh+ed+'    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n';}
+ window.PROCS={xml:xml,svg:svg,full:full,tpl:TPL,cur:CUR,draw:draw};
+ function act(e){var b=e.target.closest&&e.target.closest('#procBox');if(!b)return false;
+   var nd=e.target.closest('[data-pcn]');if(nd){CUR.sel=nd.getAttribute('data-pcn');if(CUR.ed){CUR.ed=false;draw();}else redraw();return true;}
+   var bt=e.target.closest('button');if(!bt||bt.disabled)return true;
+   var pp=bt.getAttribute('data-pcp');if(pp&&TPL[pp]){CUR.p=pp;CUR.sel=null;CUR.ed=false;draw();try{b.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(x){}return true;}
+   var a=bt.getAttribute('data-pc');if(!a)return true;var p=CUR.p,S=stepList(p),ix=S.map(function(x){return x.id;}).indexOf(CUR.sel);
+   if(a==='first'){CUR.sel=S.length?S[0].id:null;redraw();}
+   else if(a==='next'&&ix<S.length-1){CUR.sel=S[ix+1].id;redraw();}
+   else if(a==='prev'&&ix>0){CUR.sel=S[ix-1].id;redraw();}
+   else if(a==='edit'){CUR.ed=!CUR.ed;if(CUR.ed)own(p);draw();}
+   else if(a==='reset'){if(window.confirm(T('Replace your version with the Golfimbul template?','¿Reemplazar tu versión por la plantilla de Golfimbul?'))){persist(p,null);CUR.sel=null;CUR.ed=false;draw();}}
+   else if(a==='bpmn'){try{var bl=new Blob([xml(p)],{type:'application/xml'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='golfimbul-'+p+'.bpmn';document.body.appendChild(l);l.click();setTimeout(function(){l.remove();URL.revokeObjectURL(u);},800);}catch(x){}}
+   else if(a==='add'){var N=own(p),mx=0;N.forEach(function(n){var m=/^t(\d+)$/.exec(n.id);if(m)mx=Math.max(mx,+m[1]);});N.push({t:'task',id:'t'+(mx+1),n:T('New step','Paso nuevo'),d:'',no:''});persist(p,N);draw();var ins=b.querySelectorAll('.pcRow input');if(ins.length){var li=ins[ins.length-1];li.focus();li.select();}}
+   else if(a==='up'||a==='down'||a==='del'){var row=bt.closest('.pcRow'),i=row?+row.getAttribute('data-i'):-1,N2=own(p);if(i<0)return true;
+     if(a==='del'){if(N2.filter(function(n){return n.t!=='gw';}).length<=1&&N2[i].t!=='gw')return true;var gone=N2[i].id;N2.splice(i,1);N2=N2.filter(function(n){return n.t!=='gw'||n.no!==gone;});if(CUR.sel===gone)CUR.sel=null;}
+     else{var j=a==='up'?i-1:i+1;if(j<0||j>=N2.length)return true;var t=N2[i];N2[i]=N2[j];N2[j]=t;}
+     persist(p,N2);draw();}
+   return true;}
+ document.addEventListener('click',function(e){try{if(act(e)){e.stopPropagation();}}catch(x){}
+   try{var g=e.target.closest&&e.target.closest('.pcGo');if(g){e.preventDefault();if(window.showView)window.showView('practice');setTimeout(function(){var b=document.getElementById('procBox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'});},700);}}catch(x){}},true);
+ document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('data-pcn')){e.preventDefault();CUR.sel=e.target.getAttribute('data-pcn');redraw();}},true);
+ var tmr=0;document.addEventListener('input',function(e){var f=e.target&&e.target.getAttribute&&e.target.getAttribute('data-pcf');if(!f||!e.target.closest('#procBox'))return;e.stopPropagation();
+   var row=e.target.closest('.pcRow'),i=row?+row.getAttribute('data-i'):-1,N=own(CUR.p);if(i<0||!N[i])return;N[i][f]=e.target.value;clearTimeout(tmr);tmr=setTimeout(function(){persist(CUR.p,N);var d=document.getElementById('pcDia');if(d)d.innerHTML=svg(CUR.p);},350);},true);
+ /* the box lives in Improve, right under the header; Improve redraws itself often, so put it back each time */
+ function mount(){var v=document.getElementById('view-practice');if(!v||document.getElementById('procBox'))return;var hd=v.querySelector('.prWrap > .prHero');if(!hd)return;var b=document.createElement('section');b.id='procBox';hd.insertAdjacentElement('afterend',b);draw();}
+ var arm=function(){var v=document.getElementById('view-practice');if(!v){setTimeout(arm,800);return;}new MutationObserver(function(){mount();}).observe(v,{childList:true});mount();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);else arm();
+}catch(e){}})();
+</script>
+
 
 <style id="v2">
 /* Golfimbul — design layer v2 ("clubhouse ledger"). Loaded only by /staging.
