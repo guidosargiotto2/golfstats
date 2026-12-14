@@ -2928,14 +2928,14 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
     </div>
   </header>
 
-  <div class="controls" id="kpiRange" style="margin:6px 0 4px">
+  <div class="controls" id="kpiRange" style="margin:6px 0 14px">
     <button data-r="all" class="on" data-i18n="All">All</button>
     <button data-r="last20" data-i18n="Last 20">Last 20</button>
     <button data-r="ytd" data-i18n="YTD">YTD</button>
     <button data-r="12mo" data-i18n="Last 12 mo">Last 12 mo</button>
     <button data-r="month" data-i18n="This month">This month</button>
   </div>
-  <div class="controls benchRow" id="benchSel" style="margin:4px 0 4px"><span class="benchLbl" data-i18n="Strokes gained vs">Strokes gained vs</span>
+  <div class="controls benchRow" id="benchSel" style="margin:0 0 26px"><span class="benchLbl" data-i18n="Strokes gained vs">Strokes gained vs</span>
     <span class="benchAuto" id="benchAuto"></span>
   </div>
 
@@ -10071,7 +10071,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 11:57:38';
+ window.__BUILD='2026-12-14 11:58:02';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
