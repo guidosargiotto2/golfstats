@@ -810,6 +810,43 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .lgscope .pgrp .pgC{font-size:20px;transform:none!important}
 .lgscope .pgrp>summary .pgS{display:block!important}
 #view-profile.pgFocus>div{max-width:1040px!important}
+#view-profile.pgFocus>div:has(.pgCur #pf_about){max-width:1240px!important}
+/* ===== About your game: one hero question with a live preview, then cards across the width ===== */
+.pfAbout.abNew{display:flex;flex-direction:column;gap:18px;max-width:1240px}
+.abProg{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.abProgT{display:flex;flex-direction:column}.abProgT b{font-family:var(--serif);font-size:18px;color:var(--pine)}.abProgT span{font-size:13px;color:var(--ink-soft)}
+.abBar{flex:1;min-width:180px;height:8px;border-radius:6px;background:#e8e2cf;overflow:hidden}.abBar i{display:block;height:100%;background:linear-gradient(90deg,#1f7a4d,#b89a52);border-radius:6px;transition:width .3s}
+.abHero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;background:linear-gradient(135deg,#123f30,#0b2a1f);color:#f6f2e7;border-radius:20px;padding:28px;box-shadow:0 18px 40px -22px rgba(8,36,27,.7)}
+.abKick{font-family:var(--cond);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#d8c48c;font-weight:800}
+.abHero h3{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.1;margin:8px 0 10px;color:#fff}
+.abHero p{font-size:15.5px;line-height:1.55;color:rgba(246,242,231,.85);margin:0 0 14px;max-width:560px}
+.pfAbout.abNew .abHero textarea{background:#fffdf7;color:var(--pine);border:0;border-radius:14px;padding:14px 16px;font:italic 19px/1.45 var(--serif);min-height:104px;box-shadow:inset 0 0 0 2px rgba(216,196,140,.5)}
+.pfAbout.abNew .abHero textarea:focus{outline:none;box-shadow:inset 0 0 0 2px #d8c48c,0 0 0 4px rgba(216,196,140,.25)}
+.abHero .abBlock{border:0;padding:0;margin:14px 0 0}.abHero .gAsk{color:#d8c48c;font-family:var(--cond);font-weight:800;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.abHero .abChips button{background:rgba(255,255,255,.08);border-color:rgba(246,242,231,.3);color:#f6f2e7}.abHero .abChips button.on{background:#f3e6bd;border-color:#f3e6bd;color:#0f3a2c}
+.abHeroR{display:flex;flex-direction:column;justify-content:center}
+.abPrevK{font-family:var(--cond);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(246,242,231,.6);font-weight:800;margin-bottom:8px}
+.abPrev{background:#fffdf7;color:var(--ink);border-radius:16px;padding:18px 18px 16px;border-left:4px solid #b89a52;transform:rotate(-1deg);box-shadow:0 16px 30px -18px rgba(0,0,0,.6)}
+.abPrev small{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:800;color:var(--ink-soft)}
+.abPrev q{display:block;font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.4;color:var(--pine);margin:6px 0 12px;word-break:break-word}
+.abPrevAsk{font-weight:700;font-size:14px}.abPrevB{display:flex;gap:6px;margin-top:8px}.abPrevB i{font-style:normal;border:1px solid var(--line);border-radius:16px;padding:4px 12px;font:700 12.5px var(--cond);color:var(--pine)}
+.abPrevN{font-size:13px!important;margin:14px 0 0!important;color:rgba(246,242,231,.7)!important}
+.abGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.abNew .abGrid>.abBlock,.abCard,.abNew .swBox{background:#fffdf7;border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:0}
+.abNew .abGrid>.abBlock .abQ,.abCardH h4{font-family:var(--serif);font-size:22px;color:var(--pine);margin:0 0 4px;font-weight:600}
+.abNew .hisub{font-size:13px!important;margin:0 0 12px!important;color:var(--ink-soft)}
+.abCardH p{margin:0 0 14px;font-size:14px;color:var(--ink-soft)}
+.abQs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px 28px}
+.abQ2h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:var(--ink);margin-bottom:8px}
+.abQ2h svg{width:20px;height:20px;flex:none;fill:none;stroke:#1f7a4d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.abPills{display:flex;flex-wrap:wrap;gap:6px}
+.abPills button{border:1.5px solid var(--line);background:#fff;color:var(--pine);border-radius:20px;padding:7px 14px;font:700 13.5px var(--cond);cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+.abPills button:hover{border-color:var(--pine);transform:translateY(-1px)}
+.abPills button.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.abNew .abChips button{padding:8px 15px;font-size:14px}
+.abNew .swBox .swH{font-family:var(--serif);font-size:22px;color:var(--pine);margin-bottom:8px}
+@media(max-width:860px){.abHero{grid-template-columns:1fr;padding:22px}.abHero h3{font-size:28px}.abGrid{grid-template-columns:1fr}.abQs{grid-template-columns:1fr}.abPrev{transform:none}}
+
 #view-profile.pgFocus .pgHead,#view-profile.pgFocus .pgrp:not(.pgCur),#view-profile.pgFocus h2,#view-profile.pgFocus #obRedo,#view-profile.pgFocus .pgCur>summary{display:none!important}
 #view-profile.pgFocus .pgrp.pgCur{border:none;background:transparent;box-shadow:none;overflow:visible;margin:0;animation:pgIn .28s ease-out}
 #view-profile.pgFocus .pgCur>.pgB{border-top:none;padding:6px 2px 30px}
@@ -4728,19 +4765,37 @@ function nearFavHTML(){if(!PROF.homeClub||!COURSES[PROF.homeCourse])return '';va
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-nfav]');if(!b)return;var k=b.getAttribute('data-nfav'),go=function(){toggleFav(k);b.classList.toggle('on',isFav(k));b.textContent=(isFav(k)?'★ ':'☆ ')+(COURSES[k]?COURSES[k].name:b.getAttribute('data-nm'));try{renderSel();}catch(_){}};if(COURSES[k])go();else if(window.COURSEGET)window.COURSEGET(k,function(c){if(c)go();});});
 /* ---- About your game: what the setup questions asked, kept in Profile ---- */
 function aboutHTML(){var es=window.__LANG==='es',a=PROF.about||{},T=function(x,y){return es?y:x;},E=function(x){return String(x||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
- var sel=function(k,lbl,O){return '<label>'+lbl+'<select data-ab="'+k+'"><option value="">'+T('— Choose —','— Elegí —')+'</option>'+O.map(function(o){return '<option value="'+o[0]+'"'+((a[k]||'')===o[0]?' selected':'')+'>'+(es?o[2]:o[1])+'</option>';}).join('')+'</select></label>';};
- return '<div id="pf_about" class="pfAbout"><label>'+T('Why do you play the game? The real answer, in your own words','¿Por qué jugás al golf? La respuesta verdadera, con tus palabras')+'<textarea data-ab="why" rows="3" maxlength="600" placeholder="'+T('I play because…','Juego porque…')+'">'+E(a.why)+'</textarea></label>'+
-  '<div class="hisub" style="margin:-4px 0 6px">'+T('It decides what “better” means for you, and after each round you are asked whether you got it.','Define qué significa “mejorar” para vos, y después de cada vuelta se te pregunta si lo conseguiste.')+'</div>'+whyKindHTML(a,es)+wantHTML(a,es)+goalHTML(a,es)+
-  sel('years',T('Playing for','Jugás hace'),[['lt1','Less than a year','Menos de un año'],['1-3','1–3 years','1–3 años'],['3-10','3–10 years','3–10 años'],['10+','More than 10 years','Más de 10 años']])+
-  sel('lessons',T('Lessons','Clases'),[['never','Never','Nunca'],['year','A few times a year','Algunas veces al año'],['month','About once a month','Una vez por mes'],['week','Every week or more','Todas las semanas o más']])+
-  sel('range',T('Driving range','Driving range'),[['never','Rarely or never','Casi nunca'],['month','A few times a month','Algunas veces por mes'],['week','Once a week','Una vez por semana'],['week2','Several times a week','Varias veces por semana']])+
-  sel('golfHrs',T('Playing, hours a week','Jugando, horas por semana'),[['0-4','Up to 4 h','Hasta 4 h'],['4-8','4–8 h','4–8 h'],['8-16','8–16 h','8–16 h'],['16+','16 h or more','16 h o más']])+
-  sel('practiceHrs',T('Practicing, hours a week','Practicando, horas por semana'),[['0','None','Nada'],['lt1','Under 1 h','Menos de 1 h'],['1-3','1–3 h','1–3 h'],['3-6','3–6 h','3–6 h'],['6+','6 h or more','6 h o más']])+
-  sel('recall',T('After a round, can you remember it shot by shot?','Después de una vuelta, ¿la recordás tiro por tiro?'),[['all','Every shot','Cada tiro'],['most','Most of it','Casi toda'],['little','Only the score, more or less','Solo el score, más o menos']])+
-  sel('sit',T('Will you sit down for a few minutes after each round to log it?','¿Te vas a sentar unos minutos después de cada vuelta a cargarla?'),[['yes','Yes','Sí'],['no','No','No']])+
-  (a.sit==='no'?sel('live',T('Would you jot notes or log on your phone during the round instead?','¿Anotarías o cargarías en el teléfono durante la vuelta?'),[['yes','Yes','Sí'],['no','No','No']]):'')+
-  (a.sit==='no'&&a.live==='no'?'<div class="noFit"><b>'+T('Honestly, Golfimbul is not for you. Not yet.','Con honestidad: Golfimbul no es para vos. Todavía no.')+'</b> '+T('Everything here is built from your shots. If you will not enter them after the round and will not note them as you play, we would be showing you charts made of guesses, and your handicap does not change that. Two ways this changes: log on your phone as you play (seconds per hole), or jot the distances on your scorecard and enter them at home.','Todo acá se arma con tus tiros. Si no los vas a cargar después de la vuelta ni anotarlos mientras jugás, te mostraríamos gráficos hechos de suposiciones, y tu hándicap no cambia eso. Dos formas de cambiarlo: cargá en el teléfono mientras jugás (segundos por hoyo), o anotá las distancias en la tarjeta y cargalas en tu casa.')+'</div>':'')+
-  '<div class="hisub">'+T('These answers set the detail level we recommend in Round logging.','Estas respuestas definen el nivel de detalle que te recomendamos en Carga de vueltas.')+'</div>'+swingHTML(a,es)+'</div>';}
+ /* every multiple-choice question is a row of one-tap answers (same keys and values the selects used) */
+ var sel=function(k,lbl,O,icon){return '<div class="abQ2"><div class="abQ2h">'+(icon?'<svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg>':'')+'<span>'+lbl+'</span></div><div class="abPills" data-abk="'+k+'">'+O.map(function(o){return '<button type="button" data-abv="'+o[0]+'" class="'+((a[k]||'')===o[0]?'on':'')+'">'+(es?o[2]:o[1])+'</button>';}).join('')+'</div></div>';};
+ var IC={cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',coach:'<circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/>',range:'<path d="M4 20h16"/><path d="M7 20V9l5-4 5 4v11"/><circle cx="12" cy="12" r="1.6"/>',flag:'<path d="M7 21V4"/><path d="M7 4l10 3.5L7 11"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',mind:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',pen:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>'};
+ var why=String(a.why||'').trim(),keys=['why','years','lessons','range','golfHrs','practiceHrs','recall','sit'],done=keys.filter(function(k){return k==='why'?!!why:!!a[k];}).length+((a.want||[]).length?1:0)+(a.whyKind?1:0),tot=keys.length+2,pc=Math.round(100*done/tot);
+ return '<div id="pf_about" class="pfAbout abNew">'+
+  '<div class="abProg"><div class="abProgT"><b>'+(done===tot?T('All answered. Thank you.','Todo respondido. Gracias.'):T(done+' of '+tot+' answered','Respondiste '+done+' de '+tot))+'</b><span>'+T('Every answer is saved as you go.','Cada respuesta se guarda al instante.')+'</span></div><div class="abBar"><i style="width:'+pc+'%"></i></div></div>'+
+  '<section class="abHero"><div class="abHeroL"><div class="abKick">'+T('The one question that matters','La pregunta que importa')+'</div><h3>'+T('Why do you play golf?','¿Por qué jugás al golf?')+'</h3>'+
+   '<p>'+T('Not the polite answer. The real one. It decides what “better” means for you, and after every round Golfimbul asks whether you got it.','No la respuesta cortés. La verdadera. Define qué significa “mejorar” para vos, y después de cada vuelta Golfimbul te pregunta si lo conseguiste.')+'</p>'+
+   '<textarea data-ab="why" rows="3" maxlength="600" placeholder="'+T('I play because…','Juego porque…')+'">'+E(a.why)+'</textarea>'+whyKindHTML(a,es)+'</div>'+
+   '<div class="abHeroR"><div class="abPrevK">'+T('After every round you will see','Después de cada vuelta vas a ver')+'</div><div class="abPrev"><small>'+T('Why you play','Por qué jugás')+'</small><q id="abPrevQ">'+E(why||T('Your words will appear here.','Acá van a aparecer tus palabras.'))+'</q><div class="abPrevAsk">'+T('Did this round give you that?','¿Esta vuelta te lo dio?')+'</div><div class="abPrevB"><i>'+T('Yes','Sí')+'</i><i>'+T('Partly','En parte')+'</i><i>No</i></div></div>'+
+   '<p class="abPrevN">'+T('Over time, how often golf gives you what you play for becomes one of your own measures.','Con el tiempo, cada cuánto el golf te da lo que buscás se vuelve una de tus propias medidas.')+'</p></div></section>'+
+  '<div class="abGrid">'+wantHTML(a,es)+goalHTML(a,es)+'</div>'+
+  '<section class="abCard"><div class="abCardH"><h4>'+T('Your golf week','Tu semana de golf')+'</h4><p>'+T('How much golf fits in your life today. It sets how much we suggest you log.','Cuánto golf entra hoy en tu vida. Define cuánto te sugerimos cargar.')+'</p></div><div class="abQs">'+
+   sel('years',T('Playing for','Jugás hace'),[['lt1','Less than a year','Menos de un año'],['1-3','1–3 years','1–3 años'],['3-10','3–10 years','3–10 años'],['10+','More than 10 years','Más de 10 años']],IC.cal)+
+   sel('lessons',T('Lessons','Clases'),[['never','Never','Nunca'],['year','A few times a year','Algunas veces al año'],['month','About once a month','Una vez por mes'],['week','Every week or more','Todas las semanas o más']],IC.coach)+
+   sel('range',T('Driving range','Driving range'),[['never','Rarely or never','Casi nunca'],['month','A few times a month','Algunas veces por mes'],['week','Once a week','Una vez por semana'],['week2','Several times a week','Varias veces por semana']],IC.range)+
+   sel('golfHrs',T('Playing, hours a week','Jugando, horas por semana'),[['0-4','Up to 4 h','Hasta 4 h'],['4-8','4–8 h','4–8 h'],['8-16','8–16 h','8–16 h'],['16+','16 h or more','16 h o más']],IC.flag)+
+   sel('practiceHrs',T('Practicing, hours a week','Practicando, horas por semana'),[['0','None','Nada'],['lt1','Under 1 h','Menos de 1 h'],['1-3','1–3 h','1–3 h'],['3-6','3–6 h','3–6 h'],['6+','6 h or more','6 h o más']],IC.clock)+'</div></section>'+
+  '<section class="abCard"><div class="abCardH"><h4>'+T('After the round','Después de la vuelta')+'</h4><p>'+T('Golfimbul is built from your shots. These two answers tell us how you will get them in.','Golfimbul se arma con tus tiros. Estas dos respuestas nos dicen cómo los vas a cargar.')+'</p></div><div class="abQs">'+
+   sel('recall',T('After a round, can you remember it shot by shot?','Después de una vuelta, ¿la recordás tiro por tiro?'),[['all','Every shot','Cada tiro'],['most','Most of it','Casi toda'],['little','Only the score, more or less','Solo el score, más o menos']],IC.mind)+
+   sel('sit',T('Will you sit down for a few minutes after each round to log it?','¿Te vas a sentar unos minutos después de cada vuelta a cargarla?'),[['yes','Yes','Sí'],['no','No','No']],IC.pen)+
+   (a.sit==='no'?sel('live',T('Would you jot notes or log on your phone during the round instead?','¿Anotarías o cargarías en el teléfono durante la vuelta?'),[['yes','Yes','Sí'],['no','No','No']],IC.phone):'')+'</div>'+
+   (a.sit==='no'&&a.live==='no'?'<div class="noFit"><b>'+T('Honestly, Golfimbul is not for you. Not yet.','Con honestidad: Golfimbul no es para vos. Todavía no.')+'</b> '+T('Everything here is built from your shots. If you will not enter them after the round and will not note them as you play, we would be showing you charts made of guesses, and your handicap does not change that. Two ways this changes: log on your phone as you play (seconds per hole), or jot the distances on your scorecard and enter them at home.','Todo acá se arma con tus tiros. Si no los vas a cargar después de la vuelta ni anotarlos mientras jugás, te mostraríamos gráficos hechos de suposiciones, y tu hándicap no cambia eso. Dos formas de cambiarlo: cargá en el teléfono mientras jugás (segundos por hoyo), o anotá las distancias en la tarjeta y cargalas en tu casa.')+'</div>':'')+'</section>'+
+  swingHTML(a,es)+'</div>';}
+/* one tap answers a question; the same save as before, and the page redraws only where the answers change what is asked */
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.abPills [data-abv]');if(!b)return;var g=b.parentNode,k=g.getAttribute('data-abk'),v=b.getAttribute('data-abv');
+ abSet(k,v);g.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
+ if(k==='sit'||k==='live')abRedraw();else abProg();
+ try{var lv=document.getElementById('pf_level');if(lv&&window.LOGLVL)lv.innerHTML=LOGLVL.html();}catch(_){}});
+function abProg(){try{var bx=document.querySelector('#pf_about .abProg');if(!bx)return;var w=document.createElement('div');w.innerHTML=aboutHTML();var nb=w.querySelector('.abProg');if(nb)bx.replaceWith(nb);}catch(e){}}
+document.addEventListener('input',function(e){var t=e.target;if(!t||!t.getAttribute||t.getAttribute('data-ab')!=='why')return;var q=document.getElementById('abPrevQ'),es=window.__LANG==='es',v=String(t.value||'').trim();if(q)q.textContent=v||(es?'Acá van a aparecer tus palabras.':'Your words will appear here.');clearTimeout(abProg._t);abProg._t=setTimeout(abProg,600);});
 /* the golfer's swing on video: two links (YouTube, Drive, iCloud, Instagram…), seen by them, their professor and the founder before a call */
 function swingOk(v){return /^https:\/\/[^\s<>"']{4,400}$/i.test(String(v||'').trim());}
 function swingHTML(a,es){var T=function(x,y){return es?y:x;},E=function(x){return String(x||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -10067,7 +10122,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 13:23:28';
+ window.__BUILD='2026-12-14 13:45:24';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
