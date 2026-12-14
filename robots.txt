@@ -1,17 +1,11 @@
-# Golfimbul — the landing page is public; the API, drafts and players' data are not. (rev 4)
+# Golfimbul — the landing page is public; the API, drafts and players' data are not. (rev 5)
 
-# AI crawlers and scrapers: no access at all
+# AI training crawlers: no access at all (Golfimbul's pages are not training data)
 User-agent: GPTBot
-User-agent: ChatGPT-User
-User-agent: OAI-SearchBot
 User-agent: ClaudeBot
-User-agent: Claude-User
-User-agent: Claude-SearchBot
 User-agent: anthropic-ai
 User-agent: Google-Extended
 User-agent: CCBot
-User-agent: PerplexityBot
-User-agent: Perplexity-User
 User-agent: Bytespider
 User-agent: Amazonbot
 User-agent: Applebot-Extended
@@ -21,6 +15,23 @@ User-agent: cohere-ai
 User-agent: Diffbot
 User-agent: omgili
 User-agent: Timpibot
+Disallow: /
+
+# AI search and answer engines (they cite and link the pages they read): public pages only
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /$
+Allow: /privacy
+Allow: /terms
+Allow: /help
+Allow: /refund
+Allow: /icons/
+Allow: /golfimbul-icon.svg
+Allow: /golfimbul-logo-512.png
 Disallow: /
 
 # Search engines: landing page only
