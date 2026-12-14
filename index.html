@@ -40,7 +40,7 @@ window.__exCard=function(){try{var es=function(){return window.__LANG==='es';};i
    document.body.appendChild(d);},2500);});
 }catch(e){}})();</script>
 <meta name="description" content="Golfimbul analyzes your golf as a process: it maps your game as it is today, shot by shot, and builds a better one with you, then proves it worked.">
-<meta property="og:title" content="Golfimbul — did you get better, or just have a good day?"><meta property="og:description" content="Golfimbul analyzes your golf as a process: it maps your game as it is today, shot by shot, and builds a better one with you, then proves it worked."><meta property="og:url" content="https://golfimbul.com/"><meta property="og:image" content="https://golfimbul.com/golfimbul-logo-512.png"><meta property="og:site_name" content="Golfimbul"><meta property="og:type" content="website">
+<meta property="og:title" content="Golfimbul — did you get better, or just have a good day?"><meta property="og:description" content="Golfimbul analyzes your golf as a process: it maps your game as it is today, shot by shot, and builds a better one with you, then proves it worked."><meta property="og:url" content="https://golfimbul.com/"><meta property="og:image" content="https://golfimbul.com/og-golfimbul.jpg"><meta property="og:site_name" content="Golfimbul"><meta property="og:type" content="website"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Golfimbul: did you get better, or just have a good day?"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="es_AR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Golfimbul: golf improvement through process analysis"><meta name="twitter:description" content="Golfimbul analyzes your golf as a process: it maps your game as it is today, shot by shot, and builds a better one with you, then proves it worked."><meta name="twitter:image" content="https://golfimbul.com/og-golfimbul.jpg">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/golfimbul-icon.svg">
 <link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon-96.png">
@@ -74,7 +74,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 85% -10%, #eef4ea 0%, t
 .playertabs button:hover{color:var(--pine);}
 .playertabs button.on{color:var(--pine);border-bottom-color:var(--fairway);font-weight:500;}
 .masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;border-bottom:2px solid var(--pine);padding-bottom:18px;margin-bottom:8px;flex-wrap:wrap;}
-.masthead h1{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.05;margin:0;letter-spacing:-0.01em;color:var(--pine);}
+.masthead h1,.masthead h2{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.05;margin:0;letter-spacing:-0.01em;color:var(--pine);}
 .masthead .sub{font-family:var(--cond);text-transform:uppercase;letter-spacing:.18em;font-size:12px;color:var(--ink-soft);margin-top:6px;}
 .refresh{appearance:none;cursor:pointer;font-family:var(--cond);text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:700;color:#fffdf7;border:none;border-radius:999px;padding:9px 18px;display:inline-flex;align-items:center;gap:9px;background:linear-gradient(160deg,var(--fairway,#1f7a4d),var(--pine,#0f3a2c));box-shadow:0 8px 18px -9px rgba(15,58,44,.7);transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;}
 .refresh:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 22px -10px rgba(15,58,44,.8)}
@@ -255,7 +255,7 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 .logoutbtn{align-self:center;border:none;background:none;color:var(--clay);font-family:var(--cond);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px;cursor:pointer;padding:0 6px 0 12px;border-bottom:3px solid transparent;margin-bottom:-2px}
 .login{position:fixed;inset:0;z-index:100;background:radial-gradient(900px 500px at 80% -10%,#1a5038,transparent 60%),linear-gradient(160deg,#0f3a2c,#11271c);display:flex;align-items:center;justify-content:center;padding:20px}
 .loginbox{background:var(--paper);border-radius:18px;padding:30px 26px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 70px -20px rgba(0,0,0,.55)}
-.loginbox h1{font-family:var(--serif);color:var(--pine);margin:0;font-size:26px;font-weight:600;letter-spacing:-.01em}
+.loginbox h1,.loginbox h2{font-family:var(--serif);color:var(--pine);margin:0;font-size:26px;font-weight:600;letter-spacing:-.01em}
 .loginbox .sub2{margin:0 0 8px;font-family:var(--cond);text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:var(--ink-soft)}
 .loginbox input{font-family:var(--sans);font-size:15px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--cream);color:var(--ink)}
 .loginbox button{border:none;border-radius:10px;padding:13px;font-family:var(--cond);font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:13px;color:#fff;background:linear-gradient(160deg,var(--fairway),var(--pine));cursor:pointer}
@@ -264,7 +264,7 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 /* ===== embedded logger (scoped) ===== */
 .lgscope .wrap{max-width:720px;margin:0 auto;padding:0 0 60px;}
 .lgscope .bar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:2px solid var(--pine);background:var(--paper);position:sticky;top:0;z-index:5;}
-.lgscope .bar h1{font-family:var(--serif);font-size:20px;color:var(--pine);margin:0;font-weight:600;}
+.lgscope .bar h1,.lgscope .bar h2{font-family:var(--serif);font-size:20px;color:var(--pine);margin:0;font-weight:600;}
 .lgscope .bar .meta{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:11px;color:var(--ink-soft);}
 .lgscope .bar .tot{margin-left:auto;text-align:right;font-family:var(--cond);}
 .lgscope .bar .tot .sc{font-family:var(--serif);font-size:24px;font-weight:600;color:var(--pine);line-height:1;}
@@ -605,7 +605,7 @@ table.rt tbody tr:hover{background:var(--line-soft);}
  .lgscope .teeline{margin:6px 0 2px;}
  .lgscope .startbtn{padding:13px;}
  .lgscope .bar{padding:8px 12px;}
- .lgscope .bar h1{font-size:18px;}
+ .lgscope .bar h1,.lgscope .bar h2{font-size:18px;}
  .crLink{margin-top:4px;}
  .pmBtn{margin-top:3px;}
  .wrap{padding-top:6px;}
@@ -2212,7 +2212,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 </script>
 <div id="driveAsk" class="login" style="display:none">
   <div class="loginbox lgscope">
-    <h1 style="font-family:var(--serif);color:var(--pine);font-weight:600;font-size:22px;margin:0 0 4px">Welcome · Bienvenido</h1>
+    <h2 style="font-family:var(--serif);color:var(--pine);font-weight:600;font-size:22px;margin:0 0 4px">Welcome · Bienvenido</h2>
     <label style="font-family:var(--cond);text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--ink-soft);font-weight:700;display:block;margin:4px 0 5px">Language · Idioma</label>
     <select id="driveAskLang" style="font-family:var(--sans);font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--cream);color:var(--ink);width:100%;box-sizing:border-box;margin-bottom:14px"><option value="en">English</option><option value="es">Español</option></select>
     <div class="sub2" style="font-family:var(--cond);color:var(--ink-soft);font-size:13px;margin:0 0 14px">Be realistic · Sé realista — this sets your shot predictions until you've logged a few rounds.</div>
@@ -2793,7 +2793,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 
 <div id="loginOverlay" class="login" style="display:none">
   <form id="loginForm" class="loginbox" autocomplete="on">
-    <div style="display:flex;justify-content:center;margin-bottom:-2px"><svg width="58" height="58" viewBox="0 0 116 116" aria-hidden="true" class="gmark"><defs><clipPath id="gmk2"><circle cx="58" cy="58" r="50"/></clipPath></defs><circle cx="58" cy="58" r="50" fill="#fbf6e6"/><g clip-path="url(#gmk2)"><rect x="0" y="30" width="116" height="30" fill="#c2502e" opacity=".07"/><path d="M0 30 H 116 M0 60 H 116" stroke="#c2502e" stroke-width="2.4" stroke-dasharray="4 4"/><polyline points="10,46 20,36 30,52 40,38 50,50 60,40 66,46" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 46 C 74 56 78 72 82 84" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round"/><path d="M0 116 V 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96 V 116 Z" fill="#7aa36a"/><path d="M0 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96" fill="none" stroke="#0f3a2c" stroke-width="2.4"/><path d="M72 100 a 10 10 0 0 1 20 0 Z" fill="#3b2614"/><circle cx="82" cy="90" r="6.4" fill="#fff" stroke="#0f3a2c" stroke-width="2.4"/></g><circle cx="58" cy="58" r="50" fill="none" stroke="#0f3a2c" stroke-width="5"/><circle cx="58" cy="58" r="55" fill="none" stroke="#b89a52" stroke-width="2"/></svg></div><h1 style="text-align:center">Golfimbul</h1><div class="sub2" data-i18n="Sign in">Sign in</div>
+    <div style="display:flex;justify-content:center;margin-bottom:-2px"><svg width="58" height="58" viewBox="0 0 116 116" aria-hidden="true" class="gmark"><defs><clipPath id="gmk2"><circle cx="58" cy="58" r="50"/></clipPath></defs><circle cx="58" cy="58" r="50" fill="#fbf6e6"/><g clip-path="url(#gmk2)"><rect x="0" y="30" width="116" height="30" fill="#c2502e" opacity=".07"/><path d="M0 30 H 116 M0 60 H 116" stroke="#c2502e" stroke-width="2.4" stroke-dasharray="4 4"/><polyline points="10,46 20,36 30,52 40,38 50,50 60,40 66,46" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 46 C 74 56 78 72 82 84" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round"/><path d="M0 116 V 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96 V 116 Z" fill="#7aa36a"/><path d="M0 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96" fill="none" stroke="#0f3a2c" stroke-width="2.4"/><path d="M72 100 a 10 10 0 0 1 20 0 Z" fill="#3b2614"/><circle cx="82" cy="90" r="6.4" fill="#fff" stroke="#0f3a2c" stroke-width="2.4"/></g><circle cx="58" cy="58" r="50" fill="none" stroke="#0f3a2c" stroke-width="5"/><circle cx="58" cy="58" r="55" fill="none" stroke="#b89a52" stroke-width="2"/></svg></div><h2 style="text-align:center">Golfimbul</h2><div class="sub2" data-i18n="Sign in">Sign in</div>
     <div class="lgDemo"><b data-lg="Early demo|Demo temprana">Early demo</b> <span data-lg="Golfimbul is open to its first golfers.|Golfimbul está abierto a sus primeros golfistas.">Golfimbul is open to its first golfers.</span> <button type="button" id="lgReq" data-lg="Ask for an account →|Pedí una cuenta →">Ask for an account →</button></div>
     <div class="lgEarly" id="lgEarly" hidden style="border-radius:12px;padding:12px 14px 10px;background:linear-gradient(170deg,#0f3a2c,#174c3a);color:#f6f2e7;font-family:var(--cond);font-size:13.5px;line-height:1.45;text-align:left"><b data-lg="First 30 golfers get 6 months of Pro free.|Los primeros 30 golfistas tienen 6 meses de Pro gratis." style="display:block;font-family:var(--serif);font-size:16px;color:#f3e6bd;margin-bottom:2px">First 30 golfers get 6 months of Pro free.</b><strong id="lgEarlyN" style="font-family:var(--serif);font-size:16px;color:#f3e6bd">0</strong> <span data-lg="of 30 spots taken. Log one round to claim yours.|de 30 lugares ocupados. Cargá una vuelta y quedate con el tuyo.">of 30 spots taken. Log one round to claim yours.</span><i style="display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:8px;overflow:hidden"><b id="lgEarlyB" style="display:block;height:100%;width:0;border-radius:99px;background:#d8c48c;transition:width 1.1s cubic-bezier(.2,.7,.2,1)"></b></i></div>
     <input id="lg_user" name="username" placeholder="Username" data-lgp="Username|Usuario" autocomplete="username" autocapitalize="none">
@@ -2810,7 +2810,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 <div class="wrap">
   <div class="tabnav" id="tabnav"><a class="navbrand" href="#" onclick="event.preventDefault();var b=document.querySelector('#tabnav button[data-v=practice]');if(b)b.click();" title="Golfimbul"><svg width="30" height="30" viewBox="0 0 116 116" aria-hidden="true" class="gmark"><defs><clipPath id="gmkNav"><circle cx="58" cy="58" r="50"/></clipPath></defs><circle cx="58" cy="58" r="50" fill="#fbf6e6"/><g clip-path="url(#gmkNav)"><rect x="0" y="30" width="116" height="30" fill="#c2502e" opacity=".07"/><path d="M0 30 H 116 M0 60 H 116" stroke="#c2502e" stroke-width="2.4" stroke-dasharray="4 4"/><polyline points="10,46 20,36 30,52 40,38 50,50 60,40 66,46" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 46 C 74 56 78 72 82 84" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round"/><path d="M0 116 V 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96 V 116 Z" fill="#7aa36a"/><path d="M0 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96" fill="none" stroke="#0f3a2c" stroke-width="2.4"/><path d="M72 100 a 10 10 0 0 1 20 0 Z" fill="#3b2614"/><circle cx="82" cy="90" r="6.4" fill="#fff" stroke="#0f3a2c" stroke-width="2.4"/></g><circle cx="58" cy="58" r="50" fill="none" stroke="#0f3a2c" stroke-width="5"/><circle cx="58" cy="58" r="55" fill="none" stroke="#b89a52" stroke-width="2"/></svg><span>Golfimbul</span></a><button data-v="practice" data-i18n="Improve">Improve</button><button data-v="ledger" data-i18n="Rounds">Rounds</button><button data-v="stats" data-i18n="Statistics">Statistics</button><button data-v="procs" data-i18n="Processes">Processes</button><button data-v="ideas" data-i18n="Ideas">Ideas</button><button data-v="learn" data-i18n="Learn">Learn</button><span class="navsp"></span><button class="tourbtn" id="tourBtn" type="button" title="Take the tour" aria-label="Take the tour"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" style="display:block;transform:rotate(45deg)"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></button><div class="acct" id="acct"><button type="button" class="acctBtn" id="acctBtn" aria-haspopup="menu" aria-expanded="false"><span class="acctAv" id="acctAv">·</span><span class="whoami" id="whoami"></span><span class="acctPill" id="acctPill" hidden></span><span class="acctCar" aria-hidden="true">▾</span></button><div class="acctDd" id="acctDd" role="menu"><button type="button" id="acctProfile" role="menuitem" data-i18n="Profile">Profile</button><button data-v="friends" role="menuitem" data-i18n="Friends">Friends</button><button data-v="profile" id="acctSettings" role="menuitem" data-i18n="Settings">Settings</button><button type="button" id="acctPlan" role="menuitem" data-i18n="Plan">Plan</button><button data-v="ideas" class="acctIdeas" role="menuitem" data-i18n="Ideas">Ideas</button><button type="button" id="acctAdmin" role="menuitem" style="display:none" data-i18n="Admin">Admin</button><button type="button" id="acctInstall" role="menuitem" data-i18n="Install on this phone">Install on this phone</button><button class="logoutbtn" id="logoutBtn" type="button" role="menuitem" data-i18n="Log out">Log out</button></div></div></div>
   <div id="view-log" class="lgscope" style="display:none"><div class="wrap">
- <div class="bar"><div><h1 id="lgTitle">Start a round</h1><div class="meta" id="meta" style="display:none"></div></div>
+ <div class="bar"><div><h2 id="lgTitle">Start a round</h2><div class="meta" id="meta" style="display:none"></div></div>
    <div class="tot" id="totBox" style="visibility:hidden"><div class="sc" id="totScore">—</div><div class="sg" id="totSG">—</div></div></div>
 
  <div id="setupPanel" class="setup">
@@ -2919,7 +2919,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
   <div id="view-stats">
   <div class="playertabs" id="playertabs"></div>
   <header class="masthead">
-    <div><h1 data-i18n="Statistics">Statistics</h1><div class="sub" id="subName" style="display:none"></div></div>
+    <div><h2 data-i18n="Statistics">Statistics</h2><div class="sub" id="subName" style="display:none"></div></div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
     </div>
   </header>
@@ -8186,7 +8186,7 @@ render();renderSel();applyI18n();window.LGR={retee:lgRetee,setPH:lgSetPH,review:
  function passDialog(forced){
    var ES=(window.__LANG==='es'),old=document.getElementById('pwModal');if(old)old.remove();
    var m=document.createElement('div');m.id='pwModal';m.className='login';m.style.display='flex';m.style.zIndex='10001';
-   m.innerHTML='<form class="loginbox" autocomplete="on"><h1 style="font-size:24px">'+(ES?'Nueva contraseña':'New password')+'</h1>'+
+   m.innerHTML='<form class="loginbox" autocomplete="on"><h2 style="font-size:24px">'+(ES?'Nueva contraseña':'New password')+'</h2>'+
      '<div class="sub2" style="text-transform:none;letter-spacing:0;font-size:13px;line-height:1.45">'+(forced?(ES?'Por seguridad, elegí una contraseña nueva para tu cuenta. Con ella vas a entrar desde cualquier dispositivo.':'For security, choose a new password for your account. You will use it to sign in on any device.'):(ES?'Cambiá tu contraseña.':'Change your password.'))+'</div>'+
      '<input type="text" name="username" autocomplete="username" value="'+(user||'')+'" style="display:none">'+
      (forced?'':'<input id="pw_old" type="password" placeholder="'+(ES?'Contraseña actual':'Current password')+'" autocomplete="current-password">')+
@@ -10067,7 +10067,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 12:42:44';
+ window.__BUILD='2026-12-14 13:17:12';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12979,7 +12979,7 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
 #pgTitle{display:none}
 @media(max-width:760px){#pgTitle.on{display:block}}
 /* the old per-page headings that repeated the page name */
-#view-stats>.masthead h1,#view-ledger .ledHead>h2,.prHero .prKick,#procBox>.pcK{display:none!important}
+#view-stats>.masthead h2,#view-ledger .ledHead>h2,.prHero .prKick,#procBox>.pcK{display:none!important}
 #view-stats>.masthead:has(#subName[style*="none"]){display:none}
 .tabnav .acctIdeas{display:none!important}
 @media(max-width:760px){
@@ -13025,7 +13025,7 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    var b=e.target.closest('button[data-bv]');if(!b)return;var t=top(b.getAttribute('data-bv'));if(t)t.click();});
  setInterval(function(){if(document.visibilityState==='visible')paint();},4000);document.addEventListener('visibilitychange',paint);
  nav.parentNode.appendChild(bar);
- var PT=document.createElement('h1');PT.id='pgTitle';nav.insertAdjacentElement('afterend',PT);
+ var PT=document.createElement('div');PT.id='pgTitle';PT.setAttribute('role','heading');PT.setAttribute('aria-level','1');nav.insertAdjacentElement('afterend',PT);
  var TV=['practice','ledger','stats','procs','learn','ideas'];
  function title(){var on=null;TV.forEach(function(v){var el=document.getElementById('view-'+v);if(el&&el.style.display!=='none'&&getComputedStyle(el).display!=='none')on=v;});
    var b=on?nav.querySelector('button[data-v="'+on+'"]'):null,t=b?b.textContent.trim():'';if(PT.textContent!==t)PT.textContent=t;PT.classList.toggle('on',!!t&&!document.body.classList.contains('lgPlaying'));}
