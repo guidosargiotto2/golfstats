@@ -10055,7 +10055,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 09:21:52';
+ window.__BUILD='2026-12-14 09:25:41';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12835,6 +12835,14 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
  #botnav button:active{transform:scale(.94)}
  #botnav button.on{background:rgba(246,242,231,.16);color:#f3e6bd}
  #botnav button.on svg{stroke-width:2.3}
+ #botnav button.bnL{flex:1.5 1 0}
+ #botnav button.bnPlus{flex:0 0 58px;width:58px;height:58px;margin:-16px 3px 0;border-radius:50%;background:#f3e6bd;color:#0f3a2c;box-shadow:0 10px 22px -8px rgba(0,0,0,.6),0 0 0 4px rgba(13,34,27,.9);position:relative}
+ #botnav button.bnPlus svg{width:26px;height:26px;stroke-width:2.6}
+ #botnav button.bnPlus:active{transform:scale(.9)}
+ #botnav button.bnPlus i{position:absolute;top:5px;right:5px;width:11px;height:11px;border-radius:50%;background:#c2502e;border:2px solid #f3e6bd;display:none}
+ #botnav button.bnPlus.live i{display:block;animation:bnLive 1.6s ease-in-out infinite}
+ @keyframes bnLive{50%{transform:scale(1.25)}}
+ @media (prefers-reduced-motion:reduce){#botnav button.bnPlus.live i{animation:none}}
  body.lgPlaying:not(.lgNavOpen) #botnav{display:none}
  html.rsPublic #botnav{display:none}
  .wrap{padding-bottom:104px!important}
@@ -12844,11 +12852,19 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
 (function(){try{
  var nav=document.getElementById('tabnav');if(!nav||document.getElementById('botnav'))return;
  var IC={practice:'<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>',ledger:'<path d="M6 21V4"/><path d="M6 4l11 3.5L6 11"/><path d="M3 21h8"/>',stats:'<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>',friends:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.8c2.2.6 3.5 2.4 3.5 5.2"/>',learn:'<path d="M4 5.5C6.5 4.5 9.5 4.7 12 6.5c2.5-1.8 5.5-2 8-1V19c-2.5-1-5.5-.8-8 1-2.5-1.8-5.5-2-8-1z"/><path d="M12 6.5V20"/>',procs:'<rect x="2.5" y="8.5" width="6" height="7" rx="1.6"/><path d="M8.5 12h3"/><path d="M14.5 8.5l3.5 3.5-3.5 3.5-3.5-3.5z"/><path d="M18 12h3.5"/>',ideas:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>'};
- var ORD=['practice','ledger','stats','procs','learn'];
+ var LEFT=['practice','ledger'],RIGHT=['stats','procs','learn'];
+ /* the one main action, in the center: log a round, or resume the one in progress (a dot says so) */
+ var live=function(){try{return !!(window.LGR&&window.LGR.inProgress&&window.LGR.inProgress());}catch(e){return false;}};
  var bar=document.createElement('nav');bar.id='botnav';bar.setAttribute('aria-label','Menu');
  function top(v){return nav.querySelector(':scope > button[data-v="'+v+'"]');}
- function paint(){var h='';ORD.forEach(function(v){var t=top(v);if(!t)return;h+='<button type="button" data-bv="'+v+'" class="'+(t.classList.contains('on')?'on':'')+'" aria-label="'+t.textContent.trim()+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[v]+'</svg><span>'+t.textContent.trim()+'</span></button>';});if(bar.innerHTML!==h)bar.innerHTML=h;}
- bar.addEventListener('click',function(e){var b=e.target.closest('button[data-bv]');if(!b)return;var t=top(b.getAttribute('data-bv'));if(t)t.click();});
+ function tab(v,cl){var t=top(v);if(!t)return '';return '<button type="button" data-bv="'+v+'" class="'+(cl||'')+(t.classList.contains('on')?' on':'')+'" aria-label="'+t.textContent.trim()+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[v]+'</svg><span>'+t.textContent.trim()+'</span></button>';}
+ function paint(){var es=window.__LANG==='es',lv=live(),h=LEFT.map(function(v){return tab(v,'bnL');}).join('')+
+   '<button type="button" class="bnPlus'+(lv?' live':'')+'" data-bplus="1" aria-label="'+(lv?(es?'Seguir tu vuelta':'Continue your round'):(es?'Cargar vuelta':'Log a round'))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><i></i></button>'+
+   RIGHT.map(function(v){return tab(v);}).join('');if(bar.innerHTML!==h)bar.innerHTML=h;}
+ bar.addEventListener('click',function(e){if(e.target.closest('[data-bplus]')){var lv=live(),ll=document.getElementById('ledLog');if(ll)ll.click();else if(window.showView)window.showView('log');
+     if(lv)setTimeout(function(){var r=document.getElementById('btnResume');if(r)r.click();},80);return;}   /* a round in progress: straight back into it */
+   var b=e.target.closest('button[data-bv]');if(!b)return;var t=top(b.getAttribute('data-bv'));if(t)t.click();});
+ setInterval(function(){if(document.visibilityState==='visible')paint();},4000);document.addEventListener('visibilitychange',paint);
  nav.parentNode.appendChild(bar);paint();
  new MutationObserver(paint).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true,childList:true,characterData:true});
  /* home is Improve: a signed-in golfer lands there, not on the list of rounds (a shared round or a join link keeps its own screen) */
