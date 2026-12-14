@@ -10067,7 +10067,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 11:58:02';
+ window.__BUILD='2026-12-14 12:42:44';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12974,8 +12974,13 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
 <style>
 /* ===== phone: the menu is a floating bar at the bottom, where the thumb is; Improve is home ===== */
 #botnav{display:none}
-/* the page title repeats the menu on a computer; on a phone the menu is icons only, so the title stays. Looking at another golfer keeps it (their name sits under it) */
-@media(min-width:761px){#view-stats>.masthead:has(#subName[style*="none"]){display:none}}
+/* ===== one page title, the same everywhere: the page's name in the serif. Phones show it on every page (the menu is icons only); computers do not repeat what the top menu already says ===== */
+#pgTitle,#view-friends>div>h2:first-child,#pfTitle{font-family:var(--serif)!important;font-weight:600!important;font-size:30px!important;line-height:1.15;color:var(--pine)!important;margin:14px 0 14px!important;letter-spacing:0}
+#pgTitle{display:none}
+@media(max-width:760px){#pgTitle.on{display:block}}
+/* the old per-page headings that repeated the page name */
+#view-stats>.masthead h1,#view-ledger .ledHead>h2,.prHero .prKick,#procBox>.pcK{display:none!important}
+#view-stats>.masthead:has(#subName[style*="none"]){display:none}
 .tabnav .acctIdeas{display:none!important}
 @media(max-width:760px){
  .tabnav>button[data-v]{display:none!important}
@@ -13019,7 +13024,13 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
      if(lv)setTimeout(function(){var r=document.getElementById('btnResume');if(r)r.click();},80);return;}   /* a round in progress: straight back into it */
    var b=e.target.closest('button[data-bv]');if(!b)return;var t=top(b.getAttribute('data-bv'));if(t)t.click();});
  setInterval(function(){if(document.visibilityState==='visible')paint();},4000);document.addEventListener('visibilitychange',paint);
- nav.parentNode.appendChild(bar);paint();
+ nav.parentNode.appendChild(bar);
+ var PT=document.createElement('h1');PT.id='pgTitle';nav.insertAdjacentElement('afterend',PT);
+ var TV=['practice','ledger','stats','procs','learn','ideas'];
+ function title(){var on=null;TV.forEach(function(v){var el=document.getElementById('view-'+v);if(el&&el.style.display!=='none'&&getComputedStyle(el).display!=='none')on=v;});
+   var b=on?nav.querySelector('button[data-v="'+on+'"]'):null,t=b?b.textContent.trim():'';if(PT.textContent!==t)PT.textContent=t;PT.classList.toggle('on',!!t&&!document.body.classList.contains('lgPlaying'));}
+ var paint0=paint;paint=function(){paint0();title();};
+ paint();
  new MutationObserver(paint).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true,childList:true,characterData:true});
  /* home is Improve: a signed-in golfer lands there, not on the list of rounds (a shared round or a join link keeps its own screen) */
  var home=function(){try{if(!localStorage.getItem('gs-token')||/[?&](r|join)=/.test(location.search)||document.body.classList.contains('lgPlaying'))return;var on=nav.querySelector(':scope > button.on');if(on&&on.dataset.v!=='ledger')return;if(window.showView)window.showView('practice');}catch(e){}};
