@@ -2656,7 +2656,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 </div></section>
 <section class="blk" id="l-simple"><div class="lw rv two effTwo">
  <div>
- <div class="kick" data-l="Effortless|Sin esfuerzo">Effortless</div>
+ <div class="kick" data-l="Five minutes a round|Cinco minutos por vuelta">Five minutes a round</div>
  <h2 data-l="Less time. More value.|Menos tiempo. Más valor.">Less time. More value.</h2>
  <p class="sub" data-l="Golfimbul predicts each shot from your own history, your bag and the course. You confirm, it learns.|Golfimbul predice cada tiro con tu historia, tu bolsa y la cancha. Vos confirmás, aprende.">Golfimbul predicts each shot from your own history, your bag and the course. You confirm, it learns.</p>
  <ul class="effList">
@@ -10132,7 +10132,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 14:33:27';
+ window.__BUILD='2026-12-14 14:41:02';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
