@@ -3888,6 +3888,22 @@ function dpCollect(rows){
    if(had)prounds++;});
  return {rd:rd,ln:ln,spz:spz,pbk:PBK,pk:pk,prounds:prounds,tee:tee,app:app,putts:putts,lag:lag,comp:comp,clubs:clubs,atg:atg};}
 function compPct(r){try{if(!r||!Array.isArray(r.holes))return null;var y=0,n=0;r.holes.forEach(function(h){if(!h||!h.shots)return;h.shots.forEach(function(s){if(s&&(s.comp===true||s.comp===false)&&compAsk(s)){n++;if(s.comp)y++;}});});return n>=5?Math.round(1000*y/n)/10:null;}catch(e){return null;}}   /* share of answered shots where the golfer followed the process; a round needs 5 answers */
+/* ===== the price of skipping your process: the same golfer, the same rounds, shots with the routine (✓) against shots without it (✕), per part of the game.
+   Said in strokes a round: what the routine is worth where skipping it costs the most. Needs 10 shots on each side. ===== */
+function procPrice(rows){try{var D=dpCollect(rows||[]),c=D.comp,RN=(c.rounds||[]).length,MIN=10,best=null,tot=0;if(!RN)return null;
+  ['ott','app','atg','putt'].forEach(function(k){var q=c.cat[k];if(!q||q.y<MIN||q.n<MIN)return;var a=q.sgY/q.y,b=q.sgN/q.n,gap=b-a;if(gap>=0)return;var pr=-gap*q.n/RN;tot+=pr;
+    if(!best||gap<best.gap)best={k:k,gap:gap,a:a,b:b,y:q.y,n:q.n,skipPR:q.n/RN,perRound:pr};});
+  return best?{best:best,total:tot,rounds:RN}:null;}catch(e){return null;}}
+function procPriceHTML(P,mode){if(!P)return '';var es=window.__LANG==='es',T=function(a,b){return es?b:a;},b=P.best,f=function(x){return (x>0?'+':'')+x.toFixed(2);};
+ var R={ott:[T('tee-shot routine','rutina de salida'),T('tee shots','salidas')],app:[T('approach routine','rutina de approach'),T('approaches','approaches')],atg:[T('short-game routine','rutina de juego corto'),T('short-game shots','tiros cortos')],putt:[T('putting routine','rutina de putt'),T('putts','putts')]}[b.k];
+ var pr=b.perRound.toFixed(1);
+ return '<section class="ppHero'+(mode?' '+mode:'')+'"><div class="ppK">'+T('The price of skipping your process','El precio de saltearte el proceso')+'</div>'+
+  '<h3>'+T('Your '+R[0]+' is worth <b>'+pr+' strokes</b> a round.','Tu '+R[0]+' vale <b>'+pr+' golpes</b> por vuelta.')+'</h3>'+
+  '<div class="ppCmp"><div><span>'+T('With the routine','Con la rutina')+'</span><b class="'+(b.a<0?'neg':'pos')+'">'+f(b.a)+'</b><small>'+T('per shot','por tiro')+' · '+b.y+'</small></div><div><span>'+T('Without it','Sin ella')+'</span><b class="neg">'+f(b.b)+'</b><small>'+T('per shot','por tiro')+' · '+b.n+'</small></div></div>'+
+  '<p>'+T('Same golfer, same rounds: the only difference is whether you ran your routine. You skipped it on '+b.skipPR.toFixed(1)+' '+R[1]+' a round, at '+Math.abs(b.gap).toFixed(2)+' strokes each.','Mismo golfista, mismas vueltas: la única diferencia es si hiciste tu rutina. La salteaste en '+b.skipPR.toFixed(1)+' '+R[1]+' por vuelta, a '+Math.abs(b.gap).toFixed(2)+' golpes cada uno.')+
+  (P.total>b.perRound+0.05?' '+T('Across every part of the game, skipping it costs <b>'+P.total.toFixed(1)+'</b> strokes a round.','Sumando todas las partes del juego, saltearla cuesta <b>'+P.total.toFixed(1)+'</b> golpes por vuelta.'):'')+'</p>'+
+  (mode==='pp-procs'?'':'<a href="#" class="pcGo ppGo">'+T('See the routine →','Ver la rutina →')+'</a>')+'</section>';}
+window.PROCPRICEHTML=function(mode){try{return procPriceHTML(procPrice(window.ALLROUNDS?window.ALLROUNDS():[]),mode);}catch(e){return '';}};
 function dpHTML(rows){
  var es=window.__LANG==='es',T=function(a,b){return es?b:a;},D=dpCollect(rows),t=D.tee,MIN=10;
  var avg=function(a){return a.length?Math.round(a.reduce(function(x,y){return x+y;},0)/a.length):null;};
@@ -4017,7 +4033,7 @@ function dpHTML(rows){
  /* ---- process compliance ---- */
  var c=D.comp,ct=c.y+c.n;
  if(ct){var f=function(x){return (x>0?'+':'')+x.toFixed(2);},sy=c.y?c.sgY/c.y:null,sn=c.n?c.sgN/c.n:null;
-   h+='<div class="dpBlock dpComp"><h3>'+T('Process compliance','Cumplimiento del proceso')+'</h3>'+
+   h+='<div class="dpBlock dpComp"><h3>'+T('Process compliance','Cumplimiento del proceso')+'</h3>'+procPriceHTML(procPrice(rows),'pp-stats')+
      '<p class="dpMute" style="margin:0 0 12px"><a href="#" class="pcGo" style="color:var(--fairway);font-weight:700">'+T('See the routines a ✓ refers to →','Mirá las rutinas a las que se refiere un ✓ →')+'</a></p>'+'<div class="dpKpis"><div><span>'+T('Followed your process','Cumpliste tu proceso')+'</span><b>'+pct(c.y,ct)+'%</b><small>'+c.y+' / '+ct+' '+T('shots answered','tiros respondidos')+'</small></div>'+
        '<div><span>'+T('Strokes gained per shot — ✓','Golpes ganados por tiro — ✓')+'</span><b class="'+(sy==null?'':sy<0?'neg':'pos')+'">'+(sy==null?'—':f(sy))+'</b><small>'+c.y+' '+T('shots','tiros')+'</small></div>'+
        '<div><span>'+T('Strokes gained per shot — ✕','Golpes ganados por tiro — ✕')+'</span><b class="'+(sn==null?'':sn<0?'neg':'pos')+'">'+(sn==null?'—':f(sn))+'</b><small>'+c.n+' '+T('shots','tiros')+'</small></div></div>'+
@@ -4027,7 +4043,7 @@ function dpHTML(rows){
        return '<h4 class="dpH4">'+T('By part of the game','Por parte del juego')+'</h4><div class="frscroll"><table class="dpTbl dpCatT"><thead><tr><th>'+T('Category','Categoría')+'</th><th>'+T('Followed','Cumplido')+'</th><th>'+T('SG per shot ✓','SG por tiro ✓')+'</th><th>'+T('SG per shot ✕','SG por tiro ✕')+'</th><th>'+T('Price of skipping','Precio de saltearlo')+'</th></tr></thead><tbody>'+
          ks.map(function(k){var q=c.cat[k],t=q.y+q.n,a=q.y?q.sgY/q.y:null,b=q.n?q.sgN/q.n:null,ok=q.y>=MIN&&q.n>=MIN,gp=(a!=null&&b!=null)?b-a:null;
            return '<tr'+(worst&&worst.k===k&&worst.g<0?' class="dpWorst"':'')+'><td>'+CN[k]+'</td><td><span class="dpCb"><i style="width:'+pct(q.y,t)+'%"></i></span>'+pct(q.y,t)+'% <small>'+q.y+'/'+t+'</small></td><td class="'+(a==null?'':a<0?'neg':'pos')+'">'+(a==null?'—':f(a))+'</td><td class="'+(b==null?'':b<0?'neg':'pos')+'">'+(b==null?'—':f(b))+'</td><td class="'+(gp==null||!ok?'':gp<0?'neg':'pos')+'">'+(gp==null?'—':(ok?f(gp):'<small>'+T('needs '+MIN+' each side','faltan '+MIN+' por lado')+'</small>'))+'</td></tr>';}).join('')+'</tbody></table></div>'+
-         (worst&&worst.g<0?'<p class="dpRead">'+T('Skipping your process costs the most in <b>'+CN[worst.k].toLowerCase()+'</b>: '+f(worst.g)+' strokes per shot. That is where your routine pays.','Saltearte el proceso cuesta más en <b>'+CN[worst.k].toLowerCase()+'</b>: '+f(worst.g)+' golpes por tiro. Ahí es donde tu rutina rinde.')+'</p>':'');})()+
+         '';})()+
      '<h4 class="dpH4">'+T('Compliance by round, oldest to newest','Cumplimiento por vuelta, de la más antigua a la más reciente')+'</h4>'+
      '<div id="dpCompX"><div class="dpRounds dpRw">'+c.rounds.slice(-20).map(function(r){var p=pct(r.y,r.n),dd=String(r.date||'').slice(5).split('-').reverse().join('/');return '<div class="dpR" title="'+r.date+' · '+r.y+'/'+r.n+'"><b>'+p+'%</b><i style="height:'+Math.max(4,Math.round(p*0.84))+'%"></i><span>'+dd+'</span></div>';}).join('')+'</div></div></div>';}
  return h;}
@@ -10055,7 +10071,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 09:35:56';
+ window.__BUILD='2026-12-14 09:44:49';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11881,7 +11897,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    v.innerHTML='<div class="prWrap">'+
      (window.__exCard?window.__exCard():'')+'<header class="prHero"><div><div class="prKick">'+T('Improve','Mejorar')+'</div><h2>'+T('Work on what your rounds ask for.','Trabajá en lo que tus vueltas piden.')+'</h2><p>'+(S.n>=3?T('Built from your last '+S.n+' rounds'+(S.shotRounds?' ('+S.shotRounds+' logged shot by shot)':'')+'. The suggestions change as your game does.','Armado con tus últimas '+S.n+' vueltas'+(S.shotRounds?' ('+S.shotRounds+' cargadas tiro por tiro)':'')+'. Las sugerencias cambian cuando cambia tu juego.'):T('Log at least 3 rounds and this page starts choosing drills for you. Until then, browse the library below.','Cargá al menos 3 vueltas y esta página empieza a elegir ejercicios para vos. Mientras tanto, mirá la biblioteca de abajo.'))+'</p></div>'+
        '<div class="prStats"><div><b>'+open.length+'</b><span>'+T('open','abiertas')+'</span></div><div><b>'+wkS+'</b><span>'+T('sessions this week','sesiones esta semana')+'</span></div><div><b>'+doneN+'</b><span>'+T('completed','completadas')+'</span></div></div></header>'+(window.OPP?window.OPP.block(myRounds(),'improve'):'')+(window.FINDINGS?window.FINDINGS(myRounds()):'')+(window.BVY?window.BVY(myRounds()):'')+
-     (rec?'<section><h3 class="prH">'+T('Suggested for you this week','Sugerido para vos esta semana')+'</h3><div class="prGrid rec">'+rec+'</div></section>':(S.n>=3?'<section><div class="prCalm">✓ '+T('Nothing stands out in your numbers right now. Keep your game sharp with any drill from the library.','Nada sobresale en tus números ahora. Mantené tu juego con cualquier ejercicio de la biblioteca.')+'</div></section>':''))+
+     (window.PROCPRICEHTML?window.PROCPRICEHTML('pp-imp'):'')+(rec?'<section><h3 class="prH">'+T('Suggested for you this week','Sugerido para vos esta semana')+'</h3><div class="prGrid rec">'+rec+'</div></section>':(S.n>=3?'<section><div class="prCalm">✓ '+T('Nothing stands out in your numbers right now. Keep your game sharp with any drill from the library.','Nada sobresale en tus números ahora. Mantené tu juego con cualquier ejercicio de la biblioteca.')+'</div></section>':''))+
      '<section><h3 class="prH">'+T('My plan','Mi plan')+'</h3>'+(open.length?'<div class="prTasks">'+open.map(function(t){return taskCard(t,S.lvl);}).join('')+'</div>':'<p class="prEmpty">'+T('Nothing yet. Add a suggestion, or pick one from the library.','Todavía nada. Sumá una sugerencia, o elegí una de la biblioteca.')+'</p>')+
        (closed.length?'<details class="prOld"><summary>'+T('Completed and closed','Completadas y cerradas')+' ('+closed.length+')</summary><div class="prTasks">'+closed.slice(0,20).map(function(t){return taskCard(t,S.lvl);}).join('')+'</div></details>':'')+'</section>'+
      '<section><h3 class="prH">'+T('Library','Biblioteca')+' <small>'+(lib.length===src.length?src.length:lib.length+' / '+src.length)+'</small></h3>'+
@@ -12485,6 +12501,18 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
 #view-procs .prWrap{max-width:1180px}#procBox{margin:8px 0 26px;border:1px solid var(--line);border-radius:20px;background:var(--paper);padding:22px 22px 18px;box-shadow:0 22px 44px -34px rgba(15,58,44,.5)}
 #procBox .pcK{font:700 11px/1 var(--cond);letter-spacing:.16em;text-transform:uppercase;color:#8a7440}
 #procBox h3{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15;color:var(--pine);margin:6px 0 6px}
+section.ppHero{background:#fffdf7;border:1px solid var(--line);border-left:4px solid var(--sand-deep,#b89a52);border-radius:14px;padding:16px 18px 14px;margin:14px 0 18px;max-width:820px}
+section.ppHero .ppK{font-family:var(--cond);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a6a14;font-weight:800}
+section.ppHero h3{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.25;color:var(--pine);margin:6px 0 10px}
+section.ppHero h3 b{color:#c2502e;font-weight:700}
+section.ppHero .ppCmp{display:flex;gap:10px;flex-wrap:wrap}
+section.ppHero .ppCmp div{flex:1 1 140px;background:#f6f2e7;border-radius:10px;padding:8px 12px}
+section.ppHero .ppCmp span{display:block;font-family:var(--cond);font-size:12px;color:var(--ink-soft);font-weight:700}
+section.ppHero .ppCmp b{font-family:var(--serif);font-size:26px;line-height:1.1}
+section.ppHero .ppCmp b.neg{color:#c2502e}section.ppHero .ppCmp b.pos{color:#1f7a4d}
+section.ppHero .ppCmp small{display:block;font-size:11.5px;color:var(--ink-soft)}
+section.ppHero p{font-size:14.5px;line-height:1.5;color:var(--ink);margin:10px 0 0}
+section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f7a4d);font-weight:800;text-decoration:none;font-family:var(--cond)}
 #procBox .pcSub{font-family:var(--cond);font-size:15px;line-height:1.5;color:var(--ink-soft);margin:0 0 14px;max-width:720px}
 #procBox .pcTabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}#procBox .pcT2{margin-bottom:16px}#procBox .pcT1{margin-bottom:10px}#procBox .pcT2 button{font-size:11px;padding:7px 12px}#procBox .pcTl{font:700 10px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:#8a7440;margin-right:4px;min-width:104px}#procBox .pcUp{margin:0 0 10px}
 #procBox .pcTabs button{font:700 12px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-soft);cursor:pointer;transition:background .18s,color .18s,transform .18s}
@@ -12744,7 +12772,7 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
    return h+'<button type="button" class="pcBtn pcAdd" data-pc="add">+ '+T('Add an activity','Agregar una actividad')+'</button></div>';}
  function html(){var p=CUR.p,cu=!!custom(p);
    return '<div class="pcK">'+T('Processes','Procesos')+'</div><h3>'+T('The routine behind every ✓','La rutina detrás de cada ✓')+'</h3>'+
-     '<p class="pcSub">'+T('Every golf book tells you to follow your process. Here it is, modeled in BPMN. A golf day is five steps: prepare, warm up, be grateful, play, reflect. Every shot is four: plan, commit, execute, reflect. A ✓ in the Compliance column means you ran Play Shot on that shot.','Todos los libros de golf te dicen que sigas tu proceso. Acá está, modelado en BPMN. La vuelta son cinco pasos: prepararse, entrar en calor, agradecer, jugar, reflexionar. Cada tiro son cuatro: planear, comprometerse, ejecutar, reflexionar. Un ✓ en la columna Cumplimiento significa que hiciste Jugar tiro en ese tiro.')+'</p>'+
+     '<p class="pcSub">'+T('Every golf book tells you to follow your process. Here it is, modeled in BPMN. A golf day is five steps: prepare, warm up, be grateful, play, reflect. Every shot is four: plan, commit, execute, reflect. A ✓ in the Compliance column means you ran Play Shot on that shot.','Todos los libros de golf te dicen que sigas tu proceso. Acá está, modelado en BPMN. La vuelta son cinco pasos: prepararse, entrar en calor, agradecer, jugar, reflexionar. Cada tiro son cuatro: planear, comprometerse, ejecutar, reflexionar. Un ✓ en la columna Cumplimiento significa que hiciste Jugar tiro en ese tiro.')+'</p>'+(window.PROCPRICEHTML?window.PROCPRICEHTML('pp-procs'):'')+
      '<div class="pcTabs"><span class="pcTl">'+T('Processes','Procesos')+'</span>'+MAIN.map(function(k){return '<button type="button" data-pcp="'+k+'" class="'+(k===p?'on':'')+'">'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>'+
      '<div class="pcTabs pcT2 pcT1"><span class="pcTl">'+T('Inside Play Golf','Dentro de Jugar golf')+'</span>'+SUBR.map(function(k){return '<button type="button" data-pcp="'+k+'" class="'+(k===p?'on':'')+'">'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>'+
      '<div class="pcTabs pcT2"><span class="pcTl">'+T('Inside Play Shot','Dentro de Jugar tiro')+'</span>'+SUBS.map(function(k){return '<button type="button" data-pcp="'+k+'" class="'+(k===p?'on':'')+'">'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>'+
