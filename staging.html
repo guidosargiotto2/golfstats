@@ -816,7 +816,7 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 #view-profile.pgFocus>div{max-width:1040px!important}
 #view-profile.pgFocus>div:has(.pgCur #pf_about){max-width:1240px!important}
 /* ===== About your game: one hero question with a live preview, then cards across the width ===== */
-.pfAbout.abNew{display:flex;flex-direction:column;gap:18px;max-width:1240px}
+.pfAbout.abNew{display:flex;flex-direction:column;gap:18px;max-width:1240px;grid-column:1/-1;width:100%}
 .abProg{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .abProgT{display:flex;flex-direction:column}.abProgT b{font-family:var(--serif);font-size:18px;color:var(--pine)}.abProgT span{font-size:13px;color:var(--ink-soft)}
 .abBar{flex:1;min-width:180px;height:8px;border-radius:6px;background:#e8e2cf;overflow:hidden}.abBar i{display:block;height:100%;background:linear-gradient(90deg,#1f7a4d,#b89a52);border-radius:6px;transition:width .3s}
@@ -10126,7 +10126,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 13:45:24';
+ window.__BUILD='2026-12-14 13:47:26';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
