@@ -10055,7 +10055,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 09:18:33';
+ window.__BUILD='2026-12-14 09:21:52';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12557,7 +12557,7 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
  var REH={n:['Rehearse Swing','Ensayar swing'],d:['One rehearsal with the feel of the shot, eyes on the target.','Un ensayo con la sensación del tiro, mirando el objetivo.']};
  var EXE={n:['Execute Shot','Ejecutar tiro'],d:['Aim the clubface first, then your body. One look at the target, and go.','Primero apuntá la cara del palo, después el cuerpo. Una mirada al objetivo, y pegá.']};
  var COM={n:['Commit Shot','Decidir tiro'],d:['Say the shot to yourself: target, club, shape. If any of the three still feels open, you are not committed.','Decite el tiro: objetivo, palo, forma. Si alguno de los tres sigue abierto, no estás comprometido.']};
- var MAIN=['rd','shot'],SUBR=['prep','warm','refl'],SUBS=['ptee','papp','patg','pputt','exe'];
+ var MAIN=['rd','shot'],SUBR=['prep','warm','refl'],SUBS=['plan','ptee','papp','patg','pputt','exe'];
  var SEL_T={n:['Select Target','Elegir objetivo']},SEL_C={n:['Select Club','Elegir palo']};
  var TPL={
   rd:{n:['Play Golf','Jugar golf'],s:{t:'timer',n:['Round day','Día de vuelta']},e:['Golf Played','Golf jugado'],nodes:[
@@ -12584,24 +12584,29 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
    {t:'task',id:'t2',n:['Read Report','Leer informe'],d:['What was normal for you, what was not, and where the strokes went.','Qué fue normal para vos, qué no, y dónde se fueron los golpes.']},
    {t:'task',id:'t3',n:['Record Lesson','Anotar aprendizaje'],d:['Write one lesson from the round. One, not five.','Anotá un aprendizaje de la vuelta. Uno, no cinco.']}]},
   shot:{n:['Play Shot','Jugar tiro'],up:'rd',s:null,e:['Shot Played','Tiro jugado'],nodes:[
-   {t:'sub',id:'t1',n:['Plan Shot','Planear tiro'],kids:['ptee','papp','patg','pputt'],d:['Decide the shot before you stand over the ball. The plan depends on the shot in front of you: open the one you need.','Decidí el tiro antes de pararte sobre la pelota. El plan depende del tiro que tenés adelante: abrí el que necesites.']},
+   {t:'sub',id:'t1',n:['Plan Shot','Planear tiro'],kids:['plan'],d:['Decide the shot before you stand over the ball. The plan depends on the shot in front of you: open the one you need.','Decidí el tiro antes de pararte sobre la pelota. El plan depende del tiro que tenés adelante: abrí el que necesites.']},
    {t:'task',id:'t2',n:COM.n,d:COM.d},{t:'gw',id:'g1',n:['Shot committed?','¿Tiro decidido?'],no:'t1'},
    {t:'sub',id:'t3',n:['Execute Shot','Ejecutar tiro'],kids:['exe'],d:['Rehearse, set up and hit. Nothing is decided here: the deciding is already done.','Ensayar, pararse y pegar. Acá no se decide nada: lo que había que decidir ya está decidido.']},
    {t:'task',id:'t4',n:['Review Shot','Revisar tiro'],d:ACC.d}]},
-  ptee:{n:['Plan Tee Shot','Planear salida'],up:'shot',s:null,e:['Tee Shot Planned','Salida planeada'],nodes:[
+  plan:{n:['Plan Shot','Planear tiro'],up:'shot',s:null,e:['Shot Planned','Tiro planeado'],nodes:[],br:{g:['Shot type?','¿Tipo de tiro?'],opts:[
+   ['ptee',['Tee shot','Salida'],['From the tee of a par 4 or 5: where to put the ball so the next shot is easy.','Desde la salida de un par 4 o 5: dónde dejar la pelota para que el próximo tiro sea fácil.']],
+   ['papp',['Approach','Approach'],['A full or partial swing at the green, the tee shot of a par 3 included.','Un swing completo o parcial hacia el green, incluida la salida de un par 3.']],
+   ['patg',['Short game','Juego corto'],['Within 30 yards of the green, off the putting surface.','A menos de 30 yardas del green, fuera de la superficie de putt.']],
+   ['pputt',['Putt','Putt'],['On the green.','En el green.']]]}},
+  ptee:{n:['Plan Tee Shot','Planear salida'],up:'plan',s:null,e:['Tee Shot Planned','Salida planeada'],nodes:[
    {t:'task',id:'t1',n:['Assess Hole','Evaluar hoyo'],d:['Where is the trouble, where is the widest landing area, and what does the next shot need from this one.','Dónde está el problema, dónde está la zona más ancha, y qué necesita el próximo tiro de este.']},
    {t:'task',id:'t2',n:SEL_T.n,d:['A precise target, and the side where a miss still leaves you a shot.','Un objetivo preciso, y el lado donde un error todavía te deja un tiro.']},
    {t:'task',id:'t3',n:SEL_C.n,d:['The club that fits that target. Not always the driver, and not the one the scorecard distance suggests.','El palo que encaja con ese objetivo. No siempre el driver, ni el que sugiere la distancia de la tarjeta.']}]},
-  papp:{n:['Plan Approach','Planear approach'],up:'shot',s:null,e:['Approach Planned','Approach planeado'],nodes:[
+  papp:{n:['Plan Approach','Planear approach'],up:'plan',s:null,e:['Approach Planned','Approach planeado'],nodes:[
    {t:'task',id:'t1',n:['Measure Distances','Medir distancias'],d:['Distance to the flag, to the front of the green, and to your target. Then the lie, the wind and the slope.','Distancia a la bandera, al frente del green y a tu objetivo. Después el lie, el viento y la pendiente.']},
    {t:'task',id:'t2',n:['Locate Short Side','Ubicar lado corto'],d:['Where is the flag, and which miss leaves the easy next shot. That is the side you can miss on.','Dónde está la bandera, y qué error deja el próximo tiro fácil. Ese es el lado donde podés errar.']},
    {t:'task',id:'t3',n:SEL_T.n,d:['The target is where your usual pattern fits, not always the flag.','El objetivo es donde entra tu dispersión habitual, no siempre la bandera.']},
    {t:'task',id:'t4',n:SEL_C.n,d:['The club that gets there with a normal strike, not your best one.','El palo que llega con un golpe normal, no con el mejor.']}]},
-  patg:{n:['Plan Short-Game Shot','Planear tiro corto'],up:'shot',s:null,e:['Short-Game Shot Planned','Tiro corto planeado'],nodes:[
+  patg:{n:['Plan Short-Game Shot','Planear tiro corto'],up:'plan',s:null,e:['Short-Game Shot Planned','Tiro corto planeado'],nodes:[
    {t:'task',id:'t1',n:['Assess Lie','Evaluar lie'],d:['The lie decides which shots are possible. Look at it before you picture anything.','El lie decide qué tiros son posibles. Miralo antes de imaginar nada.']},
    {t:'task',id:'t2',n:['Select Landing Spot','Elegir punto de caída'],d:['One spot on the green, and the roll from there to the hole.','Un punto en el green, y la rodada desde ahí hasta el hoyo.']},
    {t:'task',id:'t3',n:SEL_C.n,d:['The club that gives the lowest flight the lie and the green allow.','El palo que da el vuelo más bajo que permitan el lie y el green.']}]},
-  pputt:{n:['Plan Putt','Planear putt'],up:'shot',s:null,e:['Putt Planned','Putt planeado'],nodes:[
+  pputt:{n:['Plan Putt','Planear putt'],up:'plan',s:null,e:['Putt Planned','Putt planeado'],nodes:[
    {t:'task',id:'t1',n:['Read Green','Leer green'],d:['From behind the ball and from the low side. Uphill or downhill first, then how much it turns.','Desde atrás de la pelota y desde el lado bajo. Primero subida o bajada, después cuánto dobla.']},
    {t:'task',id:'t2',n:['Select Speed','Elegir velocidad'],d:['Decide where the ball should stop if it misses: just past the hole.','Decidí dónde debería parar la pelota si no entra: apenas pasado el hoyo.']},
    {t:'task',id:'t3',n:['Select Start Line','Elegir línea de salida'],d:['A spot a few inches in front of the ball. That spot is your target, not the hole.','Un punto unos centímetros delante de la pelota. Ese punto es tu objetivo, no el hoyo.']}]},
@@ -12617,7 +12622,7 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
  var tx=function(v){return Array.isArray(v)?T(v[0],v[1]):String(v==null?'':v);};
  var nodes=function(p){var c=custom(p);if(c)return c;return TPL[p].nodes.map(function(n){return {t:n.t,id:n.id,n:tx(n.n),d:n.d?tx(n.d):'',no:n.no||''};});};
  /* the drawn sequence: start, tasks, each gateway right after the task it tests, a merging gateway in front of every loop target, end */
- var seq=function(p){var N=nodes(p),ix={},tg={},prevTask=false;N.forEach(function(n,i){ix[n.id]=i;});
+ var seq=function(p){if(TPL[p].br)return seqBr(p);var N=nodes(p),ix={},tg={},prevTask=false;N.forEach(function(n,i){ix[n.id]=i;});
    var ok=function(n,i){return n.t==='gw'&&ix[n.no]!=null&&ix[n.no]<i&&i>0&&N[i-1].t!=='gw';};
    N.forEach(function(n,i){if(ok(n,i))tg[n.no]=1;});
    var S0=TPL[p].s,o=[{t:'start',id:'s0',k:S0?S0.t:'none',n:S0?tx(S0.n):''}];
@@ -12629,10 +12634,68 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
  var wrap=function(s,max,lines){var w=String(s).split(/\s+/),o=[],c='';w.forEach(function(x){if((c+' '+x).trim().length>max&&c){o.push(c);c=x;}else c=(c+' '+x).trim();});if(c)o.push(c);if(o.length>lines){o=o.slice(0,lines);o[lines-1]=o[lines-1].replace(/.{0,2}$/,'…');}return o;};
  /* left to right, one lane; the happy path is one straight line; rework runs back above it */
  var PH=28,LH=30,TW=116,TH=72,GAP=38,ER=16,GR=22;
+ /* ===== a sub-process that only routes: an exclusive gateway on a question, one sub-process per answer, a merging gateway, the end (Plan Shot) ===== */
+ var BRH=TH+26;
+ function seqBr(p){var B=TPL[p].br,o=[{t:'start',id:'s0',k:'none',n:TPL[p].s?tx(TPL[p].s.n):''},{t:'gw',id:'g0',n:tx(B.g),split:1}];
+   B.opts.forEach(function(q,i){o.push({t:'sub',id:'b'+(i+1),n:tx(TPL[q[0]].n),d:tx(q[2]),kids:[q[0]],lbl:tx(q[1]),loop:''});});
+   o.push({t:'merge',id:'m0',n:''});o.push({t:'end',id:'e0',n:tx(TPL[p].e)});return o;}
+ function layoutBr(p){var F=seqBr(p),R=F.filter(function(n){return n.t==='sub';}),H=R.length*BRH+40,CY=H/2,x=PH+LH+38,pos={};
+   var st=F[0],g=F[1],m=F[F.length-2],en=F[F.length-1];
+   st.x=x;st.w=ER*2;st.cx=x+ER;x+=ER*2+GAP;g.x=x;g.w=GR*2;g.cx=x+GR;x+=GR*2;var mid=x+18;x=mid+84;
+   R.forEach(function(n,i){n.x=x;n.w=TW;n.cx=x+TW/2;n.cy=20+BRH*i+BRH/2;});x+=TW;var mid2=x+18;x=mid2+22;
+   m.x=x;m.w=GR*2;m.cx=x+GR;x+=GR*2+GAP;en.x=x;en.w=ER*2;en.cx=x+ER;x+=ER*2;
+   F.forEach(function(n){pos[n.id]=n;});return {F:F,R:R,pos:pos,CY:CY,W:x+30,H:H,mid:mid,mid2:mid2};}
+ function svgBr(p){var L=layoutBr(p),F=L.F,CY=L.CY,o='',ink='#0f3a2c',gold='#b0841a',st=F[0],g=F[1],m=F[F.length-2],en=F[F.length-1];
+   o+='<defs><marker id="pcAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+ink+'"/></marker></defs>';
+   o+='<rect x="1" y="1" width="'+(L.W-2)+'" height="'+(L.H-2)+'" fill="#fffdf7" stroke="'+ink+'" stroke-width="1.6"/><rect x="1" y="1" width="'+PH+'" height="'+(L.H-2)+'" fill="#0f3a2c" stroke="'+ink+'" stroke-width="1.6"/><rect x="'+(1+PH)+'" y="1" width="'+LH+'" height="'+(L.H-2)+'" fill="#f1ecdc" stroke="'+ink+'" stroke-width="1.6"/>'+
+      '<text transform="translate('+(PH/2+5)+' '+(L.H/2)+') rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f3e6bd" letter-spacing=".05em">'+E(tx(TPL[p].n))+'</text>'+
+      '<text transform="translate('+(PH+LH/2+5)+' '+(L.H/2)+') rotate(-90)" text-anchor="middle" font-size="12" font-weight="700" fill="'+ink+'" letter-spacing=".06em">'+T('Golfer','Golfista')+'</text>';
+   var ln=function(d){return '<path d="'+d+'" fill="none" stroke="'+ink+'" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#pcAr)"/>';};
+   var dia=function(n){return '<polygon points="'+n.cx+','+(CY-GR)+' '+(n.cx+GR)+','+CY+' '+n.cx+','+(CY+GR)+' '+(n.cx-GR)+','+CY+'" fill="#fffaf0" stroke="'+gold+'" stroke-width="1.8"/><path d="M'+(n.cx-6.5)+' '+(CY-6.5)+'L'+(n.cx+6.5)+' '+(CY+6.5)+'M'+(n.cx+6.5)+' '+(CY-6.5)+'L'+(n.cx-6.5)+' '+(CY+6.5)+'" stroke="'+gold+'" stroke-width="2.3" stroke-linecap="round"/>';};
+   o+=ln('M'+(st.x+ER*2)+' '+CY+'H'+(g.x-2));
+   L.R.forEach(function(n){o+=ln('M'+(g.x+GR*2)+' '+CY+'H'+L.mid+'V'+n.cy+'H'+(n.x-2))+'<text x="'+(L.mid+8)+'" y="'+(n.cy-7)+'" font-size="10.5" font-weight="700" fill="#1f7a4d">'+E(n.lbl)+'</text>';
+     o+=ln('M'+(n.x+TW)+' '+n.cy+'H'+L.mid2+'V'+CY+'H'+(m.x-2));});
+   o+=ln('M'+(m.x+GR*2)+' '+CY+'H'+(en.x-2));
+   o+='<circle cx="'+st.cx+'" cy="'+CY+'" r="'+ER+'" fill="#fff" stroke="#1f7a4d" stroke-width="1.8"/>';
+   if(st.n)wrap(st.n,15,3).forEach(function(l,k){o+='<text x="'+st.cx+'" y="'+(CY+ER+15+k*13)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#5c6357">'+E(l)+'</text>';});
+   o+='<g class="nd'+(CUR.sel===g.id?' on':'')+'" data-pcn="'+g.id+'" tabindex="0" role="button" aria-label="'+E(g.n)+'">'+dia(g);wrap(g.n,12,3).forEach(function(l,k){o+='<text x="'+g.cx+'" y="'+(CY+GR+15+k*13)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#8a6a14">'+E(l)+'</text>';});o+='</g>';
+   o+=dia(m);
+   o+='<circle cx="'+en.cx+'" cy="'+CY+'" r="'+(ER-1.5)+'" fill="#fff" stroke="#c2502e" stroke-width="4.5"/>';wrap(en.n,13,3).forEach(function(l,k){o+='<text x="'+en.cx+'" y="'+(CY+ER+15+k*13)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#5c6357">'+E(l)+'</text>';});
+   L.R.forEach(function(n){var y=n.cy-TH/2,ls=wrap(n.n,14,3);
+     o+='<g class="nd'+(CUR.sel===n.id?' on':'')+'" data-pcn="'+n.id+'" tabindex="0" role="button" aria-label="'+E(n.n)+'"><rect x="'+n.x+'" y="'+y+'" width="'+TW+'" height="'+TH+'" rx="10" fill="#fff" stroke="'+ink+'" stroke-width="1.6"/>';
+     ls.forEach(function(l,k){o+='<text x="'+n.cx+'" y="'+(n.cy-3+4.5-(ls.length-1)*7.5+k*15)+'" text-anchor="middle" font-size="12.5" font-weight="700" fill="'+ink+'">'+E(l)+'</text>';});
+     o+='<rect x="'+(n.cx-7)+'" y="'+(y+TH-16)+'" width="14" height="14" rx="2" fill="#fff" stroke="'+ink+'" stroke-width="1.3"/><path d="M'+(n.cx-4)+' '+(y+TH-9)+'h8M'+n.cx+' '+(y+TH-13)+'v8" stroke="'+ink+'" stroke-width="1.5"/></g>';});
+   return '<svg width="'+L.W+'" height="'+L.H+'" viewBox="0 0 '+L.W+' '+L.H+'" role="img" aria-label="'+E(tx(TPL[p].n))+' — BPMN 2.0">'+o+'</svg>';}
+ function cardBr(p){var F=seqBr(p),R=F.filter(function(n){return n.t==='sub';}),n=null;F.forEach(function(x){if(x.id===CUR.sel)n=x;});
+   var open=function(k){return '<button type="button" class="pcBtn go" data-pcp="'+k+'">'+T('Open ','Abrir ')+E(tx(TPL[k].n))+' →</button>';};
+   if(n&&n.t==='sub')return '<div class="pcCard"><div class="pcStepK">'+E(n.lbl)+' · '+T('sub-process','subproceso')+'</div><h4>'+E(n.n)+'</h4><p>'+E(n.d)+'</p><div class="pcNav">'+open(n.kids[0])+'</div></div>';
+   return '<div class="pcCard"><div class="pcStepK">'+T('Exclusive gateway','Compuerta exclusiva')+'</div><h4>'+E(F[1].n)+'</h4><p>'+T('One answer, one plan: the shot in front of you decides which of the four you follow.','Una respuesta, un plan: el tiro que tenés adelante decide cuál de los cuatro seguís.')+'</p><div class="pcNav">'+R.map(function(x){return open(x.kids[0]);}).join('')+'</div></div>';}
+ function listBr(p){var F=seqBr(p),R=F.filter(function(n){return n.t==='sub';}),h='<ol class="pcList"><li class="gw"><i class="d"></i><span><b>'+E(F[1].n)+'</b> '+T('Follow the one that matches the shot in front of you.','Seguí el que corresponde al tiro que tenés adelante.')+'</span></li>';
+   R.forEach(function(n,i){h+='<li class="st'+(CUR.sel===n.id?' on':'')+'" data-pcl="'+E(n.id)+'"><b class="num">'+(i+1)+'</b><div><h4>'+E(n.lbl)+' → '+E(n.n)+' <em>'+T('sub-process','subproceso')+'</em></h4><p>'+E(n.d)+'</p><div class="pcNav"><button type="button" class="pcBtn" data-pcp="'+n.kids[0]+'">'+E(n.n)+' →</button></div></div></li>';});
+   return h+'<li class="ev"><i class="e"></i><span>'+T('Ends: ','Termina: ')+E(F[F.length-1].n)+'</span></li></ol>';}
+ function xmlBr(p){var L=layoutBr(p),F=L.F,CY=L.CY,X=function(s){return E(s);},k=0,el='',fl='',sh='',ed='',refs='',inc={},out={},st=F[0],g=F[1],m=F[F.length-2],en=F[F.length-1];
+   var id=function(n){return (n.t==='start'?'StartEvent_':n.t==='end'?'EndEvent_':(n.t==='gw'||n.t==='merge')?'Gateway_':'SubProcess_')+p+'_'+n.id;};
+   var bx=function(n){return n.t==='start'||n.t==='end'?[n.cx-18,CY-18,36,36]:(n.t==='gw'||n.t==='merge')?[n.cx-25,CY-25,50,50]:[n.x,n.cy-TH/2,TW,TH];};
+   var flow=function(a,b,name,wp){var f='Flow_'+p+'_'+(++k);fl+='    <bpmn:sequenceFlow id="'+f+'" sourceRef="'+id(a)+'" targetRef="'+id(b)+'"'+(name?' name="'+X(name)+'"':'')+'/>\n';(out[a.id]=out[a.id]||[]).push(f);(inc[b.id]=inc[b.id]||[]).push(f);
+     ed+='      <bpmndi:BPMNEdge id="'+f+'_di" bpmnElement="'+f+'">'+wp.map(function(w){return '<di:waypoint x="'+w[0]+'" y="'+w[1]+'"/>';}).join('')+'</bpmndi:BPMNEdge>\n';};
+   flow(st,g,'',[[st.cx+18,CY],[g.cx-25,CY]]);
+   L.R.forEach(function(n){flow(g,n,n.lbl,[[g.cx+25,CY],[L.mid,CY],[L.mid,n.cy],[n.x,n.cy]]);flow(n,m,'',[[n.x+TW,n.cy],[L.mid2,n.cy],[L.mid2,CY],[m.cx-25,CY]]);});
+   flow(m,en,'',[[m.cx+25,CY],[en.cx-18,CY]]);
+   F.forEach(function(n){var tag=n.t==='start'?'startEvent':n.t==='end'?'endEvent':(n.t==='gw'||n.t==='merge')?'exclusiveGateway':'subProcess',b=bx(n);
+     el+='    <bpmn:'+tag+' id="'+id(n)+'"'+(n.n?' name="'+X(n.n)+'"':'')+'>'+(n.d?'<bpmn:documentation>'+X(n.d)+'</bpmn:documentation>':'')+(inc[n.id]||[]).map(function(f){return '<bpmn:incoming>'+f+'</bpmn:incoming>';}).join('')+(out[n.id]||[]).map(function(f){return '<bpmn:outgoing>'+f+'</bpmn:outgoing>';}).join('')+'</bpmn:'+tag+'>\n';
+     refs+='        <bpmn:flowNodeRef>'+id(n)+'</bpmn:flowNodeRef>\n';
+     sh+='      <bpmndi:BPMNShape id="'+id(n)+'_di" bpmnElement="'+id(n)+'"'+((n.t==='gw'||n.t==='merge')?' isMarkerVisible="true"':'')+(n.t==='sub'?' isExpanded="false"':'')+'><dc:Bounds x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+b[3]+'"/></bpmndi:BPMNShape>\n';});
+   var pn=X(tx(TPL[p].n));
+   return '<?xml version="1.0" encoding="UTF-8"?>\n<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_golfimbul_'+p+'" targetNamespace="https://golfimbul.com/bpmn" exporter="Golfimbul" exporterVersion="2">\n'+
+     '  <bpmn:collaboration id="Collaboration_'+p+'"><bpmn:participant id="Participant_'+p+'" name="'+pn+'" processRef="Process_'+p+'"/></bpmn:collaboration>\n'+
+     '  <bpmn:process id="Process_'+p+'" name="'+pn+'" isExecutable="false">\n    <bpmn:laneSet id="LaneSet_'+p+'">\n      <bpmn:lane id="Lane_'+p+'_golfer" name="'+T('Golfer','Golfista')+'">\n'+refs+'      </bpmn:lane>\n    </bpmn:laneSet>\n'+el+fl+'  </bpmn:process>\n'+
+     '  <bpmndi:BPMNDiagram id="Diagram_'+p+'">\n    <bpmndi:BPMNPlane id="Plane_'+p+'" bpmnElement="Collaboration_'+p+'">\n'+
+     '      <bpmndi:BPMNShape id="Participant_'+p+'_di" bpmnElement="Participant_'+p+'" isHorizontal="true"><dc:Bounds x="0" y="0" width="'+L.W+'" height="'+L.H+'"/></bpmndi:BPMNShape>\n'+
+     '      <bpmndi:BPMNShape id="Lane_'+p+'_golfer_di" bpmnElement="Lane_'+p+'_golfer" isHorizontal="true"><dc:Bounds x="'+PH+'" y="0" width="'+(L.W-PH)+'" height="'+L.H+'"/></bpmndi:BPMNShape>\n'+sh+ed+'    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n';}
  function layout(p){var F=seq(p),loop=F.some(function(n){return n.t==='merge'||n.loop;}),CY=loop?118:66,x=PH+LH+38,pos={};
    F.forEach(function(n){var w=n.t==='start'||n.t==='end'?ER*2:(n.t==='gw'||n.t==='merge')?GR*2:TW;n.x=x;n.w=w;n.cx=x+w/2;pos[n.id]=n;x+=w+GAP;});
    return {F:F,pos:pos,CY:CY,W:x-GAP+30,H:CY+TH/2+54,loop:loop};}
- function svg(p){var L=layout(p),F=L.F,CY=L.CY,o='',ink='#0f3a2c',gold='#b0841a';
+ function svg(p){if(TPL[p].br)return svgBr(p);var L=layout(p),F=L.F,CY=L.CY,o='',ink='#0f3a2c',gold='#b0841a';
    o+='<defs><marker id="pcAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+ink+'"/></marker></defs>';
    /* pool with one lane: the performer */
    o+='<rect x="1" y="1" width="'+(L.W-2)+'" height="'+(L.H-2)+'" fill="#fffdf7" stroke="'+ink+'" stroke-width="1.6"/><rect x="1" y="1" width="'+PH+'" height="'+(L.H-2)+'" fill="#0f3a2c" stroke="'+ink+'" stroke-width="1.6"/><rect x="'+(1+PH)+'" y="1" width="'+LH+'" height="'+(L.H-2)+'" fill="#f1ecdc" stroke="'+ink+'" stroke-width="1.6"/>'+
@@ -12662,7 +12725,7 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
      o+='</g>';});
    return '<svg width="'+L.W+'" height="'+L.H+'" viewBox="0 0 '+L.W+' '+L.H+'" role="img" aria-label="'+E(tx(TPL[p].n))+' — BPMN 2.0">'+o+'</svg>';}
  function stepList(p){return seq(p).filter(function(n){return n.t==='task'||n.t==='sub';});}
- function card(p){var F=seq(p),S=stepList(p),n=null,ni=-1;F.forEach(function(x,i){if(x.id===CUR.sel){n=x;ni=i;}});
+ function card(p){if(TPL[p].br)return cardBr(p);var F=seq(p),S=stepList(p),n=null,ni=-1;F.forEach(function(x,i){if(x.id===CUR.sel){n=x;ni=i;}});
    if(!n){return '<div class="pcCard"><div class="pcStepK">'+E(tx(TPL[p].n))+' · '+S.length+' '+T('activities','actividades')+'</div><h4>'+T('Tap any activity','Tocá cualquier actividad')+'</h4><p>'+T('Each one opens with its instruction: what to do and why. Or walk the process from the start.','Cada una se abre con su instrucción: qué hacer y por qué. O recorré el proceso desde el principio.')+'</p><div class="pcNav"><button type="button" class="pcBtn go" data-pc="first">'+T('Start','Empezar')+' →</button></div></div>';}
    if(n.t==='gw'){var tg=null,nx=F[ni+1];F.forEach(function(x){if(x.id===n.no)tg=x;});
      return '<div class="pcCard"><div class="pcStepK">'+T('Exclusive gateway','Compuerta exclusiva')+'</div><h4>'+E(n.n)+'</h4><p>'+T('<b>Yes</b>: go on to “','<b>Sí</b>: seguí con “')+E(nx?nx.n:'')+T('”. <b>No</b>: go back to “','”. <b>No</b>: volvé a “')+E(tg?tg.n:'')+T('”. A doubt you swing through is a shot without a process.','”. Una duda que no resolvés es un tiro sin proceso.')+'</p></div>';}
@@ -12689,10 +12752,10 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
      '<div class="pcVw" role="group" aria-label="View"><button type="button" data-pcv="list" class="'+(view()==='list'?'on':'')+'">☰ '+T('List','Lista')+'</button><button type="button" data-pcv="bpmn" class="'+(view()==='bpmn'?'on':'')+'">◇ BPMN</button></div>'+
      (view()==='list'&&!CUR.ed?listHTML(p):'<div class="pcDia" id="pcDia">'+svg(p)+'</div><p class="pcHint">'+T('Reads left to right. Slide the diagram sideways to see it all.','Se lee de izquierda a derecha. Deslizá el diagrama para verlo entero.')+'</p>')+
      '<div class="pcSide'+(CUR.ed||view()==='list'?' ed':'')+'">'+(CUR.ed||view()==='list'?'':'<div id="pcCard">'+card(p)+'</div>')+'<div>'+
-       '<div class="pcTools"><button type="button" class="pcBtn'+(CUR.ed?' go':'')+'" data-pc="edit">'+(CUR.ed?'✓ '+T('Done','Listo'):'✎ '+T('Make it yours','Hacelo tuyo'))+'</button>'+(cu?'<button type="button" class="pcBtn" data-pc="reset">'+T('Back to the template','Volver a la plantilla')+'</button>':'')+'<button type="button" class="pcBtn" data-pc="bpmn" title="BPMN 2.0">↓ .bpmn</button></div>'+
+       '<div class="pcTools">'+(TPL[p].br?'':'<button type="button" class="pcBtn'+(CUR.ed?' go':'')+'" data-pc="edit">'+(CUR.ed?'✓ '+T('Done','Listo'):'✎ '+T('Make it yours','Hacelo tuyo'))+'</button>')+(cu?'<button type="button" class="pcBtn" data-pc="reset">'+T('Back to the template','Volver a la plantilla')+'</button>':'')+'<button type="button" class="pcBtn" data-pc="bpmn" title="BPMN 2.0">↓ .bpmn</button></div>'+
        (CUR.ed?'<p class="pcNote">'+T('Every change is saved as you type. Name each activity with a verb and a noun.','Cada cambio se guarda mientras escribís. Nombrá cada actividad con un verbo y un sustantivo.')+'</p>'+editor(p):'<p class="pcNote">'+(cu?T('This is your own version.','Esta es tu propia versión.'):T('This is the Golfimbul template.','Esta es la plantilla de Golfimbul.'))+' '+T('BPMN 2.0: thin circle = start, box = activity, diamond = exclusive gateway, thick circle = end.','BPMN 2.0: círculo fino = inicio, caja = actividad, rombo = compuerta exclusiva, círculo grueso = fin.')+'</p>')+
      '</div></div>';}
- function listHTML(p){var F=seq(p),k=0,h='<ol class="pcList">',st=F[0];
+ function listHTML(p){if(TPL[p].br)return listBr(p);var F=seq(p),k=0,h='<ol class="pcList">',st=F[0];
    if(st.k==='timer')h+='<li class="ev"><i class="s"></i><span>'+T('Starts: ','Empieza: ')+E(st.n)+'</span></li>';
    F.forEach(function(n,i){if(n.t==='task'||n.t==='sub'){k++;
        h+='<li class="st'+(CUR.sel===n.id?' on':'')+'" data-pcl="'+E(n.id)+'"><b class="num">'+k+'</b><div><h4>'+E(n.n)+(n.t==='sub'?' <em>'+T('sub-process','subproceso')+'</em>':'')+'</h4><p>'+E(n.d||'')+'</p>'+
@@ -12704,7 +12767,7 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
  function draw(){var b=document.getElementById('procBox');if(b){b.innerHTML=html();focusSel();}}
  function redraw(){var d=document.getElementById('pcDia');if(d){var sl=d.scrollLeft;d.innerHTML=svg(CUR.p);d.scrollLeft=sl;}var c=document.getElementById('pcCard');if(c)c.innerHTML=card(CUR.p);focusSel();}
  /* BPMN 2.0 XML with diagram interchange: a pool, one lane, user tasks, timer start where there is one, the default flow on Yes */
- function xml(p){var L=layout(p),F=L.F,CY=L.CY,X=function(s){return E(s);},k=0,el='',fl='',sh='',ed='',refs='',inc={},out={},dflt={};
+ function xml(p){if(TPL[p].br)return xmlBr(p);var L=layout(p),F=L.F,CY=L.CY,X=function(s){return E(s);},k=0,el='',fl='',sh='',ed='',refs='',inc={},out={},dflt={};
    var id=function(n){return (n.t==='start'?'StartEvent_':n.t==='end'?'EndEvent_':(n.t==='gw'||n.t==='merge')?'Gateway_':n.t==='sub'?'SubProcess_':'Task_')+p+'_'+n.id;};
    var B=function(n){return n.t==='start'||n.t==='end'?[n.cx-18,CY-18,36,36]:(n.t==='gw'||n.t==='merge')?[n.cx-25,CY-25,50,50]:[n.x,CY-TH/2,TW,TH];};
    var flow=function(a,b,name,wp,def){var f='Flow_'+p+'_'+(++k);fl+='    <bpmn:sequenceFlow id="'+f+'" sourceRef="'+id(a)+'" targetRef="'+id(b)+'"'+(name?' name="'+X(name)+'"':'')+'/>\n';(out[a.id]=out[a.id]||[]).push(f);(inc[b.id]=inc[b.id]||[]).push(f);if(def)dflt[a.id]=f;
