@@ -2992,20 +2992,20 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 
   <section id="sgdist">
     <h2><span class="n sn">03</span> <span data-i18n="Strokes gained">Strokes gained</span></h2>
-    <h3 style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:6px 0 2px;" data-i18n="Average per round by phase">Average per round by phase</h3>
-    <p class="lead" style="margin:2px 0 10px" data-i18n="Bars left of zero cost you shots.">Bars left of zero cost you shots.</p>
-    <div class="card"><div class="chartbox" style="height:275px"><canvas id="sgBar" role="img" aria-label="Average strokes gained by category, with total and each category's share"></canvas></div></div>
-    <div id="focusRec" style="margin-top:16px;padding:14px 16px;background:rgba(216,196,140,.16);border-left:3px solid var(--sand-deep);border-radius:0 10px 10px 0;font-size:15px;line-height:1.55;color:var(--ink)"></div>
-    <h3 style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:26px 0 2px;" data-i18n="Control chart">Control chart</h3>
-    <div class="controls" id="ctrl_sg"></div>
-    <div class="chtype">XmR <span data-i18n="chart">chart</span></div>
-    <div class="card" id="panel_sg"></div>
-    <h3 style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:26px 0 2px;" data-i18n="Explorer — by distance & lie">Explorer — by distance &amp; lie</h3>
-    <p class="lead" data-i18n="Where your strokes go, drilled down by distance and lie. The grid reads like a leak map: clay cells cost you shots, green cells gain them.">Where your strokes go, drilled down by distance and lie. The grid reads like a leak map: clay cells cost you shots, green cells gain them.</p>
-    <div class="sgcats" id="sgCats"></div>
-    <h3 style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:22px 0 2px;" data-i18n="Practice priorities">Practice priorities</h3>
-    <div class="prio" id="sgPrio"></div>
-    <div class="card" style="margin-top:18px">
+    <h3 data-a="all" style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:6px 0 2px;" data-i18n="Average per round by phase">Average per round by phase</h3>
+    <p data-a="all" class="lead" style="margin:2px 0 10px" data-i18n="Bars left of zero cost you shots.">Bars left of zero cost you shots.</p>
+    <div data-a="all" class="card"><div class="chartbox" style="height:275px"><canvas id="sgBar" role="img" aria-label="Average strokes gained by category, with total and each category's share"></canvas></div></div>
+    <div data-a="all" id="focusRec" style="margin-top:16px;padding:14px 16px;background:rgba(216,196,140,.16);border-left:3px solid var(--sand-deep);border-radius:0 10px 10px 0;font-size:15px;line-height:1.55;color:var(--ink)"></div>
+    <h3 data-a="all" style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:26px 0 2px;" data-i18n="Control chart">Control chart</h3>
+    <div data-a="all" class="controls" id="ctrl_sg"></div>
+    <div data-a="all" class="chtype">XmR <span data-i18n="chart">chart</span></div>
+    <div data-a="all" class="card" id="panel_sg"></div>
+    <h3 data-a="tee app short" style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:26px 0 2px;" data-i18n="Explorer — by distance & lie">Explorer — by distance &amp; lie</h3>
+    <p data-a="tee app short" class="lead" data-i18n="Where your strokes go, drilled down by distance and lie. The grid reads like a leak map: clay cells cost you shots, green cells gain them.">Where your strokes go, drilled down by distance and lie. The grid reads like a leak map: clay cells cost you shots, green cells gain them.</p>
+    <div data-a="tee app short" class="sgcats" id="sgCats"></div>
+    <h3 data-a="all" style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:22px 0 2px;" data-i18n="Practice priorities">Practice priorities</h3>
+    <div data-a="all" class="prio" id="sgPrio"></div>
+    <div data-a="tee app short" class="card" style="margin-top:18px">
       <div class="distctrls">
         <div><span class="seglbl">Lie&nbsp;</span><span class="seg" id="distLieSeg"></span></div>
         <div><span class="seglbl">Show&nbsp;</span><span class="seg" id="distMetricSeg"></span></div>
@@ -3014,9 +3014,9 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
       <div class="dbars" id="distBars"></div>
       <div class="note" id="distNote" style="font-size:11.5px;color:var(--ink-soft);font-family:var(--cond);letter-spacing:.03em;margin-top:14px"></div>
     </div>
-    <h3 style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:26px 0 2px;" data-i18n="Putting by distance">Putting by distance</h3>
-    <p class="lead" style="margin:2px 0 10px" data-i18n="Strokes gained on the greens, split by first-putt distance (feet). This is where the 3-putts hide.">Strokes gained on the greens, split by first-putt distance (feet). This is where the 3-putts hide.</p>
-    <div class="card"><div class="puttgrid" id="puttGrid"></div><div class="note" id="puttNote" style="font-size:11.5px;color:var(--ink-soft);font-family:var(--cond);letter-spacing:.03em;margin-top:12px"></div></div>
+    <h3 data-a="putt" style="font-family:var(--serif);font-weight:500;font-size:16px;color:var(--pine);margin:26px 0 2px;" data-i18n="Putting by distance">Putting by distance</h3>
+    <p data-a="putt" class="lead" style="margin:2px 0 10px" data-i18n="Strokes gained on the greens, split by first-putt distance (feet). This is where the 3-putts hide.">Strokes gained on the greens, split by first-putt distance (feet). This is where the 3-putts hide.</p>
+    <div data-a="putt" class="card"><div class="puttgrid" id="puttGrid"></div><div class="note" id="puttNote" style="font-size:11.5px;color:var(--ink-soft);font-family:var(--cond);letter-spacing:.03em;margin-top:12px"></div></div>
   </section>
 
   <section>
@@ -3970,7 +3970,7 @@ function dpHTML(rows){
  if(t.L+t.R+t.unk+(t.aim||0)>0){
    var seg=function(n,cls,txt){var w=known?Math.max(n?9:0,n/known*100):0;return n?'<div class="dpSeg '+cls+'" style="flex:'+w.toFixed(1)+' 1 0"><b>'+txt+'</b><span>'+(known>=MIN?pct(n,known)+'%':n)+'</span></div>':'';};
    var aL=avg(t.ydL),aR=avg(t.ydR);
-   h+='<div class="dpBlock"><h3>'+T('Tee shots — par 4s and 5s','Salidas — pares 4 y 5')+'</h3>'+
+   h+='<div class="dpBlock" data-a="tee"><h3>'+T('Tee shots — par 4s and 5s','Salidas — pares 4 y 5')+'</h3>'+
      (known?'<div class="dpBar">'+seg(t.L,'l',T('Left','Izquierda'))+seg(t.fw,'f','Fairway')+seg(t.R,'r',T('Right','Derecha'))+'</div>':'')+
      '<div class="dpFacts"><span><b>'+t.fw+'/'+t.n+'</b> '+T('fairways hit','fairways')+'</span>'+
        '<span><b>'+t.L+'</b> '+T('left','a la izquierda')+(aL!=null?' · '+T('avg','prom.')+' '+toU(aL)+' '+unit():'')+'</span>'+
@@ -3990,7 +3990,7 @@ function dpHTML(rows){
    var cnt=function(cs){return cs.reduce(function(a,c){return a+((G[c]||[]).length);},0);};
    var sh=cnt(['S','SL','SR']),lo=cnt(['G','GL','GR']),le=cnt(['L','SL','GL']),ri=cnt(['R','SR','GR']),ok=cnt(['ok']),miss=N-ok;
    var btn=function(k,tx){return '<button type="button" data-dpseg="'+k+'"'+(DPF.seg===k?' class="on"':'')+'>'+tx+'</button>';};
-   h+='<div class="dpBlock"><h3>'+T('Where you finish against your target','Dónde terminás respecto de tu objetivo')+'</h3>'+
+   h+='<div class="dpBlock" data-a="app short"><h3>'+T('Where you finish against your target','Dónde terminás respecto de tu objetivo')+'</h3>'+
      '<div class="controls dpCtl">'+btn('all',T('All','Todos'))+btn('app','Approaches (>'+toU(D.atg)+' '+unit()+')')+btn('short',T('Short game','Juego corto'))+
        (clubKeys.length?'<select id="dpClub"><option value="">'+T('All clubs','Todos los palos')+'</option>'+clubKeys.map(function(c){return '<option value="'+c+'"'+(c===DPF.club?' selected':'')+'>'+lbl(c)+' ('+D.clubs[c]+')</option>';}).join('')+'</select>':'')+'</div>'+
      (N?'<div class="dpGridWrap"><div class="dpAx top">'+T('Long','Largo')+'</div><div class="dpMid"><div class="dpAx side">'+T('Left','Izq.')+'</div>'+
@@ -4033,7 +4033,7 @@ function dpHTML(rows){
        return '<div class="dpSgC" title="'+bl(k)+' · '+fs(v)+'"><div class="up">'+(v>=0&&o.n?'<i class="pos" style="height:'+hh.toFixed(0)+'px"></i>':'')+'</div><div class="dn">'+(v<0?'<i class="neg" style="height:'+hh.toFixed(0)+'px"></i>':'')+'</div><b class="'+(v<0?'neg':'pos')+'">'+(o.n?fs(v):'·')+'</b><span>'+bl(k).replace(' ft','')+'</span></div>';}).join('')+'</div>';
    var speed='<div class="dpSpd">'+D.pk.map(function(o,k){if(!o.n)return '';return '<div class="dpSpdR"><span>'+bl(k)+'</span><div class="dpSpdB">'+SEG.map(function(g){var n=o.c[g[0]];return n?'<i style="flex:'+n+' 1 0;background:'+g[2]+'" title="'+g[1]+' · '+n+' ('+pct(n,o.n)+'%)"></i>':'';}).join('')+'</div><em>'+pct(o.c.hole+o.c.szP+o.c.szS+o.c.szU,o.n)+'%</em></div>';}).join('')+'</div>'+
      '<div class="dpLeg">'+SEG.map(function(g){return '<span><i style="background:'+g[2]+'"></i>'+g[1]+'</span>';}).join('')+'</div>';
-   h+='<div class="dpBlock"><h3>'+T('Putting — by distance','Putt — por distancia')+'</h3>'+
+   h+='<div class="dpBlock" data-a="putt"><h3>'+T('Putting — by distance','Putt — por distancia')+'</h3>'+
      (ptot?'<p class="dpMute" style="margin:0 0 10px">'+ptot+' putts · '+D.prounds+' '+T('rounds with shot-by-shot data','vueltas con datos tiro a tiro')+'</p>'+
        pVerdict+(function(){var Z=D.spz;if(!Z||Z.n<8)return '';var pz=Math.round(100*Z.zone/Z.n),ps=Math.round(100*Z.short/Z.n),pl=100-pz-ps;
          return '<div class="dpLine dpSpz"><div class="dpLineH"><b>'+pz+'%</b> '+T('of your missed putts finished in the speed zone','de tus putts errados terminaron en la zona de velocidad')+' <span>('+Z.zone+'/'+Z.n+')</span></div>'+
@@ -4051,14 +4051,14 @@ function dpHTML(rows){
        return '<div class="dpCell'+(n?'':' zero')+'" style="'+(n?'background:rgba('+(v<0?'194,80,46':'31,122,77')+','+a.toFixed(2)+');'+(a>0.42?'color:#fff;':'color:var(--ink);'):'')+'" title="'+name+'"><b>'+(n?fs(v):'·')+'</b>'+(n?'<span>'+n+' putts · '+pct(q.holed,n)+'% '+T('holed','emb.')+'</span>':'')+'</div>';};
      var worst=null;Object.keys(D.rd).forEach(function(k){var q=D.rd[k];if(q.n>=MIN&&(!worst||q.sg/q.n<worst.v))worst={k:k,v:q.sg/q.n};});
      var RN={DL:T('downhill, left-to-right','en bajada, de izquierda a derecha'),D:T('downhill, straight','en bajada, rectos'),DR:T('downhill, right-to-left','en bajada, de derecha a izquierda'),L:T('flat, left-to-right','planos, de izquierda a derecha'),F:T('flat and straight','planos y rectos'),R:T('flat, right-to-left','planos, de derecha a izquierda'),UL:T('uphill, left-to-right','en subida, de izquierda a derecha'),U:T('uphill, straight','en subida, rectos'),UR:T('uphill, right-to-left','en subida, de derecha a izquierda')};
-     h+='<div class="dpBlock"><h3>'+T('Putting — by slope and break','Putt — por pendiente y caída')+'</h3>'+
+     h+='<div class="dpBlock" data-a="putt"><h3>'+T('Putting — by slope and break','Putt — por pendiente y caída')+'</h3>'+
        '<div class="dpGridWrap"><div class="dpAx top">'+T('Downhill','Bajada')+'</div><div class="dpMid"><div class="dpAx side">'+T('Left to right','Izq. a der.')+'</div><div class="dpGrid">'+
          rc('DL',RN.DL)+rc('D',RN.D)+rc('DR',RN.DR)+rc('L',RN.L)+rc('F',RN.F)+rc('R',RN.R)+rc('UL',RN.UL)+rc('U',RN.U)+rc('UR',RN.UR)+
        '</div><div class="dpAx side">'+T('Right to left','Der. a izq.')+'</div></div><div class="dpAx top">'+T('Uphill','Subida')+'</div></div>'+
        '<div class="dpFacts"><span><b>'+rdN+'</b> '+T('putts with a read marked','putts con lectura marcada')+'</span></div>'+
        (worst&&worst.v<-0.03?'<p class="dpRead">'+T('Your most expensive putt: '+RN[worst.k]+' ('+fs(worst.v)+' strokes each).','Tu putt más caro: '+RN[worst.k]+' ('+fs(worst.v)+' golpes cada uno).')+'</p>':'')+
        '<p class="dpMute">'+T('Strokes gained per putt for each kind of putt. A verdict appears once a cell has '+MIN+' putts.','Golpes ganados por putt para cada tipo de putt. El veredicto aparece cuando una celda tiene '+MIN+' putts.')+'</p></div>';}
-   h+='<div class="dpBlock"><h3>'+T('Putting — lag and misses','Putt — aproximación y errores')+'</h3>'+
+   h+='<div class="dpBlock" data-a="putt"><h3>'+T('Putting — lag and misses','Putt — aproximación y errores')+'</h3>'+
      (lg.n?'<div class="dpKpis" style="margin-bottom:14px"><div><span>'+T('Lag putts — first putt from 20 ft or more','Putts de aproximación — primer putt desde 20 ft o más')+'</span><b>'+(lg.sum/lg.n).toFixed(1)+' ft</b><small>'+T('average leave','promedio que te dejás')+' · '+lg.n+' putts</small></div>'+
        '<div><span>'+T('Left inside 6 ft','Dejados a menos de 6 ft')+'</span><b>'+(lg.n>=MIN?pct(lg.in6,lg.n)+'%':lg.in6+'/'+lg.n)+'</b><small>'+T('includes the ones holed','incluye los embocados')+'</small></div>'+
        '<div><span>'+T('3-putts from there','3 putts desde ahí')+'</span><b class="'+(lg.three?'neg':'pos')+'">'+(lg.n>=MIN?pct(lg.three,lg.n)+'%':lg.three+'/'+lg.n)+'</b><small>'+T('of your lag putts','de tus putts de aproximación')+'</small></div></div>':'')+
@@ -4072,7 +4072,7 @@ function dpHTML(rows){
  /* ---- process compliance ---- */
  var c=D.comp,ct=c.y+c.n;
  if(ct){var f=function(x){return (x>0?'+':'')+x.toFixed(2);},sy=c.y?c.sgY/c.y:null,sn=c.n?c.sgN/c.n:null;
-   h+='<div class="dpBlock dpComp"><h3>'+T('Process compliance','Cumplimiento del proceso')+'</h3>'+procPriceHTML(procPrice(rows),'pp-stats')+
+   h+='<div class="dpBlock dpComp" data-a="all"><h3>'+T('Process compliance','Cumplimiento del proceso')+'</h3>'+procPriceHTML(procPrice(rows),'pp-stats')+
      '<p class="dpMute" style="margin:0 0 12px"><a href="#" class="pcGo" style="color:var(--fairway);font-weight:700">'+T('See the routines a ✓ refers to →','Mirá las rutinas a las que se refiere un ✓ →')+'</a></p>'+'<div class="dpKpis"><div><span>'+T('Followed your process','Cumpliste tu proceso')+'</span><b>'+pct(c.y,ct)+'%</b><small>'+c.y+' / '+ct+' '+T('shots answered','tiros respondidos')+'</small></div>'+
        '<div><span>'+T('Strokes gained per shot — ✓','Golpes ganados por tiro — ✓')+'</span><b class="'+(sy==null?'':sy<0?'neg':'pos')+'">'+(sy==null?'—':f(sy))+'</b><small>'+c.y+' '+T('shots','tiros')+'</small></div>'+
        '<div><span>'+T('Strokes gained per shot — ✕','Golpes ganados por tiro — ✕')+'</span><b class="'+(sn==null?'':sn<0?'neg':'pos')+'">'+(sn==null?'—':f(sn))+'</b><small>'+c.n+' '+T('shots','tiros')+'</small></div></div>'+
@@ -10192,7 +10192,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 23:18:14';
+ window.__BUILD='2026-12-14 23:42:45';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12069,6 +12069,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 #view-stats .stMore button.on{background:var(--pine);color:#f6f2e7;border-color:var(--pine)}
 #stHost{margin:10px 0 6px}
 .stTabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1.5px solid var(--pine);padding:0 2px;scrollbar-width:none}.stTabs::-webkit-scrollbar{display:none}
+.stHere[data-only="tee"] [data-a]:not([data-a~="tee"]){display:none!important}.stHere[data-only="app"] [data-a]:not([data-a~="app"]){display:none!important}.stHere[data-only="short"] [data-a]:not([data-a~="short"]){display:none!important}.stHere[data-only="putt"] [data-a]:not([data-a~="putt"]){display:none!important}
 .stGoal{margin-top:6px!important}.stGoal b.dn{color:#b3541e}.stGoal a{font-weight:700;color:var(--pine);white-space:nowrap}
 .ppLine{margin:14px 0 18px;font:15px/1.5 var(--sans,inherit);color:var(--ink)}.ppLine b{color:#b3541e}.ppLine a{margin-left:6px;font-weight:700;color:var(--pine);white-space:nowrap}
 @media(min-width:700px){.stTabs{flex-wrap:wrap}.stTabs button{padding:10px 12px 9px;letter-spacing:.07em}}
@@ -12408,8 +12409,8 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  function openMetric(k){closeHere();var sfx=null;for(var g in GROUPS)if(GROUPS[g].metrics.indexOf(k)>=0)sfx=g;if(!sfx)return;GROUPS[sfx].cur=k;GROUPS[sfx].pct=false;ST.back=ST.tab==='detail'?ST.back:ST.tab;ST.tab='detail';ST.sec=document.getElementById('panel_'+sfx).closest('section');ST.anchor='panel_'+sfx;apply(true);}
  /* "Go deeper" opens its section right under the tab it was asked from, and a second tap closes it; the section goes back to its own place afterwards */
  var HERE=null;
- function closeHere(){if(!HERE)return;try{HERE.sec.classList.remove('stHere');if(HERE.mark&&HERE.mark.parentNode){HERE.mark.parentNode.insertBefore(HERE.sec,HERE.mark);HERE.mark.remove();}}catch(e){}HERE=null;host.querySelectorAll('.stMore button.on').forEach(function(b){b.classList.remove('on');});}
- function openHere(id){var s=secOf(id);if(!s)return;var same=HERE&&HERE.id===id;closeHere();if(same)return;
+ function closeHere(){if(!HERE)return;try{HERE.sec.classList.remove('stHere');HERE.sec.removeAttribute('data-only');if(HERE.mark&&HERE.mark.parentNode){HERE.mark.parentNode.insertBefore(HERE.sec,HERE.mark);HERE.mark.remove();}}catch(e){}HERE=null;host.querySelectorAll('.stMore button.on').forEach(function(b){b.classList.remove('on');});}
+ function openHere(id){var s=secOf(id);if(!s)return;var same=HERE&&HERE.id===id;closeHere();if(same)return;if(/^(tee|app|short|putt)$/.test(ST.tab))s.setAttribute('data-only',ST.tab);   /* opened from an area: only that area's parts */
    var mk=document.createComment('here');s.parentNode.insertBefore(mk,s);host.insertAdjacentElement('afterend',s);s.classList.add('stHere');s.classList.remove('col');var c=s.querySelector('h2 .caret');if(c)c.textContent='▾';HERE={id:id,sec:s,mark:mk};
    setTimeout(function(){try{window.renderAll();}catch(e){}host.querySelectorAll('.stMore button[data-sec="'+id+'"]').forEach(function(b){b.classList.add('on');});try{s.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},30);}
  function openSec(id){closeHere();var s=secOf(id);if(!s)return;ST.back=ST.tab==='detail'?ST.back:ST.tab;ST.tab='detail';ST.sec=s;ST.anchor=null;apply(true);}
