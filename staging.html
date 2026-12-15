@@ -3469,6 +3469,7 @@ function panelHTML(sfx){return `
       <div class="legend">
         <span><span class="dot" style="background:var(--blue)"></span>${LX(`in control`,`en control`)}</span>
         <span><span class="dot" style="background:#8a63d2;border:2px solid #4a3aa7"></span>${LX(`signal (triggered a recalculation)`,`señal (disparó un recálculo)`)}</span>
+        <span><span class="dot" style="background:#fff;border:2px solid #4a3aa7"></span>${LX(`pattern to watch (limits unchanged)`,`patrón a vigilar (límites sin cambio)`)}</span>
         <span><span class="dot" style="background:var(--clay)"></span>${LX(`outside stage limit`,`fuera del límite de la etapa`)}</span>
         <span><span class="dot" style="background:#c99a1e"></span>${LX(`mR range spike`,`pico de rango mR`)}</span>
         <span><span class="dash" style="border-color:var(--ink-soft)"></span>${LX(`stage center`,`centro de la etapa`)}</span>
@@ -4359,7 +4360,8 @@ function drawXmr(sfx){
  if(ref!=null){if(ref<lo)lo=ref-(hi-lo)*0.06;if(ref>hi)hi=ref+(hi-lo)*0.06;}
  if(!isFinite(lo)||!isFinite(hi)||hi<=lo){lo=Math.min(...v)-1;hi=Math.max(...v)+1;}
  const SIG='#8a63d2', SIGB='#4a3aa7';
- const cols=v.map((x,i)=>{const g=S.segOf(i);if(S.sigSet.has(i))return SIG;if(x>g.u||x<g.l)return F.clay;return F.blue;});
+ const RST=new Set();(S.signals||[]).filter(x=>!x.note).forEach(x=>(x.pts||[]).forEach(p=>RST.add(p)));const NOTE=i=>S.sigSet.has(i)&&!RST.has(i);   /* a pattern to watch, not a reset */
+ const cols=v.map((x,i)=>{const g=S.segOf(i);if(S.sigSet.has(i))return NOTE(i)?'#fff':SIG;if(x>g.u||x<g.l)return F.clay;return F.blue;});
  const pbc=v.map((x,i)=>{const g=S.segOf(i);if(S.sigSet.has(i))return SIGB;if(x>g.u||x<g.l)return F.clay;return F.blue;});
  const pbw=v.map((x,i)=>S.sigSet.has(i)?2:0);
  const rad=v.map((x,i)=>{const g=S.segOf(i);return (S.sigSet.has(i)||x>g.u||x<g.l)?6:3;});
@@ -4375,11 +4377,12 @@ function drawXmr(sfx){
    let mhi=Math.max(...S.mr,...mrUcl,0.5)*1.1;
    xmrLine('mr_'+sfx,{v:S.mr,cenA:mrCen,upA:mrUcl,loA:mrUcl,cols:mrC,pbc:mrC,pbw:S.mr.map(()=>0),rad:mrR,lo:0,hi:mhi,cnt:true,breaks:[]});
  }
- {const sig=document.getElementById('sig_'+sfx);if(sig){const SLBL={run:LX('8 rounds one side','8 vueltas de un mismo lado'),out:LX('a round outside the limits','una vuelta fuera de los límites'),zone:LX('3 of 4 near a limit','3 de 4 cerca de un límite'),trend:LX('6-round trend','tendencia de 6 vueltas'),alt:LX('14 rounds alternating up and down','14 vueltas alternando arriba y abajo'),strat:LX('15 rounds within 1σ of the center — more consistent','15 vueltas dentro de 1σ del centro — más consistente'),mix:LX('8 rounds beyond 1σ on either side — less consistent, or mixed courses','8 vueltas fuera de 1σ a cualquier lado — menos consistente, o canchas mezcladas'),z2:LX('2 of 3 rounds beyond 2σ on one side','2 de 3 vueltas fuera de 2σ de un mismo lado'),z1:LX('4 of 5 rounds beyond 1σ on one side','4 de 5 vueltas fuera de 1σ de un mismo lado')};const conf=(S.signals||[]).filter(s=>!s.pending);
+ {const sig=document.getElementById('sig_'+sfx);if(sig){const SLBL={run:LX('8 rounds one side','8 vueltas de un mismo lado'),out:LX('a round outside the limits','una vuelta fuera de los límites'),zone:LX('3 of 4 near a limit','3 de 4 cerca de un límite'),trend:LX('6-round trend','tendencia de 6 vueltas'),alt:LX('14 rounds alternating up and down','14 vueltas alternando arriba y abajo'),strat:LX('15 rounds within 1σ of the center — more consistent','15 vueltas dentro de 1σ del centro — más consistente'),mix:LX('8 rounds beyond 1σ on either side — less consistent, or mixed courses','8 vueltas fuera de 1σ a cualquier lado — menos consistente, o canchas mezcladas'),z2:LX('2 of 3 rounds beyond 2σ on one side','2 de 3 vueltas fuera de 2σ de un mismo lado'),z1:LX('4 of 5 rounds beyond 1σ on one side','4 de 5 vueltas fuera de 1σ de un mismo lado')};const conf=(S.signals||[]).filter(s=>!s.pending&&!s.note),pats=(S.signals||[]).filter(s=>s.note);
    const lb=lowerBetter(key),brW=[],brB=[];v.forEach((x,i)=>{if(i<v.length-10)return;   /* only the last 10 rounds: an old breach is history, not something to act on */const g=S.segOf(i);if(x>g.u)(lb?brW:brB).push(i+1);else if(x<g.l)(lb?brB:brW).push(i+1);});
    const brTxt=(brW.length?'<div class="xmrBreach">✕ '+LX('<b>Limit breached</b> in round'+(brW.length>1?'s ':' ')+brW.join(', ')+'. That is a signal and your limits were recalculated from it. Find what was different and remove it.','<b>Límite superado</b> en la'+(brW.length>1?'s vueltas ':' vuelta ')+brW.join(', ')+'. Es una señal y tus límites se recalcularon desde ahí. Encontrá qué fue distinto y eliminalo.')+'</div>':'')+
      (brB.length?'<div class="xmrExc">★ '+LX('<b>Exceptional round'+(brB.length>1?'s':'')+'</b>: '+brB.join(', ')+'. A signal on the good side: your limits were recalculated. Find what you did differently and repeat it.','<b>Vuelta'+(brB.length>1?'s':'')+' excepcional'+(brB.length>1?'es':'')+'</b>: '+brB.join(', ')+'. Una señal del lado bueno: tus límites se recalcularon. Encontrá qué hiciste distinto y repetilo.')+'</div>':'');
-   sig.innerHTML=conf.length?(LX('<b>Limit resets:</b> ','<b>Reinicios de límites:</b> ')+conf.map((s,i)=>`#${i+1} — ${SLBL[s.type]||s.type} (${LX('rounds','vueltas')} ${s.pts[0]+1}–${s.pts[s.pts.length-1]+1})`).join(' &nbsp;·&nbsp; ')):'<span style="color:var(--ink-soft)">'+LX('One stable stage — no resets yet.','Una sola etapa estable — sin reinicios todavía.')+'</span>';
+   sig.innerHTML=conf.length?(LX('<b>Limit resets:</b> ','<b>Reinicios de límites:</b> ')+conf.map((s,i)=>`#${i+1} — ${SLBL[s.type]||s.type} (${s.pts.length>1?LX('rounds','vueltas')+' '+(s.pts[0]+1)+'–'+(s.pts[s.pts.length-1]+1):LX('round','vuelta')+' '+(s.pts[0]+1)})`).join(' &nbsp;·&nbsp; ')):'<span style="color:var(--ink-soft)">'+LX('One stable stage: no resets yet.','Una sola etapa estable: sin reinicios todavía.')+'</span>';
+   if(pats.length)sig.innerHTML+='<div style="margin-top:6px">'+LX('<b>Patterns to watch</b> (the limits stay as they are): ','<b>Patrones a vigilar</b> (los límites no cambian): ')+pats.map(s=>`${SLBL[s.type]||s.type} (${s.pts.length>1?LX('rounds','vueltas')+' '+(s.pts[0]+1)+'–'+(s.pts[s.pts.length-1]+1):LX('round','vuelta')+' '+(s.pts[0]+1)})`).join(' &nbsp;·&nbsp; ')+'</div>';
    /* the three pattern rules that describe the data rather than a change in the game: shown, never used to reset the limits */
    sig.innerHTML+=brTxt;
    if(S.notes&&S.notes.length)sig.innerHTML+='<div class="xmrNotes">'+S.notes.map(function(n){return '<span>⚠︎ '+n+'</span>';}).join('')+'</div>';}}
@@ -10189,7 +10192,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 23:08:29';
+ window.__BUILD='2026-12-14 23:11:21';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12224,7 +12227,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
      (bad.length&&!scope?'<div class="stWrong">'+bad.map(function(b){return '<div><s>'+E(b[1])+'</s> '+E(b[0])+' · '+T('this looks wrong: open the round and check it','esto parece un error: abrí la vuelta y revisala')+'</div>';}).join('')+'</div>':'')+'</div>';}
  /* stable is not the same as good enough: with no signal, say where the goal is still out of reach (the biggest gap, as Improve ranks it) */
  function goalGap(area){try{if(!window.OPP)return '';var g=(typeof PROF!=='undefined'&&PROF)?PROF.goalHI:null;if(g==null||g===''||isNaN(+g))return '';
-   var G={tee:'t',app:'a',short:'s',putt:'p'}[area],A=window.OPP.analyze((R||[]).slice(-20),'goal');
+   var G={tee:'t',app:'a',short:'s',putt:'p'}[area],A=window.OPP.analyze((window.getLoggedRounds?window.getLoggedRounds():R)||[],'goal');
    var top=A.rows.filter(function(o){return o.ok&&o.per<-0.05&&(!G||o.grp===G);}).sort(function(x,y){return x.per-y.per;})[0];if(!top)return '';
    var gs=(+g<0?'+'+(-g):String(+g)),go="try{if(window.showView)window.showView('practice');window.scrollTo(0,0);}catch(e){}";
    return '<p class="stAttP stGoal">'+T('Stable is not the same as at your goal. To play to handicap '+gs+', the biggest gap'+(G?' here':'')+' is <b>'+top.lbl[0].toLowerCase()+'</b>: <b class="dn">'+top.per.toFixed(1)+'</b> strokes a round.','Estable no es lo mismo que estar en tu objetivo. Para jugar hándicap '+gs+', la brecha más grande'+(G?' acá':'')+' es <b>'+top.lbl[1].toLowerCase()+'</b>: <b class="dn">'+top.per.toFixed(1)+'</b> golpes por vuelta.')+
