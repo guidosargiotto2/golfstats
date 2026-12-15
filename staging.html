@@ -10189,7 +10189,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 23:04:31';
+ window.__BUILD='2026-12-14 23:08:29';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12066,6 +12066,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 #view-stats .stMore button.on{background:var(--pine);color:#f6f2e7;border-color:var(--pine)}
 #stHost{margin:10px 0 6px}
 .stTabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1.5px solid var(--pine);padding:0 2px;scrollbar-width:none}.stTabs::-webkit-scrollbar{display:none}
+.stGoal{margin-top:6px!important}.stGoal b.dn{color:#b3541e}.stGoal a{font-weight:700;color:var(--pine);white-space:nowrap}
 .ppLine{margin:14px 0 18px;font:15px/1.5 var(--sans,inherit);color:var(--ink)}.ppLine b{color:#b3541e}.ppLine a{margin-left:6px;font-weight:700;color:var(--pine);white-space:nowrap}
 @media(min-width:700px){.stTabs{flex-wrap:wrap}.stTabs button{padding:10px 12px 9px;letter-spacing:.07em}}
 .stTabs button{flex:none;background:none;border:0;border-radius:10px 10px 0 0;padding:10px 15px 9px;font:700 12.5px var(--cond);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
@@ -12208,7 +12209,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
       '<div><button type="button" class="go" data-stgo="log">'+T('Log a round','Cargar una vuelta')+' →</button><button type="button" data-stgo="lvl">'+T('Choose how much to log','Elegir cuánto cargar')+'</button></div></div>';}
  var CACHE={};
  function ev(k){return CACHE[k]||(CACHE[k]=evalM(k));}
- function attention(keys,scope){var all=keys.map(ev).filter(function(o){return o&&o.flag;}),act=all.filter(function(o){return !snoozed(o.k);}),zz=all.filter(function(o){return snoozed(o.k);});
+ function attention(keys,scope,area){var all=keys.map(ev).filter(function(o){return o&&o.flag;}),act=all.filter(function(o){return !snoozed(o.k);}),zz=all.filter(function(o){return snoozed(o.k);});
    act.sort(function(a,b){return (a.flag.good-b.flag.good)||(b.flag.lvl-a.flag.lvl);});
    var row=function(o){var z=snoozed(o.k);return '<div class="stAR'+(z?' z':'')+'"><i class="stDot" style="background:'+fcol(o)+'"></i><div><b>'+E(name(o.k))+'</b> <span class="stATag">'+E(T(AREAS[areaOf(o.k)][0][0],AREAS[areaOf(o.k)][0][1]))+'</span><div class="stAT">'+E(o.flag.t)+'. '+E(o.flag.m)+'</div></div>'+
      '<span class="stABtns"><button type="button" data-open="'+E(o.k)+'">'+T('See chart','Ver gráfico')+'</button><button type="button" data-snz="'+E(o.k)+'" title="'+T('Gray this out for 30 days: you already know and are working on it','Ponelo en gris 30 días: ya lo sabés y lo estás trabajando')+'">'+(z?T('Wake','Reactivar'):T('Snooze','Pausar'))+'</button></span></div>';};
@@ -12217,10 +12218,17 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    var EV=keys.map(ev).filter(function(o){return o;}),withLim=EV.filter(function(o){return !o.need&&o.S;});
    if(!act.length&&!withLim.length){var nd=EV.map(function(o){return o.need||0;}).filter(function(x){return x>0;}),mn=nd.length?Math.min.apply(null,nd):8;
      return '<div class="stAtt early"><div class="stAttH">'+T('Too early for signals','Todavía es pronto para señales')+'</div><p class="stAttP">'+T('Your normal range needs 8 rounds. '+mn+' more round'+(mn>1?'s':'')+' and Golfimbul starts telling you what is real and what is noise.','Tu rango normal necesita 8 vueltas. Con '+mn+' vuelta'+(mn>1?'s':'')+' más, Golfimbul empieza a decirte qué es real y qué es ruido.')+'</p></div>';}
-   return '<div class="stAtt'+(act.length?'':' ok')+'"><div class="stAttH">'+(act.length?T('Needs your attention','Necesita tu atención')+' <em>'+act.length+'</em>':'✓ '+T('Nothing needs your attention','Nada necesita tu atención'))+'</div>'+
-     (act.length?act.map(row).join(''):'<p class="stAttP">'+T('Every number'+(scope?' here':'')+' is inside your normal range. No signal, nothing to fix: keep playing your game.','Todos los números'+(scope?' de acá':'')+' están dentro de tu rango normal. Sin señales, nada que corregir: seguí jugando tu juego.')+'</p>')+
+   return '<div class="stAtt'+(act.length?'':' ok')+'"><div class="stAttH">'+(act.length?T('Needs your attention','Necesita tu atención')+' <em>'+act.length+'</em>':'✓ '+T('No signals: your game is stable','Sin señales: tu juego está estable'))+'</div>'+
+     (act.length?act.map(row).join(''):'<p class="stAttP">'+T('Every number'+(scope?' here':'')+' is inside your normal range: nothing changed.','Todos los números'+(scope?' de acá':'')+' están dentro de tu rango normal: nada cambió.')+'</p>'+goalGap(area))+
      (zz.length?'<div class="stAttZ">'+zz.map(row).join('')+'</div>':'')+
      (bad.length&&!scope?'<div class="stWrong">'+bad.map(function(b){return '<div><s>'+E(b[1])+'</s> '+E(b[0])+' · '+T('this looks wrong: open the round and check it','esto parece un error: abrí la vuelta y revisala')+'</div>';}).join('')+'</div>':'')+'</div>';}
+ /* stable is not the same as good enough: with no signal, say where the goal is still out of reach (the biggest gap, as Improve ranks it) */
+ function goalGap(area){try{if(!window.OPP)return '';var g=(typeof PROF!=='undefined'&&PROF)?PROF.goalHI:null;if(g==null||g===''||isNaN(+g))return '';
+   var G={tee:'t',app:'a',short:'s',putt:'p'}[area],A=window.OPP.analyze((R||[]).slice(-20),'goal');
+   var top=A.rows.filter(function(o){return o.ok&&o.per<-0.05&&(!G||o.grp===G);}).sort(function(x,y){return x.per-y.per;})[0];if(!top)return '';
+   var gs=(+g<0?'+'+(-g):String(+g)),go="try{if(window.showView)window.showView('practice');window.scrollTo(0,0);}catch(e){}";
+   return '<p class="stAttP stGoal">'+T('Stable is not the same as at your goal. To play to handicap '+gs+', the biggest gap'+(G?' here':'')+' is <b>'+top.lbl[0].toLowerCase()+'</b>: <b class="dn">'+top.per.toFixed(1)+'</b> strokes a round.','Estable no es lo mismo que estar en tu objetivo. Para jugar hándicap '+gs+', la brecha más grande'+(G?' acá':'')+' es <b>'+top.lbl[1].toLowerCase()+'</b>: <b class="dn">'+top.per.toFixed(1)+'</b> golpes por vuelta.')+
+     ' <a href="#" onclick="event.preventDefault();'+go+'">'+T('Work on it in Improve →','Trabajalo en Mejorar →')+'</a></p>';}catch(e){return '';}}
  /* obviously wrong data is shown as wrong, never averaged in silence */
  function wrong(){var out=[];(R||[]).slice(-20).forEach(function(r){if((r.holesPlayed||18)<18)return;if(r.score!=null&&(r.score<55||r.score>150))out.push([r.date||'',T('score ','score ')+r.score]);else if(r.putts!=null&&(r.putts<15||r.putts>55))out.push([r.date||'',r.putts+' putts']);});return out.slice(0,3);}
  var legend=function(){return '<div class="stLeg"><span><i style="background:'+COL.b2+'"></i>'+T('changed for the worse','cambió para peor')+'</span><span><i style="background:'+COL.b1+'"></i>'+T('a round outside, bad side','una vuelta afuera, lado malo')+'</span><span><i style="background:'+COL.g1+'"></i>'+T('a round outside, good side','una vuelta afuera, lado bueno')+'</span><span><i style="background:'+COL.g2+'"></i>'+T('changed for the better','cambió para mejor')+'</span><span><i style="background:'+COL.z+'"></i>'+T('snoozed','en pausa')+'</span><span class="stLegN">'+T('No dot = inside your normal range. Flags come from your control charts.','Sin punto = dentro de tu rango normal. Las marcas salen de tus gráficos de control.')+'</span></div>';};
@@ -12236,7 +12244,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  var vis=function(k){return HIDE.indexOf(k)<0||shown().indexOf(k)>=0;};
  function hidRow(keys){var h=keys.filter(function(k){return HIDE.indexOf(k)>=0;});if(!h.length)return '';
    return '<div class="stHid"><span>'+T('Traditional stats','Estadísticas tradicionales')+'</span>'+h.map(function(k){var on=vis(k);return '<button type="button" class="'+(on?'on':'')+'" data-addstat="'+E(k)+'" title="'+(on?T('Hide','Ocultar'):T('Show','Mostrar'))+'">'+(on?'− ':'+ ')+E(name(k))+'</button>';}).join('')+'<em>'+T('Hidden by default: strokes gained already tells you more.','Ocultas por defecto: strokes gained ya te dice más.')+'</em></div>';}
- function areaHTML(a){var A=AREAS[a],K=A[1].filter(vis);return startHTML()+attention(K,true)+'<div class="stGrp"><h4>'+T(A[0][0],A[0][1])+'</h4><div class="stGrid">'+K.map(function(k,i){return tile(ev(k),i===0);}).join('')+'</div>'+hidRow(A[1])+'</div>'+
+ function areaHTML(a){var A=AREAS[a],K=A[1].filter(vis);return startHTML()+attention(K,true,a)+'<div class="stGrp"><h4>'+T(A[0][0],A[0][1])+'</h4><div class="stGrid">'+K.map(function(k,i){return tile(ev(k),i===0);}).join('')+'</div>'+hidRow(A[1])+'</div>'+
    ((MORE[a]||[]).length?'<div class="stMore"><span>'+T('Go deeper','Más detalle')+'</span>':'<div class="stMore" style="display:none">')+(MORE[a]||[]).map(function(m){return '<button type="button" data-sec="'+m[0]+'">'+T(m[1][0],m[1][1])+' →</button>';}).join('')+'</div>'+legend();}
 
  /* ===== courses and holes: how you score on each course, hole by hole (scorecard imports count too) ===== */
