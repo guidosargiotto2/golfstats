@@ -6993,9 +6993,9 @@ function importCard(hl,opt){
  var rH='<td class="scLbl">'+t('HOLE')+'</td>',rP='<td class="scLbl">'+t('PAR')+'</td>',rS='<td class="scLbl">'+t('SCORE')+'</td>',rSt='<td class="scLbl">'+t('STATUS')+'</td>',rG='<td class="scLbl">SG</td>',rT='<td class="scLbl">TIGER&#39;S 5</td>';
  var NR=(opt&&H.length===18)?netRow(opt.ph,opt.course):null,NB=!!NR&&PROF.netPar!==false,rN='<td class="scLbl">'+t('NET PAR')+'</td>',GN=0;
  var run=0,G={tot:0,par:0,sg:0,t5:0},cat={ott:0,app:0,atg:0,putt:0,tot:0},anyMiss=false;
- var SEGS=[];
+ var SEGS=[],BA={n:0,g:0,net:0};   /* holes over par, gross and against net par: bogey avoidance for this round */
  function seg(a,b,label){var S={tot:0,par:0,sg:0,t5:0},L0={H:rH.length,P:rP.length,N:rN.length,S:rS.length,St:rSt.length,G:rG.length,T:rT.length};
-   for(var i=a;i<b;i++){var h=H[i],g=holeSG(h),m=holeMistakes(h,null,h.par),npx=NR?h.par+NR(i):h.par,st=g.strokes-(NB?npx:h.par);
+   for(var i=a;i<b;i++){var h=H[i],g=holeSG(h),m=holeMistakes(h,null,h.par),npx=NR?h.par+NR(i):h.par,st=g.strokes-(NB?npx:h.par);if(g.strokes>0){BA.n++;if(g.strokes-h.par>=1)BA.g++;if(NR&&g.strokes-npx>=1)BA.net++;}
      if(NR){rN+='<td class="scNet">'+npx+'</td>';S.np=(S.np||0)+npx;}
      var gp=(opt&&opt.full&&opt.full[i])?holeGaps(opt.full[i]):[];if(gp.length)anyMiss=true;var gpA=gp.length?' scMiss" title="'+(window.__LANG==='es'?'Falta: ':'Missing: ')+gp.join(', '):'';
      rH+='<td class="scHole'+gpA+'" data-ih="'+i+'">'+(i+1)+'</td>';rP+='<td>'+h.par+'</td>';rS+='<td class="scHole" data-ih="'+i+'">'+sym(st,g.strokes)+'</td>';
@@ -7021,7 +7021,7 @@ function importCard(hl,opt){
  var shots=H.map(function(h){return h.shots.map(function(x){return t(LN[x.lie])+' '+Math.round(x.dist)+(x.lie==='putt'?' ft':'')+(x.pen?' (+'+x.pen+' '+t('pen')+')':'');}).join(' → ');});
  return {html:stack+'<div class="scWrap"><table class="scTbl"><tbody><tr class="scRh">'+rH+'</tr><tr class="scRp">'+rP+'</tr>'+(NB?'<tr class="scRn">'+rN+'</tr>':'')+'<tr class="scRs">'+rS+'</tr><tr class="scRst">'+rSt+'</tr><tr class="scRsg">'+rG+'</tr><tr class="scRt5">'+rT+'</tr></tbody></table></div>'+
    '<div class="sgcats2">'+chip('Off tee',cat.ott)+chip('Approach',cat.app)+chip('Around grn',cat.atg)+chip('Putting',cat.putt)+chip('Total',cat.tot)+'</div>'+
-   '<div class="scHint ihShots">'+t('Tap any hole to see its shots.')+(anyMiss?' <span class="scLegMiss"><i></i>'+(window.__LANG==='es'?'falta información que tenés activada':'missing information you have switched on')+'</span>':'')+'</div>'+(NR&&opt&&opt.editable?netTog():''),shots:shots,pars:H.map(function(h){return h.par;})};
+   '<div class="scHint ihShots">'+t('Tap any hole to see its shots.')+(anyMiss?' <span class="scLegMiss"><i></i>'+(window.__LANG==='es'?'falta información que tenés activada':'missing information you have switched on')+'</span>':'')+'</div>'+(NB&&BA.n?'<div class="scHint scBA">'+(window.__LANG==='es'?'Bogey avoidance neto: <b>'+Math.round(100*BA.net/BA.n)+'%</b> ('+BA.net+' de '+BA.n+' hoyos sobre tu par neto). Gross: '+Math.round(100*BA.g/BA.n)+'%. Menos es mejor.':'Net bogey avoidance: <b>'+Math.round(100*BA.net/BA.n)+'%</b> ('+BA.net+' of '+BA.n+' holes over your net par). Gross: '+Math.round(100*BA.g/BA.n)+'%. Lower is better.')+'</div>':'')+(NR&&opt&&opt.editable?netTog():''),shots:shots,pars:H.map(function(h){return h.par;})};
 }
 /* net par on or off, right on the card (same switch as Settings) */
 function netTog(){var es=window.__LANG==='es',on=PROF.netPar!==false;return '<div class="netTog"><span>'+(es?'Par neto':'Net par')+'</span><button type="button" data-netpar="1" class="'+(on?'on':'')+'" aria-pressed="'+on+'"><i></i></button><em>'+(on?(es?'el score y el estado se leen contra tu par neto':'score and status are read against your net par'):(es?'apagado: par scratch en todos lados':'off: scratch par everywhere'))+'</em></div>';}
@@ -10188,7 +10188,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-15 10:13:39';
+ window.__BUILD='2026-12-15 10:17:13';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
