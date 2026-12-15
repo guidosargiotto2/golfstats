@@ -10192,7 +10192,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 23:14:04';
+ window.__BUILD='2026-12-14 23:15:53';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12330,7 +12330,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    function topSvg(){var TV=[];DL.forEach(function(o){(o.tv||[]).forEach(function(p){if(p[0]>0&&p[0]<=XM)TV.push([p[0],p[1],o.col]);});});if(TV.length<3)return '';
      var HT=170,cy=HT/2+6,LM=Math.max(15,Math.min(60,Math.ceil(Math.max.apply(null,TV.map(function(p){return Math.abs(p[1]);}))*1.1/5)*5)),ky=(HT/2-14)/LM,tk2='',g='';
      for(var t2=0;t2<=XM;t2+=50)tk2+='<line x1="'+xs(t2).toFixed(1)+'" x2="'+xs(t2).toFixed(1)+'" y1="8" y2="'+(HT+4)+'" stroke="#ece6d4"/>';
-     var stp=Math.max(1,Math.floor(TV.length/500));TV.forEach(function(p,i){if(i%stp)return;var x=xs(p[0]),y=cy+p[1]*ky,dx=x-20;g+='<path d="M20 '+cy+' Q'+(20+dx*0.62).toFixed(1)+' '+cy+' '+x.toFixed(1)+' '+y.toFixed(1)+'" fill="none" stroke="'+p[2]+'" stroke-opacity=".3" stroke-width="1.2"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.8" fill="'+p[2]+'" fill-opacity=".55"/>';});
+     var stp=Math.max(1,Math.floor(TV.length/500));TV.forEach(function(p,i){if(i%stp)return;var x=xs(p[0]),y=cy+Math.max(-LM,Math.min(LM,p[1]))*ky,dx=x-20;   /* a wilder miss sits on the edge, at the limit shown */g+='<path d="M20 '+cy+' Q'+(20+dx*0.62).toFixed(1)+' '+cy+' '+x.toFixed(1)+' '+y.toFixed(1)+'" fill="none" stroke="'+p[2]+'" stroke-opacity=".3" stroke-width="1.2"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.8" fill="'+p[2]+'" fill-opacity=".55"/>';});
      return '<div class="clbTop"><div class="clbTopK">'+T('Top view','Vista de arriba')+'</div><svg class="clbSvg" viewBox="0 0 '+W+' '+(HT+12)+'">'+tk2+'<rect x="20" y="8" width="'+(W-40)+'" height="'+(HT-4)+'" fill="none" stroke="#d9e4d2"/><line x1="20" x2="'+(W-20)+'" y1="'+cy+'" y2="'+cy+'" stroke="#0f3a2c" stroke-dasharray="4 4"/>'+g+
        '<text x="'+(W-24)+'" y="22" text-anchor="end" class="clbA">'+T('LEFT','IZQ.')+' '+LM+' yd</text><text x="'+(W-24)+'" y="'+(HT-2)+'" text-anchor="end" class="clbA">'+T('RIGHT','DER.')+' '+LM+' yd</text></svg></div>';}
    /* target chart: where the selected clubs finish against the target */
