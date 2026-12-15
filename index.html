@@ -1946,7 +1946,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #stBody .crT2 tr.crBad td:first-child{box-shadow:inset 3px 0 0 var(--clay,#c2502e)}#stBody .crT2 tr.crGood td:first-child{box-shadow:inset 3px 0 0 var(--fairway,#1f7a4d)}
 #stBody .crT2 td.crHi{font-weight:800;color:var(--clay,#c2502e)}
 #stBody .crT2 .crDist{min-width:170px;text-align:left}
-#stBody .crBar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#ece6d4}
+#stBody .crBar{display:flex!important;flex-wrap:nowrap;gap:0;margin:0;align-items:stretch;height:10px;border-radius:5px;overflow:hidden;background:#ece6d4}#stBody .crBar i{flex:none}
 #stBody .crBar i{display:block;height:100%}#stBody .crBar i.b{background:#1f7a4d}#stBody .crBar i.p{background:#cfe0d4}#stBody .crBar i.o{background:#e6b9a8}#stBody .crBar i.d{background:#c2502e}
 .lvW .lvT{width:100%!important}
 .lvW .lvT{width:auto!important;max-width:100%}.lvW .lvT td.lvViz,.lvW .lvT th.lvVizH{width:380px;min-width:220px;padding-left:22px!important}
@@ -10188,7 +10188,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-15 10:46:00';
+ window.__BUILD='2026-12-15 10:49:34';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -13371,7 +13371,8 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
 @media(max-width:860px){#goalBox{padding:16px 12px 14px;border-radius:16px}#goalBox h3{font-size:22px}#goalBox .gpSmart{grid-template-columns:1fr 1fr}#goalBox .gpPlan{grid-template-columns:1fr}#goalBox td .bar{display:none}}
 </style>
 <script>
-/* ===== GOAL PLAN. The goal is stated the SMART way (specific, measurable, achievable, relevant, time-bound).
+/* ===== GOAL PLAN. The goal is an average score to par over every round (a handicap index drops the bad rounds; these stats count every shot),
+   stated the SMART way (specific, measurable, achievable, relevant, time-bound).
    Achievable is judged from the golfer's own record, never from made-up norms: the strokes the goal needs, the months left, the rounds they
    will play in that time, and how fast their level has really moved (control-chart stages, not a trend line).
    "What the goal looks like" puts each main number next to the level of the goal handicap. The plan orders the work by where the strokes are. ===== */
@@ -13381,20 +13382,25 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
  var P=function(){try{return (typeof PROF!=='undefined')?PROF:null;}catch(e){return null;}};
  var fh=function(x){var v=Math.round(x*10)/10;return (v<0?'+':'')+Math.abs(v).toFixed(1);};
  var parseH=function(t){t=String(t==null?'':t).trim().replace(',','.');if(!t)return NaN;var plus=/^\+/.test(t),n=parseFloat(t.replace('+',''));if(isNaN(n)||n<0||n>54)return NaN;return plus?-n:n;};
+ var fs=function(x){var v=Math.round(x*10)/10;return v===0?'E':(v>0?'+':'−')+Math.abs(v).toFixed(1);};
+ var parseS=function(t){t=String(t==null?'':t).trim().replace(',','.').replace('−','-');if(!t)return NaN;if(/^e(ven)?$/i.test(t))return 0;var n=parseFloat(t);return (isNaN(n)||n<-10||n>40)?NaN:Math.round(n*10)/10;};
  var fd=function(iso){try{var d=new Date(iso+'T12:00:00');return d.toLocaleDateString(es()?'es-AR':'en-US',{day:'numeric',month:'short',year:'numeric'});}catch(e){return iso;}};
  var iso=function(d){return d.toISOString().slice(0,10);};
  var MS=864e5*30.44;
  var LV=['tour','scratch0','s80','s85','s90','s95','s100'],LH=[-5,0,5,10,15,20,25];   /* handicap of each benchmark level; a PGA Tour pro plays to about +5 */
  function atLevel(row,hi){if(!row)return null;var pts=[];for(var i=0;i<LV.length;i++)if(row[i]!=null)pts.push([LH[i],row[i]]);if(!pts.length)return null;
    if(hi<=pts[0][0])return pts[0][1];for(var j=1;j<pts.length;j++){if(hi<=pts[j][0])return pts[j-1][1]+(pts[j][1]-pts[j-1][1])*(hi-pts[j-1][0])/(pts[j][0]-pts[j-1][0]);}return pts[pts.length-1][1];}
+ function hiFor(stp){var row=window.BSTAT&&window.BSTAT['Score to par'];if(!row)return null;if(stp<=row[0])return LH[0];for(var j=1;j<LV.length;j++){if(stp<=row[j])return LH[j-1]+(LH[j]-LH[j-1])*(stp-row[j-1])/(row[j]-row[j-1]);}return LH[LH.length-1];}   /* the handicap level whose average score is this one */
  var MET=[['Score to par',1,0],['Bogey avoidance %',0,1],['Greens / round',1,0],['Driving accuracy %',0,1],['Scrambling %',0,1],['Putts per GIR',2,0],['Approach median leave (ft)',0,0],['Birdies / round',1,0]];
  var MN={'Score to par':['Score to par','Score al par'],'Bogey avoidance %':['Bogey avoidance','Bogey avoidance'],'Greens / round':['Greens in regulation','Greens en regulación'],'Driving accuracy %':['Fairways hit','Fairways'],'Scrambling %':['Scrambling','Scrambling'],'Putts per GIR':['Putts per green in regulation','Putts por green en regulación'],'Approach median leave (ft)':['Median leave, 100–200 yd','Mediana que queda, 100–200 yd'],'Birdies / round':['Birdies a round','Birdies por vuelta']};
  var lowB=function(k){try{return lowerBetter(k);}catch(e){return /Score to par|Bogey|Putts|leave/.test(k);}};
  function ev(k){try{return window.STATSNAV&&window.STATSNAV.eval?window.STATSNAV.eval(k):null;}catch(e){return null;}}
  function rounds(){try{return (window.getLoggedRounds?window.getLoggedRounds():[])||[];}catch(e){return [];}}
- function model(){var p=P();if(!p)return null;var g=p.goalHI,has=g!=null&&g!==''&&!isNaN(+g),hi=null;try{hi=playerHI();}catch(e){}hi=(hi!=null&&hi!==''&&!isNaN(+hi))?+hi:null;
-   var M={has:has,goal:has?+g:null,hi:hi,date:p.goalDate||'',why:(p.goalWhy!=null?p.goalWhy:((p.about&&p.about.why)||'')),set:p.goalSet||''};
-   M.need=(has&&hi!=null)?Math.max(0,(hi-M.goal)*1.06):null;   /* one stroke a round is worth about 0.94 of a handicap point */
+ function model(){var p=P();if(!p)return null;var g=p.goalHI,hasH=g!=null&&g!==''&&!isNaN(+g),gs=p.goalStp,conv=false,hi=null;try{hi=playerHI();}catch(e){}hi=(hi!=null&&hi!==''&&!isNaN(+hi))?+hi:null;
+   if((gs==null||gs===''||isNaN(+gs))&&hasH){gs=atLevel(window.BSTAT&&window.BSTAT['Score to par'],+g);conv=gs!=null;}   /* an older goal was an index: read it as the average of golfers at that index, and say so */
+   var has=gs!=null&&gs!==''&&!isNaN(+gs),o0=ev('Score to par'),nowS=(o0&&o0.avg!=null)?o0.avg:null;
+   var M={has:has,goalS:has?+gs:null,conv:conv,nowS:nowS,nN:o0?o0.n:0,goal:has?hiFor(+gs):null,hi:hi,date:p.goalDate||'',why:(p.goalWhy!=null?p.goalWhy:((p.about&&p.about.why)||'')),set:p.goalSet||''};
+   M.need=(has&&nowS!=null)?Math.max(0,nowS-M.goalS):null;   /* strokes a round between today's level on the control chart and the goal: every round counts, none is dropped */
    var now=Date.now();M.months=M.date?(new Date(M.date+'T12:00:00').getTime()-now)/MS:null;
    var R=rounds().filter(function(r){return r&&r.date;}),cut=iso(new Date(now-864e5*90));M.rate=R.filter(function(r){return r.date>=cut;}).length/3;   /* rounds a month, from the last 90 days */
    M.avail=M.months!=null?M.rate*Math.max(0,M.months):null;
@@ -13404,10 +13410,10 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    M.req=(M.need!=null&&M.months>0)?M.need/M.months:null;
    /* verdict */
    var v={c:'',t:'',m:''};
-   if(!has){v={c:'mid',t:T('No goal yet','Todavía no hay objetivo'),m:T('Set the handicap index you want to reach and the date. Everything below is built from that.','Definí el hándicap index al que querés llegar y la fecha. Todo lo de abajo se arma con eso.')};}
-   else if(hi==null){v={c:'mid',t:T('Your current index is missing','Falta tu index actual'),m:T('Add your handicap index in Profile so the gap can be measured.','Cargá tu hándicap index en Perfil para poder medir la brecha.')};}
-   else if(M.need<0.05){v={c:'',t:T('You are already there','Ya estás ahí'),m:T('Your index is at or better than this goal. Set the next one.','Tu index ya está en este objetivo o mejor. Definí el siguiente.')};}
-   else if(!M.date){v={c:'no',t:T('Not a goal yet: it has no date','Todavía no es un objetivo: no tiene fecha'),m:T('“Play to '+fh(M.goal)+'” with no date cannot be planned or missed. Say by when.','“Jugar '+fh(M.goal)+'” sin fecha no se puede planear ni incumplir. Decí para cuándo.')};}
+   if(!has){v={c:'mid',t:T('No goal yet','Todavía no hay objetivo'),m:T('Set the average score to par you want to play to and the date. Everything below is built from that.','Definí el promedio al par que querés jugar y la fecha. Todo lo de abajo se arma con eso.')};}
+   else if(nowS==null){v={c:'mid',t:T('Not enough rounds yet','Todavía faltan vueltas'),m:T('Log full rounds and your current average appears here, so the gap can be measured.','Cargá vueltas completas y tu promedio actual aparece acá, para poder medir la brecha.')};}
+   else if(M.need<0.05){v={c:'',t:T('You are already there','Ya estás ahí'),m:T('Your average is at or better than this goal. Set the next one.','Tu promedio ya está en este objetivo o mejor. Definí el siguiente.')};}
+   else if(!M.date){v={c:'no',t:T('Not a goal yet: it has no date','Todavía no es un objetivo: no tiene fecha'),m:T('“Average '+fs(M.goalS)+'” with no date cannot be planned or missed. Say by when.','“Promediar '+fs(M.goalS)+'” sin fecha no se puede planear ni incumplir. Decí para cuándo.')};}
    else if(M.months<=0){v={c:'no',t:T('The date has passed','La fecha ya pasó'),m:T('You are '+M.need.toFixed(1)+' strokes a round short. Set a new date.','Te faltan '+M.need.toFixed(1)+' golpes por vuelta. Definí una fecha nueva.')};}
    else{var base=T('It needs <b>'+M.need.toFixed(1)+' strokes a round</b> in '+M.months.toFixed(1)+' months: '+M.req.toFixed(2)+' a month. ','Necesita <b>'+M.need.toFixed(1)+' golpes por vuelta</b> en '+M.months.toFixed(1)+' meses: '+M.req.toFixed(2)+' por mes. ');
      var hs=M.hist?(M.hist.stages>1?T('Your level last really changed on '+fd(M.hist.lastDate)+' (score to par from '+M.hist.lastFrom.toFixed(1)+' to '+M.hist.lastTo.toFixed(1)+') and has been stable for '+M.hist.stableMo.toFixed(0)+' months. ','Tu nivel cambió de verdad por última vez el '+fd(M.hist.lastDate)+' (score al par de '+M.hist.lastFrom.toFixed(1)+' a '+M.hist.lastTo.toFixed(1)+') y lleva '+M.hist.stableMo.toFixed(0)+' meses estable. '):T('Your control chart shows no real change in '+M.hist.months.toFixed(0)+' months of rounds. ','Tu gráfico de control no muestra un cambio real en '+M.hist.months.toFixed(0)+' meses de vueltas. ')):T('There are not enough rounds yet to know how fast your level moves. ','Todavía no hay vueltas suficientes para saber qué tan rápido se mueve tu nivel. ');
@@ -13423,38 +13429,38 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
      M.top=(A.rows||[]).filter(function(r){return r.ok&&r.per<-0.05;}).sort(function(a,b){return a.per-b.per;}).slice(0,3);M.RN=A.RN;}}catch(e){}
    return M;}
  function fmtM(k,x,dec,pct){if(x==null||isNaN(x))return '·';var t=(+x).toFixed(dec);if(k==='Score to par'&&x>0)t='+'+t;return t+(pct?'%':'')+(k==='Approach median leave (ft)'?' ft':'');}
- function looks(M){if(!M.has)return '';var rows='';MET.forEach(function(m){var k=m[0],o=ev(k),now=o&&o.avg!=null?o.avg:null,tg=atLevel(window.BSTAT&&window.BSTAT[k],M.goal);if(now==null||tg==null)return;
+ function looks(M){if(!M.has)return '';var rows='';MET.forEach(function(m){var k=m[0],o=ev(k),now=o&&o.avg!=null?o.avg:null,tg=k==='Score to par'?M.goalS:atLevel(window.BSTAT&&window.BSTAT[k],M.goal);if(now==null||tg==null)return;
      var low=lowB(k),gap=low?now-tg:tg-now,ok=gap<=0;rows+='<tr><td>'+E(T(MN[k][0],MN[k][1]))+'</td><td>'+fmtM(k,now,m[1],m[2])+'</td><td>'+fmtM(k,tg,m[1],m[2])+'</td><td class="'+(ok?'ok':'gap')+'">'+(ok?'✓ '+T('there','ahí'):(low?'−':'+')+Math.abs(gap).toFixed(m[1])+(m[2]?' pts':''))+'</td></tr>';});
    var mx=Math.max.apply(null,M.parts.map(function(x){return Math.abs(Math.min(0,x.v));}).concat([0.3])),sgr='';
    M.parts.forEach(function(x){var ok=x.v>=-0.05;sgr+='<tr><td>'+E(T('Strokes gained: ','Golpes ganados: ')+x.n)+'</td><td colspan="2" style="font-weight:500;color:var(--ink-soft)">'+T('against a golfer at your goal','contra un golfista en tu objetivo')+'</td><td class="'+(ok?'ok':'gap')+'">'+(ok?'✓ '+T('there','ahí'):x.v.toFixed(1)+T(' a round',' por vuelta'))+(ok?'':'<span class="bar"><u style="width:'+Math.round(Math.abs(x.v)/mx*100)+'%"></u></span>')+'</td></tr>';});
    if(!rows&&!sgr)return '';
-   return '<h4>'+T('What '+fh(M.goal)+' looks like','Cómo se ve '+fh(M.goal))+'</h4><p class="gpSub">'+T('A handicap is the sum of these numbers. Reaching the goal means moving most of them, not one. “Now” is your current level on each control chart; “At your goal” is the level of golfers who play to that handicap.','Un hándicap es la suma de estos números. Llegar al objetivo es mover la mayoría, no uno. “Hoy” es tu nivel actual en cada gráfico de control; “En tu objetivo” es el nivel de quienes juegan ese hándicap.')+'</p>'+
+   return '<h4>'+T('What averaging '+fs(M.goalS)+' looks like','Cómo se ve promediar '+fs(M.goalS))+'</h4><p class="gpSub">'+T('A score is the sum of these numbers. Reaching the goal means moving most of them, not one. “Now” is your current level on each control chart, every round counted; “At your goal” is the level of golfers who average that score.','Un score es la suma de estos números. Llegar al objetivo es mover la mayoría, no uno. “Hoy” es tu nivel actual en cada gráfico de control, contando todas las vueltas; “En tu objetivo” es el nivel de quienes promedian ese score.')+'</p>'+
      '<div class="gpScroll"><table><thead><tr><th></th><th>'+T('Now','Hoy')+'</th><th>'+T('At your goal','En tu objetivo')+'</th><th>'+T('Gap','Brecha')+'</th></tr></thead><tbody>'+sgr+rows+'</tbody></table></div>';}
- function plan(M){if(!M.has||!M.date||!(M.months>0)||!(M.need>0.05)||M.hi==null)return '';var top=M.top;if(!top.length)return '';
+ function plan(M){if(!M.has||!M.date||!(M.months>0)||!(M.need>0.05)||M.nowS==null)return '';var top=M.top;if(!top.length)return '';
    var n=Math.min(3,top.length),start=Date.now(),end=new Date(M.date+'T12:00:00').getTime(),h='';
-   for(var i=0;i<n;i++){var a=new Date(start+(end-start)*i/n),b=new Date(start+(end-start)*(i+1)/n),tg=M.hi+(M.goal-M.hi)*(i+1)/n,r=top[i];
-     h+='<div class="gpPh"><div class="d">'+T('Phase ','Fase ')+(i+1)+' · '+fd(iso(a))+' → '+fd(iso(b))+'</div><h5>'+E(T(r.lbl[0],r.lbl[1]))+'</h5><p>'+T('Worth <b>'+Math.abs(r.per).toFixed(1)+' strokes a round</b> against your goal, the '+(i===0?'biggest':i===1?'second':'third')+' gap you have.','Vale <b>'+Math.abs(r.per).toFixed(1)+' golpes por vuelta</b> contra tu objetivo, tu '+(i===0?'mayor':i===1?'segunda':'tercera')+' brecha.')+'</p><div class="tg">'+T('Checkpoint: index '+fh(tg)+' by '+fd(iso(b)),'Control: index '+fh(tg)+' para el '+fd(iso(b)))+'</div></div>';}
+   for(var i=0;i<n;i++){var a=new Date(start+(end-start)*i/n),b=new Date(start+(end-start)*(i+1)/n),tg=M.nowS+(M.goalS-M.nowS)*(i+1)/n,r=top[i];
+     h+='<div class="gpPh"><div class="d">'+T('Phase ','Fase ')+(i+1)+' · '+fd(iso(a))+' → '+fd(iso(b))+'</div><h5>'+E(T(r.lbl[0],r.lbl[1]))+'</h5><p>'+T('Worth <b>'+Math.abs(r.per).toFixed(1)+' strokes a round</b> against your goal, the '+(i===0?'biggest':i===1?'second':'third')+' gap you have.','Vale <b>'+Math.abs(r.per).toFixed(1)+' golpes por vuelta</b> contra tu objetivo, tu '+(i===0?'mayor':i===1?'segunda':'tercera')+' brecha.')+'</p><div class="tg">'+T('Checkpoint: averaging '+fs(tg)+' by '+fd(iso(b)),'Control: promediar '+fs(tg)+' para el '+fd(iso(b)))+'</div></div>';}
    return '<h4>'+T('The plan','El plan')+'</h4><p class="gpSub">'+T('One gap at a time, biggest first. The drills for each are below on this page.','Una brecha a la vez, la mayor primero. Los ejercicios de cada una están más abajo en esta página.')+'</p><div class="gpPlan">'+h+'</div>'+
-     '<p class="gpRule">'+T('A phase is finished when its control chart shows the change, which takes 8 rounds, not when the date arrives. If a checkpoint is missed, move the date or the goal: that is information, not failure.','Una fase termina cuando su gráfico de control muestra el cambio, que lleva 8 vueltas, no cuando llega la fecha. Si no se cumple un control, corré la fecha o el objetivo: es información, no un fracaso.')+'</p>';}
+     '<p class="gpRule">'+T('A phase is finished when its control chart shows the change, which takes 8 rounds, not when the date arrives. The goal itself is reached when the level of your score-to-par chart is at the goal, not after one good round. If a checkpoint is missed, move the date or the goal: that is information, not failure.','Una fase termina cuando su gráfico de control muestra el cambio, que lleva 8 vueltas, no cuando llega la fecha. El objetivo se alcanza cuando el nivel de tu gráfico de score al par está en el objetivo, no después de una buena vuelta. Si no se cumple un control, corré la fecha o el objetivo: es información, no un fracaso.')+'</p>';}
  function html(){var M=model();if(!M)return '';var v=M.v,why=String(M.why||'').trim();
    var chip=function(l,c,n,tx){return '<div class="gpS '+c+'"><i>'+l+'</i><span>'+n+'</span><p>'+tx+'</p></div>';};
    var smart=!M.has?'':'<div class="gpSmart">'+
-     chip('S','',T('Specific','Específico'),T('Handicap index '+fh(M.goal),'Hándicap index '+fh(M.goal)))+
-     chip('M','',T('Measurable','Medible'),M.hi!=null?T(fh(M.hi)+' today: '+(M.need||0).toFixed(1)+' strokes a round to find',fh(M.hi)+' hoy: faltan '+(M.need||0).toFixed(1)+' golpes por vuelta'):T('Needs your current index','Falta tu index actual'))+
+     chip('S','',T('Specific','Específico'),T('Average '+fs(M.goalS)+' to par, every round counted'+(M.goal!=null?' (about index '+fh(M.goal)+')':''),'Promediar '+fs(M.goalS)+' al par, contando todas las vueltas'+(M.goal!=null?' (index '+fh(M.goal)+' aprox.)':'')))+
+     chip('M','',T('Measurable','Medible'),M.nowS!=null?T(fs(M.nowS)+' today: '+(M.need||0).toFixed(1)+' strokes a round to find',fs(M.nowS)+' hoy: faltan '+(M.need||0).toFixed(1)+' golpes por vuelta'):T('Needs full rounds logged','Faltan vueltas completas'))+
      chip('A',v.c,T('Achievable','Alcanzable'),E(v.t))+
      chip('R',why?'':'mid',T('Relevant','Relevante'),why?E(why):T('Say why it matters to you','Decí por qué te importa'))+
      chip('T',M.date?(M.months>0?'':'no'):'no',T('Time-bound','Con fecha'),M.date?fd(M.date):T('No date yet','Todavía sin fecha'))+'</div>';
    return '<div class="gpK">'+T('Your goal','Tu objetivo')+'</div>'+
-     '<h3>'+(M.has?T('Play to a <b>'+fh(M.goal)+'</b> handicap index'+(M.date?' by <b>'+fd(M.date)+'</b>':''),'Jugar hándicap index <b>'+fh(M.goal)+'</b>'+(M.date?' para el <b>'+fd(M.date)+'</b>':'')):T('Where do you want to get to, and by when?','¿Adónde querés llegar, y para cuándo?'))+'</h3>'+
-     '<p class="gpNow">'+(M.hi!=null?T('Today: '+fh(M.hi)+'.','Hoy: '+fh(M.hi)+'.'):'')+(M.set?' '+T('Goal set on '+fd(M.set)+'.','Objetivo definido el '+fd(M.set)+'.'):'')+'</p>'+
-     '<div class="gpEd"><label>'+T('Goal index','Index objetivo')+'<input type="text" inputmode="decimal" data-gp="goal" value="'+(M.has?E(fh(M.goal)):'')+'" placeholder="+2.0"></label>'+
+     '<h3>'+(M.has?T('Average <b>'+fs(M.goalS)+'</b> to par'+(M.date?' by <b>'+fd(M.date)+'</b>':''),'Promediar <b>'+fs(M.goalS)+'</b> al par'+(M.date?' para el <b>'+fd(M.date)+'</b>':'')):T('Where do you want to get to, and by when?','¿Adónde querés llegar, y para cuándo?'))+'</h3>'+
+     '<p class="gpNow">'+(M.nowS!=null?T('Today you average '+fs(M.nowS)+', counting every round.','Hoy promediás '+fs(M.nowS)+', contando todas las vueltas.'):'')+(M.hi!=null?' '+T('Handicap index '+fh(M.hi)+', for reference: an index drops your worst rounds, this goal does not.','Hándicap index '+fh(M.hi)+', como referencia: un index descarta tus peores vueltas, este objetivo no.'):'')+(M.conv?' '+T('Read from your earlier index goal; change it below.','Tomado de tu objetivo de index anterior; cambialo abajo.'):'')+'</p>'+
+     '<div class="gpEd"><label>'+T('Average score to par','Promedio al par')+'<input type="text" data-gp="goal" value="'+(M.has?E(fs(M.goalS)):'')+'" placeholder="+4.0"></label>'+
        '<label>'+T('By when','Para cuándo')+'<input type="date" data-gp="date" value="'+E(M.date)+'" min="'+iso(new Date())+'"></label>'+
        '<div class="gpQuick">'+[3,6,12].map(function(m){return '<button type="button" data-gpq="'+m+'">+'+m+' '+T('months','meses')+'</button>';}).join('')+'</div>'+
        '<label style="flex:1 1 240px">'+T('Why it matters to you','Por qué te importa')+'<input type="text" class="why" data-gp="why" maxlength="140" value="'+E(why)+'" placeholder="'+T('e.g. play the club championship flight A','ej. jugar el campeonato del club en primera')+'"></label></div>'+
      smart+'<div class="gpV '+v.c+'"><b class="t">'+E(v.t)+'</b>'+v.m+'</div>'+looks(M)+plan(M);}
  function draw(){var b=document.getElementById('goalBox');if(b)b.innerHTML=html();}
  function save(k,val){var p=P();if(!p)return;
-   if(k==='goal'){var g=parseH(val);if(String(val).trim()===''){delete p.goalHI;}else if(isNaN(g))return;else{if(p.goalHI!==g)p.goalSet=iso(new Date());p.goalHI=g;}}
+   if(k==='goal'){var g=parseS(val);if(String(val).trim()===''){delete p.goalStp;delete p.goalHI;}else if(isNaN(g))return;else{if(p.goalStp!==g)p.goalSet=iso(new Date());p.goalStp=g;var he=hiFor(g);if(he!=null)p.goalHI=Math.round(he*10)/10;}}   /* the matching handicap level keeps the benchmarks elsewhere pointed at the same goal */
    else if(k==='date'){if(val)p.goalDate=val;else delete p.goalDate;if(!p.goalSet)p.goalSet=iso(new Date());}
    else if(k==='why'){p.goalWhy=String(val||'').trim();}
    try{if(typeof saveProf==='function')saveProf();}catch(e){}}
