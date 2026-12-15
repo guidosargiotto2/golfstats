@@ -1981,7 +1981,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 .bvBox .crT2{width:100%}
 .oppLite .parSvg{display:none}
 .pz{margin:14px 0 4px}
-.pzR{display:grid;grid-template-columns:24px minmax(0,1.2fr) 74px 92px minmax(90px,2fr) minmax(80px,120px);align-items:center;gap:14px;padding:9px 4px;border-top:1px solid var(--line-soft,#eee9da)}
+.pzR{display:grid;grid-template-columns:24px minmax(0,1.2fr) 78px 96px minmax(90px,2fr) minmax(80px,120px);align-items:center;gap:14px;padding:9px 4px;border-top:1px solid var(--line-soft,#eee9da)}
 .pzR>i{font-style:normal;font:700 12px/1 var(--cond);color:var(--ink-soft);text-align:center}
 .pzL{font-size:14px;color:var(--ink-soft)}.pzR.v .pzL{color:var(--pine);font-weight:700}
 .pzF{font:600 12.5px/1 var(--mono,monospace);color:var(--ink-soft);text-align:right;white-space:nowrap}
@@ -1991,7 +1991,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 .pzC em::after{content:"";position:absolute;left:80%;top:-2px;bottom:-2px;width:1.5px;background:#c9981f}
 .pzC s{display:block;height:100%;background:var(--pine);border-radius:3px;transform-origin:left;animation:pzGrow .6s ease both;animation-delay:var(--d)}.pzC b{font:600 12px/1 var(--mono,monospace);color:var(--ink-soft);width:34px;text-align:right}
 .pzHd{border-top:0;padding-bottom:4px}.pzHd>*{font:700 10.5px/1.2 var(--cond)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)!important;background:none!important}
-.pzHd .pzF{text-align:right}
+.pzHd .pzF{text-align:right;white-space:normal}.pzHd .pzB{padding-left:4px}
 .pzCut{position:relative;height:22px;display:flex;align-items:center}.pzCut::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed #c9981f}
 .pzCut span{position:relative;margin-left:44px;background:var(--paper,#fffdf7);padding:0 8px;font:700 10.5px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:#b0841a}
 .pzR:hover{background:rgba(201,152,31,.06)}
@@ -10189,7 +10189,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 22:54:40';
+ window.__BUILD='2026-12-14 22:56:40';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
