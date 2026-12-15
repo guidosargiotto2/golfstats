@@ -7914,8 +7914,10 @@ function rsEmbed(r,k,el,ic){try{var es=window.__LANG==='es',T=function(a,b){retu
   try{slot.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(_){}
   return true;}catch(e){try{console.error(e);}catch(_){}rsUnembed();return false;}}
 function rsEmbedClose(r,el,then){var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
-  if(rsEmbedDirty()&&!rsAutoSave(r)){lgAsk(T('A hole is not finished','Hay un hoyo sin terminar'),T('The last changes cannot be saved until it is.','Los últimos cambios no se pueden guardar hasta terminarlo.'),[{t:T('Keep editing','Seguir editando'),main:true},{t:T('Discard those changes','Descartar esos cambios'),danger:true,fn:function(){rsEmbedDrop();if(then)then();}}]);return;}
-  rsEmbedDrop();if(then)then();}
+  if(rsEmbedDirty()&&!rsAutoSave(r)){lgAsk(T('A hole is not finished','Hay un hoyo sin terminar'),T('The last changes cannot be saved until it is.','Los últimos cambios no se pueden guardar hasta terminarlo.'),[{t:T('Keep editing','Seguir editando'),main:true},{t:T('Discard those changes','Descartar esos cambios'),danger:true,fn:function(){rsEmbedDrop();if(then)then();rsRedoIfStale(el);}}]);return;}
+  rsEmbedDrop();if(then)then();rsRedoIfStale(el);}
+/* leaving the hole editor after a change redoes the analysis by itself: the Redo button is only for when you want it sooner */
+function rsRedoIfStale(el){try{if(!el||!document.body.contains(el)||rsEmbedOn())return;var b=el.querySelector('#rsRedo');if(b)b.click();}catch(e){}}
 function rsCardRefresh(r,el,rec){try{var c=el.querySelector('.rsCard');if(!c)return;var rr=rec?Object.assign({},r,rec):r;if(rec)delete rr.hl;var hl=rsHl(rr),ic2=hl&&hl.length?importCard(hl,{ph:rsPH(rr),course:r.course,editable:true,full:(Array.isArray(rr.holes)?rr.holes.filter(function(x){return x&&x.shots&&x.shots.some(function(y){return y.conf!==false;});}):null)}):null;if(ic2)c.innerHTML=ic2.html;
   var sc=el.querySelector('.rsScore');if(sc&&rr.score!=null){var stp=rr.stp!=null?rr.stp:null;sc.innerHTML='<b>'+(rr.score||'·')+'</b>'+(stp!=null?'<small>'+(stp>0?'+':'')+stp+'</small>':'');}}catch(e){}}
 function lgSnap(){try{return JSON.stringify([R.notes||'',R.lesson||'',!!R.tourn,!!R.noHcp,R.holes.map(function(h){return [(h.pin||'M')+(h.pinSide&&h.pinSide!=='C'?h.pinSide:''),h.teeOv||'',(h.shots||[]).filter(function(x){return x.conf!==false;}).map(function(x){return [x.lie,+x.dist,x.pen||0,x.club||'',x.comp===true?1:x.comp===false?0:'',(x.disp||'')+(x.dispYd!=null?x.dispYd:''),x.read||'',x.line===true?1:x.line===false?0:''];})];})]);}catch(e){return '';}}   /* the putt's start line counts as a change too */
@@ -10186,7 +10188,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-14 22:06:15';
+ window.__BUILD='2026-12-14 22:08:59';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
