@@ -10213,7 +10213,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-16 09:40:47';
+ window.__BUILD='2026-12-16 16:07:23';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -13136,7 +13136,7 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
      bx(T('How?','¿Cómo?'),how)+bx(T('How measured?','¿Cómo se mide?'),kh,'tMeas')+bx(T('Control processes','Procesos de control'),lk(P.ctl))+'</div>';}
  function html(){var p=CUR.p,cu=!!custom(p);
    var hd='<div class="pcK">'+T('Processes','Procesos')+'</div><h3>'+T('The process behind every ✓','El proceso detrás de cada ✓')+'</h3>'+
-     '<p class="pcSub">'+T('Every golf book tells you to focus on the process, not the outcome. None of them shows you the process.','Todos los libros de golf te dicen que te enfoques en el proceso, no en el resultado. Ninguno te muestra el proceso.')+'</p>'+(window.PROCPRICEHTML?window.PROCPRICEHTML('pp-procs'):'');
+     '<p class="pcSub">'+T('Every golf book tells you to focus on the process, not the outcome. None of them shows you the process.','Todos los libros de golf te dicen que te enfoques en el proceso, no en el resultado. Ninguno te muestra el proceso.')+'</p>';   /* the price of skipping the process is a result: it lives in Statistics, Process tab, not on the screen that shows the process itself */
    if(view()==='map'||view()==='card')return hd+vwHTML()+(view()==='map'?mapHTML():turtleHTML());
    return hd+vwHTML()+
      '<div class="pcTabs"><span class="pcTl">'+T('Processes','Procesos')+'</span>'+MAIN.map(function(k){return '<button type="button" data-pcp="'+k+'" class="'+(k===p?'on':'')+'">'+E(tx(TPL[k].n))+'</button>';}).join('')+'</div>'+
