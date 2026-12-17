@@ -4020,7 +4020,7 @@ function dpHTML(rows){
    var pb=function(k,tx){return '<button type="button" data-dpputt="'+k+'"'+(DPF.putt===k?' class="on"':'')+'>'+tx+'</button>';};
    var fs=function(x){return (x>0?'+':'')+x.toFixed(2);},bl=function(k){var r=D.pbk[k];return r[1]>900?r[0]+'+ ft':r[0]+'–'+r[1]+' ft';};
    var sgAll=D.pk.reduce(function(a,o){return a+o.sg;},0),holedAll=D.pk.reduce(function(a,o){return a+o.holed;},0);
-   /* PGA Tour make rate by distance (ShotLink, widely published), averaged across the band */
+   /* PGA Tour holed rate by distance (ShotLink, widely published), averaged across the band */
    var TMK=[[1,100],[2,99],[3,96],[4,88],[5,77],[6,66],[7,58],[8,50],[9,45],[10,40],[15,23],[20,15],[25,10],[30,7],[40,4],[50,3],[60,2]];
    var mk=function(d){if(d<=1)return 100;for(var i=1;i<TMK.length;i++){if(d<=TMK[i][0]){var a=TMK[i-1],b=TMK[i];return a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0]);}}return 2;};
    var isTour=typeof sgBase!=='function'||sgBase()==='tour';
@@ -5680,7 +5680,7 @@ function predictNext0(hi){
  /* most-common lie you reach at this shot position on this hole (tendency only) */
  var histBest=null;
  if(p&&p.pos&&p.pos[idx]){Object.keys(p.pos[idx]).forEach(function(L){var c=p.pos[idx][L];if(c&&c.n>0&&(!histBest||c.n>histBest.n))histBest={lie:L,dist:c.dist,n:c.n};});}
- /* on the green: your own make rate and leave from this length, else the usual lag */
+ /* on the green: your own holed rate and leave from this length, else the usual lag */
  if(prev.lie==='putt'){var d=prev.dist;if(d<=3)return END;
    var cp=M&&M.next['putt|'+pmBand('putt',d)];if(cp&&cp.n>=8){var pk=pmPick(cp);if(pk&&pk.holed)return END;if(pk&&pk.lie==='putt')return P('putt',Math.min(pk.dist,Math.max(1,Math.round(d*0.6))));}
    if(d<=4) return END;var leave=d<=20?2:(d<=40?3:4);return P('putt',leave);}
@@ -6357,7 +6357,7 @@ function renderShots(hi){
  /* add-a-shot row only while the hole is unfinished; a done hole uses the "+ Add a shot" button so there's no stray empty row */
  if(!h.done&&(confShots(h).length>1||teeArmed)){
    var cs2=confShots(h),last2=cs2[cs2.length-1];
-   var holed=h._rePred?false:(PROF.predict&&last2&&last2.lie==='putt'&&last2.dist<=4)||h._sank||(PROF.predict&&last2&&last2.lie==='putt'&&(function(){try{return predictNext(hi).lie==='';}catch(e){return false;}})());   /* the prediction says this putt goes in (your make rate from there, or the card's strokes are used up): no empty row with the cursor parked in Fairway */
+   var holed=h._rePred?false:(PROF.predict&&last2&&last2.lie==='putt'&&last2.dist<=4)||h._sank||(PROF.predict&&last2&&last2.lie==='putt'&&(function(){try{return predictNext(hi).lie==='';}catch(e){return false;}})());   /* the prediction says this putt goes in (your holed rate from there, or the card's strokes are used up): no empty row with the cursor parked in Fairway */
    if(holed){
      /* the ball is holed → no extra row; the "✓ Holed it" button gets focus and Enter advances */
    } else {
@@ -10221,7 +10221,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-16 23:52:40';
+ window.__BUILD='2026-12-17 09:37:45';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11702,7 +11702,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  add('app','aladder150',['a.gen','a.long','a.short'],'range',25,0,150,['Leave ladder, 100 to 200','Escalera de lo que queda, 100 a 200'],['Ten balls each to targets at 100, 125, 150, 175 and 200 yd, a new target every ball. Pace or laser how far each finishes from its target. Your median for each distance is the number that best tells scoring levels apart.','Diez pelotas a objetivos de 100, 125, 150, 175 y 200 yd, un objetivo nuevo en cada pelota. Medí con pasos o láser a cuánto queda cada una. Tu mediana en cada distancia es el número que mejor separa niveles de juego.'],['Median within {g} yd of the target at 150.','Mediana a {g} yd o menos del objetivo en 150.'],[12,9,7]);
  add('tee','thazard',['t.pen','t.gen'],'course',0,0,0,['Respect the hazard','Respetá el peligro'],['For a whole round, on every tee where a penalty is in play, pick the club and target that keeps the big miss dry, even if it costs 20 yards. Count penalties. most amateurs are far too aggressive.','Durante una vuelta entera, en cada tee con un peligro en juego, elegí el palo y el objetivo que dejan seco el error grande, aunque cueste 20 yardas. Contá las penalidades. la mayoría de los amateurs es demasiado agresiva.'],['{g} penalties or fewer in the round.','{g} penalidades o menos en la vuelta.'],[2,1,0]);
  add('tee','tspeed',['t.dist','t.gen'],'range',20,0,0,['Speed sets, 10 swings','Series de velocidad, 10 swings'],['Three sets of ten driver swings at full speed, resting between sets, measured on a radar or launch monitor if you have one. Then ten normal drives. driving distance is the biggest long-term gain for most amateurs.','Tres series de diez swings de driver a máxima velocidad, descansando entre series, medidos con radar o launch monitor si tenés. Después diez drives normales. la distancia del drive es la mayor mejora a largo plazo para la mayoría de los amateurs.'],['Three sessions a week for {g} weeks.','Tres sesiones por semana durante {g} semanas.'],[4,6,8]);
- add('putt','p50',['p.short'],'green',20,3,3,['50 in a row from 3 ft','50 seguidos desde 3 pies'],['Three feet, four spots around the hole, full process on every putt. Count makes in a row.','Tres pies, cuatro lugares alrededor del hoyo, proceso completo en cada putt. Contá embocadas seguidas.'],['50 in a row. A miss restarts the count.','50 seguidos. Si errás, vuelve a cero.']);
+ add('putt','p50',['p.short'],'green',20,3,3,['50 in a row from 3 ft','50 seguidos desde 3 pies'],['Three feet, four spots around the hole, full process on every putt. Count holed putts in a row.','Tres pies, cuatro lugares alrededor del hoyo, proceso completo en cada putt. Contá putts embocados seguidos.'],['50 in a row. A miss restarts the count.','50 seguidos. Si errás, vuelve a cero.']);
  add('putt','p18',['p.3p','p.gen','p.lag'],'green',25,0,30,['One ball, 18 holes','Una pelota, 18 hoyos'],['Play 18 holes on the putting green with one ball: six long (30 ft or more), six medium, six short. Hole everything out, full process. Par is 36.','Jugá 18 hoyos en el putting green con una pelota: seis largos (30 pies o más), seis medianos, seis cortos. Embocá todo, proceso completo. El par es 36.'],['Score {g} or better.','Hacer {g} o menos.'],[38,36,34]);
  add('putt','p3elim',['p.3p','p.lag'],'green',20,0,40,['Three-putt eliminator','Eliminador de 3 putts'],['Nine putts from 30 to 50 ft, a new hole each time, holed out. Any three-putt and the nine starts again.','Nueve putts de 30 a 50 pies, cada vez a un hoyo distinto, embocando. Con un tres putts, los nueve empiezan de nuevo.'],['Nine holes with no three-putt.','Nueve hoyos sin tres putts.']);
  add('putt','p2putt9',['p.3p','p.lag'],'green',15,1,35,['Two-putt nine','Nueve de dos putts'],['Nine different putts between 25 and 60 ft. Two putts is par on each.','Nueve putts distintos entre 25 y 60 pies. Dos putts es el par en cada uno.'],['18 strokes or fewer.','18 golpes o menos.']);
@@ -11855,12 +11855,12 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  var PURPOSE={
   'p.3p':['Speed control on long putts','Control de velocidad en putts largos','Two putts from anywhere on the green','Dos putts desde cualquier lugar del green','3-putts per round · Lag putts left inside 3 ft','3 putts por vuelta · Putts largos dejados a menos de 3 pies'],
   'p.lag':['Distance control from 20 ft and out','Control de distancia desde 20 pies o más','A tap-in second putt','Un segundo putt para empujarla','Lag putts left inside 3 ft · 3-putts per round','Putts largos dejados a menos de 3 pies · 3 putts por vuelta'],
-  'p.short':['Holing out from short range','Embocar de cerca','No short putt given away','Ningún putt corto regalado','Make % from 3–6 ft · Strokes gained putting','% embocado de 3–6 pies · Golpes ganados en putt'],
-  'p.mid':['Mid-range putting, 7–15 ft','Putts medianos, 7–15 pies','More one-putts when you hit it close','Más de un putt cuando la dejás cerca','Make % from 7–15 ft · Strokes gained putting','% embocado de 7–15 pies · Golpes ganados en putt'],
+  'p.short':['Holing out from short range','Embocar de cerca','No short putt given away','Ningún putt corto regalado','Holed % from 3–6 ft · Strokes gained putting','% embocado de 3–6 pies · Golpes ganados en putt'],
+  'p.mid':['Mid-range putting, 7–15 ft','Putts medianos, 7–15 pies','More one-putts when you hit it close','Más de un putt cuando la dejás cerca','Holed % from 7–15 ft · Strokes gained putting','% embocado de 7–15 pies · Golpes ganados en putt'],
   'p.spdShort':['Getting the ball to the hole','Que la pelota llegue al hoyo','Misses that finish past the hole, inside the speed zone','Errores que terminan pasados, dentro de la zona de velocidad','% of misses in the speed zone · Putts left short','% de errores en la zona de velocidad · Putts que quedan cortos'],
   'p.spdLong':['Taking pace off your putts','Sacarle fuerza a tus putts','A short, stress-free putt coming back','Un putt de vuelta corto y sin estrés','% of misses in the speed zone · 3-putts per round','% de errores en la zona de velocidad · 3 putts por vuelta'],
-  'p.line':['Starting the ball on your line','Arrancar la pelota en tu línea','The ball starts where you aim','La pelota sale adonde apuntás','Start line hit % · Make % from 3–6 ft','% de línea de salida lograda · % embocado de 3–6 pies'],
-  'p.read':['Reading the break','Leer la caída','Misses on the high side, at the right speed','Errores por el lado alto, a buena velocidad','Miss reason: read · Make % from 7–15 ft','Motivo del error: lectura · % embocado de 7–15 pies'],
+  'p.line':['Starting the ball on your line','Arrancar la pelota en tu línea','The ball starts where you aim','La pelota sale adonde apuntás','Start line hit % · Holed % from 3–6 ft','% de línea de salida lograda · % embocado de 3–6 pies'],
+  'p.read':['Reading the break','Leer la caída','Misses on the high side, at the right speed','Errores por el lado alto, a buena velocidad','Miss reason: read · Holed % from 7–15 ft','Motivo del error: lectura · % embocado de 7–15 pies'],
   'p.gen':['Overall putting','Putt en general','Fewer putts per round','Menos putts por vuelta','Strokes gained putting · Putts per round','Golpes ganados en putt · Putts por vuelta'],
   's.fx':['Getting down in two or three from close','Hacer dos o tres desde cerca','Never more than three shots from inside 30 yd','Nunca más de tres tiros desde menos de 30 yd','Blown easy saves per round','Salvadas fáciles perdidas por vuelta'],
   's.prox':['How close your chips finish','Qué tan cerca quedan tus chips','A putt you expect to make','Un putt que esperás embocar','Proximity after a chip · Up-and-down %','Proximidad después del chip · % de up-and-down'],
