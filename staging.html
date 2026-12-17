@@ -10225,7 +10225,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-17 09:37:45';
+ window.__BUILD='2026-12-17 09:49:45';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12158,6 +12158,17 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 #view-stats[data-st="all"]>section.stDup{display:none!important}
 #view-stats[data-st="tab"][data-home="1"]>section#sec_drv{display:block!important;margin-top:22px}
 #stHcpHome,#stOppLite{display:none}
+.plBox .plR{display:grid;grid-template-columns:minmax(160px,1.2fr) 2fr minmax(110px,auto);gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.plBox .plN b{display:block;font-family:var(--serif);font-size:17px;color:var(--pine)}
+.plBox .plN span{display:block;font:500 12.5px/1.35 var(--cond);color:var(--ink-soft)}
+.plBox .plB{height:12px;background:#eee8d6;border-radius:6px;overflow:hidden}
+.plBox .plB i{display:block;height:100%;background:var(--pine);border-radius:6px;animation:plGrow .7s ease both}
+.plBox .plR.top .plB i{background:#b3541e}.plBox .plR.top .plV b{color:#b3541e}
+.plBox .plV{text-align:right}.plBox .plV b{display:block;font-family:var(--serif);font-size:21px;color:var(--pine)}.plBox .plV small{font:500 12px var(--cond);color:var(--ink-soft)}
+.plBox .plR.off{opacity:.5}
+@keyframes plGrow{from{width:0}}
+@media(max-width:600px){.plBox .plR{grid-template-columns:1fr auto}.plBox .plB{grid-column:1 / -1;order:3}}
+
 .stGrp:has(.stInl[data-inl="SG: Total"])~#stHcpHome,.stGrp:has(.stInl[data-inl="SG: Total"])~#stOppLite{display:block;animation:pcIn .3s ease both}
 #view-stats[data-st="tab"][data-home="1"]>section#sec_drv.sec.col>*:not(h2){display:block!important}
 #view-stats[data-st="tab"][data-home="1"]>section#sec_drv>h2{cursor:default;margin-bottom:10px;pointer-events:none}
@@ -12397,6 +12408,31 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  var CORD=['Dr','2W','3W','4W','5W','7W','2H','3H','4H','5H','6H','2i','3i','4i','5i','6i','7i','8i','9i','PW','GW','50°','52°','54°','SW','56°','58°','LW','60°'];
  /* putting dispersion: where putts finish around the hole, by first-putt length. A holed putt is the center; a miss sits on the side you marked, as far out as the next putt is long.
     Same ellipse as the clubs: covariance of the finishes, sized to hold half of the putts. */
+ /* the three pillars of putting: every missed putt failed on its start line, its speed or its read.
+    Start line off = start line; on line but short or past = speed; on line, right length, missed to the side = read (worked out, never asked).
+    Each miss carries the strokes it cost (strokes gained of that putt), so a missed 4-footer weighs more than a missed 40-footer. */
+ function pillarsHTML(){try{if(typeof Estart!=='function')return '';
+   var P={line:{n:0,sg:0},speed:{n:0,sg:0},read:{n:0,sg:0},unk:{n:0,sg:0}},rounds=0,withLine=0,holed=0,putts=0;
+   (R||[]).slice(-40).forEach(function(r){if(!Array.isArray(r.holes))return;var had=false;
+     r.holes.forEach(function(h){if(!h||h.done===false)return;var S=(h.shots||[]).filter(function(x){return x&&x.conf!==false;});
+       S.forEach(function(x,i){if(x.lie!=='putt')return;var d=+x.dist;if(!(d>0))return;var nx=S[i+1];
+         if(x.line===true||x.line===false||x.disp)had=true;putts++;if(!nx||nx.lie!=='putt'){holed++;return;}
+         var sg=Estart('putt',d)-Estart('putt',+nx.dist)-1;if(!isFinite(sg))return;var c=String(x.disp||''),k;
+         if(x.line===false)k='line';else if(/^(S|C|G|LO)$/.test(c))k='speed';else if(x.line===true&&/L|R|I|D/.test(c))k='read';else k='unk';
+         if(x.line===true||x.line===false)withLine++;P[k].n++;P[k].sg+=Math.min(0,sg);});});
+     if(had)rounds++;});
+   var miss=P.line.n+P.speed.n+P.read.n+P.unk.n;if(rounds<1||miss<5||(P.line.n+P.speed.n+P.read.n)<5)return '';
+   var noLine=withLine===0,pr=function(v){return v/rounds;},f2=function(v){return (v<0?'−':'')+Math.abs(v).toFixed(2);};
+   var K=[['line',T('Start line','Línea de salida'),T('The ball did not start where you aimed.','La pelota no salió adonde apuntaste.'),T('Select Start Line','Elegir línea de salida')],
+          ['speed',T('Speed','Velocidad'),T('On line, but it finished short or past.','En línea, pero quedó corta o pasada.'),T('Judge Pace','Evaluar velocidad')],
+          ['read',T('Read','Lectura'),T('On line and the right length, still missed to the side: the read was wrong.','En línea y con buena distancia, igual erró de costado: la lectura estaba mal.'),T('Read Fall Line','Leer la caída')]];
+   var mx=Math.max.apply(null,K.map(function(q){return -P[q[0]].sg;}).concat([0.01])),top=K.slice().sort(function(a,b){return P[a[0]].sg-P[b[0]].sg;})[0];
+   var rows=K.map(function(q){var o=P[q[0]],lost=pr(o.sg),w=Math.round(100*(-o.sg)/mx),off=noLine&&q[0]!=='speed';
+     return '<div class="plR'+(q===top&&!noLine?' top':'')+(off?' off':'')+'"><div class="plN"><b>'+q[1]+'</b><span>'+q[2]+'</span></div><div class="plB"><i style="width:'+(off?0:w)+'%"></i></div><div class="plV">'+(off?'<small>'+T('not logged','sin datos')+'</small>':'<b>'+f2(lost)+'</b><small>'+T('a round','por vuelta')+' · '+o.n+' '+T('misses','errados')+'</small>')+'</div></div>';}).join('');
+   var say=noLine?T('Only speed is logged. Switch on the start line (Player level) and Golfimbul splits every miss into line, speed and read.','Solo se carga la velocidad. Activá la línea de salida (nivel Jugador) y Golfimbul divide cada error en línea, velocidad y lectura.')
+     :T('Your putts lose most to <b>'+top[1].toLowerCase()+'</b>: '+f2(pr(P[top[0]].sg))+' strokes a round. In your process, that is the <b>'+top[3]+'</b> step.','Tus putts pierden más por <b>'+top[1].toLowerCase()+'</b>: '+f2(pr(P[top[0]].sg))+' golpes por vuelta. En tu proceso, es el paso <b>'+top[3]+'</b>.');
+   return '<div class="stBoxX plBox"><h4 class="lvH">'+T('The three pillars of putting','Los tres pilares del putt')+'</h4><p class="crSay">'+say+'</p>'+rows+
+     '<p class="oppN">'+T('Every missed putt fails on one pillar. Each miss counts the strokes it cost, so a missed 4-footer weighs more than a missed 40-footer. ','Cada putt errado falla en un pilar. Cada error cuenta los golpes que costó, así que un putt errado de 4 pies pesa más que uno de 40. ')+rounds+' '+T('rounds','vueltas')+', '+putts+' putts, '+holed+' '+T('holed','embocados')+(P.unk.n?', '+P.unk.n+' '+T('misses without a side or line logged','errados sin lado ni línea cargados'):'')+'.</p></div>';}catch(e){return '';}}
  function puttEllHTML(){try{
    var B=[{k:'s',n:T('Inside 10 ft','Dentro de 10 ft'),lo:0,hi:10,col:'#1f7a4d',pts:[]},{k:'m',n:T('10 to 22 ft','10 a 22 ft'),lo:10,hi:22,col:'#c9981f',pts:[]},{k:'l',n:T('Lag putts, 22 ft+','Putts largos, 22 ft+'),lo:22,hi:1e9,col:'#1b4f7a',pts:[]}];
    (R||[]).slice(-40).forEach(function(r){if(!Array.isArray(r.holes))return;
@@ -12567,7 +12603,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    body.innerHTML=ST.tab==='home'?homeHTML():ST.tab==='prog'?progHTML():ST.tab==='course'?courseHTML():ST.tab==='clubs'?clubsHTML():areaHTML(ST.tab);
    try{var cs=body.querySelector('#crsSel');if(cs)cs.onchange=function(){ST.course=cs.value;paint();};body.querySelectorAll('[data-clb]').forEach(function(b){b.onclick=function(){var c=b.getAttribute('data-clb');ST.clubs=ST.clubs||[];if(c==='*')ST.clubs=[];else{var i=ST.clubs.indexOf(c);if(i>=0)ST.clubs.splice(i,1);else{ST.clubs.push(c);if(ST.clubs.length>4)ST.clubs.shift();}}var sy=window.scrollY;paint();try{window.scrollTo(0,sy);}catch(_){}};});}catch(e){}
    try{if(window.STX){if(ST.tab==='home'){var ol=body.querySelector('#stOppLite'),mx=body.querySelector('#stMoreX');if(ol)ol.innerHTML=window.STX('homeLite')||'';if(mx)mx.innerHTML=window.STX('home')||'';}else body.insertAdjacentHTML('beforeend',window.STX(ST.tab)||'');}}catch(e){}
-   if(ST.tab==='putt')body.insertAdjacentHTML('beforeend',puttEllHTML());   /* where the strokes are, and the golfer against a scoring level */
+   if(ST.tab==='putt'){var pg=body.querySelector('.stGrp'),ph=pillarsHTML();if(pg)pg.insertAdjacentHTML('afterend',ph);else body.insertAdjacentHTML('afterbegin',ph);body.insertAdjacentHTML('beforeend',puttEllHTML());}   /* where the strokes are, and the golfer against a scoring level */
    if(ST.tab==='home'&&hcp){var sl=document.getElementById('stHcpHome');if(sl)sl.appendChild(hcp);}}
  var raw=window.renderAll,busy=false;
  function apply(redraw){try{sessionStorage.setItem('gs-sttab',ST.tab==='detail'?ST.back:ST.tab);}catch(e){}paint();
