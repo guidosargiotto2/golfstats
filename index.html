@@ -2799,7 +2799,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
  <h2 data-l="Log your next round. See where the strokes went.|Cargá tu próxima vuelta. Mirá dónde se fueron los golpes.">Log your next round. See where the strokes went.</h2>
  <div class="ctas" style="justify-content:center"><button class="btn1" data-go="up" data-l="8 rounds free. Then decide.|8 vueltas gratis. Después decidís.">8 rounds free. Then decide.</button></div>
 </div></section>
-<footer><div class="lw">© 2025–2026 Golfimbul · <a href="/process-driven-golf" style="color:inherit" data-l="Process-Driven Golf|Golf guiado por procesos">Process-Driven Golf</a> · <a href="/about" style="color:inherit" data-l="About us|Sobre nosotros">About us</a> · <a href="/help" style="color:inherit" data-l="Help|Ayuda">Help</a> · <a href="/privacy" style="color:inherit" data-l="Privacy|Privacidad">Privacy</a> · <a href="/terms" style="color:inherit" data-l="Terms|Términos">Terms</a> · <a href="/refund" style="color:inherit" data-l="Refunds|Reembolsos">Refunds</a></div></footer>
+<footer><div class="lw">© 2025–2026 Golfimbul · <a href="/process-driven-golf" style="color:inherit" data-l="Process-Driven Golf|Golf guiado por procesos">Process-Driven Golf</a> · <a href="/about" style="color:inherit" data-l="About us|Sobre nosotros">About us</a> · <a href="/what-is-strokes-gained" style="color:inherit" data-l="Strokes gained|Strokes gained">Strokes gained</a> · <a href="/tiger-5-golf" style="color:inherit">Tiger 5</a> · <a href="/control-charts-golf" style="color:inherit" data-l="Control charts|Gráficos de control">Control charts</a> · <a href="/help" style="color:inherit" data-l="Help|Ayuda">Help</a> · <a href="/privacy" style="color:inherit" data-l="Privacy|Privacidad">Privacy</a> · <a href="/terms" style="color:inherit" data-l="Terms|Términos">Terms</a> · <a href="/refund" style="color:inherit" data-l="Refunds|Reembolsos">Refunds</a></div></footer>
 
 </div>
 
@@ -10199,7 +10199,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-17 18:19:09';
+ window.__BUILD='2026-12-17 18:26:01';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}

@@ -33,6 +33,12 @@ Allow: /about
 Allow: /refund
 Allow: /process-driven-golf
 Allow: /golf-guiado-por-procesos
+Allow: /what-is-strokes-gained
+Allow: /que-es-strokes-gained
+Allow: /tiger-5-golf
+Allow: /tiger-5-en-golf
+Allow: /control-charts-golf
+Allow: /graficos-de-control-golf
 Allow: /sitemap.xml
 Allow: /icons/
 Allow: /golfimbul-icon.svg
@@ -56,6 +62,12 @@ Allow: /about
 Allow: /refund
 Allow: /process-driven-golf
 Allow: /golf-guiado-por-procesos
+Allow: /what-is-strokes-gained
+Allow: /que-es-strokes-gained
+Allow: /tiger-5-golf
+Allow: /tiger-5-en-golf
+Allow: /control-charts-golf
+Allow: /graficos-de-control-golf
 Allow: /legal.css
 Allow: /legal.js
 Disallow: /api/

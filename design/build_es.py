@@ -40,6 +40,8 @@ ATTRS = r'(?:[^>"]|"[^"]*")*?'   # attribute values may hold < and > (data-lh ca
 seg = re.sub(r'(<([a-zA-Z0-9]+)\b' + ATTRS + r'\sdata-l="([^"]*)"' + ATTRS + r'>)[^<]*(</\2>)', to_es, seg)
 seg = re.sub(r'(<([a-zA-Z0-9]+)\b' + ATTRS + r'\sdata-lh="([^"]*)"' + ATTRS + r'>)(?:.*?)(</\2>)',
              lambda m: m.group(1) + html.unescape(m.group(3)).split('|')[-1] + m.group(4), seg, flags=re.S)
+for en_slug, es_slug in [('/what-is-strokes-gained', '/que-es-strokes-gained'), ('/tiger-5-golf', '/tiger-5-en-golf'), ('/control-charts-golf', '/graficos-de-control-golf'), ('/process-driven-golf', '/golf-guiado-por-procesos')]:
+    seg = seg.replace('href="' + en_slug + '"', 'href="' + es_slug + '"')   # the Spanish guides
 out = out[:i] + seg + out[j:]
 io.open(os.path.join(root, 'es.html'), 'w', encoding='utf-8').write(out)
 print('es.html', len(out) // 1024, 'KB')

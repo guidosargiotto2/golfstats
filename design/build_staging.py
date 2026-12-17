@@ -37,3 +37,5 @@ io.open(os.path.join(root, 'staging.html'), 'w', encoding='utf-8').write(out)
 print('staging.html', len(out) // 1024, 'KB')
 # the Spanish home page (golfimbul.com/es) is built from the same index.html on every deploy
 exec(io.open(os.path.join(root, 'design', 'build_es.py'), encoding='utf-8').read())
+# the guide pages (strokes gained, Tiger 5, control charts; English and Spanish)
+exec(io.open(os.path.join(root, 'design', 'build_articles.py'), encoding='utf-8').read())
