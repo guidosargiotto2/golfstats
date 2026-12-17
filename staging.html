@@ -10216,7 +10216,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-16 22:02:17';
+ window.__BUILD='2026-12-16 22:05:19';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12146,6 +12146,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 <style>
 #view-stats[data-st="tab"]>section,#view-stats[data-st="detail"]>section:not(.stShow){display:none!important}
 #view-stats[data-st="detail"]>section.stShow{display:block!important}
+#view-stats[data-st="all"]>section.stDup{display:none!important}
 #view-stats[data-st="tab"]>section.stHere{display:block!important;margin-top:6px;animation:pcIn .3s ease both}
 #view-stats .stMore button.on{background:var(--pine);color:#f6f2e7;border-color:var(--pine)}
 #stHost{margin:10px 0 6px}
@@ -12242,7 +12243,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
   putt:[['Putting','Putt'],['SG: Putting','Mistakes: 3-putts','One-putt holes','Putts per GIR','Putts / round']]
  };
  var HOME=['Score to par','SG: Total','Mistakes: total','SG: Off tee','SG: Approach','SG: Around green','SG: Putting','Putts / round'];
- var TABS=[['home',['Overview','Resumen']],['tee',AREAS.tee[0]],['app',AREAS.app[0]],['short',AREAS.short[0]],['putt',AREAS.putt[0]],['proc',['Process','Proceso']],['course',['Courses','Canchas']],['clubs',['Clubs','Palos']],['all',['All charts','Todos los gráficos']]];
+ var TABS=[['home',['Overview','Resumen']],['tee',AREAS.tee[0]],['app',AREAS.app[0]],['short',AREAS.short[0]],['putt',AREAS.putt[0]],['proc',['Process','Proceso']],['course',['Courses','Canchas']],['clubs',['Clubs','Palos']],['all',['Orphan charts','Gráficos huérfanos']]];
  var areaOf=function(k){for(var a in AREAS)if(AREAS[a][1].indexOf(k)>=0)return a;return 'score';};
  var name=function(k){return M[k]?T(M[k][0][0],M[k][0][1]):k;};
  var user=function(){return localStorage.getItem('app-user')||'';};
@@ -12512,6 +12513,8 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  function teeAuto(){if(ST.tab==='tee')setTimeout(function(){try{if(ST.tab==='tee')openHere('sec_dp',true);}catch(e){}},80);}   /* the Tee tab shows where the tee shots miss without a tap */
  function openSec(id){closeHere();var s=secOf(id);if(!s)return;ST.back=ST.tab==='detail'?ST.back:ST.tab;ST.tab='detail';ST.sec=s;ST.anchor=null;apply(true);}
  try{var _cp=document.getElementById('sec_cp'),_pa=document.getElementById('sec_par');if(_cp&&_pa&&_pa.parentNode===_cp.parentNode)_pa.parentNode.insertBefore(_cp,_pa);}catch(e){}
+ /* the last tab holds only the charts that live nowhere else: every section a tile, a tab or a "Go deeper" already opens is left out of it */
+ try{['kpi','panel_t5','sgdist','panel_tr','panel_sh','sec_par','sec_dp','sec_cp','panel_sc'].forEach(function(id){var el=document.getElementById(id),sec=el&&(el.tagName==='SECTION'?el:el.closest('section'));if(sec)sec.classList.add('stDup');});}catch(e){}
  var host=document.createElement('div');host.id='stHost';host.innerHTML='<div class="stTabs" id="stTabs" role="tablist"></div><div id="stBack"></div><div id="stBody"></div>';bench.parentNode.insertBefore(host,bench.nextSibling);
  var tabsEl=host.querySelector('#stTabs'),body=host.querySelector('#stBody'),backEl=host.querySelector('#stBack'),hcp=document.getElementById('hcpParts'),hcpHome=hcp?hcp.parentNode:null;
  function paint(){CACHE={};var cur=ST.tab==='detail'?ST.back:ST.tab;
