@@ -10,7 +10,7 @@
   var item=function(href,en,es,cls){return '<a href="'+href+'"'+(cls?' class="'+cls+'"':'')+(href===here?' aria-current="page"':'')+' data-l="'+L(en,es)+'">'+en+'</a>';};
   var head='<div class="sw"><a href="/" class="brand"><img src="/golfimbul-icon.svg" alt="" width="30" height="30">Golfimbul</a>'+
     '<button class="mnu" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>'+
-    '<nav>'+item('/#l-power','Method','Método')+item('/#l-simple','Logging','Carga')+item('/#l-strategy','Improve','Mejorar')+item('/#l-plans','Pricing','Precios')+item('/#l-fit','Is it for you?','¿Es para vos?')+item('/about','About us','Sobre nosotros')+
+    '<nav>'+item('/#l-power','Method','Método')+item('/#l-simple','Logging','Carga')+item('/#l-plans','Pricing','Precios')+item('/#l-fit','Is it for you?','¿Es para vos?')+item('/about','About us','Sobre nosotros')+
     '<button id="lang" type="button">ES</button><a class="sin" href="/?login" data-l="'+L('Sign in','Entrar')+'">Sign in</a></nav></div>';
   var foot='<div class="sw"><span>© 2025–2026 Golfimbul · Córdoba, Argentina</span><span class="fl">'+
     item('/process-driven-golf','Process-Driven Golf','Golf guiado por procesos')+item('/about','About us','Sobre nosotros')+item('/help','Help','Ayuda')+
