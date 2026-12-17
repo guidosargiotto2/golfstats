@@ -7017,7 +7017,7 @@ function importCard(hl,opt){
    var GT={H:rH.slice(GL0.H),P:rP.slice(GL0.P),N:rN.slice(GL0.N),S:rS.slice(GL0.S),St:rSt.slice(GL0.St),G:rG.slice(GL0.G),T:rT.slice(GL0.T)};SEGS[SEGS.length-1].tot=GT;
  } else seg(0,H.length,t('OUT'));
  /* on a phone held upright: front nine, then back nine with IN and TOT, each fitting the screen (like the tour apps) */
- var LB={H:'<td class="scLbl">'+t('HOLE')+'</td>',P:'<td class="scLbl">'+t('PAR')+'</td>',N:'<td class="scLbl">'+t('NET PAR')+'</td>',S:'<td class="scLbl">'+t('SCORE')+'</td>',St:'<td class="scLbl">'+t('STATUS')+'</td>',G:'<td class="scLbl">SG</td>',T:'<td class="scLbl">T5</td>'};
+ var LB={H:'<td class="scLbl">'+t('HOLE')+'</td>',P:'<td class="scLbl">'+t('PAR')+'</td>',N:'<td class="scLbl">'+t('NET PAR')+'</td>',S:'<td class="scLbl">'+t('SCORE')+'</td>',St:'<td class="scLbl">'+t('STATUS')+'</td>',G:'<td class="scLbl">SG</td>',T:'<td class="scLbl">'+t("Tiger's 5")+'</td>'};
  var stack='<div class="scStack">'+SEGS.map(function(g){var x=function(k){return g[k]+(g.tot?g.tot[k]:'');};return '<table class="scTbl scHalf"><tbody><tr class="scRh">'+LB.H+x('H')+'</tr><tr class="scRp">'+LB.P+x('P')+'</tr>'+(NB?'<tr class="scRn">'+LB.N+x('N')+'</tr>':'')+'<tr class="scRs">'+LB.S+x('S')+'</tr><tr class="scRst">'+LB.St+x('St')+'</tr><tr class="scRsg">'+LB.G+x('G')+'</tr><tr class="scRt5">'+LB.T+x('T')+'</tr></tbody></table>';}).join('')+'</div>';
  var chip=function(l,v){return '<span class="sgcat"><span class="sgcatL">'+t(l)+'</span><b class="'+(v<0?'sg-neg':'sg-pos')+'">'+fmt(v)+'</b></span>';};
  var shots=H.map(function(h){return h.shots.map(function(x){return t(LN[x.lie])+' '+Math.round(x.dist)+(x.lie==='putt'?' ft':'')+(x.pen?' (+'+x.pen+' '+t('pen')+')':'');}).join(' → ');});
@@ -10207,7 +10207,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-17 18:55:12';
+ window.__BUILD='2026-12-17 18:57:16';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
