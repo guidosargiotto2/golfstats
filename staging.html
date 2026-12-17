@@ -10203,7 +10203,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-17 18:26:01';
+ window.__BUILD='2026-12-17 18:39:02';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12856,24 +12856,21 @@ html.exMode [data-rs="edit"],html.exMode .rsShare,html.exMode .ledshare,html.exM
 #procBox .pcK{font:700 11px/1 var(--cond);letter-spacing:.16em;text-transform:uppercase;color:#8a7440}
 #procBox h3{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15;color:var(--pine);margin:6px 0 6px}
 #procBox .pcVw4{display:inline-flex;margin:4px 0 14px}
-#procBox .aMap{display:flex;flex-direction:column;gap:8px;max-width:1100px}
-#procBox .amBand{display:flex;gap:12px;align-items:stretch;border-radius:14px;padding:12px;border:1px solid var(--line)}
-#procBox .amG{background:#fbf4df;border-color:#e6d39e}#procBox .amC{background:#eef5ef;border-color:#cfe2d4}#procBox .amS{background:#f4f2ec}
-#procBox .amL{flex:0 0 92px;font-family:var(--cond);font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--pine);display:flex;flex-direction:column;justify-content:center}
-#procBox .amL small{font-weight:700;letter-spacing:.02em;text-transform:none;font-size:12.5px;color:#8a6a14;margin-top:3px}
-#procBox .amRow{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#procBox .amA{font-style:normal;color:#8a6a14;font-weight:800}
-#procBox .amBox{border:1.5px solid var(--pine);background:#fff;color:var(--pine);border-radius:10px;padding:10px 14px;font:700 14px var(--cond);cursor:pointer;transition:transform .15s,background .15s}
-#procBox .amBox:hover{transform:translateY(-2px);background:#fffdf7}
-#procBox .amCore{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
-#procBox .amEnd{flex:0 0 110px;font-size:12.5px;color:var(--ink-soft);line-height:1.35}
-#procBox .amChain{flex:1;display:flex;min-width:0}
-#procBox .amCh{flex:1;min-width:0;border:0;border-radius:0;background:var(--pine);color:#f6f2e7;padding:14px 10px 14px 22px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%);margin-left:-10px;font-size:13.5px}
-#procBox .amCh:first-child{margin-left:0;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
-#procBox .amCh:hover{background:#1f7a4d}
-#procBox .amFlow{display:flex;justify-content:center;gap:28px;font-family:var(--cond);font-size:12px;font-weight:800;color:#8a6a14;letter-spacing:.06em}
-#procBox .amMsg{font-size:14.5px;color:var(--ink-soft);margin:8px 0 0;max-width:760px;line-height:1.5}
-@media(max-width:760px){#procBox .amBand,#procBox .amCore{flex-direction:column;align-items:stretch}#procBox .amL{flex:none}#procBox .amEnd{flex:none}#procBox .amChain{flex-direction:column;gap:4px}#procBox .amCh,#procBox .amCh:first-child{margin-left:0;clip-path:none;border-radius:8px}}
+#procBox .aMap{display:flex;flex-direction:column;gap:0;max-width:1180px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+#procBox .amSec{padding:16px 18px 18px;border-top:1px solid var(--line)}#procBox .amSec:first-child{border-top:0}
+#procBox .amG{background:#fbf8ef}#procBox .amC{background:#f3f7f3}#procBox .amS{background:#f7f6f1}
+#procBox .amL{display:inline-block;margin:0 0 12px;padding:6px 12px;border-radius:8px;font:800 12px var(--cond);letter-spacing:.08em;text-transform:uppercase}
+#procBox .amG .amL{background:#efe3bf;color:#6d5410}#procBox .amC .amL{background:#d8e8dc;color:var(--pine)}#procBox .amS .amL{background:#e6e3d8;color:#4d5249}
+#procBox .amRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+#procBox .amBox{text-align:left;border:1px solid rgba(15,58,44,.18);background:#fff;color:var(--pine);border-radius:10px;padding:16px 16px;font:700 14.5px var(--cond);cursor:pointer;box-shadow:0 2px 0 rgba(15,58,44,.06);transition:transform .15s,box-shadow .15s,border-color .15s}
+#procBox .amBox:hover{transform:translateY(-2px);border-color:var(--pine);box-shadow:0 8px 18px -10px rgba(15,58,44,.4)}
+#procBox .amVc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+#procBox .amVcH{background:var(--pine);color:#f6f2e7;font:800 15px var(--cond);letter-spacing:.03em;padding:12px 40px 12px 16px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%);margin-bottom:8px}
+#procBox .amChain{display:flex;gap:0}
+#procBox .amCh{flex:1;min-width:0;border:0;border-radius:0;box-shadow:none;background:#2f6b4f;color:#fff;padding:18px 14px 18px 26px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%);margin-left:-8px;font-size:13.5px;line-height:1.25}
+#procBox .amCh:first-child{margin-left:0;padding-left:16px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
+#procBox .amCh:hover{background:#1f7a4d;transform:none;box-shadow:none}
+@media(max-width:760px){#procBox .amChain{flex-direction:column;gap:6px}#procBox .amCh,#procBox .amCh:first-child{margin-left:0;padding-left:16px;clip-path:none;border-radius:8px}#procBox .amVcH{clip-path:none;border-radius:8px}#procBox .amRow{grid-template-columns:1fr 1fr}}
 #procBox .tPick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 #procBox .tPick button{border:1px solid var(--line);background:#fff;color:var(--pine);border-radius:16px;padding:5px 11px;font:700 12.5px var(--cond);cursor:pointer}
 #procBox .tPick button.on{background:var(--pine);color:#fff;border-color:var(--pine)}
@@ -13201,18 +13198,18 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    goal:{n:['Set Goal','Fijar objetivo'],g:1,p:['Decide where you are going and against whom you measure yourself.','Decidir adónde vas y contra quién te medís.'],
      in:[['Index','Índice'],['Scoring level','Nivel de juego'],['Time available','Tiempo disponible']],out:[['Goal handicap','Hándicap objetivo'],['Benchmark level','Nivel de referencia']],
      what:[['Golfimbul Profile','Perfil de Golfimbul']],who:[['Coach','Profesor']],how:[],kpi:['goal'],sup:[],ctl:['review']},
-   review:{n:['Review Game','Revisar juego'],g:1,p:['Read every round as part of a process: what is normal, what is a signal, where the strokes are.','Leer cada vuelta como parte de un proceso: qué es normal, qué es una señal, dónde están los golpes.'],
+   review:{n:['Diagnose Game','Diagnosticar juego'],g:1,p:['Read every round as part of a process: what is normal, what is a signal, where the strokes are.','Leer cada vuelta como parte de un proceso: qué es normal, qué es una señal, dónde están los golpes.'],
      in:[['Logged rounds','Vueltas cargadas']],out:[['Signals','Señales'],['Stages','Etapas'],['Opportunity Pareto','Pareto de oportunidades']],
      what:[['Statistics: control charts, CUSUM, strokes gained','Estadísticas: gráficos de control, CUSUM, strokes gained']],who:[['Coach','Profesor']],how:[],kpi:['rounds','limits'],sup:['log'],ctl:[]},
-   plan:{n:['Plan Improvement','Planificar mejora'],g:1,p:['Turn the biggest opportunity into a plan, and check whether the fix worked.','Convertir la mayor oportunidad en un plan, y verificar si el cambio funcionó.'],
+   plan:{n:['Prioritize Practice','Priorizar práctica'],g:1,p:['Turn the biggest opportunity into a plan, and check whether the fix worked.','Convertir la mayor oportunidad en un plan, y verificar si el cambio funcionó.'],
      in:[['Opportunity Pareto','Pareto de oportunidades'],['Goal','Objetivo'],['Weekly hours','Horas por semana']],out:[['My plan: range drills each week, on-course ideas for the next 3 rounds','Mi plan: ejercicios por semana, ideas en cancha para las próximas 3 vueltas']],
      what:[['Golfimbul Improve','Mejorar de Golfimbul']],who:[['Coach','Profesor']],how:[],kpi:['fix'],sup:['practice'],ctl:['review']},
-   practice:{n:['Practice Skills','Practicar habilidades'],s:1,p:['Work on the skill the plan points at, and nothing else.','Trabajar la habilidad que marca el plan, y nada más.'],
+   practice:{n:['Build Skills','Desarrollar habilidades'],s:1,p:['Work on the skill the plan points at, and nothing else.','Trabajar la habilidad que marca el plan, y nada más.'],
      in:[['My plan','Mi plan'],['Drill library','Biblioteca de ejercicios']],out:[['Practice ticket','Número de práctica'],['Skill change','Cambio en la habilidad']],
      what:[['Range, green, drills','Práctica, green, ejercicios']],who:[['Coach','Profesor']],how:[],kpi:['prac','sgskill'],sup:[],ctl:['plan']},
-   body:{n:['Maintain Body','Cuidar el cuerpo'],s:1,p:['Sleep, food, water and a body ready to swing.','Sueño, comida, agua y un cuerpo listo para el swing.'],in:[],out:[['Sleep and fuel tickets','Números de sueño y comida']],what:[],who:[],how:[],kpi:['body'],sup:[],ctl:['review']},
-   equip:{n:['Maintain Equipment','Cuidar el equipo'],s:1,p:['Clubs, balls and gear that do what you expect.','Palos, pelotas y equipo que hacen lo que esperás.'],in:[],out:[['Bag with known distances','Bolsa con distancias conocidas']],what:[['My bag in Golfimbul','Mi bolsa en Golfimbul']],who:[],how:[],kpi:[],sup:[],ctl:['review']},
-   learn:{n:['Learn Game','Aprender el juego'],s:1,p:['Understand why the game works the way it does.','Entender por qué el juego funciona como funciona.'],in:[],out:[['Better decisions','Mejores decisiones']],what:[['Golfimbul Learn','Aprender de Golfimbul']],who:[['Coach','Profesor']],how:[],kpi:[],sup:[],ctl:['review']},
+   body:{n:['Strengthen Body','Fortalecer el cuerpo'],s:1,p:['Sleep, food, water and a body ready to swing.','Sueño, comida, agua y un cuerpo listo para el swing.'],in:[],out:[['Sleep and fuel tickets','Números de sueño y comida']],what:[],who:[],how:[],kpi:['body'],sup:[],ctl:['review']},
+   equip:{n:['Fit Equipment','Ajustar el equipo'],s:1,p:['Clubs, balls and gear that do what you expect.','Palos, pelotas y equipo que hacen lo que esperás.'],in:[],out:[['Bag with known distances','Bolsa con distancias conocidas']],what:[['My bag in Golfimbul','Mi bolsa en Golfimbul']],who:[],how:[],kpi:[],sup:[],ctl:['review']},
+   learn:{n:['Grow Knowledge','Ampliar conocimiento'],s:1,p:['Understand why the game works the way it does.','Entender por qué el juego funciona como funciona.'],in:[],out:[['Better decisions','Mejores decisiones']],what:[['Golfimbul Learn','Aprender de Golfimbul']],who:[['Coach','Profesor']],how:[],kpi:[],sup:[],ctl:['review']},
    log:{n:['Log Round','Cargar vuelta'],s:1,p:['Record every shot while it is fresh: the raw material for everything else.','Registrar cada tiro mientras está fresco: la materia prima de todo lo demás.'],in:[['The round played','La vuelta jugada']],out:[['Round data','Datos de la vuelta']],what:[['Golfimbul logger or the printed card','Carga de Golfimbul o la tarjeta impresa']],who:[],how:[],kpi:['rounds'],sup:[],ctl:[]}
   }};
  /* the golfer's own numbers for each KPI; a KPI Golfimbul cannot measure yet says so */
@@ -13239,17 +13236,15 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    if(o.need)return {c:'lrn',t:T('Learning your normal: '+o.need+' more round'+(o.need===1?'':'s'),'Aprendiendo tu normal: falta'+(o.need===1?' ':'n ')+o.need+' vuelta'+(o.need===1?'':'s'))};
    if(o.flag)return {c:o.flag.good?'good':'bad',t:o.flag.t};
    return {c:'ok',t:T('In control: inside your normal range','En control: dentro de tu rango normal')};}catch(e){return null;}}
- function vwHTML(){var v=view(),B=[['map',T('Map','Mapa')],['bpmn','BPMN'],['list',T('List','Lista')]];if(v==='card')v='map';   /* a process card opens from its box on the map, so the map stays selected */
+ function vwHTML(){var v=view(),B=[['map',T('Architecture','Arquitectura')],['bpmn','BPMN'],['list',T('List','Lista')]];if(v==='card')v='map';   /* a process card opens from its box on the map, so the map stays selected */
    return '<div class="pcVw pcVw4" role="group" aria-label="View">'+B.map(function(b){return '<button type="button" data-pcv="'+b[0]+'" class="'+(v===b[0]?'on':'')+'">'+b[1]+'</button>';}).join('')+'</div>';}
  function aName(k){return tx(ARCH.P[k].n);}
  function mapHTML(){var box=function(k,cls){return '<button type="button" class="amBox '+(cls||'')+'" data-pccard="'+k+'">'+E(aName(k))+'</button>';};
+   /* process architecture: guiding and support processes stand alone; the core is one value chain (Play Golf) with its value streams under it */
    return '<div class="aMap">'+
-    '<div class="amBand amG"><div class="amL">'+T('Guiding','Guía')+'<small>Golfimbul</small></div><div class="amRow">'+ARCH.guide.map(function(k){return box(k);}).join('<i class="amA">→</i>')+'</div></div>'+
-    '<div class="amFlow"><span>↓ '+T('priorities','prioridades')+'</span><span>↑ '+T('data','datos')+'</span></div>'+
-    '<div class="amBand amC"><div class="amL">'+T('Core','Núcleo')+'<small>'+E(tx(TPL.rd.n))+'</small></div><div class="amCore"><div class="amEnd">'+T('From the week before the round','Desde la semana antes de la vuelta')+'</div><div class="amChain">'+ARCH.core.map(function(k){return box(k,'amCh');}).join('')+'</div><div class="amEnd">'+T('To the next round, Improve and your coach','Hacia la próxima vuelta, Mejorar y tu profesor')+'</div></div></div>'+
-    '<div class="amFlow"><span>↑ '+T('support','soporte')+'</span></div>'+
-    '<div class="amBand amS"><div class="amL">'+T('Support','Soporte')+'</div><div class="amRow">'+ARCH.support.map(function(k){return box(k);}).join('')+'</div></div>'+
-    '<p class="amMsg">'+T('Most golf tools live in Support: they keep the records. Golfimbul works in the guiding layer: it decides what to work on and checks whether it worked. Tap any process for its card.','La mayoría de las herramientas de golf viven en Soporte: guardan los registros. Golfimbul trabaja en la capa de guía: decide en qué trabajar y verifica si funcionó. Tocá cualquier proceso para ver su ficha.')+'</p></div>';}
+    '<section class="amSec amG"><h4 class="amL">'+T('Guiding processes','Procesos de guía')+'</h4><div class="amRow">'+ARCH.guide.map(function(k){return box(k);}).join('')+'</div></section>'+
+    '<section class="amSec amC"><h4 class="amL">'+T('Core processes','Procesos núcleo')+'</h4><div class="amVc"><div class="amVcH">'+E(tx(TPL.rd.n))+'</div><div class="amChain">'+ARCH.core.map(function(k){return box(k,'amCh');}).join('')+'</div></div></section>'+
+    '<section class="amSec amS"><h4 class="amL">'+T('Support processes','Procesos de soporte')+'</h4><div class="amRow">'+ARCH.support.map(function(k){return box(k);}).join('')+'</div></section></div>';}
  function turtleHTML(){var k=CUR.card&&ARCH.P[CUR.card]?CUR.card:'play',P=ARCH.P[k],li=function(a){return a&&a.length?'<ul>'+a.map(function(x){return '<li>'+E(tx(x))+'</li>';}).join('')+'</ul>':'<p class="tNone">'+T('Nothing here yet.','Nada por ahora.')+'</p>';},
    lk=function(a){return a&&a.length?'<ul>'+a.map(function(q){return '<li><a href="#" data-pccard="'+q+'">'+E(aName(q))+'</a></li>';}).join('')+'</ul>':'<p class="tNone">—</p>';},
    bx=function(t,body,cls){return '<div class="tBox '+(cls||'')+'"><h5>'+t+'</h5>'+body+'</div>';};
