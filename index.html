@@ -2033,7 +2033,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 .lgscope table.mc .mcGr{background:var(--pine)!important;color:#fff!important}
 /* Round logging settings: the detail level takes the whole row (its five cards side by side); the other settings sit two by two below */
 .hiblock:has(#pf_level){grid-column:1 / -1}
-@media(min-width:900px){#pf_level .lvGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:900px){#pf_level .lvGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1280px){.pgB.pform{grid-template-columns:repeat(3,minmax(0,1fr))!important}}   /* wide screens: settings three by three */
 #rsheet .rsLeaveBox .rsLv{border-top:0!important;margin-top:4px!important;padding-top:0!important}
 /* one look for every report section: same card, same title, same subtitle */
@@ -5059,10 +5059,10 @@ function roundRecord(){
 function pmode(){var m=PROF.puttMode;if(m==='off'||m==='speed'||m==='full')return m;return (PROF.trackDisp&&(PROF.dispMode||'all')==='all')?'full':'off';}
 var LOGLVL={order:['ess','ply','plus','elite'],   /* Analyst was folded into Elite (Dec 2026): green reads now come with Elite; L.ana stays defined for older code paths */
  L:{ess:{n:['Starter','Inicial'],d:['Lie and distance on every shot.','Lie y distancia en cada tiro.'],comp:false,clubs:false,disp:'off',read:false,setup:false,putt:'off'},
-    ply:{n:['Essential','Esencial'],d:['Adds one tick for whether you followed your process, the club, which side you miss your tee shots, whether a missed putt finished short or past (your speed), and the tee markers and flag of each hole.','Suma una tilde por si seguiste tu proceso, el palo, hacia qué lado fallás las salidas, si un putt errado quedó corto o pasado (tu velocidad), y las marcas y la bandera de cada hoyo.'],comp:true,clubs:true,disp:'tee',read:false,setup:true,putt:'speed'},
-    plus:{n:['Player','Jugador'],d:['Adds where every approach and short shot finishes against your target, which side missed putts finish, and whether each putt started on your line.','Suma dónde termina cada approach y tiro corto respecto de tu objetivo, hacia qué lado terminan los putts errados, y si cada putt salió por tu línea.'],comp:true,clubs:true,disp:'app',read:false,setup:true,putt:'full'},
+    ply:{n:['Essential','Esencial'],d:['Adds your process, the club, tee miss side and putt speed.','Suma tu proceso, el palo, el lado del error de salida y la velocidad del putt.'],comp:true,clubs:true,disp:'tee',read:false,setup:true,putt:'speed'},
+    plus:{n:['Player','Jugador'],d:['Adds where approaches, short shots and putts finish.','Suma dónde terminan los approaches, los tiros cortos y los putts.'],comp:true,clubs:true,disp:'app',read:false,setup:true,putt:'full'},
     ana:{n:['Analyst','Analista'],d:['Adds the read of each putt: slope and break.','Suma la lectura de cada putt: pendiente y caída.'],comp:true,clubs:true,disp:'all',read:true,setup:true,putt:'full'},
-    elite:{n:['Elite','Élite'],d:['Adds the read of each putt (slope and break), and the miss distance typed by you on every full shot that misses its target. Nothing is worked out from the next shot, so each club gets its real spread.','Suma la lectura de cada putt (pendiente y caída), y la distancia del error escrita por vos en cada tiro largo que no da en el objetivo. Nada se deduce del tiro siguiente, así que cada palo tiene su dispersión real.'],comp:true,clubs:true,disp:'all',read:true,setup:true,putt:'full',exact:true}},
+    elite:{n:['Elite','Élite'],d:['Adds green reads and the miss distance, typed by you.','Suma la lectura del green y la distancia del error, escrita por vos.'],comp:true,clubs:true,disp:'all',read:true,setup:true,putt:'full',exact:true}},
  /* handicap sets the level; a coach moves it up one, very little golf time moves it down one */
  /* willingness first: no logging after the round and none during it = no level (Golfimbul is not for them yet); can't recall or logs on the phone = Essentials, whatever the index */
  nofit:function(o){o=o||{};return o.sit==='no'&&o.live==='no';},
@@ -5111,12 +5111,13 @@ try{if(!PROF.compMig2){PROF.compMig2=1;if(PROF._upd&&/^(ply|plus)$/.test(PROF.lo
 try{if(!PROF.compMig3){PROF.compMig3=1;if(PROF._upd&&(PROF.logLevel||'')==='ess'&&PROF.trackComp){PROF.trackComp=false;saveProf();}else localStorage.setItem(PROFK,JSON.stringify(PROF));}}catch(e){}
 /* ===== Data accuracy: how complete and precise the logged data is. Two parts:
    1) the ceiling the active settings allow (each column has a weight), 2) how fully the player actually fills it in (last 10 rounds).
-   Weights: shots 50 · flag position 5 · tee 5 · compliance 10 · club 10 · tee-shot dispersion 5 · approach dispersion 10 · putt dispersion 3 · putt read 2 = 100 ===== */
-var ACC_W={shots:50,pin:5,tee:5,comp:10,club:10,dtee:5,dapp:10,dputt:3,read:2};
-var ACC_N={shots:['lie and distance','lie y distancia'],pin:['flag position','posición de bandera'],tee:['tee','tee'],comp:['compliance','cumplimiento'],club:['club','palo'],dtee:['tee-shot misses','fallos de salida'],dapp:['approach dispersion','dispersión de approaches'],dputt:['missed putts','putts errados'],read:['putt read','lectura del putt']};
-function accOn(P){P=P||PROF;var dm=P.trackDisp?(P.dispMode||'all'):'off';return {shots:1,pin:P.assumeSetup?0:1,tee:P.assumeSetup?0:1,comp:P.trackComp?1:0,club:P.trackClubs?1:0,dtee:dm!=='off'?1:0,dapp:(dm==='app'||dm==='all')?1:0,dputt:dm==='all'?1:0,read:P.trackRead?1:0};}
+   Weights (Dec 2026): shots 40 · flag 3 · tee 2 · compliance 10 · club 10 · tee-shot miss side 5 · where approaches finish 15 · missed putts 5 · putt read 3 · typed miss distance 7 = 100.
+   Lie and distance alone give strokes gained, but not why: where shots finish (dispersion) is about a third of the picture. ===== */
+var ACC_W={shots:40,pin:3,tee:2,comp:10,club:10,dtee:5,dapp:15,dputt:5,read:3,exact:7};
+var ACC_N={shots:['lie and distance','lie y distancia'],pin:['flag position','posición de bandera'],tee:['tee','tee'],comp:['compliance','cumplimiento'],club:['club','palo'],dtee:['tee-shot misses','fallos de salida'],dapp:['approach dispersion','dispersión de approaches'],dputt:['missed putts','putts errados'],read:['putt read','lectura del putt'],exact:['miss distance','distancia del error']};
+function accOn(P){P=P||PROF;var dm=P.trackDisp?(P.dispMode||'all'):'off';return {shots:1,pin:P.assumeSetup?0:1,tee:P.assumeSetup?0:1,comp:P.trackComp?1:0,club:P.trackClubs?1:0,dtee:dm!=='off'?1:0,dapp:(dm==='app'||dm==='all')?1:0,dputt:(P.puttMode||'off')!=='off'?1:0,read:P.trackRead?1:0,exact:P.dispExact?1:0};}
 function accCeil(P){var o=accOn(P),t=0;for(var k in ACC_W)t+=ACC_W[k]*o[k];return t;}
-function accLvl(k){var l=LOGLVL.L[k];if(!l)return 0;return accCeil({assumeSetup:!l.setup,trackComp:l.comp,trackClubs:l.clubs,trackDisp:l.disp!=='off',dispMode:l.disp,trackRead:l.read});}
+function accLvl(k){var l=LOGLVL.L[k];if(!l)return 0;return accCeil({assumeSetup:!l.setup,trackComp:l.comp,trackClubs:l.clubs,trackDisp:l.disp!=='off',dispMode:l.disp,trackRead:l.read,puttMode:l.putt||'off',dispExact:!!l.exact});}
 /* fill rate of each column over the last 10 logged rounds (null when there is nothing to measure) */
 function accUsage(){var rs=[];try{rs=(window.getLoggedRounds?window.getLoggedRounds():[]).filter(function(r){return r&&r.holes&&r.holes.length;}).slice(-10);}catch(e){}
  if(!rs.length)return null;var C={};Object.keys(ACC_W).forEach(function(k){C[k]={n:0,y:0};});var add=function(k,v){C[k].n++;C[k].y+=v;};
@@ -5129,7 +5130,8 @@ function accUsage(){var rs=[];try{rs=(window.getLoggedRounds?window.getLoggedRou
        if(i===0&&s.lie==='tee'&&+h.par>3){if(nx&&nx.lie!=='fw'&&nx.lie!=='putt')add('dtee',s.disp?1:0);}
        else if(s.lie!=='putt'&&s.lie!=='tee')add('dapp',s.disp?1:0);
        if(s.lie==='putt'&&nx&&nx.lie==='putt')add('dputt',s.disp?1:0);
-       if(s.lie==='putt'&&+s.dist>3)add('read',s.read?1:0);});});});
+       if(s.lie==='putt'&&+s.dist>3)add('read',s.read?1:0);
+       if(s.lie!=='putt'&&s.disp&&s.disp!=='ok')add('exact',(s.dispYd!=null&&!s.dispAuto)?1:0);});});});
  var o={rounds:rs.length};Object.keys(C).forEach(function(k){o[k]=C[k].n?C[k].y/C[k].n:null;});return o;}
 function accScore(P){var on=accOn(P),u=accUsage(),ceil=accCeil(P),act=null,gap=null;
  if(u){act=0;var worst=0;Object.keys(ACC_W).forEach(function(k){if(!on[k])return;var r=u[k]==null?1:u[k];act+=ACC_W[k]*r;var lost=ACC_W[k]*(1-r);if(lost>worst){worst=lost;gap=k;}});if(worst<1)gap=null;}
@@ -6725,7 +6727,7 @@ ${(function(){var c=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse;if(!c
     <div class="hirow"><span>${window.__LANG==='es'?'Nivel de detalle':'Detail level'}</span></div>
     <div id="pf_level">${LOGLVL.html()}</div>
     <div id="pf_acc">${accHTML()}</div>
-    <div class="hisub">${window.__LANG==='es'?'Recomendado según tu hándicap, si tomás clases, cuánto tiempo jugás, cuánto recordás de tus vueltas y si cargarías durante la vuelta. Strokes gained, predicción y cumplimiento están en todos los niveles. Es solo un punto de partida: abajo podés cambiar cada opción.':'Recommended from your handicap, whether you take lessons, how much you play, how well you remember your rounds and whether you would log during the round. Strokes gained, prediction and compliance are in every level. It is only a starting point: you can change each option below.'}</div>
+    <div class="hisub">${window.__LANG==='es'?'Recomendado según tu hándicap y cómo jugás. Abajo podés cambiar cada opción.':'Recommended from your handicap and how you play. Change any option below.'}</div>
   </div>
   <div class="hiblock" style="display:none" data-moved="log-page">
     <div class="hirow"><span>${window.__LANG==='es'?'Tarjeta para la cancha':'Scorecard for the course'}</span></div>
@@ -10194,7 +10196,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-17 11:44:16';
+ window.__BUILD='2026-12-17 11:59:08';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
