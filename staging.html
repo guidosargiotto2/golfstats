@@ -10207,7 +10207,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-17 18:45:13';
+ window.__BUILD='2026-12-17 18:55:12';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12992,7 +12992,7 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
 <script>
 /* ===== PROCESSES: the round day and the four shot processes, modeled in BPMN 2.0 the way the Wardell reference guide asks:
    left to right, one lane per performer, Verb + Noun user tasks, an exclusive gateway that tests the end state of the task before it
-   (label under it, Yes / No on the flows, Yes as the default), rework looping back through a merging gateway, a none start (in a sub-process, named after the end state of the activity before it in the parent; unlabelled inside the Play Holes loop),
+   (label under it, Yes / No on the flows, Yes as the default), rework looping back through a merging gateway, a none start (in a sub-process, named after the end state of the activity before it in the parent; unlabelled inside the Play Round loop),
    and an end event named after the outcome. A ✓ in the Compliance column means "I ran this process on that shot". Nothing here is scored.
    Custom versions live in PROF.bpmn and follow the golfer to every device. ===== */
 (function(){try{
@@ -13008,9 +13008,8 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
   rd:{n:['Play Golf','Jugar golf'],s:{t:'timer',n:['Round day','Día de vuelta']},e:['Golf Played','Golf jugado'],nodes:[
    {t:'sub',id:'t1',n:['Prepare Round','Preparar vuelta'],kids:['prep'],d:['Everything you can settle before you leave for the course, so nothing bothers you once you are there: plan, bag, food, water, sunscreen.','Todo lo que puedas resolver antes de salir para la cancha, para que nada te moleste una vez ahí: plan, bolsa, comida, agua, protector.']},
    {t:'sub',id:'t2',n:['Complete Warm-Up','Completar entrada en calor'],kids:['warm'],d:['Arrive one hour before your tee time. Pay, stretch, then long game, short game and putter, in that order, without rushing.','Llegá una hora antes de tu horario. Pagá, elongá, y después juego largo, juego corto y putter, en ese orden, sin apuro.']},
-   {t:'task',id:'t3',n:['Express Gratitude','Expresar gratitud'],d:['Before the first tee, stop for a moment and remember why you play: the place, the people, the chance to get better. Whatever the card says later, you are lucky to be here.','Antes del tee del 1, pará un momento y acordate de por qué jugás: el lugar, la gente, la oportunidad de mejorar. Diga lo que diga la tarjeta después, tenés suerte de estar acá.']},
-   {t:'sub',id:'t4',n:['Play Holes','Jugar hoyos'],loop:['Until the last putt drops','Hasta que entra el último putt'],kids:['shot'],d:['The same process on every shot of the round, from the first tee shot to the last putt: plan, commit, execute, reflect. Mark the card after each hole.','El mismo proceso en cada tiro de la vuelta, de la primera salida al último putt: planear, comprometerse, ejecutar, reflexionar. Anotá la tarjeta después de cada hoyo.']},
-   {t:'sub',id:'t5',n:['Review Round','Revisar vuelta'],kids:['refl'],d:['The same day: log the round, read what it says, and keep one lesson.','El mismo día: cargá la vuelta, leé lo que dice y quedate con un aprendizaje.']}]},
+   {t:'sub',id:'t3',n:['Play Round','Jugar vuelta'],loop:['Until the last putt drops','Hasta que entra el último putt'],kids:['shot'],d:['The same process on every shot of the round, from the first tee shot to the last putt: plan, commit, execute, reflect. Mark the card after each hole.','El mismo proceso en cada tiro de la vuelta, de la primera salida al último putt: planear, comprometerse, ejecutar, reflexionar. Anotá la tarjeta después de cada hoyo.']},
+   {t:'sub',id:'t4',n:['Analyze Round','Analizar vuelta'],kids:['refl'],d:['The same day: log the round, read what it says, and keep one lesson.','El mismo día: cargá la vuelta, leé lo que dice y quedate con un aprendizaje.']}]},
   prep:{n:['Prepare Round','Preparar vuelta'],up:'rd',s:{t:'none',n:['Round Day','Día de vuelta']},e:['Round Prepared','Vuelta preparada'],nodes:[
    {t:'task',id:'t1',n:['Settle Commitments','Resolver pendientes'],d:['Finish or park whatever could follow you to the course: the call, the message, the errand. Four hours with nothing pulling at you.','Terminá o dejá en pausa lo que te podría seguir a la cancha: el llamado, el mensaje, el trámite. Cuatro horas sin que nada te tironee.']},
    {t:'task',id:'t2',n:['Set Game Plan','Definir plan de juego'],d:['Open Improve and choose one or two priorities for today. Check the tee time and the weather.','Abrí Mejorar y elegí una o dos prioridades para hoy. Revisá el horario y el clima.']},
@@ -13023,8 +13022,9 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    {t:'task',id:'t2',n:['Stretch Body','Elongar cuerpo'],d:['Ten minutes before you touch a club: hips, upper back, shoulders, then something that raises your pulse. The first swing of the day should not be the warm-up.','Diez minutos antes de tocar un palo: caderas, espalda alta, hombros, y algo que suba las pulsaciones. El primer swing del día no debería ser la entrada en calor.']},
    {t:'task',id:'t3',n:['Warm Up Long Game','Calentar juego largo'],d:['Wedges up to long irons and driver. Finish with the club and the shot of the first tee. You are finding today\'s ball flight, not fixing your swing.','De los wedges a los hierros largos y el driver. Terminá con el palo y el tiro del tee del 1. Estás buscando el vuelo de hoy, no arreglando el swing.']},
    {t:'task',id:'t4',n:['Warm Up Short Game','Calentar juego corto'],d:['Chips and pitches to see how the ball lands and rolls on today\'s grass.','Chips y pitches para ver cómo cae y rueda la pelota en el pasto de hoy.']},
-   {t:'task',id:'t5',n:['Warm Up Putting','Calentar el putt'],d:['Long putts first, until the pace of today\'s greens feels right. Then a few breaking putts to see how they read, and finish with short ones on your start line until you watch the ball go in. Short on time? Cut the range first, never the putting green.','Primero putts largos, hasta sentir el ritmo de los greens de hoy. Después algunos con caída para ver cómo se leen, y terminá con cortos por tu línea de salida hasta ver entrar la pelota. ¿Poco tiempo? Recortá primero la práctica, nunca el putting green.']}]},
-  refl:{n:['Review Round','Revisar vuelta'],up:'rd',s:{t:'none',n:['Holes Played','Hoyos jugados']},e:['Lesson Recorded','Aprendizaje anotado'],nodes:[
+   {t:'task',id:'t5',n:['Warm Up Putting','Calentar el putt'],d:['Long putts first, until the pace of today\'s greens feels right. Then a few breaking putts to see how they read, and finish with short ones on your start line until you watch the ball go in. Short on time? Cut the range first, never the putting green.','Primero putts largos, hasta sentir el ritmo de los greens de hoy. Después algunos con caída para ver cómo se leen, y terminá con cortos por tu línea de salida hasta ver entrar la pelota. ¿Poco tiempo? Recortá primero la práctica, nunca el putting green.']},
+   {t:'task',id:'t6',n:['Express Gratitude','Expresar gratitud'],d:['Before the first tee, stop for a moment and remember why you play: the place, the people, the chance to get better. Whatever the card says later, you are lucky to be here.','Antes del tee del 1, pará un momento y acordate de por qué jugás: el lugar, la gente, la oportunidad de mejorar. Diga lo que diga la tarjeta después, tenés suerte de estar acá.']}]},
+  refl:{n:['Analyze Round','Analizar vuelta'],up:'rd',s:{t:'none',n:['Round Played','Vuelta jugada']},e:['Lesson Recorded','Aprendizaje anotado'],nodes:[
    {t:'task',id:'t1',n:['Log Round','Cargar vuelta'],d:['The same day, while you still remember every shot.','El mismo día, mientras todavía te acordás de cada tiro.']},
    {t:'task',id:'t2',n:['Read Report','Leer informe'],d:['What was normal for you, what was not, and where the strokes went.','Qué fue normal para vos, qué no, y dónde se fueron los golpes.']},
    {t:'task',id:'t3',n:['Record Lesson','Anotar aprendizaje'],d:['Write one lesson from the round. One, not five.','Anotá un aprendizaje de la vuelta. Uno, no cinco.']}]},
@@ -13191,7 +13191,7 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    return h+'<button type="button" class="pcBtn pcAdd" data-pc="add">+ '+T('Add an activity','Agregar una actividad')+'</button></div>';}
  /* ===== process architecture: Map (where each process sits) and Turtle cards (what each needs and how it is measured), above the BPMN steps ===== */
  var ARCH={
-  core:['prep','warm','grat','play','refl'],guide:['goal','review','plan'],support:['practice','body','equip','learn','log'],
+  core:['prep','warm','play','refl'],guide:['goal','review','plan'],support:['practice','body','equip','learn','log'],
   P:{
    prep:{n:['Prepare Round','Preparar vuelta'],steps:'prep',p:['Settle everything before you leave for the course, so nothing bothers you once you are there.','Resolver todo antes de salir para la cancha, para que nada te moleste una vez ahí.'],
      in:[['Tee time, course, weather','Horario, cancha, clima'],["Last round's lessons","Lo aprendido en la última vuelta"],['My plan','Mi plan']],
@@ -13204,14 +13204,14 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    grat:{n:['Express Gratitude','Expresar gratitud'],steps:'rd',p:['Before the first tee, remember why you play.','Antes del tee del 1, acordarte de por qué jugás.'],
      in:[['Why you play (your own words)','Por qué jugás (con tus palabras)']],out:[['A calm first tee','Un tee del 1 tranquilo']],what:[],who:[['Playing partners','Compañeros de juego']],
      how:[['A task inside Play Golf','Una tarea dentro de Jugar golf']],kpi:['why'],sup:[],ctl:['review']},
-   play:{n:['Play Holes','Jugar hoyos'],steps:'shot',p:['The same process on every shot, from the first tee shot to the last putt.','El mismo proceso en cada tiro, desde la primera salida hasta el último putt.'],
+   play:{n:['Play Round','Jugar vuelta'],steps:'shot',p:['The same process on every shot, from the first tee shot to the last putt.','El mismo proceso en cada tiro, desde la primera salida hasta el último putt.'],
      in:[['Raffle tickets','Números de rifa'],['Course and conditions','Cancha y condiciones'],['Course plan','Plan de cancha']],
      out:[['Score','Score'],['Strokes gained','Strokes gained'],['Tiger 5','Tiger 5'],['What I learned','Qué aprendí']],
      what:[['Bag','Bolsa'],['Rangefinder','Medidor'],['Scorecard','Tarjeta'],['Golfimbul','Golfimbul']],who:[['Playing partners','Compañeros de juego'],['Caddie','Caddie'],['Coach','Profesor']],
      how:[['Play Shot: plan, commit, execute, review','Jugar tiro: planear, decidir, ejecutar, revisar'],['Course plan','Plan de cancha']],kpi:['diff','sg','t5','comp'],sup:['practice','body','equip','log'],ctl:['review']},
-   refl:{n:['Review Round','Revisar vuelta'],steps:'refl',p:['Turn the round into one lesson and the next focus.','Convertir la vuelta en un aprendizaje y el próximo foco.'],
+   refl:{n:['Analyze Round','Analizar vuelta'],steps:'refl',p:['Turn the round into one lesson and the next focus.','Convertir la vuelta en un aprendizaje y el próximo foco.'],
      in:[['Round data','Datos de la vuelta'],['What I learned','Qué aprendí']],out:[['Lesson','Aprendizaje'],["Next round's focus","Foco de la próxima vuelta"],['Updated My plan','Mi plan actualizado']],
-     what:[['Golfimbul round report and Story','Reporte y Story de la vuelta en Golfimbul']],who:[['Coach (optional)','Profesor (opcional)']],how:[['Review Round, in BPMN','Revisar vuelta, en BPMN']],kpi:['lesson'],sup:['log'],ctl:['review']},
+     what:[['Golfimbul round report and Story','Reporte y Story de la vuelta en Golfimbul']],who:[['Coach (optional)','Profesor (opcional)']],how:[['Analyze Round, in BPMN','Analizar vuelta, en BPMN']],kpi:['lesson'],sup:['log'],ctl:['review']},
    goal:{n:['Set Goal','Fijar objetivo'],g:1,p:['Decide where you are going and against whom you measure yourself.','Decidir adónde vas y contra quién te medís.'],
      in:[['Index','Índice'],['Scoring level','Nivel de juego'],['Time available','Tiempo disponible']],out:[['Goal handicap','Hándicap objetivo'],['Benchmark level','Nivel de referencia']],
      what:[['Golfimbul Profile','Perfil de Golfimbul']],who:[['Coach','Profesor']],how:[],kpi:['goal'],sup:[],ctl:['review']},
