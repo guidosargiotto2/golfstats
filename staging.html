@@ -8196,7 +8196,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    L.querySelectorAll('a.ll').forEach(function(a){a.onclick=function(e){e.preventDefault();var t=L.querySelector(a.getAttribute('href'));if(t)L.scrollTo({top:t.offsetTop-60,behavior:'smooth'});};});
    try{var io=new IntersectionObserver(function(es2){es2.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}});},{root:L,threshold:.12});L.querySelectorAll('.rv').forEach(function(el){io.observe(el);});}
    catch(e){L.querySelectorAll('.rv').forEach(function(el){el.classList.add('in');});}
-   L.style.display='';return true;}
+   L.style.display='';try{var hs=(location.hash||'').match(/^#(l-[a-z]+)$/);if(hs)setTimeout(function(){var t=L.querySelector('#'+hs[1]);if(t)L.scrollTo({top:t.offsetTop-60});},120);}catch(e){}return true;}
  if(user){enter(user);
    var ESx=(function(){try{var P=JSON.parse(localStorage.getItem(user+'::scard-prof-v1')||'{}');return P.lang==='es';}catch(e){return false;}})();
    if(OAERR)setTimeout(function(){alert(OAERR==='taken'?(ESx?'Esa cuenta ya está vinculada a otro jugador.':'That account is already linked to another player.'):(ESx?'No se pudo vincular. Probá de nuevo.':'Linking did not work. Please try again.')+' ('+OAERR+')');},500);
@@ -10203,7 +10203,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-17 10:41:31';
+ window.__BUILD='2026-12-17 10:57:40';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
