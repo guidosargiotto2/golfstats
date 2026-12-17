@@ -3058,8 +3058,8 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
     <div class="card" id="panel_cp"></div>
   </section>
 
-  <section>
-    <h2><span class="n sn">09</span> <span data-i18n="What drives your score">What drives your score</span></h2>
+  <section id="sec_drv">
+    <h2><span data-i18n="What drives your score">What drives your score</span></h2>
     <div id="driversHead" style="margin:0 0 16px;padding:14px 16px;background:rgba(216,196,140,.16);border-left:3px solid var(--sand-deep);border-radius:0 10px 10px 0;font-size:15px;line-height:1.55;color:var(--ink)"></div>
     <div class="card"><div class="chartbox" style="height:420px"><canvas id="driversChart" role="img" aria-label="Correlation of each stat with score to par"></canvas></div></div>
   </section>
@@ -10219,7 +10219,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-16 22:57:34';
+ window.__BUILD='2026-12-16 23:13:55';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12150,6 +12150,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 #view-stats[data-st="tab"]>section,#view-stats[data-st="detail"]>section:not(.stShow){display:none!important}
 #view-stats[data-st="detail"]>section.stShow{display:block!important}
 #view-stats[data-st="all"]>section.stDup{display:none!important}
+#view-stats[data-st="tab"][data-home="1"]>section#sec_drv{display:block!important;margin-top:22px}
 #view-stats[data-st="tab"]>section.stHere{display:block!important;margin-top:6px;animation:pcIn .3s ease both}
 #view-stats .stMore button.on{background:var(--pine);color:#f6f2e7;border-color:var(--pine)}
 #stHost{margin:10px 0 6px}
@@ -12246,7 +12247,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
   putt:[['Putting','Putt'],['SG: Putting','Mistakes: 3-putts','One-putt holes','Putts per GIR','Putts / round']]
  };
  var HOME=['Score to par','SG: Total','Mistakes: total','SG: Off tee','SG: Approach','SG: Around green','SG: Putting','Putts / round'];
- var TABS=[['home',['Overview','Resumen']],['tee',AREAS.tee[0]],['app',AREAS.app[0]],['short',AREAS.short[0]],['putt',AREAS.putt[0]],['proc',['Process','Proceso']],['course',['Courses','Canchas']],['clubs',['Clubs','Palos']],['all',['Orphan charts','Gráficos huérfanos']]];
+ var TABS=[['home',['Overview','Resumen']],['tee',AREAS.tee[0]],['app',AREAS.app[0]],['short',AREAS.short[0]],['putt',AREAS.putt[0]],['proc',['Process','Proceso']],['course',['Courses','Canchas']],['clubs',['Clubs','Palos']]];
  var areaOf=function(k){for(var a in AREAS)if(AREAS[a][1].indexOf(k)>=0)return a;return 'score';};
  var name=function(k){return M[k]?T(M[k][0][0],M[k][0][1]):k;};
  var user=function(){return localStorage.getItem('app-user')||'';};
@@ -12384,6 +12385,29 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    if((r=u.match(/^(\d)\s*(I|IRON)?$/)))return r[1]+'i';if(/^(PW|P|PITCHING WEDGE)$/.test(u))return 'PW';if(/^(GW|AW|G|A|GAP WEDGE|APPROACH WEDGE)$/.test(u))return 'GW';
    if(/^(SW|S|SAND WEDGE)$/.test(u))return 'SW';if(/^(LW|L|LOB WEDGE)$/.test(u))return 'LW';if((r=u.match(/^(\d{2})°?$/)))return r[1]+'°';if(/^(PT|PUTTER)$/.test(u))return 'Pt';return m;}
  var CORD=['Dr','2W','3W','4W','5W','7W','2H','3H','4H','5H','6H','2i','3i','4i','5i','6i','7i','8i','9i','PW','GW','50°','52°','54°','SW','56°','58°','LW','60°'];
+ /* putting dispersion: where putts finish around the hole, by first-putt length. A holed putt is the center; a miss sits on the side you marked, as far out as the next putt is long.
+    Same ellipse as the clubs: covariance of the finishes, sized to hold half of the putts. */
+ function puttEllHTML(){try{
+   var B=[{k:'s',n:T('Inside 10 ft','Dentro de 10 ft'),lo:0,hi:10,col:'#1f7a4d',pts:[]},{k:'m',n:T('10 to 22 ft','10 a 22 ft'),lo:10,hi:22,col:'#c9981f',pts:[]},{k:'l',n:T('Lag putts, 22 ft+','Putts largos, 22 ft+'),lo:22,hi:1e9,col:'#1b4f7a',pts:[]}];
+   (R||[]).slice(-40).forEach(function(r){if(!Array.isArray(r.holes))return;
+     var has=r.holes.some(function(h){return h&&(h.shots||[]).some(function(x){return x&&x.lie==='putt'&&x.disp&&x.disp!=='ok';});});if(!has)return;   /* only rounds where the miss side was logged, so holed putts are not over-counted */
+     r.holes.forEach(function(h){if(!h||h.done===false)return;var S=(h.shots||[]).filter(function(x){return x&&x.conf!==false;});
+       S.forEach(function(x,i){if(x.lie!=='putt')return;var d=+x.dist;if(!(d>0))return;var b=d<10?B[0]:d<22?B[1]:B[2],nx=S[i+1];
+         if(!nx||nx.lie!=='putt'){b.pts.push([0,0]);return;}var lv=+nx.dist,c=String(x.disp||'');if(!(lv>0)||!c||c==='ok')return;
+         var lx=(/L$/.test(c)&&c!=='LO')||c==='I'?-1:(/R$/.test(c)||c==='D')?1:0,ly=(/^S/.test(c)||c==='C')?-1:/^(G|LO)/.test(c)?1:0;if(!lx&&!ly)return;var dg=(lx&&ly)?0.707:1;b.pts.push([lx*lv*dg,ly*lv*dg]);});});});
+   var fit=function(pts){var n=pts.length;if(n<8)return null;var mx=0,my=0;pts.forEach(function(p){mx+=p[0];my+=p[1];});mx/=n;my/=n;var sxx=0,syy=0,sxy=0;pts.forEach(function(p){var dx=p[0]-mx,dy=p[1]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy;});sxx/=(n-1);syy/=(n-1);sxy/=(n-1);
+     var tr=sxx+syy,df=Math.sqrt(Math.max(0,(sxx-syy)*(sxx-syy)/4+sxy*sxy)),l1=tr/2+df,l2=Math.max(0,tr/2-df);return {mx:mx,my:my,a:Math.sqrt(l1*1.386),b:Math.sqrt(l2*1.386),ang:0.5*Math.atan2(2*sxy,sxx-syy)*180/Math.PI,n:n,miss:pts.filter(function(p){return p[0]||p[1];}).length};};
+   var E=B.map(function(b){var e=fit(b.pts);return e?{b:b,e:e}:null;}).filter(Boolean);if(!E.length)return '';
+   var R0=Math.max(3,Math.max.apply(null,E.map(function(q){return Math.max(Math.abs(q.e.mx),Math.abs(q.e.my))+q.e.a;}))*1.15),S2=320,c0=S2/2,k=(S2/2-14)/R0,f1=function(v){return (Math.round(v*10)/10).toFixed(1);};
+   var rings='';[1,2,3,5,10,15,20].filter(function(r){return r<R0;}).forEach(function(r){rings+='<circle cx="'+c0+'" cy="'+c0+'" r="'+(r*k).toFixed(1)+'" fill="none" stroke="#d9e4d2" stroke-dasharray="3 4"/><text x="'+(c0+r*k*0.71+3).toFixed(1)+'" y="'+(c0-r*k*0.71).toFixed(1)+'" class="clbA">'+r+'</text>';});
+   var dots='',ells='';E.forEach(function(q){var st=Math.max(1,Math.floor(q.b.pts.length/250));q.b.pts.forEach(function(p,i){if(i%st||(!p[0]&&!p[1]))return;var cl=function(v){return Math.max(-R0,Math.min(R0,v));};dots+='<circle cx="'+(c0+cl(p[0])*k).toFixed(1)+'" cy="'+(c0-cl(p[1])*k).toFixed(1)+'" r="2.6" fill="'+q.b.col+'" fill-opacity=".4"/>';});
+     var e=q.e,cx=(c0+e.mx*k).toFixed(1),cy=(c0-e.my*k).toFixed(1);ells+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(e.a*k).toFixed(1)+'" ry="'+(e.b*k).toFixed(1)+'" transform="rotate('+(-e.ang).toFixed(1)+' '+cx+' '+cy+')" fill="'+q.b.col+'" fill-opacity=".07" stroke="'+q.b.col+'" stroke-width="1.8"/>';});
+   var bias=function(e){var a=[];if(Math.abs(e.my)>=0.3)a.push(f1(Math.abs(e.my))+' ft '+(e.my<0?T('short','corto'):T('past','pasado')));if(Math.abs(e.mx)>=0.3)a.push(f1(Math.abs(e.mx))+' ft '+(e.mx<0?T('left','izq.'):T('right','der.')));return a.length?a.join(' · '):T('centered on the hole','centrado en el hoyo');};
+   var rows=E.map(function(q){var e=q.e;return '<b class="clbDr"><i style="background:'+q.b.col+'"></i>'+q.b.n+' <u>'+f1(2*e.a)+' × '+f1(2*e.b)+' ft</u></b><small class="clbDs">'+T('area ','área ')+f1(Math.PI*e.a*e.b)+' ft² · '+T('average finish ','final promedio ')+bias(e)+' · '+e.n+' putts, '+e.miss+' '+T('missed','errados')+'</small>';}).join('');
+   return '<div class="stBoxX clbBox" style="margin-top:18px"><div class="clbCard"><h4 class="lvH">'+T('Putting dispersion','Dispersión de putts')+'</h4><div class="clbTW"><svg class="clbTg" viewBox="0 0 '+S2+' '+S2+'">'+rings+'<line x1="'+c0+'" y1="8" x2="'+c0+'" y2="'+(S2-8)+'" stroke="#cfdcc4"/><line x1="8" y1="'+c0+'" x2="'+(S2-8)+'" y2="'+c0+'" stroke="#cfdcc4"/>'+dots+ells+'<circle cx="'+c0+'" cy="'+c0+'" r="4" fill="#0f3a2c"/>'+
+     '<text x="'+c0+'" y="18" text-anchor="middle" class="clbA">'+T('PAST','PASADO')+'</text><text x="'+c0+'" y="'+(S2-6)+'" text-anchor="middle" class="clbA">'+T('SHORT','CORTO')+'</text><text x="10" y="'+(c0-6)+'" class="clbA">'+T('LEFT','IZQ.')+'</text><text x="'+(S2-10)+'" y="'+(c0-6)+'" text-anchor="end" class="clbA">'+T('RIGHT','DER.')+'</text></svg>'+
+     '<div class="clbTK"><div><span>'+T('Dispersion ellipse: half of the putts finish inside it','Elipse de dispersión: la mitad de los putts termina adentro')+'</span>'+rows+'<small class="clbDs" style="margin-top:6px">'+T('Long axis × short axis, in feet. A smaller ellipse means tighter putting from that length.','Eje largo × eje corto, en pies. Una elipse más chica es un putt más preciso desde esa distancia.')+'</small></div>'+
+     '<p class="oppN">'+T('The hole is the center. A holed putt counts at the center; a missed putt sits on the side you marked, as far out as your next putt was long. Dots are the misses. Rings in feet. Only rounds where you logged the miss side.','El hoyo es el centro. Un putt embocado cuenta en el centro; uno errado va del lado que marcaste, tan lejos como fue largo tu putt siguiente. Los puntos son los errados. Anillos en pies. Solo vueltas donde cargaste el lado del error.')+'</p></div></div></div></div>';}catch(e){return '';}}
  function clubsHTML(){var C={},AT=(typeof atgYd==='function')?atgYd():30;
    (R||[]).slice(-40).forEach(function(r){if(!Array.isArray(r.holes))return;r.holes.forEach(function(h){if(!h)return;var S=(h.shots||[]).filter(function(x){return x&&x.conf!==false;});if(h.done===false)return;
      S.forEach(function(x,k){var cc=cNorm(x.club);if(!x.club||x.lie==='putt'||cc==='Pt')return;var nx=S[k+1],o=C[cc]=C[cc]||{c:cc,n:0,d:[],sg:0,sgn:0,m:{ok:0,L:0,R:0,S:0,G:0},mn:0,pts:[]};o.n++;
@@ -12523,7 +12547,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  function paint(){CACHE={};var cur=ST.tab==='detail'?ST.back:ST.tab;
    var cnt=function(a){return AREAS[a]?AREAS[a][1].map(ev).filter(function(o){return o&&o.flag&&!snoozed(o.k);}).length:0;};
    tabsEl.innerHTML=TABS.map(function(t){var n=cnt(t[0]);return '<button type="button" role="tab" data-tab="'+t[0]+'" class="'+(t[0]===cur?'on':'')+'">'+T(t[1][0],t[1][1])+(n?'<em>'+n+'</em>':'')+'</button>';}).join('');
-   view.setAttribute('data-st',ST.tab==='all'?'all':(ST.tab==='detail'||ST.tab==='proc')?'detail':'tab');
+   view.setAttribute('data-st',ST.tab==='all'?'all':(ST.tab==='detail'||ST.tab==='proc')?'detail':'tab');view.setAttribute('data-home',(ST.tab==='home'&&(R||[]).length)?'1':'0');
    if(ST.tab==='proc'){if(hcp&&hcp.parentNode!==hcpHome)hcpHome.appendChild(hcp);backEl.innerHTML='';body.innerHTML='<p class="stProcP">'+T('Process metrics measure how you play, not what you score: whether you did what you planned, and which step of the hole breaks most often. Change these and the score follows.','Las métricas de proceso miden cómo jugás, no cuánto hacés: si hiciste lo que planeaste y qué paso del hoyo se rompe más seguido. Cambiá esto y el score acompaña.')+'</p>';body.insertAdjacentHTML('beforeend',window.tixStats?window.tixStats():'');showSec(['sec_cp','sec_par'].map(function(i){return document.getElementById(i);}));var _n=0;view.querySelectorAll(':scope > section.stShow .n.sn').forEach(function(x){_n++;x.textContent='0'+_n;});return;}
    if(hcp&&hcp.parentNode!==hcpHome&&ST.tab!=='home')hcpHome.appendChild(hcp);
    if(ST.tab==='detail'){var bn=TABS.filter(function(t){return t[0]===ST.back;})[0];backEl.innerHTML='<button type="button" data-tab="'+ST.back+'">← '+T('Back to ','Volver a ')+(bn?T(bn[1][0],bn[1][1]):'')+'</button>';body.innerHTML='';showSec(ST.sec);return;}
@@ -12532,7 +12556,8 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    if(!(R||[]).length){body.innerHTML='';return;}
    body.innerHTML=ST.tab==='home'?homeHTML():ST.tab==='prog'?progHTML():ST.tab==='course'?courseHTML():ST.tab==='clubs'?clubsHTML():areaHTML(ST.tab);
    try{var cs=body.querySelector('#crsSel');if(cs)cs.onchange=function(){ST.course=cs.value;paint();};body.querySelectorAll('[data-clb]').forEach(function(b){b.onclick=function(){var c=b.getAttribute('data-clb');ST.clubs=ST.clubs||[];if(c==='*')ST.clubs=[];else{var i=ST.clubs.indexOf(c);if(i>=0)ST.clubs.splice(i,1);else{ST.clubs.push(c);if(ST.clubs.length>4)ST.clubs.shift();}}var sy=window.scrollY;paint();try{window.scrollTo(0,sy);}catch(_){}};});}catch(e){}
-   try{if(window.STX){if(ST.tab==='home'){var ol=body.querySelector('#stOppLite'),mx=body.querySelector('#stMoreX');if(ol)ol.innerHTML=window.STX('homeLite')||'';if(mx)mx.innerHTML=window.STX('home')||'';else body.insertAdjacentHTML('beforeend',window.STX('home')||'');}else body.insertAdjacentHTML('beforeend',window.STX(ST.tab)||'');}}catch(e){}   /* where the strokes are, and the golfer against a scoring level */
+   try{if(window.STX){if(ST.tab==='home'){var ol=body.querySelector('#stOppLite'),mx=body.querySelector('#stMoreX');if(ol)ol.innerHTML=window.STX('homeLite')||'';if(mx)mx.innerHTML=window.STX('home')||'';else body.insertAdjacentHTML('beforeend',window.STX('home')||'');}else body.insertAdjacentHTML('beforeend',window.STX(ST.tab)||'');}}catch(e){}
+   if(ST.tab==='putt')body.insertAdjacentHTML('beforeend',puttEllHTML());   /* where the strokes are, and the golfer against a scoring level */
    if(ST.tab==='home'&&hcp){var sl=document.getElementById('stHcpHome');if(sl)sl.appendChild(hcp);}}
  var raw=window.renderAll,busy=false;
  function apply(redraw){try{sessionStorage.setItem('gs-sttab',ST.tab==='detail'?ST.back:ST.tab);}catch(e){}paint();
