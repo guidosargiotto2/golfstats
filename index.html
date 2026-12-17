@@ -7305,6 +7305,7 @@ function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a
     lvH+='<div class="rsLv"><div class="rsLvT"><span>'+T('Median leave from 100–200 yards','Mediana de lo que te queda desde 100–200 yardas')+' · '+leaves.length+' '+T('shots','tiros')+'</span></div>'+
       '<div class="rsLvS lvTop">'+LAD.map(function(l){return '<i style="left:'+X(l[0])+'%"><em>'+l[0]+'</em><u>'+l[1]+'</u></i>';}).join('')+'<s class="'+tone+'" style="left:'+X(m)+'%"></s><b class="lvVal '+tone+'" style="left:'+X(m)+'%">'+m+' ft</b></div>'+
       '<p class="rsSbN">'+T((m<=23?'Today this number was at PGA Tour level. ':'Today this number was closest to a '+near[1]+'. ')+'It is the most telling number for a mid handicap: sort what you leave from 100–200 yards, closest to furthest, and take the middle one. Lower is better. One round is a small sample.',(m<=23?'Hoy este número estuvo a nivel PGA Tour. ':'Hoy este número estuvo más cerca de quien '+near[1]+'. ')+'Es el número que más dice para un hándicap medio: ordená lo que te queda desde 100–200 yardas, de más cerca a más lejos, y tomá el del medio. Menos es mejor. Una vuelta es una muestra chica.')+'</p></div>';}
+  lvH='';   /* one round holds too few approaches for a median leave to mean anything: it lives in Statistics, over many rounds */
   return html+'</div>'+(lvH?'<div class="rsShots rsLeaveBox"><div class="rsMoreK">'+T('Approach precision','Precisión de los approaches')+' '+oppProto()+'</div><h4>'+T('How close your approaches finished','Qué tan cerca quedaron tus approaches')+'</h4>'+lvH+'</div>':'');}catch(e){return '';}}   /* median leave is its own section, not part of shot by shot */
 /* ===== PROTOTYPE · opportunity = skill difference × frequency (Mark Broadie): how far each kind of shot is from the benchmark, how often it comes up in a round,
    and what the two multiply to. Used on the Improve page, on each suggestion, and in the coach's report ===== */
@@ -10198,7 +10199,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-17 15:02:09';
+ window.__BUILD='2026-12-17 18:12:34';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
