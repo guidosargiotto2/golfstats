@@ -10225,7 +10225,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-17 10:06:19';
+ window.__BUILD='2026-12-17 10:12:21';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12158,6 +12158,12 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 #view-stats[data-st="all"]>section.stDup{display:none!important}
 #view-stats[data-st="tab"][data-home="1"]>section#sec_drv{display:block!important;margin-top:22px}
 #stHcpHome,#stOppLite{display:none}
+.ntC:not(.ntO){display:none!important}
+.ntBtn{display:inline-block;border:0;background:none;padding:4px 0;margin:4px 0;color:var(--ink-soft,#5c6357);font:600 12px var(--cond,'Trebuchet MS',sans-serif);letter-spacing:.04em;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.ntBtn:hover{color:var(--pine,#0f3a2c)}
+.ntC.ntO{animation:pcIn .25s ease both}
+.clC:not(.clO){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+
 .plBox .plR{display:grid;grid-template-columns:minmax(160px,1.2fr) 2fr minmax(110px,auto);gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .plBox .plN b{display:block;font-family:var(--serif);font-size:17px;color:var(--pine)}
 .plBox .plN span{display:block;font:500 12.5px/1.35 var(--cond);color:var(--ink-soft)}
@@ -12338,8 +12344,8 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    var G={tee:'t',app:'a',short:'s',putt:'p'}[area],A=window.OPP.analyze((window.getLoggedRounds?window.getLoggedRounds():R)||[],'goal');
    var top=A.rows.filter(function(o){return o.ok&&o.per<-0.05&&(!G||o.grp===G);}).sort(function(x,y){return x.per-y.per;})[0];if(!top)return '';
    var gs=(+g<0?'+'+(-g):String(+g)),go="try{if(window.showView)window.showView('practice');window.scrollTo(0,0);}catch(e){}";
-   return '<p class="stAttP stGoal">'+T('Stable is not the same as at your goal. To play to handicap '+gs+', the biggest gap'+(G?' here':'')+' is <b>'+top.lbl[0].toLowerCase()+'</b>: <b class="dn">'+top.per.toFixed(1)+'</b> strokes a round.','Estable no es lo mismo que estar en tu objetivo. Para jugar hándicap '+gs+', la brecha más grande'+(G?' acá':'')+' es <b>'+top.lbl[1].toLowerCase()+'</b>: <b class="dn">'+top.per.toFixed(1)+'</b> golpes por vuelta.')+
-     ' <a href="#" onclick="event.preventDefault();'+go+'">'+T('Work on it in Improve →','Trabajalo en Mejorar →')+'</a></p>';}catch(e){return '';}}
+   return '<p class="stAttP stGoal">'+T('Biggest gap'+(G?' here':'')+' to your goal (handicap '+gs+'): <b>'+top.lbl[0].toLowerCase()+'</b>, <b class="dn">'+top.per.toFixed(1)+'</b> a round.','Mayor brecha'+(G?' acá':'')+' con tu objetivo (hándicap '+gs+'): <b>'+top.lbl[1].toLowerCase()+'</b>, <b class="dn">'+top.per.toFixed(1)+'</b> por vuelta.')+
+     ' <a href="#" onclick="event.preventDefault();'+go+'">'+T('Work on it →','Trabajalo →')+'</a></p>';}catch(e){return '';}}
  /* obviously wrong data is shown as wrong, never averaged in silence */
  function wrong(){var out=[];(R||[]).slice(-20).forEach(function(r){if((r.holesPlayed||18)<18)return;if(r.score!=null&&(r.score<55||r.score>150))out.push([r.date||'',T('score ','score ')+r.score]);else if(r.putts!=null&&(r.putts<15||r.putts>55))out.push([r.date||'',r.putts+' putts']);});return out.slice(0,3);}
  var legend=function(){return '<div class="stLeg"><span><i style="background:'+COL.b2+'"></i>'+T('changed for the worse','cambió para peor')+'</span><span><i style="background:'+COL.b1+'"></i>'+T('a round outside, bad side','una vuelta afuera, lado malo')+'</span><span><i style="background:'+COL.g1+'"></i>'+T('a round outside, good side','una vuelta afuera, lado bueno')+'</span><span><i style="background:'+COL.g2+'"></i>'+T('changed for the better','cambió para mejor')+'</span><span><i style="background:'+COL.z+'"></i>'+T('snoozed','en pausa')+'</span><span class="stLegN">'+T('No dot = inside your normal range. Flags come from your control charts.','Sin punto = dentro de tu rango normal. Las marcas salen de tus gráficos de control.')+'</span></div>';};
@@ -12625,6 +12631,23 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 
 </script>
 <script>
+/* ===== NOTES ON TAP: the number first, the explanation one tap away. Long notes (20+ words, no bold figure in them) fold behind a small link; long "why" paragraphs show three lines ===== */
+(function(){try{
+ var SEL='.oppN,.dpMute,.stProcP,.gpSub,.stLeg,#view-stats > section > p.lead,#view-stats .legend';
+ var es=function(){return window.__LANG==='es';};
+ var lbl=function(el){return el.classList.contains('stLeg')||el.classList.contains('legend')?(es()?'Qué significan los colores':'What the colors mean'):(es()?'Cómo se calcula':'How it is worked out');};
+ var words=function(el){return (el.textContent||'').trim().split(/\s+/).length;};
+ var fold=function(el){if(el.getAttribute('data-nt'))return;el.setAttribute('data-nt','1');
+   if(words(el)<20||el.querySelector('b,strong'))return;
+   var b=document.createElement('button');b.type='button';b.className='ntBtn';b.textContent=lbl(el)+' ▸';b.setAttribute('aria-expanded','false');
+   b.onclick=function(e){e.stopPropagation();var o=el.classList.toggle('ntO');b.textContent=lbl(el)+(o?' ▾':' ▸');b.setAttribute('aria-expanded',o?'true':'false');};
+   el.classList.add('ntC');el.parentNode.insertBefore(b,el);};
+ var clamp=function(el){if(el.getAttribute('data-cl'))return;el.setAttribute('data-cl','1');if(words(el)<30)return;el.classList.add('clC');el.title=es()?'Tocá para leer todo':'Tap to read it all';el.addEventListener('click',function(e){if(e.target.closest('a,button'))return;el.classList.toggle('clO');});};
+ var pend=false,scan=function(){pend=false;document.querySelectorAll(SEL).forEach(function(el){if(!el.closest('#landing'))fold(el);});document.querySelectorAll('.prWhy,.dpRead').forEach(clamp);};
+ new MutationObserver(function(){if(!pend){pend=true;requestAnimationFrame(scan);}}).observe(document.body,{childList:true,subtree:true});
+ scan();
+}catch(e){}})();
+
 /* ===== FREEZEWATCH: when the page stops answering, a worker (which keeps running) reports where it was: the last click, the screen, and the function it was inside ===== */
 (function(){try{
  if(!window.Worker||!window.Blob||!window.URL)return;
@@ -13642,7 +13665,7 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
      chip('T',M.date?(M.months>0?'':'no'):'no',T('Time-bound','Con fecha'),M.date?fd(M.date):T('No date yet','Todavía sin fecha'))+'</div>';
    return '<div class="gpK">'+T('Your goal','Tu objetivo')+'</div>'+
      '<h3>'+(M.has?T('Average <b>'+fs(M.goalS)+'</b> to par'+(M.date?' by <b>'+fd(M.date)+'</b>':''),'Promediar <b>'+fs(M.goalS)+'</b> al par'+(M.date?' para el <b>'+fd(M.date)+'</b>':'')):T('Where do you want to get to, and by when?','¿Adónde querés llegar, y para cuándo?'))+'</h3>'+
-     '<p class="gpNow">'+(M.nowS!=null?T('Today you average '+fs(M.nowS)+', counting every round.','Hoy promediás '+fs(M.nowS)+', contando todas las vueltas.'):'')+(M.hi!=null?' '+T('Handicap index '+fh(M.hi)+', for reference: an index drops your worst rounds, this goal does not.','Hándicap index '+fh(M.hi)+', como referencia: un index descarta tus peores vueltas, este objetivo no.'):'')+(M.conv?' '+T('Read from your earlier index goal; change it below.','Tomado de tu objetivo de index anterior; cambialo abajo.'):'')+'</p>'+
+     '<p class="gpNow">'+(M.nowS!=null?T('Today: '+fs(M.nowS)+' average, every round counted.','Hoy: '+fs(M.nowS)+' de promedio, todas las vueltas.'):'')+(M.hi!=null?' '+T('Index '+fh(M.hi)+'.','Index '+fh(M.hi)+'.'):'')+(M.conv?' '+T('Read from your earlier index goal; change it below.','Tomado de tu objetivo de index anterior; cambialo abajo.'):'')+'</p>'+
      '<div class="gpEd"><label>'+T('Average score to par','Promedio al par')+'<input type="text" data-gp="goal" value="'+(M.has?E(fs(M.goalS)):'')+'" placeholder="+4.0"></label>'+
        '<label>'+T('By when','Para cuándo')+'<input type="date" data-gp="date" value="'+E(M.date)+'" min="'+iso(new Date())+'"></label>'+
        '<div class="gpQuick">'+[3,6,12].map(function(m){return '<button type="button" data-gpq="'+m+'">+'+m+' '+T('months','meses')+'</button>';}).join('')+'</div>'+
