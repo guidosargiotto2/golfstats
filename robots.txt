@@ -1,4 +1,4 @@
-# Golfimbul — the landing page is public; the API, drafts and players' data are not. (rev 8)
+# Golfimbul — the landing page is public; the API, drafts and players' data are not. (rev 9)
 
 # AI training crawlers: no access at all (Golfimbul's pages are not training data)
 User-agent: GPTBot
@@ -28,6 +28,7 @@ Allow: /$
 Allow: /privacy
 Allow: /terms
 Allow: /help
+Allow: /about
 Allow: /refund
 Allow: /process-driven-golf
 Allow: /golf-guiado-por-procesos
@@ -49,7 +50,10 @@ Allow: /og-golfimbul
 Allow: /privacy
 Allow: /terms
 Allow: /help
+Allow: /about
 Allow: /refund
+Allow: /process-driven-golf
+Allow: /golf-guiado-por-procesos
 Allow: /legal.css
 Allow: /legal.js
 Disallow: /api/

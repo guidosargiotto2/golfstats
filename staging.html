@@ -2502,7 +2502,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #landing .lHogan .hogQ .hogB{color:#d8c48c}
 #landing .lHogan .hogQ figcaption{color:#b9ad86}#landing .lHogan .hogQ figcaption b{color:#f6f2e7}.hogQ figcaption b{display:block;font-family:'Snell Roundhand','Segoe Script','Brush Script MT','Lucida Handwriting','Dancing Script',cursive;font-weight:400;font-size:clamp(34px,4.2vw,46px);line-height:1.1;letter-spacing:0;text-transform:none;margin:4px 0 8px}#landing .lHogan .hogQ figcaption i{color:#b9ad86}
 .valWrap{display:grid;grid-template-columns:1fr 1.05fr;gap:34px;align-items:center;}
-.lvlRow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0 10px;counter-reset:lv}
+.lvlRow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 10px;counter-reset:lv}
 .lvlC{position:relative;background:#fffdf7;border:1px solid #e2ddcc;border-radius:14px;padding:16px 16px 14px;transition:transform .25s,box-shadow .25s,border-color .25s}
 .lvlC::before{counter-increment:lv;content:"";position:absolute;left:0;top:0;height:4px;border-radius:14px 14px 0 0;background:#1f7a4d;width:calc(25% * var(--w,1))}
 .lvlC:nth-child(1){--w:1}.lvlC:nth-child(2){--w:2}.lvlC:nth-child(3){--w:3}.lvlC:nth-child(4){--w:4}
@@ -2526,15 +2526,15 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #landing .valArt .vpulse{transform-origin:245px 120px;animation:valPulse 2.4s ease-out infinite;}
 @keyframes valPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.4);opacity:0}}
 #landing .valArt .vq2{font-family:var(--cond);font-size:11.5px;fill:#8a8471;}
-#landing .valLv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 6px;}
+#landing .valLv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 6px;}
 #landing .valL{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:8px 9px;position:relative;overflow:hidden;}
 #landing .valL b{display:block;font-family:var(--serif);font-size:14px;color:var(--pine);}
 #landing .valL span{display:block;font-family:var(--cond);font-size:11.5px;color:var(--ink-soft);margin:2px 0 6px;}
 #landing .valL i{display:block;height:5px;border-radius:3px;background:var(--fairway);}
 #landing .valL.valC{border-style:dashed;}
-#landing .valCap{font-size:12px;color:#8a8471;margin:0 0 6px;}
+#landing .valCap{font-size:12px;color:#66614f;margin:0 0 6px;}
 @media(max-width:560px){#landing .valLv{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#landing .valNote{font-size:12.5px;color:#8a8471;line-height:1.5;margin:6px 0 0;}
+#landing .valNote{font-size:12.5px;color:#66614f;line-height:1.5;margin:6px 0 0;}
 @media(max-width:820px){#landing .valWrap{grid-template-columns:1fr;gap:16px}}
 @media(prefers-reduced-motion:reduce){#landing .valArt .vpulse{animation:none}#landing .valArt .vdot{opacity:1;transform:none}}
 #landing .startLine2::after{content:'\201D';font-style:normal;margin-left:.08em;opacity:.55}
@@ -2558,7 +2558,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #landing .tier li::before{content:'';position:absolute;left:1px;top:12px;width:7px;height:7px;border-radius:50%;background:var(--sand-deep);}
 #landing .tier.plus li::before,#landing .tier.pro li::before{background:var(--sand);}
 #landing .tier li:first-child{font-weight:700;}
-#landing .lteam{grid-column:2/5;display:flex;align-items:center;gap:18px;margin-top:0;border:1px dashed var(--sand-deep);border-radius:16px;padding:16px 20px;background:rgba(216,196,140,.14);}
+#landing .lteam{grid-column:1/-1;display:flex;align-items:center;gap:18px;margin-top:0;border:1px dashed var(--sand-deep);border-radius:16px;padding:16px 20px;background:rgba(216,196,140,.14);}
 #landing .lteam b{display:block;font-family:var(--serif);font-size:19px;color:var(--pine);margin-bottom:3px;}
 #landing .lteam span{font-size:14.5px;line-height:1.5;color:var(--ink-soft);}
 #landing .lteamB{flex:none;width:64px;height:64px;border-radius:50%;background:var(--pine);color:var(--sand);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:22px;}
@@ -2626,12 +2626,12 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 </style>
 <div class="lnav"><div class="lw"><div class="lbrand"><svg width="30" height="30" viewBox="0 0 116 116" aria-hidden="true" class="gmark"><defs><clipPath id="gmk1"><circle cx="58" cy="58" r="50"/></clipPath></defs><circle cx="58" cy="58" r="50" fill="#fbf6e6"/><g clip-path="url(#gmk1)"><rect x="0" y="30" width="116" height="30" fill="#c2502e" opacity=".07"/><path d="M0 30 H 116 M0 60 H 116" stroke="#c2502e" stroke-width="2.4" stroke-dasharray="4 4"/><polyline points="10,46 20,36 30,52 40,38 50,50 60,40 66,46" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 46 C 74 56 78 72 82 84" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round"/><path d="M0 116 V 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96 V 116 Z" fill="#7aa36a"/><path d="M0 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96" fill="none" stroke="#0f3a2c" stroke-width="2.4"/><path d="M72 100 a 10 10 0 0 1 20 0 Z" fill="#3b2614"/><circle cx="82" cy="90" r="6.4" fill="#fff" stroke="#0f3a2c" stroke-width="2.4"/></g><circle cx="58" cy="58" r="50" fill="none" stroke="#0f3a2c" stroke-width="5"/><circle cx="58" cy="58" r="55" fill="none" stroke="#b89a52" stroke-width="2"/></svg>Golfimbul</div>
  <nav><a class="ll" href="#l-power" data-l="Method|Método">Method</a><a class="ll" href="#l-simple" data-l="Logging|Carga">Logging</a><a class="ll" href="#l-strategy" data-l="Improve|Mejorar">Improve</a><a class="ll" href="#l-plans" data-l="Pricing|Precios">Pricing</a><a class="ll" href="#l-fit" data-l="Is it for you?|¿Es para vos?">Is it for you?</a><a class="lp" href="/about" data-l="About us|Sobre nosotros">About us</a>
- <button class="lang" id="lLang">ES</button><button class="btn2" data-go="in" data-l="Sign in|Entrar" style="padding:8px 14px;font-size:12px">Sign in</button><button class="lmnu" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></nav></div></div>
+ <button class="lang" id="lLang" aria-label="Español / English">ES</button><button class="btn2" data-go="in" data-l="Sign in|Entrar" style="padding:8px 14px;font-size:12px">Sign in</button><button class="lmnu" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></nav></div></div>
 
 <div class="lw"><div class="hero">
  <div class="rv">
   <div class="kick" data-l="Process-Driven Golf|Golf guiado por procesos">Process-Driven Golf</div>
-  <h1 data-lh="<em>Did you get better, or just have a good day?</em><span class=&quot;h1sub&quot;>Only Golfimbul can tell the difference.</span>|<em>¿Mejoraste, o solo tuviste un buen día?</em><span class=&quot;h1sub&quot;>Solo Golfimbul puede ver la diferencia.</span>"><em>Did you get better, or just have a good day?</em><span class="h1sub">Only Golfimbul can tell the difference.</span></h1>
+  <h1 data-lh="<em>Did you get better, or just have a good day?</em><span class=&quot;h1sub&quot;>Golfimbul tells you which.</span>|<em>¿Mejoraste, o solo tuviste un buen día?</em><span class=&quot;h1sub&quot;>Golfimbul te dice cuál.</span>"><em>Did you get better, or just have a good day?</em><span class="h1sub">Golfimbul tells you which.</span></h1>
   <p class="lead" data-l="Golfimbul reads your rounds as a process. It finds what costs you strokes, and proves when a change is real.|Golfimbul lee tus vueltas como un proceso. Encuentra qué te cuesta golpes y demuestra cuándo un cambio es real.">Golfimbul reads your rounds as a process. It finds what costs you strokes, and proves when a change is real.</p>
   <div class="ctas"><button class="btn1" data-go="up" data-l="Start free|Empezá gratis">Start free</button><button class="btn2" data-go="in" data-l="I have an account|Ya tengo cuenta">I have an account</button></div>
   <div class="lEarly" id="lEarly" hidden><div class="lEarlyT"><b data-l="First 30 golfers get 6 months of Pro free.|Los primeros 30 golfistas tienen 6 meses de Pro gratis.">First 30 golfers get 6 months of Pro free.</b><span><strong id="lEarlyN">0</strong> <span data-l="of 30 spots taken. Log one round to claim yours.|de 30 lugares ocupados. Cargá una vuelta y quedate con el tuyo.">of 30 spots taken. Log one round to claim yours.</span></span></div><i class="lEarlyBar"><b id="lEarlyB"></b></i></div>
@@ -2668,7 +2668,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 
 <section class="blk" id="l-power"><div class="lw rv">
  <div class="kick" data-l="Method|Método">Method</div>
- <h2 data-l="Signal, not noise.|Señal, no ruido.">Signal, not noise.</h2>
+ <h2 data-l="A trend, or a good week?|¿Tendencia, o una buena semana?">A trend, or a good week?</h2>
  <p class="sub" data-l="The method that tells real change from noise in any process, applied to your golf.|El método que separa un cambio real del ruido en cualquier proceso, aplicado a tu golf.">The method that tells real change from noise in any process, applied to your golf.</p>
 <!-- "Which golfer is in control?" quiz: kept (window.TWOGOLF), not shown on the landing for now. To restore: <div class="twoGolf" id="twoGolf"></div> -->
  <div class="grid3">
@@ -2726,24 +2726,14 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 </div></section>
 
 
-<section class="blk"><div class="lw rv">
- <h2 data-l="Your whole game. One place.|Todo tu juego. Un lugar.">Your whole game. One place.</h2>
- <p class="sub" data-l="Rounds, bag, friends and coach, on every device.|Vueltas, bolsa, amigos y profesor, en todos tus dispositivos.">Rounds, bag, friends and coach, on every device.</p>
- <div class="who">
-  <div><b data-l="Your rounds, forever|Tus vueltas, para siempre">Your rounds, forever</b><span data-l="Every scorecard, every shot, every lesson you wrote down — on any device.|Cada tarjeta, cada tiro, cada aprendizaje que anotaste — en cualquier dispositivo.">Every scorecard, every shot, every lesson you wrote down — on any device.</span></div>
-  <div><b data-l="Your bag|Tu bolsa">Your bag</b><span data-l="The clubs you carry and how far each one goes, used to predict every shot you log.|Los palos que llevás y cuánto va cada uno, para predecir cada tiro que cargás.">The clubs you carry and how far each one goes, used to predict every shot you log.</span></div>
-  <div><b data-l="Your friends|Tus amigos">Your friends</b><span data-l="Follow each other, compare where each of you gains and loses, share the round.|Seguirse, comparar dónde gana y pierde cada uno, compartir la vuelta.">Follow each other, compare where each of you gains and loses, share the round.</span></div>
-  <div><b data-l="Your coach|Tu profesor">Your coach</b><span data-l="Link your coach. They see every round before the lesson.|Vinculá a tu profesor. Ve cada vuelta antes de la clase.">Link your coach. They see every round before the lesson.</span></div>
- </div>
-</div></section>
+
 
 <section class="blk" id="l-honest"><div class="lw rv">
  <div class="kick" data-l="No shortcuts|Sin atajos">No shortcuts</div>
  <h2 data-l="Valuable from round 1. Full power from round 8.|Valioso desde la vuelta 1. A toda potencia desde la vuelta 8.">Valuable from round 1. Full power from round 8.</h2>
- <p class="sub" data-l="Value from your first round. More with every round you log.|Valor desde tu primera vuelta. Más con cada vuelta que cargás.">Value from your first round. More with every round you log.</p>
  <div class="grid3">
   <div class="feat"><div class="n">1</div><h3 data-l="From your first round|Desde tu primera vuelta">From your first round</h3><p data-l="Strokes gained, a handicap for each part of your game, and your Tiger 5.|Strokes gained, un hándicap para cada parte de tu juego y tus Tiger 5.">Strokes gained, a handicap for each part of your game, and your Tiger 5.</p></div>
-  <div class="feat"><div class="n">5</div><h3 data-l="From five rounds|Desde cinco vueltas">From five rounds</h3><p data-l="Your normal range for every stat.|Tu rango normal en cada estadística.">Your normal range for every stat.</p></div>
+  <div class="feat"><div class="n">5</div><h3 data-l="From five rounds|Desde cinco vueltas">From five rounds</h3><p data-l="A plan for each course you play.|Un plan para cada cancha que jugás.">A plan for each course you play.</p></div>
   <div class="feat"><div class="n">8+</div><h3 data-l="From eight rounds|Desde ocho vueltas">From eight rounds</h3><p data-l="Real change or noise, and what to work on first.|Cambio real o ruido, y en qué trabajar primero.">Real change or noise, and what to work on first.</p></div>
  </div>
  <p class="sub" data-l="Rounds in another app? Bring your history.|¿Vueltas en otra app? Traé tu historia.">Rounds in another app? Bring your history.</p>
@@ -2751,11 +2741,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 
 
 
-<section class="blk" id="l-start"><div class="lw rv startBand">
- <div class="startQ"><span class="startMk">“</span><p class="startLine" data-l="The best time to start improving your golf was the day you got your handicap.|El mejor momento para empezar a mejorar tu golf fue el día que sacaste tu hándicap.">The best time to start improving your golf was the day you got your handicap.</p><p class="startLine2" data-l="The second best time is today.|El segundo mejor momento es hoy.">The second best time is today.</p></div>
- <div class="startTxt"><p data-l="Every round you log makes the signal sharper.|Cada vuelta que cargás hace más clara la señal.">Every round you log makes the signal sharper.</p>
- <button class="btn1" data-go="up" data-l="Start free|Empezá gratis">Start free</button></div>
-</div></section>
+
 <section class="blk" id="l-desk"><div class="lw rv deskWrap">
  <div class="deskTxt">
  <div class="kick" data-l="Three ways to log|Tres formas de cargar">Three ways to log</div>
@@ -2803,7 +2789,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
  <div class="tiers">
   <div class="tier free"><div class="tn">Free</div><div class="tp" data-l="Free|Gratis">Free</div><div class="tu">US$0</div><ul><li data-l="Log every shot, with predictions|Cargá cada tiro, con predicciones">Log every shot, with predictions</li><li data-l="Scorecard, strokes gained and Tiger 5 for each round|Tarjeta, strokes gained y Tiger 5 de cada vuelta">Scorecard, strokes gained and Tiger 5 for each round</li><li data-l="One round at a time|De a una vuelta">One round at a time</li></ul></div>
   <div class="tier lite"><div class="tn">Lite</div><div class="tp" data-l="1 ball / month|1 pelota / mes">1 ball / month</div><div class="tu" data-l="≈ US$4.92 a month|≈ US$4,92 por mes">≈ US$4.92 a month</div><ul><li data-l="Everything in Free|Todo lo de Free">Everything in Free</li><li data-l="Control charts across all your rounds|Gráficos de control de todas tus vueltas">Control charts across all your rounds</li><li data-l="Your practice priorities|Tus prioridades de práctica">Your practice priorities</li><li data-l="Friends and your coach|Amigos y tu profesor">Friends and your coach</li><li data-l="Your rounds from other apps, imported|Tus vueltas de otras apps, importadas">Your rounds from other apps, imported</li></ul></div>
-  <div class="tier plus"><div class="tbadge" data-l="Most picked|El más elegido">Most picked</div><div class="tn">Plus</div><div class="tp" data-l="3 balls / month|3 pelotas / mes">3 balls / month</div><div class="tu" data-l="≈ US$14.75 a month|≈ US$14,75 por mes">≈ US$14.75 a month</div><ul><li data-l="Everything in Lite|Todo lo de Lite">Everything in Lite</li><li data-l="A 30-minute call every quarter, prepared from your numbers|Una llamada de 30 minutos cada trimestre, preparada con tus números">A 30-minute call every quarter, prepared from your numbers</li><li data-l="Early access to new features|Acceso anticipado a funciones nuevas">Early access to new features</li></ul></div>
+  <div class="tier plus"><div class="tn">Plus</div><div class="tp" data-l="3 balls / month|3 pelotas / mes">3 balls / month</div><div class="tu" data-l="≈ US$14.75 a month|≈ US$14,75 por mes">≈ US$14.75 a month</div><ul><li data-l="Everything in Lite|Todo lo de Lite">Everything in Lite</li><li data-l="A 30-minute call every quarter, prepared from your numbers|Una llamada de 30 minutos cada trimestre, preparada con tus números">A 30-minute call every quarter, prepared from your numbers</li><li data-l="Early access to new features|Acceso anticipado a funciones nuevas">Early access to new features</li></ul></div>
   <div class="tier pro"><div class="tn">Pro</div><div class="tp" data-l="6 balls / month|6 pelotas / mes">6 balls / month</div><div class="tu" data-l="≈ US$29.50 a month|≈ US$29,50 por mes">≈ US$29.50 a month</div><ul><li data-l="Everything in Plus|Todo lo de Plus">Everything in Plus</li><li data-l="The call every month|La llamada todos los meses">The call every month</li><li data-l="Priority support|Soporte prioritario">Priority support</li></ul></div>
  <div class="lteam"><div class="lteamB">4×3</div><div><b data-l="Teams of four: 25% off any plan.|Equipos de cuatro: 25% de descuento en cualquier plan.">Teams of four: 25% off any plan.</b><span data-l="One of you creates the team and shares a code.|Uno crea el equipo y comparte un código.">One of you creates the team and shares a code.</span></div></div>
  <div class="lteam"><div class="lteamB" style="font-size:15px">−10%</div><div><b data-l="Coaches: free, always.|Profesores: gratis, siempre.">Coaches: free, always.</b><span data-l="Coaches see every linked student&#x27;s rounds. Students get 10% off.|Los entrenadores ven las vueltas de cada alumno vinculado. Los alumnos tienen 10% de descuento.">Coaches see every linked student's rounds. Students get 10% off.</span></div></div>
@@ -2826,7 +2812,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 
 
 <section class="final"><div class="lw rv">
- <h2 data-l="Stop guessing. Start knowing.|Dejá de adivinar. Empezá a saber.">Stop guessing. Start knowing.</h2>
+ <h2 data-l="Log your next round. See where the strokes went.|Cargá tu próxima vuelta. Mirá dónde se fueron los golpes.">Log your next round. See where the strokes went.</h2>
  <div class="ctas" style="justify-content:center"><button class="btn1" data-go="up" data-l="8 rounds free. Then decide.|8 vueltas gratis. Después decidís.">8 rounds free. Then decide.</button></div>
 </div></section>
 <footer><div class="lw">© 2025–2026 Golfimbul · <a href="/process-driven-golf" style="color:inherit" data-l="Process-Driven Golf|Golf guiado por procesos">Process-Driven Golf</a> · <a href="/about" style="color:inherit" data-l="About us|Sobre nosotros">About us</a> · <a href="/help" style="color:inherit" data-l="Help|Ayuda">Help</a> · <a href="/privacy" style="color:inherit" data-l="Privacy|Privacidad">Privacy</a> · <a href="/terms" style="color:inherit" data-l="Terms|Términos">Terms</a> · <a href="/refund" style="color:inherit" data-l="Refunds|Reembolsos">Refunds</a></div></footer>
@@ -2835,9 +2821,12 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 
 <div id="loginOverlay" class="login" style="display:none">
   <form id="loginForm" class="loginbox" autocomplete="on">
-    <div style="display:flex;justify-content:center;margin-bottom:-2px"><svg width="58" height="58" viewBox="0 0 116 116" aria-hidden="true" class="gmark"><defs><clipPath id="gmk2"><circle cx="58" cy="58" r="50"/></clipPath></defs><circle cx="58" cy="58" r="50" fill="#fbf6e6"/><g clip-path="url(#gmk2)"><rect x="0" y="30" width="116" height="30" fill="#c2502e" opacity=".07"/><path d="M0 30 H 116 M0 60 H 116" stroke="#c2502e" stroke-width="2.4" stroke-dasharray="4 4"/><polyline points="10,46 20,36 30,52 40,38 50,50 60,40 66,46" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 46 C 74 56 78 72 82 84" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round"/><path d="M0 116 V 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96 V 116 Z" fill="#7aa36a"/><path d="M0 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96" fill="none" stroke="#0f3a2c" stroke-width="2.4"/><path d="M72 100 a 10 10 0 0 1 20 0 Z" fill="#3b2614"/><circle cx="82" cy="90" r="6.4" fill="#fff" stroke="#0f3a2c" stroke-width="2.4"/></g><circle cx="58" cy="58" r="50" fill="none" stroke="#0f3a2c" stroke-width="5"/><circle cx="58" cy="58" r="55" fill="none" stroke="#b89a52" stroke-width="2"/></svg></div><h2 style="text-align:center">Golfimbul</h2><div class="sub2" data-i18n="Sign in">Sign in</div>
+  <div class="lgSide">
+    <div style="display:flex;justify-content:center;margin-bottom:-2px"><svg width="58" height="58" viewBox="0 0 116 116" aria-hidden="true" class="gmark"><defs><clipPath id="gmk2"><circle cx="58" cy="58" r="50"/></clipPath></defs><circle cx="58" cy="58" r="50" fill="#fbf6e6"/><g clip-path="url(#gmk2)"><rect x="0" y="30" width="116" height="30" fill="#c2502e" opacity=".07"/><path d="M0 30 H 116 M0 60 H 116" stroke="#c2502e" stroke-width="2.4" stroke-dasharray="4 4"/><polyline points="10,46 20,36 30,52 40,38 50,50 60,40 66,46" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 46 C 74 56 78 72 82 84" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round"/><path d="M0 116 V 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96 V 116 Z" fill="#7aa36a"/><path d="M0 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96" fill="none" stroke="#0f3a2c" stroke-width="2.4"/><path d="M72 100 a 10 10 0 0 1 20 0 Z" fill="#3b2614"/><circle cx="82" cy="90" r="6.4" fill="#fff" stroke="#0f3a2c" stroke-width="2.4"/></g><circle cx="58" cy="58" r="50" fill="none" stroke="#0f3a2c" stroke-width="5"/><circle cx="58" cy="58" r="55" fill="none" stroke="#b89a52" stroke-width="2"/></svg></div><h2 class="lgBrand">Golfimbul</h2><p class="lgTag" data-lg="Did you get better, or just have a good day?|¿Mejoraste, o solo tuviste un buen día?">Did you get better, or just have a good day?</p>
     <div class="lgDemo"><b data-lg="Early demo|Demo temprana">Early demo</b> <span data-lg="Golfimbul is open to its first golfers.|Golfimbul está abierto a sus primeros golfistas.">Golfimbul is open to its first golfers.</span> <button type="button" id="lgReq" data-lg="Ask for an account →|Pedí una cuenta →">Ask for an account →</button></div>
     <div class="lgEarly" id="lgEarly" hidden style="border-radius:12px;padding:12px 14px 10px;background:linear-gradient(170deg,#0f3a2c,#174c3a);color:#f6f2e7;font-family:var(--cond);font-size:13.5px;line-height:1.45;text-align:left"><b data-lg="First 30 golfers get 6 months of Pro free.|Los primeros 30 golfistas tienen 6 meses de Pro gratis." style="display:block;font-family:var(--serif);font-size:16px;color:#f3e6bd;margin-bottom:2px">First 30 golfers get 6 months of Pro free.</b><strong id="lgEarlyN" style="font-family:var(--serif);font-size:16px;color:#f3e6bd">0</strong> <span data-lg="of 30 spots taken. Log one round to claim yours.|de 30 lugares ocupados. Cargá una vuelta y quedate con el tuyo.">of 30 spots taken. Log one round to claim yours.</span><i style="display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:8px;overflow:hidden"><b id="lgEarlyB" style="display:block;height:100%;width:0;border-radius:99px;background:#d8c48c;transition:width 1.1s cubic-bezier(.2,.7,.2,1)"></b></i></div>
+    </div>
+  <div class="lgMain"><h3 class="lgMt" data-i18n="Sign in">Sign in</h3>
     <input id="lg_user" name="username" placeholder="Username" data-lgp="Username|Usuario" autocomplete="username" autocapitalize="none">
     <input id="lg_pass" name="password" type="password" placeholder="Password" data-lgp="Password|Contraseña" autocomplete="current-password">
     <div id="lg_reg" style="display:none;flex-direction:column;gap:12px"><input id="lg_name" placeholder="Your name" data-lgp="Your name|Tu nombre" autocomplete="name"><input id="lg_code" placeholder="Invite code" data-lgp="Invite code|Código de invitación" autocapitalize="none" autocomplete="off"></div>
@@ -2847,7 +2836,8 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
     <a href="#" id="lg_forgot" data-lg="Forgot password?|¿Olvidaste tu contraseña?" style="font-family:var(--cond);font-size:12.5px;color:var(--ink-soft);margin-top:6px;text-align:center">Forgot password?</a>
     <div class="lgerr" id="lg_err"></div>
     <div id="lg_hint" style="display:none;font-family:var(--cond);font-size:12px;color:var(--ink-soft);margin-top:8px;line-height:1.4"></div>
-  </form>
+  </div>
+</form>
 </div>
 <div class="wrap">
   <div class="tabnav" id="tabnav"><a class="navbrand" href="#" onclick="event.preventDefault();var b=document.querySelector('#tabnav button[data-v=practice]');if(b)b.click();" title="Golfimbul"><svg width="30" height="30" viewBox="0 0 116 116" aria-hidden="true" class="gmark"><defs><clipPath id="gmkNav"><circle cx="58" cy="58" r="50"/></clipPath></defs><circle cx="58" cy="58" r="50" fill="#fbf6e6"/><g clip-path="url(#gmkNav)"><rect x="0" y="30" width="116" height="30" fill="#c2502e" opacity=".07"/><path d="M0 30 H 116 M0 60 H 116" stroke="#c2502e" stroke-width="2.4" stroke-dasharray="4 4"/><polyline points="10,46 20,36 30,52 40,38 50,50 60,40 66,46" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 46 C 74 56 78 72 82 84" fill="none" stroke="#0f3a2c" stroke-width="4.4" stroke-linecap="round"/><path d="M0 116 V 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96 V 116 Z" fill="#7aa36a"/><path d="M0 98 C 30 98 46 80 76 80 C 98 80 110 90 116 96" fill="none" stroke="#0f3a2c" stroke-width="2.4"/><path d="M72 100 a 10 10 0 0 1 20 0 Z" fill="#3b2614"/><circle cx="82" cy="90" r="6.4" fill="#fff" stroke="#0f3a2c" stroke-width="2.4"/></g><circle cx="58" cy="58" r="50" fill="none" stroke="#0f3a2c" stroke-width="5"/><circle cx="58" cy="58" r="55" fill="none" stroke="#b89a52" stroke-width="2"/></svg><span>Golfimbul</span></a><button data-v="practice" data-i18n="Improve">Improve</button><button data-v="ledger" data-i18n="Rounds">Rounds</button><button data-v="stats" data-i18n="Statistics">Statistics</button><button data-v="procs" data-i18n="Processes">Processes</button><button data-v="ideas" data-i18n="Ideas">Ideas</button><button data-v="learn" data-i18n="Learn">Learn</button><span class="navsp"></span><button class="tourbtn" id="tourBtn" type="button" title="Take the tour" aria-label="Take the tour"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" style="display:block;transform:rotate(45deg)"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></button><div class="acct" id="acct"><button type="button" class="acctBtn" id="acctBtn" aria-haspopup="menu" aria-expanded="false"><span class="acctAv" id="acctAv">·</span><span class="whoami" id="whoami"></span><span class="acctPill" id="acctPill" hidden></span><span class="acctCar" aria-hidden="true">▾</span></button><div class="acctDd" id="acctDd" role="menu"><button type="button" id="acctProfile" role="menuitem" data-i18n="Profile">Profile</button><button data-v="friends" role="menuitem" data-i18n="Friends">Friends</button><button data-v="profile" id="acctSettings" role="menuitem" data-i18n="Settings">Settings</button><button type="button" id="acctPlan" role="menuitem" data-i18n="Plan">Plan</button><button data-v="ideas" class="acctIdeas" role="menuitem" data-i18n="Ideas">Ideas</button><button type="button" id="acctAdmin" role="menuitem" style="display:none" data-i18n="Admin">Admin</button><button type="button" id="acctInstall" role="menuitem" data-i18n="Install on this phone">Install on this phone</button><button class="logoutbtn" id="logoutBtn" type="button" role="menuitem" data-i18n="Log out">Log out</button></div></div></div>
@@ -4814,7 +4804,7 @@ function swingHTML(a,es){var T=function(x,y){return es?y:x;},E=function(x){retur
  return '<div class="swBox"><div class="swH">'+T('Your swing on video','Tu swing en video')+'</div>'+
   row('swingBack',T('Down the line (from behind)','Desde atrás (línea de juego)'),T('Camera behind you, at hand height, pointing at the target.','Cámara detrás tuyo, a la altura de las manos, apuntando al objetivo.'))+
   row('swingFront',T('Face on (from the front)','De frente'),T('Camera in front of you, at chest height, square to you.','Cámara enfrente tuyo, a la altura del pecho, de frente a vos.'))+
-  '<div class="hisub" style="margin:2px 0 0">'+T('Paste a link from YouTube (unlisted is fine), Google Drive, iCloud or Instagram. Only you, your professor and the founder see it.','Pegá un link de YouTube (puede ser oculto), Google Drive, iCloud o Instagram. Solo lo ven vos, tu profesor y el fundador.')+'</div></div>';}
+  '<div class="hisub" style="margin:2px 0 0">'+T('Paste a link from YouTube (unlisted is fine), Google Drive, iCloud or Instagram. Only you, your coach and the founder see it.','Pegá un link de YouTube (puede ser oculto), Google Drive, iCloud o Instagram. Solo lo ven vos, tu profesor y el fundador.')+'</div></div>';}
 var ABOUT_T=null;
 document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-ab');if(!k)return;
  if(k==='swingBack'||k==='swingFront'){var v=String(t.value||'').trim(),lb=t.closest('.swL'),sm=lb&&lb.querySelector('small'),es=window.__LANG==='es';
@@ -8173,7 +8163,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
  function paintLogin(){var f=document.getElementById('loginForm');if(!f)return;var es=lgEs();
    f.querySelectorAll('[data-lg]').forEach(function(el){var v=el.getAttribute('data-lg').split('|');el.textContent=es?(v[1]||v[0]):v[0];});
    f.querySelectorAll('[data-lgp]').forEach(function(el){var v=el.getAttribute('data-lgp').split('|');el.placeholder=es?(v[1]||v[0]):v[0];});
-   var s2=f.querySelector('.sub2');if(s2)s2.textContent=es?'Ingresar':'Sign in';}
+   var s2=f.querySelector('.lgMt');if(s2)s2.textContent=es?'Ingresar':'Sign in';}
  window.GSPAINTLOGIN=paintLogin;
  paintLogin();
  var CREDS={guido:'Guido',manuel:'Manuel',nicolas:'Nicolas',diego:'Diego'};
@@ -8796,7 +8786,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
  }
  function findHTML(){
    return sec(T('Find players','Buscar jugadores'),'<div class="frline"><input id="frQ" placeholder="'+T('Name or username','Nombre o usuario')+'" autocapitalize="none"><button class="pf_btn" id="frGo">'+T('Search','Buscar')+'</button></div><div id="frRes"></div>',
-     T('Only players who chose to be findable appear here. Privacy, professor and password are in Profile.','Solo aparecen los jugadores que eligieron ser encontrables. Privacidad, profesor y contraseña están en Perfil.'));
+     T('Only players who chose to be findable appear here. Privacy, coach and password are in Profile.','Solo aparecen los jugadores que eligieron ser encontrables. Privacidad, profesor y contraseña están en Perfil.'));
  }
  function privacyHTML(){
    var fl=(ME.followers||[]).map(function(f){return '<span class="frchip">'+avatarHTML(f.avatar,f.display,18)+' '+esc(f.display)+' <button class="frx" data-rmf="'+esc(f.username)+'" title="'+T('Remove follower','Quitar seguidor')+'">✕</button></span>';}).join('');
@@ -8826,7 +8816,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    var st=ME.students||[];if(!st.length)return '';
    var h=st.map(function(s){
      if(s.prof_status==='accepted')return '<div class="frline"><b>'+esc(s.display)+'</b><span><button class="pf_btn" data-stu="'+esc(s.username)+'">'+T('Open','Abrir')+'</button> <button class="pf_btn frgrey" data-stno="'+esc(s.username)+'">'+T('Drop','Quitar')+'</button></span></div>';
-     return '<div class="frline"><span><b>'+esc(s.display)+'</b> · '+T('wants you as professor','te pide como profesor')+'</span><span><button class="pf_btn" data-stok="'+esc(s.username)+'">'+T('Accept','Aceptar')+'</button> <button class="pf_btn frgrey" data-stno="'+esc(s.username)+'">'+T('Decline','Rechazar')+'</button></span></div>';}).join('');
+     return '<div class="frline"><span><b>'+esc(s.display)+'</b> · '+T('wants you as coach','te pide como profesor')+'</span><span><button class="pf_btn" data-stok="'+esc(s.username)+'">'+T('Accept','Aceptar')+'</button> <button class="pf_btn frgrey" data-stno="'+esc(s.username)+'">'+T('Decline','Rechazar')+'</button></span></div>';}).join('');
    return sec(T('My students','Mis alumnos'),h+'<div id="frStu"></div>');
  }
  function planHTML(){
@@ -8897,7 +8887,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
  }
  function holesToHl(r){if(r.hl)return r.hl;if(!r.holes)return null;var LC={tee:'t',fw:'f',rough:'r',sand:'s',rec:'x',putt:'p'};
    return r.holes.filter(function(h){return h&&h.shots&&h.shots.length;}).map(function(h){return [h.par,0,h.shots.map(function(s){var p='';for(var i=0;i<(s.pen||0);i++)p+='*';return (LC[s.lie]||'f')+(+s.dist||0)+p;}).join('')];});}
- /* a player's goal as their professor (and the founder, before a review) sees it: what they want, the goal, how far along, the routine they chose */
+ /* a player's goal as their coach (and the founder, before a review) sees it: what they want, the goal, how far along, the routine they chose */
     var goalLine=function(AB0,rounds){if(!AB0)return '';var WN={leak:T('where I lose strokes','dónde pierdo golpes'),real:T('whether I am really improving','si de verdad mejoro'),practice:T('what to practice','qué practicar'),strategy:T('play smarter','jugar más inteligente'),hcp:T('lower my handicap','bajar mi hándicap'),coach:T('work better with my coach','trabajar mejor con mi profesor'),friends:T('compare with friends','compararme con amigos'),record:T('keep a record','guardar el registro')};
       var GN={hi:T('handicap index','hándicap index'),avg:T('average score','score promedio'),dbl:T('double bogeys per round','dobles bogeys por vuelta'),t5:T('Tiger 5 mistakes per round','errores Tiger 5 por vuelta'),putts:T('putts per round','putts por vuelta')},GK={avg:'score',dbl:'dbl',t5:'mtot',putts:'putts'};
       var WK={r1:T('1 round a week','1 vuelta por semana'),r2:T('2 rounds a week','2 vueltas por semana'),p1:T('practice once a week','practicar 1 vez por semana'),p2:T('practice twice a week','practicar 2 veces por semana'),p3:T('practice 3+ times a week','practicar 3+ veces por semana'),les:T('a lesson a month','una clase por mes')};
@@ -8933,7 +8923,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
      '<p class="frsub" style="margin-top:6px">'+T('One file with everything Golfimbul holds about you: account, profile, every round and shot, sign-in methods, friends, team, review and the settings on this device.','Un archivo con todo lo que Golfimbul guarda de vos: cuenta, perfil, cada vuelta y tiro, métodos de ingreso, amigos, equipo, revisión y la configuración de este dispositivo.')+'</p>'+
      (ME.admin?'<p class="frsub" style="margin-top:12px">'+T('The admin account cannot be deleted.','La cuenta de administrador no se puede eliminar.')+'</p>':
      '<div class="frline" style="margin-top:14px;flex-wrap:wrap;gap:8px"><span>'+T('Type','Escribí')+' <b>DELETE</b> '+T('to delete your account','para eliminar tu cuenta')+'</span><input id="dtConf" autocomplete="off" autocapitalize="characters" style="width:120px"><button class="pf_btn frgrey" id="dtDel" disabled style="color:var(--clay);border-color:var(--clay);opacity:.5">'+T('Delete my account','Eliminar mi cuenta')+'</button></div>'+
-     '<p class="frsub" style="margin-top:6px">'+T('Deleting your account erases all your rounds and data, removes you from friends, teams and professors, and signs you out. It cannot be undone — download your data first if you might want it back.','Eliminar tu cuenta borra todas tus vueltas y datos, te quita de amigos, equipos y profesores, y cierra tu sesión. No se puede deshacer — descargá tus datos antes si podrías quererlos.')+'</p>')+'<p class="frsub" style="margin-top:10px">'+T('What we keep and why: ','Qué guardamos y por qué: ')+'<a href="/privacy" target="_blank" style="color:var(--fairway)">'+T('privacy','privacidad')+'</a> · '+T('What you agreed to: ','Lo que aceptaste: ')+'<a href="/terms" target="_blank" style="color:var(--fairway)">'+T('terms of use','términos de uso')+'</a> · <a href="/help" target="_blank" style="color:var(--fairway)">'+T('Help','Ayuda')+'</a></p>');
+     '<p class="frsub" style="margin-top:6px">'+T('Deleting your account erases all your rounds and data, removes you from friends, teams and coaches, and signs you out. It cannot be undone — download your data first if you might want it back.','Eliminar tu cuenta borra todas tus vueltas y datos, te quita de amigos, equipos y profesores, y cierra tu sesión. No se puede deshacer — descargá tus datos antes si podrías quererlos.')+'</p>')+'<p class="frsub" style="margin-top:10px">'+T('What we keep and why: ','Qué guardamos y por qué: ')+'<a href="/privacy" target="_blank" style="color:var(--fairway)">'+T('privacy','privacidad')+'</a> · '+T('What you agreed to: ','Lo que aceptaste: ')+'<a href="/terms" target="_blank" style="color:var(--fairway)">'+T('terms of use','términos de uso')+'</a> · <a href="/help" target="_blank" style="color:var(--fairway)">'+T('Help','Ayuda')+'</a></p>');
  }
  function wireData(el){
    var dl=el.querySelector('#dtDl');if(dl)dl.onclick=function(){dl.disabled=true;dl.textContent='…';
@@ -8974,7 +8964,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
  function draw(){
    var el=document.getElementById('friendsBody'),ac=document.getElementById('acctBody');
    var msg=(MSG?'<p class="frmsg">'+esc(MSG)+'</p>':'');
-   if(!tok()){if(el)el.innerHTML='<p class="frsub" style="font-size:14px">'+T('Friends and professors work on the synced site, after signing in with a password.','Amigos y profesores funcionan en el sitio sincronizado, después de entrar con contraseña.')+'</p>';if(ac)ac.innerHTML='';return;}
+   if(!tok()){if(el)el.innerHTML='<p class="frsub" style="font-size:14px">'+T('Friends and coaches work on the synced site, after signing in with a password.','Amigos y profesores funcionan en el sitio sincronizado, después de entrar con contraseña.')+'</p>';if(ac)ac.innerHTML='';return;}
    if(!ME){if(el)el.innerHTML='<p class="frsub">'+(MSG||'…')+'</p>';if(ac)ac.innerHTML=MSG?'<p class="frsub">'+esc(MSG)+'</p>':'';return;}
    if(el){el.innerHTML=msg+compareHTML()+feedHTML()+studentsHTML()+allPlayersHTML()+findHTML();
      var st=document.getElementById('frStu'),sa=document.getElementById('frStuA'),tgt=(st&&STU&&(ME.students||[]).some(function(x){return x.username===STU.username&&x.prof_status==='accepted';}))?st:(sa||st);if(tgt)tgt.innerHTML=studentHTML();wire(el);var hc=document.getElementById('hwCoach');if(hc&&STU&&window.HW)window.HW.mountCoach(hc,STU.username,STU._all||[]);}
@@ -9245,7 +9235,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    en:['Where you land when your free Pro ends, if you choose','Log every shot of every round, with predictions','Each round on its own: scorecard, strokes gained and Tiger 5 per round','No trends across rounds','Everything you log is kept — upgrade and your Statistics fill in with your whole history','Share image for WhatsApp'],
    es:['Donde quedás al terminar tu Pro gratis, si lo elegís','Cargá cada tiro de cada vuelta, con predicciones','Cada vuelta por separado: scorecard, strokes gained y Tiger 5 por vuelta','Sin tendencias entre vueltas','Todo lo que cargás queda guardado — al pasar a Lite tus estadísticas se completan con toda tu historia','Imagen para compartir por WhatsApp']},
   {k:'lite',balls:1,name:'Lite',
-   en:['Everything in Free','Statistics across all your rounds: trends, control charts, what drives your score, practice priorities','Friends: follow and compare','Link to your professor','<b>Import from Garmin Golf</b> — club distances, dispersion, Tiger 5 and smarter predictions','<b>Ask your own AI assistant</b> (Claude, ChatGPT…) about your game, read-only'],
+   en:['Everything in Free','Statistics across all your rounds: trends, control charts, what drives your score, practice priorities','Friends: follow and compare','Link to your coach','<b>Import from Garmin Golf</b> — club distances, dispersion, Tiger 5 and smarter predictions','<b>Ask your own AI assistant</b> (Claude, ChatGPT…) about your game, read-only'],
    es:['Todo lo de Free','Estadísticas de todas tus vueltas: tendencias, gráficos de control, qué define tu score, prioridades de práctica','Amigos: seguir y comparar','Vincular a tu profesor','<b>Importá desde Garmin Golf</b> — distancias por palo, dispersión, Tiger 5 y predicciones más precisas','<b>Preguntale a tu propio asistente de IA</b> (Claude, ChatGPT…) sobre tu juego, solo lectura'],
    note:['Save one ball a month with better strategy and it pays for itself.','Ahorrá una pelota por mes con mejor estrategia y se paga sola.']},
   {k:'plus',balls:3,name:'Plus',
@@ -10218,7 +10208,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-17 11:29:39';
+ window.__BUILD='2026-12-17 11:34:35';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -10629,7 +10619,7 @@ window.IMPMAP=(function(){
    m.innerHTML='<div class="tgCard" role="dialog" aria-modal="true"><h3>'+T('Before you go on','Antes de seguir')+'</h3>'+
      '<p>'+T('Golfimbul keeps your golf and shows you what is real in it. Three things worth knowing:','Golfimbul guarda tu golf y te muestra qué es real en él. Tres cosas que conviene saber:')+'</p><ul>'+
      '<li>'+T('<b>Your rounds are yours.</b> We never sell them, and you can download or delete everything whenever you want.','<b>Tus vueltas son tuyas.</b> Nunca las vendemos, y podés descargar o borrar todo cuando quieras.')+'</li>'+
-     '<li>'+T('<b>Only you see your full rounds</b>, plus the people you choose: followers see a summary, your professor sees everything if you link them, and the founder to prepare your review.','<b>Solo vos ves tus vueltas completas</b>, más quienes elijas: tus seguidores ven un resumen, tu profesor ve todo si lo vinculás, y el fundador para preparar tu revisión.')+'</li>'+
+     '<li>'+T('<b>Only you see your full rounds</b>, plus the people you choose: followers see a summary, your coach sees everything if you link them, and the founder to prepare your review.','<b>Solo vos ves tus vueltas completas</b>, más quienes elijas: tus seguidores ven un resumen, tu profesor ve todo si lo vinculás, y el fundador para preparar tu revisión.')+'</li>'+
      '<li>'+T('<b>The course database is not yours to copy.</b> It is licensed data: use it inside Golfimbul for your own golf, and do not extract, export or share it.','<b>La base de canchas no es para copiar.</b> Son datos con licencia: usalos dentro de Golfimbul para tu propio golf, y no los extraigas, exportes ni compartas.')+'</li></ul>'+
      '<p class="tgAsk">'+T('One request, not a rule: when something is wrong or could be better, tell us in <b>Ideas</b>. Golfimbul is built with its golfers.','Un pedido, no una regla: cuando algo esté mal o pueda mejorar, contanos en <b>Ideas</b>. Golfimbul se construye con sus golfistas.')+'</p>'+
      '<label class="tgChk"><input type="checkbox" id="tgOk"> <span>'+T('I have read and accept the <a href="/terms" target="_blank" rel="noopener">Terms of use</a> and the <a href="/privacy" target="_blank" rel="noopener">Privacy page</a>.','Leí y acepto los <a href="/terms" target="_blank" rel="noopener">Términos de uso</a> y la <a href="/privacy" target="_blank" rel="noopener">página de Privacidad</a>.')+'</span></label>'+
@@ -10885,6 +10875,24 @@ body.impOn{padding-bottom:46px}
  .tgModal .tgBox{max-width:min(1100px,92vw)}
  #onbBar{max-width:min(1560px,94vw)}
 }
+
+/* ===== sign-in: two panels on a computer (the pitch on the left, the form on the right), one column on a phone ===== */
+#loginForm{max-width:860px;padding:0;gap:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
+#loginForm .lgSide{background:linear-gradient(165deg,#164a37,#0f3a2c);color:#f6f2e7;padding:38px 34px;display:flex;flex-direction:column;gap:16px;justify-content:center}
+#loginForm .lgSide>div:first-child{justify-content:flex-start!important}
+#loginForm .lgBrand{color:#f6f2e7!important;font-size:30px!important;text-align:left}
+#loginForm .lgTag{font:italic 21px/1.35 var(--serif);color:#f3e6bd;margin:0}
+#loginForm .lgSide .lgDemo{background:rgba(255,255,255,.06);border-color:rgba(216,196,140,.55);color:#e9e3d0;text-align:left}
+#loginForm .lgSide .lgDemo b{color:#d8c48c}
+#loginForm .lgSide .lgDemo button{color:#f3e6bd!important}
+#loginForm .lgSide .lgEarly{background:rgba(0,0,0,.18)!important;border:1px solid rgba(216,196,140,.35)}
+#loginForm .lgMain{padding:38px 34px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+#loginForm .lgMt{font:600 24px var(--serif);color:var(--pine);margin:0 0 6px}
+#loginForm input{font-size:16px}
+#loginForm #lg_back{grid-column:1 / -1;padding:12px;margin:0!important;border-top:1px solid var(--line);background:var(--paper)}
+@media(max-width:760px){#loginForm{grid-template-columns:1fr;max-width:420px}#loginForm .lgSide{padding:24px 22px;gap:12px}#loginForm .lgTag{font-size:18px}#loginForm .lgMain{padding:24px 22px}}
+@media(min-width:2100px){#loginForm{zoom:1.45}}
+@media(min-width:2500px){#loginForm{zoom:1.7}}
 </style>
 <script>
 /* ===== Learn: the five ideas behind Golfimbul, in plain words ===== */
