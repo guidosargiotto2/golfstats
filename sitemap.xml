@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://golfimbul.com/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://golfimbul.com/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://golfimbul.com/"/><xhtml:link rel="alternate" hreflang="es" href="https://golfimbul.com/es"/><xhtml:link rel="alternate" hreflang="x-default" href="https://golfimbul.com/"/></url>
+  <url><loc>https://golfimbul.com/es</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://golfimbul.com/"/><xhtml:link rel="alternate" hreflang="es" href="https://golfimbul.com/es"/><xhtml:link rel="alternate" hreflang="x-default" href="https://golfimbul.com/"/></url>
   <url><loc>https://golfimbul.com/process-driven-golf</loc><lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://golfimbul.com/process-driven-golf"/><xhtml:link rel="alternate" hreflang="es" href="https://golfimbul.com/golf-guiado-por-procesos"/></url>
   <url><loc>https://golfimbul.com/golf-guiado-por-procesos</loc><lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://golfimbul.com/process-driven-golf"/><xhtml:link rel="alternate" hreflang="es" href="https://golfimbul.com/golf-guiado-por-procesos"/></url>
-  <url><loc>https://golfimbul.com/about</loc></url>
-  <url><loc>https://golfimbul.com/help</loc></url>
-  <url><loc>https://golfimbul.com/privacy</loc></url>
+  <url><loc>https://golfimbul.com/about</loc><lastmod>2026-12-17</lastmod></url>
+  <url><loc>https://golfimbul.com/help</loc><lastmod>2026-12-17</lastmod></url>
+  <url><loc>https://golfimbul.com/privacy</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://golfimbul.com/terms</loc></url>
   <url><loc>https://golfimbul.com/refund</loc></url>
 </urlset>

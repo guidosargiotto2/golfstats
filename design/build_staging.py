@@ -30,7 +30,10 @@ js = r'''
 '''
 i = src.find('<head>') + len('<head>')
 out = src[:i] + head + src[i:]
+out = out.replace('<link rel="canonical" href="https://golfimbul.com/">', '', 1)   # a preview is not a copy of the home page for search engines
 j = out.rfind('</body>')
 out = out[:j] + '\n<style id="v2">\n' + css + '\n</style>' + js + out[j:]
 io.open(os.path.join(root, 'staging.html'), 'w', encoding='utf-8').write(out)
 print('staging.html', len(out) // 1024, 'KB')
+# the Spanish home page (golfimbul.com/es) is built from the same index.html on every deploy
+exec(io.open(os.path.join(root, 'design', 'build_es.py'), encoding='utf-8').read())

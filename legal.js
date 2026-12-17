@@ -21,6 +21,8 @@
   else{f=document.createElement('footer');f.className='lg';document.body.appendChild(f);}
   f.innerHTML=foot+extra;
   /* the article pages: Process-Driven Golf in the menu points to the reader's language */
+  /* Spanish readers go to the Spanish home page */
+  if(lang==='es')document.querySelectorAll('header.lg a[href="/"],header.lg a[href^="/#l-"]').forEach(function(a){a.setAttribute('href','/es'+a.getAttribute('href').slice(1));});
   if(lang==='es')document.querySelectorAll('a[href="/process-driven-golf"]').forEach(function(a){a.href='/golf-guiado-por-procesos';if(here==='/golf-guiado-por-procesos')a.setAttribute('aria-current','page');});
   function apply(l){lang=l==='es'?'es':'en';document.documentElement.setAttribute('data-lang',lang);if(!fixed)document.documentElement.lang=lang;
     document.querySelectorAll('[data-l]').forEach(function(el){var p=el.getAttribute('data-l').split('|');el.textContent=lang==='es'?(p[1]||p[0]):p[0];});

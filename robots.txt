@@ -25,6 +25,7 @@ User-agent: Claude-User
 User-agent: PerplexityBot
 User-agent: Perplexity-User
 Allow: /$
+Allow: /es$
 Allow: /privacy
 Allow: /terms
 Allow: /help
@@ -42,6 +43,7 @@ Disallow: /
 # Search engines: landing page only
 User-agent: *
 Allow: /$
+Allow: /es$
 Allow: /golfimbul-icon.svg
 Allow: /favicon.ico
 Allow: /icons/
