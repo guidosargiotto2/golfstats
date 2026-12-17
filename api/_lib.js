@@ -199,10 +199,10 @@ function fail(res, e) {
   if (e && e.code === 'NODB') return res.status(503).json({ error: 'no-database' });
   console.error(e);
   try {   /* every server error also goes to the founder's error list (Admin → Errors), grouped by message */
-    const msg = String((e && e.message) || e).slice(0, 300), stack = String((e && e.stack) || '').slice(0, 1500), now = Date.now();
+    const msg = String((e && e.message) || e).slice(0, 300), c = e && e.cause, stack = ((c ? 'cause: ' + String(c.code || '') + ' ' + String(c.message || c) + (c.hostname ? ' host ' + c.hostname : '') + '\n' : '') + String((e && e.stack) || '')).slice(0, 1500), now = Date.now();
     const key = crypto.createHash('sha1').update('server|' + msg).digest('hex').slice(0, 16);
     if (hasDb()) db()`insert into gs_errors (key, msg, src, line, stack, url, ua, users, n, first, last, done) values (${key}, ${msg}, 'server', 0, ${stack}, '', '', '[]'::jsonb, 1, ${now}, ${now}, false)
-      on conflict (key) do update set n = gs_errors.n + 1, last = ${now}, done = false`.catch(() => {});
+      on conflict (key) do update set n = gs_errors.n + 1, last = ${now}, stack = excluded.stack, done = false`.catch(() => {});
   } catch (x) {}
   return res.status(500).json({ error: 'server' });
 }

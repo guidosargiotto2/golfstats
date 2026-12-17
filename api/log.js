@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
       if (today[0].n > 500) return res.status(200).json({ ok: true, capped: true });   // a flood guard
       await sql`insert into gs_errors (key, msg, src, line, stack, url, ua, users, n, first, last, done)
         values (${key}, ${msg}, ${src}, ${line}, ${stack}, ${url}, ${ua}, ${user ? JSON.stringify([user]) : '[]'}::jsonb, 1, ${now}, ${now}, false)
-        on conflict (key) do update set n = gs_errors.n + 1, last = ${now}, url = excluded.url, ua = excluded.ua, done = false,
+        on conflict (key) do update set n = gs_errors.n + 1, last = ${now}, url = excluded.url, ua = excluded.ua, stack = excluded.stack, done = false,
           users = case when ${user || ''} = '' or gs_errors.users ? ${user || ''} then gs_errors.users else (gs_errors.users || ${JSON.stringify(user ? [user] : [])}::jsonb) end`;
       return res.status(200).json({ ok: true });
     }
