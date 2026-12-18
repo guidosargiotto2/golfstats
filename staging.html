@@ -10207,7 +10207,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-17 19:32:05';
+ window.__BUILD='2026-12-18 00:25:21';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -13289,7 +13289,7 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
      bx(T('What in?','¿Qué entra?'),li(P.in),'tIn')+'<div class="tCtr"><div class="tKind">'+(P.g?T('Guiding process','Proceso de guía'):P.s?T('Support process','Proceso de soporte'):T('Core process','Proceso del núcleo'))+'</div><h4>'+E(aName(k))+'</h4><p>'+E(tx(P.p))+'</p></div>'+bx(T('What out?','¿Qué sale?'),li(P.out),'tOut')+
      bx(T('How?','¿Cómo?'),how)+bx(T('How measured?','¿Cómo se mide?'),kh,'tMeas')+bx(T('Control processes','Procesos de control'),lk(P.ctl))+'</div>';}
  function html(){var p=CUR.p,cu=!!custom(p);
-   var hd='<div class="pcK">'+T('Processes','Procesos')+'</div><h3>'+T('The process behind every ✓','El proceso detrás de cada ✓')+'</h3>'+
+   var hd='<div class="pcK">'+T('Processes','Procesos')+'</div><h3>'+T('The process behind every shot','El proceso detrás de cada tiro')+'</h3>'+
      '<p class="pcSub">'+T('Every golf book tells you to focus on the process, not the outcome. None of them shows you the process.','Todos los libros de golf te dicen que te enfoques en el proceso, no en el resultado. Ninguno te muestra el proceso.')+'</p>';   /* the price of skipping the process is a result: it lives in Statistics, Process tab, not on the screen that shows the process itself */
    if(view()==='map'||view()==='card')return hd+vwHTML()+(view()==='map'?mapHTML():turtleHTML());
    return hd+vwHTML()+
@@ -13367,7 +13367,7 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
      persist(p,flat(B));draw();}
    return true;}
  document.addEventListener('click',function(e){try{if(act(e)){e.stopPropagation();}}catch(x){}
-   try{var g=e.target.closest&&e.target.closest('.pcGo');if(g){e.preventDefault();if(window.showView)window.showView('procs');setTimeout(mount,0);}}catch(x){}},true);
+   try{var g=e.target.closest&&e.target.closest('a.pcGo');if(g){e.preventDefault();if(window.showView)window.showView('procs');setTimeout(mount,0);}}catch(x){}},true);
  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('data-pcn')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}},true);
  document.addEventListener('input',function(e){var k=e.target&&e.target.getAttribute&&e.target.getAttribute('data-arn');if(!k||!e.target.closest('#procBox'))return;e.stopPropagation();
    var v=e.target.value.replace(/\s+/g,' ').trim().slice(0,40),X=archX(),o=X.add.filter(function(a){return a.k===k;})[0];if(o)o.n=v||T('New process','Nuevo proceso');else if(v&&ARCH0&&v!==ARCH0.n[k][window.__LANG==='es'?1:0])X.ren[k]=v;else delete X.ren[k];archSave(X);},true);
