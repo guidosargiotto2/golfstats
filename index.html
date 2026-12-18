@@ -10217,7 +10217,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 11:04:20';
+ window.__BUILD='2026-12-18 11:22:02';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12172,6 +12172,15 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 #lgTable caption.lgDh{caption-side:top;text-align:left;padding:7px 12px;margin:0 0 4px;border-radius:9px;background:rgba(216,196,140,.28);border-left:3px solid #c9981f;font:700 13px var(--cond,"Trebuchet MS",sans-serif);color:#0f3a2c}#lgTable caption.lgDh{position:relative;padding-right:40px!important}#lgTable caption.lgDh small{display:block;font-weight:600;font-size:12px;color:#6b6656;margin:2px 0 0 18px}#lgTable caption.lgDh small b{color:#0f3a2c;margin:0}#lgDhX{position:absolute;top:4px;right:6px;width:30px;height:30px;border:0;background:none;color:#6b6656;font-size:14px;cursor:pointer;border-radius:50%}#lgDhX:hover{background:rgba(15,58,44,.08)}#lgTable caption.lgDh b{color:#c9981f;margin-right:4px}
 #kpiRange .zmL{align-self:center;margin-right:4px;font:700 11px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 #view-log.lgNow label:has(#selScore){display:none!important}
+.ceoB .ceoR{display:grid;grid-template-columns:14px minmax(110px,1fr) 110px 130px minmax(0,2fr) 14px;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 16px;margin:0 0 8px;cursor:pointer;font-family:var(--cond);color:var(--ink);transition:transform .15s,box-shadow .15s}
+.ceoB .ceoR:hover{transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(15,58,44,.4)}
+.ceoB .ceoR i{width:12px;height:12px;border-radius:50%;background:#1f7a4d}.ceoB .ceoR.mid i{background:#c9981f}.ceoB .ceoR.bad i{background:#c2502e}
+.ceoB .ceoN{font:600 17px var(--serif);color:var(--pine)}
+.ceoB .ceoS{font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#1f7a4d}.ceoB .mid .ceoS{color:#8a6a14}.ceoB .bad .ceoS{color:#c2502e}
+.ceoB .ceoV{font-size:13px;color:var(--ink-soft)}.ceoB .ceoV b{font:600 19px var(--serif);color:var(--pine)}.ceoB .bad .ceoV b{color:#c2502e}
+.ceoB .ceoD{font-size:13px;color:var(--ink-soft);min-width:0}.ceoB .ceoR em{font-style:normal;color:var(--ink-soft)}
+.ceoB .ceoF{font-size:12px;color:var(--ink-soft);margin:4px 0 0}
+@media(max-width:700px){.ceoB .ceoR{grid-template-columns:14px 1fr auto;row-gap:2px}.ceoB .ceoS{grid-column:2;grid-row:2}.ceoB .ceoV{grid-column:3;grid-row:1;text-align:right}.ceoB .ceoD{grid-column:2 / -1;grid-row:3}.ceoB .ceoR em{display:none}}
 #stHcpHome,#stOppLite{display:none}
 .rvKey{display:inline-flex;align-items:center;gap:6px;margin:0 14px 4px 0;white-space:nowrap}
 .rvKey i{display:inline-block;flex:none}
@@ -12373,8 +12382,23 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
  function wrong(){var out=[];(R||[]).slice(-20).forEach(function(r){if((r.holesPlayed||18)<18)return;if(r.score!=null&&(r.score<55||r.score>150))out.push([r.date||'',T('score ','score ')+r.score]);else if(r.putts!=null&&(r.putts<15||r.putts>55))out.push([r.date||'',r.putts+' putts']);});return out.slice(0,3);}
  var legend=function(){return '<div class="stLeg"><span><i style="background:'+COL.b2+'"></i>'+T('changed for the worse','cambió para peor')+'</span><span><i style="background:'+COL.b1+'"></i>'+T('a round outside, bad side','una vuelta afuera, lado malo')+'</span><span><i style="background:'+COL.g1+'"></i>'+T('a round outside, good side','una vuelta afuera, lado bueno')+'</span><span><i style="background:'+COL.g2+'"></i>'+T('changed for the better','cambió para mejor')+'</span><span><i style="background:'+COL.z+'"></i>'+T('snoozed','en pausa')+'</span><span class="stLegN">'+T('No dot = inside your normal range. Flags come from your control charts.','Sin punto = dentro de tu rango normal. Las marcas salen de tus gráficos de control.')+'</span></div>';};
  var allKeys=function(){var a=[];for(var x in AREAS)a=a.concat(AREAS[x][1]);return a;};
+ /* the board a busy person reads first: each part of the game, working or not. "Not working" is about the level (strokes a round against the goal, or the benchmark when no goal is set), not only about what moved */
+ function boardHTML(){try{if(!window.OPP)return '';var rs=(window.getLoggedRounds?window.getLoggedRounds():R)||[];
+   var g=(typeof PROF!=='undefined'&&PROF)?PROF.goalHI:null,hasG=!(g==null||g===''||isNaN(+g)),bk=hasG?'goal':((typeof sgBase==='function')?sgBase():'tour');
+   var A=window.OPP.analyze(rs,bk);if(!A||!A.rows||!A.rows.some(function(o){return o.ok;}))return '';
+   var AR=[['t','tee',T('Off the tee','Desde el tee'),'SG: Off tee'],['a','app',T('Approach','Approach'),'SG: Approach'],['s','short',T('Short game','Juego corto'),'SG: Around green'],['p','putt',T('Putting','Putt'),'SG: Putting']];
+   var rows=AR.map(function(a){var L=A.rows.filter(function(o){return o.ok&&o.grp===a[0];});if(!L.length)return null;var per=L.reduce(function(x,o){return x+o.per;},0),worst=L.slice().sort(function(x,y){return x.per-y.per;})[0],o=null;try{o=ev(a[3]);}catch(e){}
+     var fl=o&&o.flag?o.flag:null,st=per<=-0.5?'bad':per<=-0.2?'mid':'ok';if(fl&&!fl.good&&st==='ok')st='mid';
+     return {a:a,per:per,worst:worst,fl:fl,st:st};}).filter(Boolean).sort(function(x,y){return x.per-y.per;});
+   if(!rows.length)return '';
+   var ref=hasG?T('your goal (handicap '+(+g<0?'+'+(-g):String(+g))+')','tu objetivo (hándicap '+(+g<0?'+'+(-g):String(+g))+')'):T('your benchmark','tu referencia');
+   var W={bad:T('Not working','No funciona'),mid:T('Watch','Atención'),ok:T('Working','Funciona')},f1=function(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);};
+   return '<div class="stGrp ceoB"><h4>'+T('What is working, what is not','Qué funciona y qué no')+'</h4>'+rows.map(function(r){
+     return '<button type="button" class="ceoR '+r.st+'" data-tab="'+r.a[1]+'"><i></i><span class="ceoN">'+r.a[2]+'</span><span class="ceoS">'+W[r.st]+'</span><span class="ceoV"><b>'+f1(r.per)+'</b> '+T('a round','por vuelta')+'</span><span class="ceoD">'+
+       (r.st!=='ok'&&r.worst&&r.worst.per<-0.05?T('mostly ','sobre todo ')+E(r.worst.lbl[window.__LANG==='es'?1:0]).toLowerCase():'')+(r.fl?(r.st!=='ok'&&r.worst&&r.worst.per<-0.05?' · ':'')+(r.fl.good?T('getting better','mejorando'):T('getting worse','empeorando')):'')+'</span><em>›</em></button>';}).join('')+
+     '<p class="ceoF">'+T('Strokes a round against ','Golpes por vuelta contra ')+ref+T(', last 20 rounds logged shot by shot. Worst first.',', últimas 20 vueltas cargadas tiro por tiro. Lo peor primero.')+'</p></div>';}catch(e){return '';}}
  function homeHTML(){var grp=function(t,keys,big){return '<div class="stGrp"><h4>'+t+'</h4><div class="stGrid">'+keys.map(function(k){return tile(ev(k),big);}).join('')+'</div></div>';};
-   return (window.__exCard?window.__exCard():'')+startHTML()+attention(allKeys().filter(vis),false)+grp(T('Your game','Tu juego'),HOME.slice(0,3).concat((function(){try{var c=ev('Process compliance %');return (c&&c.n>0)?['Greens / round','Bogey avoidance %','Process compliance %']:['Greens / round','Bogey avoidance %'];}catch(e){return ['Greens / round','Bogey avoidance %'];}})()),true)   /* outcome, skill, mistakes, clean holes, and process once the golfer logs compliance */+'<div id="stHcpHome"></div><div id="stOppLite"></div>'+
+   return (window.__exCard?window.__exCard():'')+startHTML()+boardHTML()+attention(allKeys().filter(vis),false)+grp(T('Your game','Tu juego'),HOME.slice(0,3).concat((function(){try{var c=ev('Process compliance %');return (c&&c.n>0)?['Greens / round','Bogey avoidance %','Process compliance %']:['Greens / round','Bogey avoidance %'];}catch(e){return ['Greens / round','Bogey avoidance %'];}})()),true)   /* outcome, skill, mistakes, clean holes, and process once the golfer logs compliance */+'<div id="stHcpHome"></div><div id="stOppLite"></div>'+
      ''+
      '';}
  var MORE={score:[],tee:[],   /* where the tee shots miss is shown outright on the Tee tab; strokes gained by distance says nothing about a tee shot */app:[['sgdist',['Strokes gained by distance and lie','Strokes gained por distancia y lie']],['sec_dp',['Approach dispersion','Dispersión de approach']]],short:[['sec_dp',['Short-game dispersion','Dispersión del juego corto']],['sgdist',['Strokes gained by distance','Strokes gained por distancia']]],putt:[['sec_dp',['Putting by distance, speed zone and start line','Putt por distancia, zona de velocidad y línea']],['sgdist',['Putting strokes gained by first-putt distance','Strokes gained de putt por distancia']]]};
