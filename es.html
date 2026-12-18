@@ -5780,12 +5780,18 @@ function startRound(){var sc=document.getElementById('selScore'),ch=document.get
  var sv=sc?String(sc.value).trim():'',cv=ch?String(ch.value).trim():'';
  var es=document.getElementById('err_score'),ec=document.getElementById('err_chcp');
  if(es)es.textContent='';if(ec)ec.textContent='';if(sc)sc.classList.remove('bad');if(ch)ch.classList.remove('bad');
+ var NOW=!!window.__lgNow;
+ if(!NOW){
  if(sv===''){if(es)es.textContent='Enter your score to start the round.';if(sc){sc.classList.add('bad');sc.focus();}return;}
  if(+sv<minSc||+sv>maxSc){if(es)es.textContent='Enter '+minSc+'–'+maxSc+'.';if(sc){sc.classList.add('bad');sc.focus();}return;}
+ }
  var ES0=(window.__LANG==='es');
  var cn=chcpParse(cv);if(cv===''||isNaN(cn)){if(ec)ec.textContent=ES0?'Ingresá tu hándicap de juego para empezar la vuelta.':'Enter your playing handicap to start the round.';if(ch){ch.classList.add('bad');ch.focus();}return;}
  if(cn<-10||cn>54){if(ec)ec.textContent=ES0?'Ingresá entre −10 y 54.':'Enter −10 to 54.';if(ch){ch.classList.add('bad');ch.focus();}return;}
- R.score=sv;R.chcp=String(cn);R.phase='play';lgEntered=true;showParCard(function(){gotoHole(R.hStart);});}
+ if(NOW){R.score='';R.scoreAuto=false;R.live=true;R.chcp=String(cn);R.phase='play';lgEntered=true;window.LGNOW(false);gotoHole(R.hStart);return;}
+ R.live=false;R.score=sv;R.chcp=String(cn);R.phase='play';lgEntered=true;showParCard(function(){gotoHole(R.hStart);});}
+/* the + on the phone means "I am on the first tee": the form asks for no score */
+window.LGNOW=function(on){window.__lgNow=!!on;try{var v=document.getElementById('view-log');if(v)v.classList.toggle('lgNow',!!on);var b=document.getElementById('startBtn');if(b)b.textContent=on?(window.__LANG==='es'?'Jugar ahora →':'Play now →'):t('Start round →');}catch(e){}};
 var scMode=false;
 /* ===== "Your par today": before hole 1, the card with the player's own par on every hole (par + handicap strokes).
    Gross par is a scratch player's target; this makes the player's real target visible from the first tee. ===== */
@@ -6660,7 +6666,7 @@ function renderSel(){
  const t=tees[R.tee];const totY=R.holes.reduce((a,h)=>a+(h.yd||0),0);
  document.getElementById('teeEst').textContent=Y2U(totY)+' '+PROF.units+' · CR '+t.cr+' · Slope '+t.slope+(t.est?' · est.':'');
  var ci=document.getElementById('selChcp');if(ci&&document.activeElement!==ci&&((R.chcp==null||R.chcp==='')||R.chcpAuto)){var sug=suggestChcp();if(sug!=null){R.chcp=String(sug);ci.value=chcpShow(sug);R.chcpAuto=true;}}
- var si=document.getElementById('selScore');if(si&&document.activeElement!==si&&((R.score==null||R.score==='')||R.scoreAuto)){var ssug=suggestScore();if(ssug!=null){R.score=String(ssug);si.value=ssug;R.scoreAuto=true;}}
+ var si=document.getElementById('selScore');if(si&&!R.live&&document.activeElement!==si&&((R.score==null||R.score==='')||R.scoreAuto)){var ssug=suggestScore();if(ssug!=null){R.score=String(ssug);si.value=ssug;R.scoreAuto=true;}}
  const dEl=document.getElementById('selDate');if(dEl){dEl.value=R.date||new Date().toISOString().slice(0,10);if(!dEl.dataset.init){dEl.dataset.init='1';dEl.addEventListener('change',function(){R.date=dEl.value||R.date;save();if(window.DUPDATE)window.DUPDATE.note(dEl,R._editId||editRoundId);});}if(window.DUPDATE)window.DUPDATE.note(dEl,R._editId||editRoundId);}
  const d=loadDefault(),isd=d.course===R.course&&d.tee===R.tee,sb=document.getElementById('starBtn');
  sb.classList.toggle('isdef',isd);sb.textContent=isd?'★ default':'☆ set default';
@@ -10211,7 +10217,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 10:53:31';
+ window.__BUILD='2026-12-18 11:04:20';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -10376,7 +10382,7 @@ window.IMPMAP=(function(){
  var ini=function(){var n=(who.textContent||'').split('·')[0].trim();av.textContent=n?n.charAt(0).toUpperCase():'·';};
  if(who){ini();new MutationObserver(ini).observe(who,{childList:true,characterData:true,subtree:true});}
  var li0=document.getElementById('ledImp');if(li0)li0.onclick=function(){if(window.IMPX)window.IMPX.open();};
- var ll=document.getElementById('ledLog');if(ll)ll.onclick=function(){if(window.showView)window.showView('log');};
+ var ll=document.getElementById('ledLog');if(ll)ll.onclick=function(){try{if(window.LGNOW)window.LGNOW(false);}catch(e){}if(window.showView)window.showView('log');};
 })();
 </script>
 <style>
@@ -12165,6 +12171,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 .gmSet{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.gmSet button{border:1.5px solid var(--line);background:#fff;color:var(--pine);border-radius:999px;padding:8px 16px;font:700 13px var(--cond);cursor:pointer}.gmSet button.on{background:var(--pine);border-color:var(--pine);color:#f6f2e7}
 #lgTable caption.lgDh{caption-side:top;text-align:left;padding:7px 12px;margin:0 0 4px;border-radius:9px;background:rgba(216,196,140,.28);border-left:3px solid #c9981f;font:700 13px var(--cond,"Trebuchet MS",sans-serif);color:#0f3a2c}#lgTable caption.lgDh{position:relative;padding-right:40px!important}#lgTable caption.lgDh small{display:block;font-weight:600;font-size:12px;color:#6b6656;margin:2px 0 0 18px}#lgTable caption.lgDh small b{color:#0f3a2c;margin:0}#lgDhX{position:absolute;top:4px;right:6px;width:30px;height:30px;border:0;background:none;color:#6b6656;font-size:14px;cursor:pointer;border-radius:50%}#lgDhX:hover{background:rgba(15,58,44,.08)}#lgTable caption.lgDh b{color:#c9981f;margin-right:4px}
 #kpiRange .zmL{align-self:center;margin-right:4px;font:700 11px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+#view-log.lgNow label:has(#selScore){display:none!important}
 #stHcpHome,#stOppLite{display:none}
 .rvKey{display:inline-flex;align-items:center;gap:6px;margin:0 14px 4px 0;white-space:nowrap}
 .rvKey i{display:inline-block;flex:none}
@@ -13437,7 +13444,7 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    '<button type="button" class="bnPlus'+(lv?' live':'')+'" data-bplus="1" aria-label="'+(lv?(es?'Seguir tu vuelta':'Continue your round'):(es?'Cargar vuelta':'Log a round'))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><i></i></button>'+
    RIGHT.map(function(v){return tab(v);}).join('');if(bar.innerHTML!==h)bar.innerHTML=h;}
  bar.addEventListener('click',function(e){if(e.target.closest('[data-bplus]')){var lv=live(),ll=document.getElementById('ledLog');if(ll)ll.click();else if(window.showView)window.showView('log');
-     if(lv)setTimeout(function(){var r=document.getElementById('btnResume');if(r)r.click();},80);return;}   /* a round in progress: straight back into it */
+     if(lv)setTimeout(function(){var r=document.getElementById('btnResume');if(r)r.click();},80);else{try{if(window.LGNOW)window.LGNOW(true);}catch(x){}}return;}   /* a round in progress: straight back into it */
    var b=e.target.closest('button[data-bv]');if(!b)return;var t=top(b.getAttribute('data-bv'));if(t)t.click();});
  setInterval(function(){if(document.visibilityState==='visible')paint();},4000);document.addEventListener('visibilitychange',paint);
  nav.parentNode.appendChild(bar);
