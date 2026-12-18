@@ -1259,7 +1259,7 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .obSug:empty{display:none}
 .obSug button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:none;border-top:1px solid #efe9d8;padding:10px 14px;cursor:pointer;font:14.5px 'Trebuchet MS',sans-serif;color:#20261f}
 .obSug button:first-child{border-top:none}.obSug button:hover{background:#f3efe3}
-.obSug button span{color:#8a8471;font-size:12.5px}.obSug .obSugMore{color:#1f7a4d;font-weight:700;font-size:13px}
+.obSug button span{color:#66614f;font-size:12.5px}.obSug .obSugMore{color:#1f7a4d;font-weight:700;font-size:13px}
 .nearFav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
 .nearFav button{border:1px solid var(--line,#e2ddcc);background:#fff;color:var(--pine,#0f3a2c);border-radius:18px;padding:5px 12px;font-size:13px;cursor:pointer;transition:background .15s,transform .15s}
 .nearFav button:hover{transform:translateY(-1px)}.nearFav button.on{background:var(--pine,#0f3a2c);color:#fff;border-color:var(--pine,#0f3a2c)}
@@ -2511,14 +2511,14 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 #landing .valArt .vax{font-family:var(--cond);font-size:13px;font-weight:700;fill:#20261f;}
 #landing .valArt .vax2{font-family:var(--cond);font-size:11.5px;fill:#5c6357;}
 #landing .valArt .vl{font-family:var(--cond);font-size:13px;font-weight:700;fill:#5c6357;}
-#landing .valArt .vs{font-family:var(--cond);font-size:11px;fill:#8a8471;}
+#landing .valArt .vs{font-family:var(--cond);font-size:11px;fill:#66614f;}
 #landing .valArt .vlg{font-family:var(--serif);font-size:19px;font-weight:700;fill:#0f3a2c;}
 #landing .valArt .vdot{opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease;}
 #landing .rv.in .valArt .vdot{opacity:1;transform:none;}
 #landing .rv.in .valArt .v2{transition-delay:.15s}#landing .rv.in .valArt .v3{transition-delay:.3s}#landing .rv.in .valArt .v4{transition-delay:.6s}
 #landing .valArt .vpulse{transform-origin:245px 120px;animation:valPulse 2.4s ease-out infinite;}
 @keyframes valPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.4);opacity:0}}
-#landing .valArt .vq2{font-family:var(--cond);font-size:11.5px;fill:#8a8471;}
+#landing .valArt .vq2{font-family:var(--cond);font-size:11.5px;fill:#66614f;}
 #landing .valLv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 6px;}
 #landing .valL{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:8px 9px;position:relative;overflow:hidden;}
 #landing .valL b{display:block;font-family:var(--serif);font-size:14px;color:var(--pine);}
@@ -2871,7 +2871,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
     <div class="controls" id="ledgerMode" style="margin:0 0 12px"><button data-m="cards" class="on" data-i18n="Cards">Cards</button><button data-m="list" data-i18n="List">List</button></div>
     <div id="ledgerList"></div>
   </div>
-  <div id="ledgerGridWrap" style="display:none;margin-top:4px"><p class="lead" style="margin:0 0 10px" data-i18n="Sortable — click any header. Green is under par or shots gained; clay is over par or shots lost.">Sortable — click any header. Green is under par or shots gained; clay is over par or shots lost.</p><div id="grid"></div></div>
+  <div id="ledgerGridWrap" style="display:none;margin-top:4px"><p class="lead" style="margin:0 0 10px" data-i18n="Tap a header to sort. Green: under par or strokes gained. Clay: over par or strokes lost.">Tap a header to sort. Green: under par or strokes gained. Clay: over par or strokes lost.</p><div id="grid"></div></div>
   </div>
   <div id="view-friends" class="lgscope" style="display:none"><div style="max-width:1280px;margin:0 auto;padding-top:4px">
     <h2 style="font-family:var(--serif);color:var(--pine);font-weight:600;font-size:22px;margin:4px 0 14px" data-i18n="Friends">Friends</h2>
@@ -5364,7 +5364,7 @@ var I18N_ES={"Practice":"Práctica","Dispersion":"Dispersión","Where your shots
  "Where your strokes go, drilled down by distance and lie. The grid reads like a leak map: clay cells cost you shots, green cells gain them.":"A dónde se van tus tiros, desglosado por distancia y lie. La grilla se lee como un mapa de fugas: las celdas terracota te cuestan tiros, las verdes te suman.",
  "Strokes gained on the greens, split by first-putt distance (feet). This is where the 3-putts hide.":"Strokes gained en el green, por distancia del primer putt (pies). Acá se esconden los 3-putts.",
  "Scrambling, putts per GIR and greenside proximity — each on control-chart footing, so you see a real shift, not a hot or cold round. Built from your shot-by-shot rounds.":"Scrambling, putts por GIR y proximidad al green — cada uno como gráfico de control, para ver un cambio real, no una vuelta buena o mala. Hecho con tus vueltas tiro a tiro.",
- "Sortable — click any header. Green is under par or shots gained; clay is over par or shots lost.":"Ordenable — tocá cualquier encabezado. Verde es bajo par o tiros ganados; terracota es sobre par o tiros perdidos.",
+ "Tap a header to sort. Green: under par or strokes gained. Clay: over par or strokes lost.":"Tocá un encabezado para ordenar. Verde: bajo par o golpes ganados. Terracota: sobre par o golpes perdidos.",
  /* metric short labels */
  "Tee-to-green":"Tee a green","Around green":"Alrededor del green","Putting":"Putt","3-putts":"3-putts","double bogeys":"dobles bogeys","bogey par-5":"bogey en par-5","3+ from 150":"3+ desde 150","3+ from 40":"3+ desde 40","Bogey with 9-iron or less":"Bogey con hierro 9 o menos","Blown easy saves":"Salvadas fáciles perdidas","Fairways":"Fairways","Greens":"Greens","Putts":"Putts","Penalties":"Penalidades","Tee shot distance":"Distancia de drive","Bogey avoidance %":"Evitar bogey %","Score to par":"Score al par","Driving accuracy %":"Precisión de drive %","Scrambling %":"Scrambling %","Putts per GIR":"Putts por GIR","Short-game proximity (ft)":"Proximidad juego corto (ft)","Greenside inside 6 ft %":"A ≤6 ft del green %","Greenside outside 15 ft %":"A >15 ft del green %",
  /* profile */
@@ -5786,8 +5786,8 @@ function startRound(){var sc=document.getElementById('selScore'),ch=document.get
  if(es)es.textContent='';if(ec)ec.textContent='';if(sc)sc.classList.remove('bad');if(ch)ch.classList.remove('bad');
  var NOW=!!window.__lgNow;
  if(!NOW){
- if(sv===''){if(es)es.textContent='Enter your score to start the round.';if(sc){sc.classList.add('bad');sc.focus();}return;}
- if(+sv<minSc||+sv>maxSc){if(es)es.textContent='Enter '+minSc+'–'+maxSc+'.';if(sc){sc.classList.add('bad');sc.focus();}return;}
+ if(sv===''){if(es)es.textContent=window.__LANG==='es'?'Ingresá tu score para empezar la vuelta.':'Enter your score to start the round.';if(sc){sc.classList.add('bad');sc.focus();}return;}
+ if(+sv<minSc||+sv>maxSc){if(es)es.textContent=window.__LANG==='es'?('Ingresá entre '+minSc+' y '+maxSc+'.'):('Enter '+minSc+'–'+maxSc+'.');if(sc){sc.classList.add('bad');sc.focus();}return;}
  }
  var ES0=(window.__LANG==='es');
  var cn=chcpParse(cv);if(cv===''||isNaN(cn)){if(ec)ec.textContent=ES0?'Ingresá tu hándicap de juego para empezar la vuelta.':'Enter your playing handicap to start the round.';if(ch){ch.classList.add('bad');ch.focus();}return;}
@@ -6415,9 +6415,9 @@ function totals(){
  document.getElementById('totScore').textContent=done.length?tpf(sc-gpar):'—';var tbx=document.getElementById('totBox');if(tbx)tbx.style.visibility=done.length?'':'hidden';   /* no dashes before the first hole is in */
  document.getElementById('totSG').style.display='none';void done.length?((par!==gpar?t('Net')+' '+tpf(sc-par)+' · ':'')+t('thru')+' '+done.length+' <span class="sgmini '+(sg<0?'sg-neg':'sg-pos')+'">SG '+fmt(sg)+'</span>'):'—';
  var rem=count-done.length,w=document.getElementById('warn');
- var cross=(rem===0&&R.score!==''&&R.score!=null&&+R.score!==sc)?('⚠︎ you entered score '+R.score+', but your shots add up to '+sc):'';
+ var cross=(rem===0&&R.score!==''&&R.score!=null&&+R.score!==sc)?(window.__LANG==='es'?('⚠︎ Score ingresado: '+R.score+'. Tus tiros suman '+sc+'.'):('⚠︎ Score entered: '+R.score+'. Your shots add up to '+sc+'.')):'';
  if(cross){w.className='warn';w.textContent=cross;w.style.display='';}else{w.textContent='';w.style.display='none';}
- var sv=document.getElementById('lgSaveBtn');sv.disabled=rem>0;sv.textContent=rem>0?(rem+' to go'):'Save round';
+ var sv=document.getElementById('lgSaveBtn');sv.disabled=rem>0;sv.textContent=rem>0?(rem+(window.__LANG==='es'?' por jugar':' to go')):t('Save round');
  var sbar=sv.closest('.savebar');if(sbar)sbar.style.display=rem>0?'none':'';document.body.classList.toggle('lgReady',rem<=0);   /* the bottom band only appears when the round is ready to save */
  document.getElementById('snote').textContent=(R.courseName||R.course)+' · '+R.tee+' · '+R.date;
  document.getElementById('meta').textContent=(R.courseName||R.course)+' · '+teeEN(R.course,R.tee);
@@ -7773,10 +7773,10 @@ function lvBlock(rounds,level,opts){try{opts=opts||{};var es=window.__LANG==='es
   if(part==='putt'&&!A.putt.some(function(x){return x.n>=8;}))return '';if((part==='app'||part==='short')&&!rows)return '';
   if(!part||part==='tiles')html+='<div class="lvTiles">'+(A.gir!=null&&A.girN>=3?'<div class="lvTile"><span>'+T('Greens in regulation a round','Greens en regulación por vuelta')+'</span><b class="'+cmp(A.gir,gRef,0)+'">'+f1(A.gir)+'</b><em>'+(isPro?T('PGA Tour pro: 11.6','Profesional del PGA Tour: 11.6'):LN+': '+f1(gRef)+(showPro?' · '+T('PGA Tour pro','Profesional del PGA Tour')+': 11.6':''))+'</em></div>':'')+
     (A.awful!=null?'<div class="lvTile"><span>'+T('Awful shots a round','Tiros muy malos por vuelta')+'</span><b class="'+cmp(A.awful,aRef,1)+'">'+f1(A.awful)+'</b><em>'+(isPro?T('PGA Tour pro: 0.7','Profesional del PGA Tour: 0.7'):LN+': '+f1(aRef)+(showPro?' · '+T('PGA Tour pro','Profesional del PGA Tour')+': 0.7':''))+'</em><small>'+T('long game '+f1(A.awL)+' · inside 100 yd '+f1(A.awS),'juego largo '+f1(A.awL)+' · dentro de 100 yd '+f1(A.awS))+'</small></div>':'')+'</div>'+
-    '<p class="oppN">'+T('An awful shot is a single swing, off the green, that loses 0.8 strokes or more against a pro from the same spot: a chunk, a ball in the water, a shot that goes nowhere. One that loses more than 1.3 counts double. They decide more rounds than good shots do.','Un tiro muy malo es un solo swing, fuera del green, que pierde 0,8 golpes o más contra un profesional desde el mismo lugar: una papa, una pelota al agua, un tiro que no avanza. Uno que pierde más de 1,3 cuenta doble. Deciden más vueltas que los tiros buenos.')+'</p>';
+    '<p class="oppN">'+T('An awful shot is a single swing, off the green, that loses 0.8 strokes or more against a PGA Tour pro from the same spot: a chunk, a ball in the water, a shot that goes nowhere. One that loses more than 1.3 counts double. They decide more rounds than good shots do.','Un tiro muy malo es un solo swing, fuera del green, que pierde 0,8 golpes o más contra un profesional desde el mismo lugar: una papa, una pelota al agua, un tiro que no avanza. Uno que pierde más de 1,3 cuenta doble. Deciden más vueltas que los tiros buenos.')+'</p>';
   if(rows&&(!part||part==='app'||part==='short'))html+='<h4 class="lvH">'+T('Median leave: how close you finish, by distance and lie','Mediana de lo que queda: qué tan cerca terminás, por distancia y lie')+'</h4><div class="lvW"><table class="crT lvT"><tr><th>'+T('From','Desde')+'</th><th>'+T('Distance','Distancia')+'</th><th>'+T('You','Vos')+'</th><th>'+T('shots','tiros')+'</th>'+(isPro?'':'<th>'+LN+'</th>')+(showPro?'<th>'+T('PGA Tour pro','Prof. PGA Tour')+'</th>':'')+'<th class="lvVizH"><span class="lvKey"><b class="lvYou"></b>'+T('you','vos')+(isPro?'':' <i class="lvRef"></i>'+LN)+(showPro||isPro?' <i class="lvPro"></i>'+T('PGA Tour pro','Prof. PGA Tour'):'')+'</span></th></tr>'+rows+'</table></div><p class="oppN">'+T('Sort what you leave from each distance, closest to furthest, and take the middle one. Lower is better. Rows with fewer than 5 shots are left out.','Ordená lo que te queda desde cada distancia, de más cerca a más lejos, y tomá el del medio. Menos es mejor. Las filas con menos de 5 tiros no se muestran.')+'</p>';
   var pr=A.putt.filter(function(x){return x.n>=8;});
-  if(pr.length&&(!part||part==='putt'))html+='<h4 class="lvH">'+T('Putts holed, by distance','Putts embocados, por distancia')+'</h4><div class="lvW"><table class="crT lvT"><tr><th>'+T('From','Desde')+'</th><th>'+T('You','Vos')+'</th><th>'+T('putts','putts')+'</th><th>'+(S<=82?T('PGA Tour pro','Prof. PGA Tour'):T('90-golfer','Juega 90'))+'</th></tr>'+pr.map(function(x){var ref=S<=82?x.pro:x.g90;return '<tr><td>'+x.lbl+'</td><td class="'+cmp(x.pct,ref,0)+'"><b>'+x.pct+'%</b></td><td>'+x.n+'</td><td>'+ref+'%</td></tr>';}).join('')+'</table></div><p class="oppN">'+T('For putting the reference has two levels: a pro and a golfer who shoots 90. You are compared with the nearer one.','Para el putt la referencia tiene dos niveles: un profesional y quien juega 90. Te compara con el más cercano.')+'</p>';
+  if(pr.length&&(!part||part==='putt'))html+='<h4 class="lvH">'+T('Putts holed, by distance','Putts embocados, por distancia')+'</h4><div class="lvW"><table class="crT lvT"><tr><th>'+T('From','Desde')+'</th><th>'+T('You','Vos')+'</th><th>'+T('putts','putts')+'</th><th>'+(S<=82?T('PGA Tour pro','Prof. PGA Tour'):T('90-golfer','Juega 90'))+'</th></tr>'+pr.map(function(x){var ref=S<=82?x.pro:x.g90;return '<tr><td>'+x.lbl+'</td><td class="'+cmp(x.pct,ref,0)+'"><b>'+x.pct+'%</b></td><td>'+x.n+'</td><td>'+ref+'%</td></tr>';}).join('')+'</table></div><p class="oppN">'+T('For putting the reference has two levels: a PGA Tour pro and a golfer who shoots 90. You are compared with the nearer one.','Para el putt la referencia tiene dos niveles: un profesional y quien juega 90. Te compara con el más cercano.')+'</p>';
   return html+'<p class="oppN lvCr">'+T('Your numbers: your last '+A.RN+' rounds logged shot by shot.','Tus números: tus últimas '+A.RN+' vueltas cargadas tiro por tiro.')+'</p></section>';}catch(e){try{console.error(e);}catch(_){}return '';}}
 window.LVL={analyze:lvAnalyze,block:lvBlock,fromScore:lvFromScore};
 function rsCTA(r){var es=window.__LANG==='es',T=function(a,b){return es?b:a;},n=rsE(r.name||T('This golfer','Este golfista'));
@@ -8486,7 +8486,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
 .tourcard p{font-size:14px;line-height:1.5;color:#2d2a22;margin:0 0 12px;}
 .tourcard .tk{display:inline-block;background:#e9e0c8;border-radius:5px;padding:1px 6px;font-family:var(--cond,sans-serif);font-weight:700;font-size:12px;color:#1c3d2e;margin:0 2px;}
 .tourrow{display:flex;justify-content:space-between;align-items:center;gap:8px;}
-.tourrow .tstep{font-family:var(--cond,sans-serif);font-size:11px;color:#8a8471;letter-spacing:.05em;}
+.tourrow .tstep{font-family:var(--cond,sans-serif);font-size:11px;color:#66614f;letter-spacing:.05em;}
 .tourrow .tbtns button{font-family:var(--cond,sans-serif);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:12px;border:none;border-radius:8px;padding:7px 13px;cursor:pointer;margin-left:6px;}
 .tourrow .tnext{background:linear-gradient(160deg,#2e8650,#1c3d2e);color:#fff;}
 .tourcard.tpw{max-width:none;width:min(400px,94vw);max-height:62vh;overflow:auto;box-shadow:0 14px 44px rgba(0,0,0,.35);border:2px solid #c99a1e;}
@@ -8527,7 +8527,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
 .tourcard .pacc em{font-style:normal;color:#1f7a4d;background:#e3f1e6;border-radius:999px;padding:1px 7px;}
 
 
-.tourrow .tback{background:transparent;color:#8a8471;}
+.tourrow .tback{background:transparent;color:#66614f;}
 .crLink{display:inline-block;margin-top:6px;font-size:12px;color:var(--fairway);font-weight:700;text-decoration:none}.crLink:hover{text-decoration:underline}
 .crModal{position:fixed;inset:0;z-index:9600;background:rgba(15,58,44,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
 .crBox{position:relative;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fffdf7;border-radius:18px;padding:22px 22px 18px;box-shadow:0 24px 60px rgba(8,30,22,.35);animation:hwIn .3s ease-out}
@@ -8574,7 +8574,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
 .demoCard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;background:linear-gradient(120deg,rgba(216,196,140,.22),rgba(31,122,77,.08));border:1px dashed var(--sand-deep,#b89a52);border-radius:14px;padding:14px 16px;margin:0 0 14px;font-size:14px;line-height:1.5}
 #demoBar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#0f3a2c;color:#f6f2e7;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:13px;box-shadow:0 8px 20px rgba(15,58,44,.25)}
 #demoBar b{color:#d8c48c;letter-spacing:.08em}#demoBar button{background:#d8c48c;color:#0f3a2c;border:none;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
-.tourskip{position:fixed;z-index:9002;top:14px;right:16px;background:rgba(251,248,239,.9);border:1px solid #d8c48c;border-radius:8px;padding:6px 12px;font-family:var(--cond,sans-serif);font-weight:700;font-size:12px;color:#8a8471;cursor:pointer;}
+.tourskip{position:fixed;z-index:9002;top:14px;right:16px;background:rgba(251,248,239,.9);border:1px solid #d8c48c;border-radius:8px;padding:6px 12px;font-family:var(--cond,sans-serif);font-weight:700;font-size:12px;color:#66614f;cursor:pointer;}
 </style>
 <script>
 /* ===== New-user interactive tour (practice hole) ===== */
@@ -9261,7 +9261,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
  function esc0(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function locked(view){var p=plan();if(!p)return false;if(view==='friends'&&localStorage.getItem('gs-coach')==='1')return false;return (view==='stats'||view==='friends')&&rank(p)<1;}
  var ball=function(sz){return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#b9a66a" stroke-width="1.3"/>'+
-   [[8,8],[12,6.5],[16,8],[7,12],[12,11],[17,12],[8.5,16],[12,15.5],[15.5,16]].map(function(d){return '<circle cx="'+d[0]+'" cy="'+d[1]+'" r="1" fill="#8a8471" opacity=".55"/>';}).join('')+'</svg>';};
+   [[8,8],[12,6.5],[16,8],[7,12],[12,11],[17,12],[8.5,16],[12,15.5],[15.5,16]].map(function(d){return '<circle cx="'+d[0]+'" cy="'+d[1]+'" r="1" fill="#66614f" opacity=".55"/>';}).join('')+'</svg>';};
  var LOCKMSG={stats:['Trends across rounds are part of Lite — your rounds are already saved','Las tendencias entre vueltas son parte de Lite — tus vueltas ya están guardadas'],friends:['Friends are part of Lite','Amigos es parte de Lite']};
  function render(reason,target){
    if(reason&&LOCKMSG[reason]&&!target){var lb=document.getElementById('plansBody');if(!lb)return;
@@ -9984,7 +9984,7 @@ const BAG={};
      var dup=findCourse(nm);if(dup&&!m._dupOk){m._dupOk=true;msg.innerHTML=T('This looks like <b>','Parece ser <b>')+esc(dup.name)+T('</b>, which is already in the course list. If it is a different course, press Send again.','</b>, que ya está en la lista de canchas. Si es otra cancha, tocá Enviar de nuevo.');return;}
      var b=m.querySelector('#crSend');b.disabled=true;msg.textContent=T('Sending…','Enviando…');
      api('courseRequest',{name:nm,city:m.querySelector('#crCity').value,tees:m.querySelector('#crTees').value,note:m.querySelector('#crNote').value,photos:photos}).then(function(j){
-       if(j&&j.ok){m.querySelector('.crBox').innerHTML='<button class="crX">✕</button><h3>'+T('Request sent','Pedido enviado')+'</h3><p class="crSub">'+T('Thanks! We\'ll check the scorecard and add ','¡Gracias! Vamos a revisar la tarjeta y agregar ')+'<b>'+esc(nm)+'</b>. '+T('It will appear in the course list automatically.','Va a aparecer en la lista de canchas automáticamente.')+'</p>';m.querySelector('.crX').onclick=close;}
+       if(j&&j.ok){m.querySelector('.crBox').innerHTML='<button class="crX" aria-label="Close">✕</button><h3>'+T('Request sent','Pedido enviado')+'</h3><p class="crSub">'+T('Thanks! We\'ll check the scorecard and add ','¡Gracias! Vamos a revisar la tarjeta y agregar ')+'<b>'+esc(nm)+'</b>. '+T('It will appear in the course list automatically.','Va a aparecer en la lista de canchas automáticamente.')+'</p>';m.querySelector('.crX').onclick=close;}
        else{b.disabled=false;msg.textContent=(j&&j.error==='too-many')?T('You already have 5 requests waiting.','Ya tenés 5 pedidos pendientes.'):T('Could not send — try again.','No se pudo enviar — probá de nuevo.');}}).catch(function(){b.disabled=false;msg.textContent=T('Offline — try again later.','Sin conexión — probá más tarde.');});};
    api('myCourseRequests',{}).then(function(j){var L=(j&&j.requests)||[];if(!L.length)return;var box=m.querySelector('.crMine');if(!box)return;
      box.innerHTML='<div class="crMineT">'+T('Your requests','Tus pedidos')+'</div>'+L.map(function(r){return '<div>'+esc(r.name)+' · <i>'+(r.status==='added'?T('added ✓','agregada ✓'):r.status==='rejected'?T('not added','no agregada'):T('waiting','pendiente'))+'</i></div>';}).join('');}).catch(function(){});
@@ -10010,7 +10010,7 @@ const BAG={};
      var okc=m.querySelector('#hpOk').checked,note=m.querySelector('#hpNote').value.trim();if(!hcp&&!okc&&!note){msg.textContent=T('Add the stroke index, tick the box, or tell us what is wrong.','Cargá el hándicap, tildá la casilla, o contanos qué está mal.');return;}
      var b=m.querySelector('#hpSend');b.disabled=true;msg.textContent=T('Sending…','Enviando…');
      api('courseFix',{code:code,hcp:hcp,confirms:okc,note:note,photos:photos}).then(function(j){if(j&&j.ok){try{localStorage.removeItem('gs-courses');}catch(e){}refreshCourses();
-         m.querySelector('.crBox').innerHTML='<button class="crX">✕</button><h3>'+T('Thank you!','¡Gracias!')+'</h3><p class="crSub">'+(j.applied?T('The stroke index is saved: net par now works on this course for everyone. Thank you for completing it.','El hándicap por hoyo quedó guardado: el par neto ya funciona en esta cancha para todos. Gracias por completarla.'):T('Your request was sent. We check it against the scorecard and update the course — you will see the change in Golfimbul once it is approved.','Tu pedido fue enviado. Lo revisamos contra la tarjeta y actualizamos la cancha — vas a ver el cambio en Golfimbul cuando esté aprobado.'))+'</p>';m.querySelector('.crX').onclick=close;}
+         m.querySelector('.crBox').innerHTML='<button class="crX" aria-label="Close">✕</button><h3>'+T('Thank you!','¡Gracias!')+'</h3><p class="crSub">'+(j.applied?T('The stroke index is saved: net par now works on this course for everyone. Thank you for completing it.','El hándicap por hoyo quedó guardado: el par neto ya funciona en esta cancha para todos. Gracias por completarla.'):T('Your request was sent. We check it against the scorecard and update the course — you will see the change in Golfimbul once it is approved.','Tu pedido fue enviado. Lo revisamos contra la tarjeta y actualizamos la cancha — vas a ver el cambio en Golfimbul cuando esté aprobado.'))+'</p>';m.querySelector('.crX').onclick=close;}
        else{b.disabled=false;msg.textContent=T('Could not send — try again.','No se pudo enviar — probá de nuevo.');}}).catch(function(){b.disabled=false;msg.textContent=T('Offline — try again later.','Sin conexión — probá más tarde.');});};}
  /* the link under the course selector when starting a round */
  function addLink(){var sc=document.getElementById('selCourse');if(sc){var w=document.getElementById('crWarn'),c0=window.COURSES&&window.COURSES[sc.value],need=!!(c0&&(c0.noSI||c0.unverified));if(need&&!w){w=document.createElement('div');w.id='crWarn';w.className='crWarn';sc.parentNode.appendChild(w);}if(w){w.style.display=need?'':'none';if(need&&w.dataset.k!==sc.value+(c0.noSI?'n':'u')){w.dataset.k=sc.value+(c0.noSI?'n':'u');w.innerHTML='⚠︎ '+(c0.noSI?T('This course has no stroke index yet, so net par is off here. ','Esta cancha todavía no tiene hándicap por hoyo, así que el par neto está desactivado acá. '):T('This course has not been checked against a scorecard yet. ','Esta cancha todavía no fue revisada contra una tarjeta. '))+'<a href="#" class="crHelp">'+(c0.noSI?T('Have the scorecard? Add the stroke index','¿Tenés la tarjeta? Cargá el hándicap por hoyo'):T('Have the scorecard? Check it and report any error','¿Tenés la tarjeta? Revisala y avisá si hay un error'))+'</a>';w.querySelector('.crHelp').onclick=function(e){e.preventDefault();helpCourse(sc.value);};}}}
@@ -10221,7 +10221,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 11:24:16';
+ window.__BUILD='2026-12-18 11:56:26';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -10289,7 +10289,7 @@ const BAG={};
 .impTip{position:absolute;display:none;pointer-events:none;background:#20261f;color:#fff;font-size:12px;line-height:1.4;padding:6px 9px;border-radius:7px;z-index:2;font-family:var(--cond)}
 .impCard{position:relative}.impSum{font-size:14px;color:#20261f;margin:10px 0 6px}
 .impTbl table{width:100%;border-collapse:collapse;font-size:13px}.impTbl th{text-align:left;font-family:var(--cond);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#5c6357;border-bottom:1.5px solid var(--pine);padding:5px 6px}.impTbl td{padding:5px 6px;border-bottom:1px solid #e6dfcb}.impTbl td.n{font-weight:700;font-variant-numeric:tabular-nums}
-.impSt{font-family:var(--cond);font-weight:700;font-size:11.5px;border-radius:999px;padding:2px 9px}.impSt.in{background:#e3f1e6;color:#1f7a4d}.impSt.now{background:#f7ead0;color:#8a5a00}.impSt.pend{background:#eee9da;color:#5c6357}.impSt.none{background:#e6e1d2;color:#7a735f}.impSub{font-weight:400;color:#8a8471}
+.impSt{font-family:var(--cond);font-weight:700;font-size:11.5px;border-radius:999px;padding:2px 9px}.impSt.in{background:#e3f1e6;color:#1f7a4d}.impSt.now{background:#f7ead0;color:#8a5a00}.impSt.pend{background:#eee9da;color:#5c6357}.impSt.none{background:#e6e1d2;color:#7a735f}.impSub{font-weight:400;color:#66614f}
 </style><script>
 /* ===== Admin: course import, run by hand, and a map of the countries imported and pending ===== */
 window.IMPMAP=(function(){
@@ -12185,6 +12185,13 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 .ceoB .ceoD{font-size:13px;color:var(--ink-soft);min-width:0}.ceoB .ceoR em{font-style:normal;color:var(--ink-soft)}
 .ceoB .ceoF{font-size:12px;color:var(--ink-soft);margin:4px 0 0}
 @media(max-width:700px){.ceoB .ceoR{grid-template-columns:14px 1fr auto;row-gap:2px}.ceoB .ceoS{grid-column:2;grid-row:2}.ceoB .ceoV{grid-column:3;grid-row:1;text-align:right}.ceoB .ceoD{grid-column:2 / -1;grid-row:3}.ceoB .ceoR em{display:none}}
+/* ===== UX audit (Dec 2026): nothing sits on the phone bar, controls are big enough to tap, keyboard focus is visible ===== */
+@media(max-width:760px){#verChip,.lgtoast,.payToast,#shToast,#scanNote,#pwaBar{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+ body:has(#exBar) #botnav,body:has(#impBar) #botnav{bottom:calc(60px + env(safe-area-inset-bottom))!important}}
+.lgscope .frx,.crX,.onbX,#lgDhX,#bagEdit .be_x{min-width:40px;min-height:40px}
+.lgscope td.rm button{min-width:36px;min-height:36px;opacity:.7}
+#pf_level details,.obCmp{overflow-x:auto;max-width:100%}
+.lgscope .teechip:focus-visible,.lgscope .hpin:focus-visible,.pgrp.pglink:focus-visible,.ceoR:focus-visible,.amBox:focus-visible{outline:2px solid var(--pine,#0f3a2c)!important;outline-offset:2px}
 #stHcpHome,#stOppLite{display:none}
 .rvKey{display:inline-flex;align-items:center;gap:6px;margin:0 14px 4px 0;white-space:nowrap}
 .rvKey i{display:inline-block;flex:none}
@@ -12357,8 +12364,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
   var NEEDS=function(k){return !/^(Score to par|Birdies|Bogey avoidance|Mistakes: double|Mistakes: bogey par-5)/.test(k);};
   function startHTML(){if(!noShots())return '';var n=0;try{n=window.ALLROUNDS().length;}catch(e){}
     return '<div class="stStart"><h4>'+T('These boxes are empty because no round has been logged shot by shot yet','Estos cuadros están vacíos porque todavía no cargaste ninguna vuelta tiro por tiro')+'</h4>'+
-      '<p>'+T('Your '+n+' rounds are club scorecards. They give the score of each hole, and that is all they can give. Where the strokes go, what to work on first and whether it worked all come from the shots: where each one started and where it finished.','Tus '+n+' vueltas son tarjetas del club. Dan el score de cada hoyo, y es todo lo que pueden dar. Dónde se van los golpes, en qué trabajar primero y si funcionó sale de los tiros: de dónde salió cada uno y dónde terminó.')+'</p>'+
-      '<p>'+T('Log your next round and this page starts to fill in. If every shot feels like too much, pick a lighter level in Settings: the lightest takes about two minutes a round.','Cargá tu próxima vuelta y esta página empieza a llenarse. Si cada tiro te parece mucho, elegí un nivel más liviano en Configuración: el más liviano lleva unos dos minutos por vuelta.')+'</p>'+
+      '<p>'+T('Your '+n+' rounds are scorecards: they give the score, not where the strokes go. Log one round shot by shot to fill this page.','Tus '+n+' vueltas son tarjetas: dan el score, no dónde se van los golpes. Cargá una vuelta tiro por tiro para llenar esta página.')+'</p>'+
       '<div><button type="button" class="go" data-stgo="log">'+T('Log a round','Cargar una vuelta')+' →</button><button type="button" data-stgo="lvl">'+T('Choose how much to log','Elegir cuánto cargar')+'</button></div></div>';}
  var CACHE={};
  function ev(k){return CACHE[k]||(CACHE[k]=evalM(k));}
@@ -12687,7 +12693,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 <script>
 /* ===== NOTES ON TAP: the number first, the explanation one tap away. Long notes (20+ words, no bold figure in them) fold behind a small link; long "why" paragraphs show three lines ===== */
 (function(){try{
- var SEL='.oppN,.dpMute,.stProcP,.gpSub,.stLeg,#view-stats > section > p.lead,#view-stats .legend';
+ var SEL='.oppN,.dpMute,.stProcP,.gpSub,.gpRule,.stLeg,#view-stats > section > p.lead,#view-stats .legend';
  var es=function(){return window.__LANG==='es';};
  var lbl=function(el){return el.classList.contains('stLeg')||el.classList.contains('legend')?(es()?'Qué significan los colores':'What the colors mean'):(es()?'Cómo se calcula':'How it is worked out');};
  var words=function(el){return (el.textContent||'').trim().split(/\s+/).length;};
