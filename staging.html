@@ -10221,7 +10221,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 11:22:02';
+ window.__BUILD='2026-12-18 11:24:16';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12392,13 +12392,16 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    var A=window.OPP.analyze(rs,bk);if(!A||!A.rows||!A.rows.some(function(o){return o.ok;}))return '';
    var AR=[['t','tee',T('Off the tee','Desde el tee'),'SG: Off tee'],['a','app',T('Approach','Approach'),'SG: Approach'],['s','short',T('Short game','Juego corto'),'SG: Around green'],['p','putt',T('Putting','Putt'),'SG: Putting']];
    var rows=AR.map(function(a){var L=A.rows.filter(function(o){return o.ok&&o.grp===a[0];});if(!L.length)return null;var per=L.reduce(function(x,o){return x+o.per;},0),worst=L.slice().sort(function(x,y){return x.per-y.per;})[0],o=null;try{o=ev(a[3]);}catch(e){}
-     var fl=o&&o.flag?o.flag:null,st=per<=-0.5?'bad':per<=-0.2?'mid':'ok';if(fl&&!fl.good&&st==='ok')st='mid';
-     return {a:a,per:per,worst:worst,fl:fl,st:st};}).filter(Boolean).sort(function(x,y){return x.per-y.per;});
+     var fl=o&&o.flag?o.flag:null;
+     return {a:a,per:per,worst:worst,fl:fl,st:'ok'};}).filter(Boolean).sort(function(x,y){return x.per-y.per;});
+   /* an ambitious goal would paint everything red: "not working" is the part that carries the gap (30% or more of the strokes lost); smaller losses are "watch" */
+   var lost=rows.reduce(function(x,r){return x+Math.min(0,r.per);},0);
+   rows.forEach(function(r){r.sh=lost<0?Math.round(100*Math.min(0,r.per)/lost):0;r.st=r.per<=-0.3?(r.sh>=30?'bad':'mid'):'ok';if(r.fl&&!r.fl.good&&r.st==='ok')r.st='mid';});
    if(!rows.length)return '';
    var ref=hasG?T('your goal (handicap '+(+g<0?'+'+(-g):String(+g))+')','tu objetivo (hándicap '+(+g<0?'+'+(-g):String(+g))+')'):T('your benchmark','tu referencia');
    var W={bad:T('Not working','No funciona'),mid:T('Watch','Atención'),ok:T('Working','Funciona')},f1=function(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);};
    return '<div class="stGrp ceoB"><h4>'+T('What is working, what is not','Qué funciona y qué no')+'</h4>'+rows.map(function(r){
-     return '<button type="button" class="ceoR '+r.st+'" data-tab="'+r.a[1]+'"><i></i><span class="ceoN">'+r.a[2]+'</span><span class="ceoS">'+W[r.st]+'</span><span class="ceoV"><b>'+f1(r.per)+'</b> '+T('a round','por vuelta')+'</span><span class="ceoD">'+
+     return '<button type="button" class="ceoR '+r.st+'" data-tab="'+r.a[1]+'"><i></i><span class="ceoN">'+r.a[2]+'</span><span class="ceoS">'+W[r.st]+'</span><span class="ceoV"><b>'+f1(r.per)+'</b> '+T('a round','por vuelta')+'</span><span class="ceoD">'+(r.st!=='ok'&&r.sh?r.sh+'% '+T('of the gap','de la brecha')+' · ':'')+
        (r.st!=='ok'&&r.worst&&r.worst.per<-0.05?T('mostly ','sobre todo ')+E(r.worst.lbl[window.__LANG==='es'?1:0]).toLowerCase():'')+(r.fl?(r.st!=='ok'&&r.worst&&r.worst.per<-0.05?' · ':'')+(r.fl.good?T('getting better','mejorando'):T('getting worse','empeorando')):'')+'</span><em>›</em></button>';}).join('')+
      '<p class="ceoF">'+T('Strokes a round against ','Golpes por vuelta contra ')+ref+T(', last 20 rounds logged shot by shot. Worst first.',', últimas 20 vueltas cargadas tiro por tiro. Lo peor primero.')+'</p></div>';}catch(e){return '';}}
  function homeHTML(){var grp=function(t,keys,big){return '<div class="stGrp"><h4>'+t+'</h4><div class="stGrid">'+keys.map(function(k){return tile(ev(k),big);}).join('')+'</div></div>';};
