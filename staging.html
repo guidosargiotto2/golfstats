@@ -1292,7 +1292,7 @@ html.rsOpen{overflow:hidden}
 #demoSlot{margin-top:22px}
 .scCC{margin-top:10px}.scCC label{display:flex;flex-direction:column;gap:5px;font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 .scCC select{max-width:420px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:14px var(--sans);color:var(--ink);text-transform:none;letter-spacing:0}
-#view-profile.pfMe .pgrp:not([data-k="personal"]):not([data-k="about"]),#view-profile.pfMe .pgHead,#view-profile.pfMe #obRedo{display:none!important}
+#view-profile.pfMe .pgrp:not([data-k="personal"]):not([data-k="about"]),#view-profile.pfMe .pgHead,#view-profile.pfMe #obRedo{display:none!important}#view-profile.pfMe .pgrp>summary{pointer-events:none;cursor:default}#view-profile.pfMe .pgrp>summary .pgS,#view-profile.pfMe .pgrp>summary::after,#view-profile.pfMe .pgrp>summary .pgC{display:none!important}#view-profile.pfMe .pgrp{margin-bottom:18px}
 #view-profile.pfSet .pgrp[data-k="personal"],#view-profile.pfSet .pgrp[data-k="about"]{display:none!important}
 #gimBox{display:none!important}   /* Garmin import hidden for now */
 .tnext.pready{box-shadow:0 0 0 3px var(--sand,#d8c48c),0 6px 14px -6px rgba(15,58,44,.6);animation:pReady 1.1s ease-in-out infinite}
@@ -9751,7 +9751,9 @@ const BAG={};
    var t=d.querySelector('summary .pgT');var me=v.classList.contains('pfMe');bar.innerHTML='<button type="button" id="pgBackBtn">← '+(me?(ES()?'Perfil':'Profile'):v.classList.contains('pfAdmin')?'Admin':(ES()?'Configuración':'Settings'))+'</button><span class="pgBackT"></span>';bar.querySelector('.pgBackT').innerHTML=t?t.innerHTML:'';
    document.getElementById('pgBackBtn').onclick=function(){back();};}
  function back(){var v=view();if(!v)return;setKey('');v.querySelectorAll('details.pgrp').forEach(function(x){if(x.open)x.open=false;x.classList.remove('pgCur');});v.classList.remove('pgFocus');var bar=document.getElementById('pgBack');if(bar)bar.innerHTML='';}
- function onToggle(d,key){if(d.open){var first=openKey!==key;setKey(key);document.querySelectorAll('#view-profile details.pgrp').forEach(function(x){if(x!==d&&x.open)x.open=false;});focusOn(d);setTimeout(function(){['rvLoad','frMemLoad','frAccLoad'].forEach(function(id){var b=d.querySelector('#'+id);if(b&&!b._auto){b._auto=true;b.click();}});},0);   /* admin: open a section = see it, no second button */
+ /* Profile (you) shows its two cards open, one under the other: nothing to tap first */
+ function meOpen(){var v=view();if(!v||!v.classList.contains('pfMe'))return;v.querySelectorAll('.pgrp[data-k="personal"],.pgrp[data-k="about"]').forEach(function(d){if(!d.open)d.open=true;});}
+ function onToggle(d,key){var vm=view();if(vm&&vm.classList.contains('pfMe')){if(!d.open&&/^(personal|about)$/.test(d.getAttribute('data-k')||''))d.open=true;return;}if(d.open){var first=openKey!==key;setKey(key);document.querySelectorAll('#view-profile details.pgrp').forEach(function(x){if(x!==d&&x.open)x.open=false;});focusOn(d);setTimeout(function(){['rvLoad','frMemLoad','frAccLoad'].forEach(function(id){var b=d.querySelector('#'+id);if(b&&!b._auto){b._auto=true;b.click();}});},0);   /* admin: open a section = see it, no second button */
    if(first)try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}}
    else if(openKey===key){back();}}
  function hint(k){try{var P=PROF,es=ES(),oo=function(v){return v?(es?'sí':'on'):(es?'no':'off');};
@@ -9799,11 +9801,11 @@ const BAG={};
    }
    var od=box.querySelector('.pgrp[data-k="other"]');if(od)od.style.display=od.querySelector('.pgB').children.length?'':'none';
    fold(document.getElementById('acctBody'));
-   busy=false;}
+   busy=false;try{meOpen();}catch(e){}}
  function hook(){var pf=document.getElementById('pform');if(!pf)return;build();try{new MutationObserver(function(){if(!busy&&pf.children.length)setTimeout(build,0);}).observe(pf,{childList:true});}catch(e){}
    pf.parentNode.addEventListener('change',function(){setTimeout(function(){var box=document.getElementById('profGroups');if(box)box.querySelectorAll('.pgrp[data-k]').forEach(function(d){var g=G.filter(function(x){return x.k===d.dataset.k;})[0],ps=d.querySelector('.pgS');if(g&&ps&&!g.sub)ps.textContent=hint(g.k);});},60);});}
  /* Profile (you: personal + about your game) and Settings (everything else) are two screens over the same cards */
- window.PFMODE=function(m){var v=view();if(!v)return;var me=m==='me',ad=m==='admin';v.classList.toggle('pfMe',me);v.classList.toggle('pfSet',!me&&!ad);v.classList.toggle('pfAdmin',ad);back();var h=document.getElementById('pfTitle');if(h)h.setAttribute('data-i18n',me?'Profile':ad?'Admin':'Settings');if(h)h.textContent=me?(ES()?'Perfil':'Profile'):ad?'Admin':(ES()?'Configuración':'Settings');};   /* three screens over the same cards: you · settings · admin (founder only) */
+ window.PFMODE=function(m){var v=view();if(!v)return;var me=m==='me',ad=m==='admin';v.classList.toggle('pfMe',me);v.classList.toggle('pfSet',!me&&!ad);v.classList.toggle('pfAdmin',ad);back();var h=document.getElementById('pfTitle');if(h)h.setAttribute('data-i18n',me?'Profile':ad?'Admin':'Settings');if(h)h.textContent=me?(ES()?'Perfil':'Profile'):ad?'Admin':(ES()?'Configuración':'Settings');try{meOpen();}catch(e){}};   /* three screens over the same cards: you · settings · admin (founder only) */
  window.PGRP={build:build,fold:fold,back:back,open:function(k){window.PFMODE((k==='personal'||k==='about')?'me':'set');var d=document.querySelector('.pgrp[data-k="'+k+'"]');if(!d&&k==='account'){var pc=document.getElementById('plChooser');d=pc&&pc.closest?pc.closest('details'):null;}if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});}}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
  var nav=document.getElementById('tabnav');if(nav)nav.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&b.dataset.v==='profile')back();});
@@ -10213,7 +10215,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 10:50:27';
+ window.__BUILD='2026-12-18 10:53:31';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
