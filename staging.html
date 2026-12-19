@@ -6713,6 +6713,12 @@ document.getElementById('lgSaveBtn').onclick=()=>{
  if(DEMO_ON){lgToast(window.__LANG==='es'?'Esta es la <b>vuelta de demostración</b> — no se guarda. Salí de la demo para cargar la tuya.':'This is the <b>demo round</b> — it is not saved. Exit the demo to log your own.');return;}
  if(!(R.lesson&&R.lesson.trim())){lgToast(window.__LANG==='es'?'Agregá <b>Qué aprendí</b> antes de guardar: un aprendizaje de la vuelta.':'Add <b>What I learned</b> before saving — one takeaway from the round.');if(!document.getElementById('scLesson')){scMode=true;render();}var ls=document.getElementById('scLesson');if(ls){ls.classList.add('bad');ls.focus();ls.scrollIntoView({block:'center',behavior:'smooth'});}return;}
  var hS=R.hStart!=null?R.hStart:0,hE=R.hEnd!=null?R.hEnd:18,nine=(hE-hS)===9;
+ /* a round that cannot be right is not saved in silence: holes with one shot on a par 4 or 5, or a score no golfer shoots. The golfer checks it, or saves it knowingly */
+ if(!R._oddOk){try{var esO=window.__LANG==='es',oS=0,oP=0,one=[];R.holes.slice(hS,hE).forEach(function(h,i){var cs=confShots(h),st=h.pu?(+h.card||0):cs.reduce(function(a,x){return a+1+(+x.pen||0);},0);oS+=st;oP+=(+h.par||0);if(!h.pu&&st===1&&+h.par>=4)one.push(hS+i+1);});
+   var dO=oS-oP,lim=nine?[-7,32]:[-13,63],why=[];
+   if(one.length)why.push(esO?(one.length===1?'El hoyo '+one[0]+' (par 4 o 5) tiene un solo tiro':one.length+' hoyos par 4 o 5 tienen un solo tiro: '+one.slice(0,6).join(', ')+(one.length>6?'…':'')):(one.length===1?'Hole '+one[0]+' (a par 4 or 5) has a single shot':one.length+' par 4s and 5s have a single shot: holes '+one.slice(0,6).join(', ')+(one.length>6?'…':'')));
+   if(dO<lim[0]||dO>lim[1])why.push((esO?'Score ':'Score ')+oS+' ('+(dO>0?'+':'')+dO+')');
+   if(why.length){lgAsk(esO?'Esta vuelta parece tener un error':'This round looks wrong',why.join('. ')+(esO?'. Una vuelta así cambia todos tus gráficos.':'. A round like this changes all your charts.'),[{t:esO?'Volver y revisar':'Go back and check',main:true},{t:esO?'Guardar igual':'Save anyway',danger:true,fn:function(){R._oddOk=true;document.getElementById('lgSaveBtn').click();}}]);return;}}catch(e){}}
  R.holes.forEach((h,i)=>{if(i<hS||i>=hE)return;if(!(h.shots&&h.shots.length))return;const key=pkey(R.course,R.tee,i);const prev=PROFILE[key]||{n:0,shots:[],pos:{}};const n=prev.n||0;const pshots=prev.shots||[];
    const merged=h.shots.map((s,j)=>{const p=pshots[j];const dist=(p&&p.lie===s.lie)?Math.round((p.dist*n+s.dist)/(n+1)):s.dist;return{lie:s.lie,dist,pen:s.pen||0};});
    const pos=prev.pos||{};
@@ -10339,7 +10345,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-19 19:42:23';
+ window.__BUILD='2026-12-19 20:05:25';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
