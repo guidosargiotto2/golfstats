@@ -6348,7 +6348,8 @@ function renderShots(hi){
      '<td class="rm"><button class="insbtn" data-ins="'+hi+':'+si+'" title="insert a shot below this one">+</button>'+(locked?'<button type="button" class="delph" tabindex="-1" aria-hidden="true">×</button>':'<button data-del="'+hi+':'+si+'" title="'+(window.__LANG==='es'?'Borrar tiro':'Delete shot')+'" aria-label="'+(window.__LANG==='es'?'Borrar tiro':'Delete shot')+'">×</button>')+'</td></tr>';
  });
  /* add-a-shot row only while the hole is unfinished; a done hole uses the "+ Add a shot" button so there's no stray empty row */
- if(!h.done&&(confShots(h).length>1||teeArmed)){
+ var t0=confShots(h)[0],teeTouched=!!(t0&&(t0.pen||t0.disp||t0.dispYd||t0.comp===true||t0.comp===false));   /* details filled on the tee shot mean it is confirmed: the next shot shows without an Enter on the distance */
+ if(!h.done&&(confShots(h).length>1||teeArmed||teeTouched)){
    var cs2=confShots(h),last2=cs2[cs2.length-1];
    var holed=h._rePred?false:(PROF.predict&&last2&&last2.lie==='putt'&&last2.dist<=4)||h._sank||(PROF.predict&&last2&&last2.lie==='putt'&&(function(){try{return predictNext(hi).lie==='';}catch(e){return false;}})());   /* the prediction says this putt goes in (your holed rate from there, or the card's strokes are used up): no empty row with the cursor parked in Fairway */
    if(holed){
@@ -6614,6 +6615,7 @@ function wire(){
  document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){var a=b.dataset.del.split(':').map(Number);delShot(a[0],a[1]);};});
  document.querySelectorAll('[data-entryfin]').forEach(function(b){b.onclick=function(){dropPred();};});
  document.querySelectorAll('[data-ins]').forEach(function(b){b.onclick=function(){var a=b.dataset.ins.split(':').map(Number),h=a[0],si=a[1],sh=R.holes[h].shots,ins=si+1,before=sh[si],after=sh[ins];
+   if(!after&&!R.holes[h].done&&PROF.predict){var pq=null;try{pq=predictNext(h);}catch(e){}if(pq&&pq.lie!==''&&pq.dist!==''){sh.push({lie:pq.lie,dist:pq.dist,pen:0,conf:true});teeArmed=true;render();focusEntry();return;}}   /* + on the last shot: one shot, the predicted one */
    var lie=(before&&before.lie==='putt')?'putt':'fw';
    var d=(before&&after&&before.dist!=null&&after.dist!=null)?Math.round((before.dist+after.dist)/2):(before&&before.dist!=null?Math.max(1,Math.round(before.dist/2)):20);
    sh.splice(ins,0,{lie:lie,dist:d,pen:0,conf:true});render();
@@ -10241,7 +10243,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 23:51:34';
+ window.__BUILD='2026-12-18 23:57:34';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12220,7 +12222,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
 .prFl{display:none}
 @media(max-width:600px){.prFl{display:inline-block;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;color:var(--ink-soft);font:700 12.5px var(--cond);cursor:pointer;min-height:40px}.prBar:not(.open) select{display:none}.prBar.open .prFl{background:var(--pine);color:#f6f2e7;border-color:var(--pine)}}
 /* while logging: a hole with details still missing carries an amber dot and an amber underline on its number, as in the saved round */
-th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c9981f;margin-left:4px;vertical-align:middle}
+th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;width:5px!important;height:5px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%;background:#c9981f;margin:0 0 0 2px!important;vertical-align:top;position:relative;top:1px}
 #stHcpHome,#stOppLite{display:none}
 .rvKey{display:inline-flex;align-items:center;gap:6px;margin:0 14px 4px 0;white-space:nowrap}
 .rvKey i{display:inline-block;flex:none}
