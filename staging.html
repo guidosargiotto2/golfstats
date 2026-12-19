@@ -13,7 +13,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* today in the golfer's own time zone (a round played at 10 pm in Argentina is still today, not tomorrow as in UTC) */window.gsToday=function(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());};</script>
-<script>/* the landing shows from the first paint; signed-in golfers, sign-in, import and shared-round links never see it */try{if(localStorage.getItem('app-user')||/[?&#](login|gsimport|gsauth|gslinked|r=)/.test(location.search+location.hash))document.documentElement.classList.add('nolanding');if(/^\/es(\.html)?$/.test(location.pathname))localStorage.setItem('gs-land-lang','es');}catch(e){}</script><style>html.nolanding #landing{display:none!important}#landing .hero .rv{opacity:1!important;transform:none!important}</style>
+<script>/* the landing shows from the first paint; signed-in golfers, sign-in, import and shared-round links never see it */try{if(localStorage.getItem('app-user')||/[?&#](login|gsimport|gsauth|gslinked|r=)/.test(location.search+location.hash))document.documentElement.classList.add('nolanding');if(/^\/es(\.html)?$/.test(location.pathname))localStorage.setItem('gs-land-lang','es');}catch(e){}</script><style>html.nolanding #landing{display:none!important}#landing .hero .rv{opacity:1!important;transform:none!important}.chFs{position:absolute;top:2px;right:2px;width:26px;height:26px;padding:0;border:1px solid rgba(31,58,46,.18);border-radius:6px;background:rgba(255,255,255,.8);color:#1f3a2e;font-size:14px;line-height:1;cursor:pointer;z-index:2;opacity:.65}.chFs:hover{opacity:1}
+.chFsBar{display:none}
+.chartbox.chFull{position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw!important;height:100dvh!important;max-width:none!important;z-index:99990;background:#fbf9f1;margin:0!important}
+.chartbox.chFull .chFs{display:none}.chartbox.chFull canvas{touch-action:none;cursor:grab!important}
+.chartbox.chFull .chFsBar{display:flex;position:absolute;top:8px;left:12px;right:12px;gap:8px;align-items:center;z-index:3}
+.chFsBar .chFsT{flex:1;min-width:0;font:600 14px 'Optima','Segoe UI',Candara,sans-serif;color:#1f3a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chFsBar button{min-width:40px;height:40px;padding:0 10px;border:1px solid rgba(31,58,46,.25);border-radius:8px;background:#fff;color:#1f3a2e;font:600 16px 'Optima','Segoe UI',sans-serif;cursor:pointer}
+html.chFsOn,html.chFsOn body{overflow:hidden}
+</style>
 <script>/* example mode (viewing the founder's game): read-only. No request that could read or write an account leaves this page; only course lookups pass */
 try{if(localStorage.getItem('gs-example')){var _gf=window.fetch;window.fetch=function(u,o){try{var s=String((u&&u.url)||u),m=String((o&&o.method)||'GET').toUpperCase();if(/\/api\/(sync|social|pay|log|mcp|oauth)/.test(s)||(/\/api\/login/.test(s)&&m!=='GET'))return Promise.resolve(new Response(JSON.stringify({ok:false,error:'example'}),{status:200,headers:{'Content-Type':'application/json'}}));}catch(e){}return _gf.apply(this,arguments);};try{navigator.sendBeacon=function(){return true;};}catch(e){}document.documentElement.classList.add('exMode');}}catch(e){}</script>
 <script>/* the invitation to the example game, available to every page from the start */
@@ -4255,12 +4263,39 @@ function fmtN(t){ if(t===0)return '0'; const a=Math.abs(t); if(a>=100)return Str
 function cvInit(cv,retry){ if(!cv||!cv.parentElement)return null; const b=cv.parentElement.getBoundingClientRect(),W=b.width,H=b.height; if(W<5||H<5){if(retry)requestAnimationFrame(retry);return null;} const dpr=window.devicePixelRatio||1; cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px'; const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H); ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif"; return {ctx,W,H}; }
 function niceTicks(lo,hi,n){ const span=(hi-lo)||1; let step=Math.pow(10,Math.floor(Math.log10(span/n))); const e=(span/n)/step; if(e>=7)step*=10;else if(e>=3)step*=5;else if(e>=1.5)step*=2; const out=[]; for(let t=Math.ceil(lo/step-1e-9)*step;t<=hi+1e-9;t+=step)out.push(+t.toFixed(6)); return out; }
 function rRect(ctx,x,y,w,h,r){ r=Math.max(0,Math.min(r,Math.abs(w)/2,Math.abs(h)/2)); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+var XLAST={},CHZ={};
+/* full screen for a chart: zoom with the wheel, a pinch or the buttons; drag to move along the rounds */
+function chFsInit(bx,cvId){
+  if(getComputedStyle(bx).position==='static')bx.style.position='relative';
+  const b=document.createElement('button');b.type='button';b.className='chFs';b.title=LX('Full screen','Pantalla completa');b.setAttribute('aria-label',b.title);b.textContent='⤢';bx.appendChild(b);
+  const bar=document.createElement('div');bar.className='chFsBar';bar.innerHTML='<span class="chFsT"></span><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="all">'+LX('All','Todo')+'</button><button type="button" data-z="x" aria-label="Close">✕</button>';bx.appendChild(bar);
+  const cv=bx.querySelector('canvas'),redraw=()=>{try{xmrLine(cvId,XLAST[cvId]);}catch(e){}};
+  const zoom=(f,fr)=>{const Z=CHZ[cvId];if(!Z)return;const sp=Z.b-Z.a,ns=Math.max(Math.min(4,Z.n-1),Math.min(Z.n-1,sp*f));fr=Math.max(0,Math.min(1,fr));let a=Z.a+sp*fr-ns*fr;a=Math.max(0,Math.min(Z.n-1-ns,a));Z.a=a;Z.b=a+ns;redraw();};
+  const pan=dx=>{const Z=CHZ[cvId];if(!Z||!Z.pw)return;const sp=Z.b-Z.a;let a=Z.a-dx/Z.pw*sp;a=Math.max(0,Math.min(Z.n-1-sp,a));Z.a=a;Z.b=a+sp;redraw();};
+  const close=()=>{bx.classList.remove('chFull');document.documentElement.classList.remove('chFsOn');delete CHZ[cvId];redraw();};
+  const open=()=>{delete CHZ[cvId];bx.classList.add('chFull');document.documentElement.classList.add('chFsOn');redraw();};
+  b.onclick=ev=>{ev.stopPropagation();open();};
+  bar.onclick=ev=>{ev.stopPropagation();const k=ev.target&&ev.target.dataset?ev.target.dataset.z:null;if(k==='x')close();else if(k==='in')zoom(0.7,0.5);else if(k==='out')zoom(1.45,0.5);else if(k==='all'){delete CHZ[cvId];redraw();}};
+  const frOf=x=>{const Z=CHZ[cvId],r=cv.getBoundingClientRect();return Z&&Z.pw?(x-r.left-Z.mL)/Z.pw:0.5;};
+  bx.addEventListener('wheel',ev=>{if(!bx.classList.contains('chFull'))return;ev.preventDefault();zoom(ev.deltaY>0?1.2:0.83,frOf(ev.clientX));},{passive:false});
+  const P={};let moved=false,pd=0;
+  cv.addEventListener('pointerdown',ev=>{if(!bx.classList.contains('chFull'))return;P[ev.pointerId]=ev.clientX;moved=false;pd=0;try{cv.setPointerCapture(ev.pointerId);}catch(e){}});
+  cv.addEventListener('pointermove',ev=>{if(!bx.classList.contains('chFull')||P[ev.pointerId]==null)return;const ids=Object.keys(P);
+    if(ids.length>=2){const o=ids.find(i=>+i!==ev.pointerId),d0=Math.abs(P[ev.pointerId]-P[o]),d1=Math.abs(ev.clientX-P[o]);P[ev.pointerId]=ev.clientX;if(d0>8&&d1>8){moved=true;zoom(d0/d1,frOf((ev.clientX+P[o])/2));}return;}
+    const dx=ev.clientX-P[ev.pointerId];if(Math.abs(dx)<2)return;moved=true;P[ev.pointerId]=ev.clientX;pan(dx);});
+  const up=ev=>{delete P[ev.pointerId];};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  bx.addEventListener('click',ev=>{if(bx.classList.contains('chFull')&&moved){ev.stopPropagation();ev.preventDefault();moved=false;}},true);
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&bx.classList.contains('chFull'))close();});
+  window.addEventListener('resize',()=>{if(bx.classList.contains('chFull'))redraw();});
+}
 function xmrLine(cvId,o){ // o:{v,cenA,upA,loA,cols,rad,pbc,pbw,lo,hi,cnt,breaks}
   const cv=document.getElementById(cvId); const g=cvInit(cv,()=>xmrLine(cvId,o)); if(!g)return; const {ctx,W,H}=g;
-  const mL=44,mR=10,mT=10,mB=16, pw=W-mL-mR, ph=H-mT-mB, n=o.v.length;
+  const bx=cv.parentElement,full=bx.classList.contains('chFull');XLAST[cvId]=o;if(/^xmr_/.test(cvId)&&!bx.querySelector('.chFs'))chFsInit(bx,cvId);
+  const mL=44,mR=full?16:10,mT=full?56:10,mB=full?22:16, pw=W-mL-mR, ph=H-mT-mB, n=o.v.length;
   /* the range buttons zoom: limits and stages always come from every round; the chart shows only the rounds of the range picked */
   let z0=0;try{const RRz=GROUPR[cvId.replace(/^(xmr|mr)_/,'')];if(kpiRange!=='all'&&RRz&&RRz.length&&n>3){z0=n-Math.max(3,Math.min(n,filterRounds(RRz,kpiRange).length));}}catch(e){z0=0;}
-  const xOf=i=> n-z0<=1? mL+pw/2 : mL+((i-z0)/(n-1-z0))*pw;
+  let za=z0,zb=n-1;if(full){const Z=CHZ[cvId]||(CHZ[cvId]={a:0,b:n-1});Z.n=n;Z.pw=pw;Z.mL=mL;Z.b=Math.min(n-1,Z.b);Z.a=Math.max(0,Math.min(Z.a,Z.b-1));za=Z.a;zb=Z.b;z0=Math.floor(za);const tt=bx.querySelector('.chFsT');if(tt)tt.textContent=(o.key||'')+' · '+LX('rounds ','vueltas ')+(Math.round(za)+1)+'–'+(Math.round(zb)+1)+LX(' of ',' de ')+n;}
+  const xOf=i=> zb-za<=0? mL+pw/2 : mL+((i-za)/(zb-za))*pw;
   const yOf=val=> mT+(o.hi-val)/((o.hi-o.lo)||1)*ph;
   ctx.textAlign='right';ctx.textBaseline='middle';
   niceTicks(o.lo,o.hi,4).forEach(t=>{const y=yOf(t);ctx.strokeStyle=F.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(mL,y);ctx.lineTo(W-mR,y);ctx.stroke();ctx.fillStyle=F.inkSoft;ctx.fillText(fmtN(t),mL-5,y);});
@@ -5819,7 +5854,7 @@ function reviewParts(rec,all){
  /* strokes gained: the same numbers Statistics shows (rebuilt from the shots, against the chosen benchmark), so older rounds that never stored them count too */
  var SGK={sgtot:1,ott:1,app:1,atg:1,putt:1},SGC=new WeakMap(),sgOf=function(x){if(SGC.has(x))return SGC.get(x);var v=null;try{v=(typeof sgView==='function')?sgView(x):x;}catch(e){v=x;}SGC.set(x,v);return v;};
  var cpOf=function(x,mn){var y=0,n=0;try{(x.holes||[]).forEach(function(h){(h&&h.shots||[]).forEach(function(sh){if(!sh||sh.conf===false)return;if((sh.comp===true||sh.comp===false)&&(typeof compAsk!=='function'||compAsk(sh))){if(sh.comp)y++;else n++;}});});}catch(e){}return (y+n)>=(mn||5)?Math.round(100*y/(y+n)):null;};
- var vOf=function(x,k){if(k==='compPct')return cpOf(x,x===rec?1:5);   /* today shows from one answered shot; past rounds need 5 to count in the normal range */var v=SGK[k]?sgOf(x)[k]:k==='bogs'?(x.bog==null?null:(+x.bog)+(+x.dbl||0)):x[k];if(k==='stpNet'&&(v==null||isNaN(v))&&x.stp!=null){var p=phOf(x);if(p!=null)v=(+x.stp)-p;}return v;};
+ var vOf=function(x,k){if(k==='compPct')return cpOf(x,x===rec?1:5);   /* today shows from one answered shot; past rounds need 5 to count in the normal range */var v=SGK[k]?sgOf(x)[k]:k==='bogs'?(x.bog==null?null:(+x.bog)+(+x.dbl||0)):x[k];if(k==='stpNet'&&x.stp!=null){var p=phOf(x);if(p!=null)v=(+x.stp)-p;}   /* always score to par minus the playing handicap, also when net par is switched off in the logger */return v;};
  M.forEach(function(m){var k=m[0],today=vOf(rec,k);if(today==null||isNaN(today))return;if(m[4]&&phOf(rec)==null)return;
    if(k==='mtot'&&rec.t5part)return;var hv=(k==='mtot'?prev.filter(function(x){return !x.t5part;}):prev).map(function(x){return vOf(x,k);}).filter(function(v){return v!=null&&!isNaN(v);});var row={m:m,today:+today};
    if(enough&&hv.length>=(SGK[k]?7:8)){   /* strokes gained: 7 earlier shot-by-shot rounds + today = the same 8 rounds the control charts ask for */
@@ -10243,7 +10278,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 23:57:34';
+ window.__BUILD='2026-12-19 08:24:42';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12265,7 +12300,7 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
 .stTabs button em{font-style:normal;display:inline-block;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#b3541e;color:#fff;font-size:10.5px;margin-left:6px;text-align:center;letter-spacing:0}
 #stBack button{margin:12px 0 0;background:none;border:1px solid var(--line);border-radius:999px;padding:7px 15px;font:700 12.5px var(--cond);color:var(--pine);cursor:pointer}
 .stAtt{margin:16px 0 4px;border:1px solid #e3c9a4;border-left:4px solid #b3541e;background:#fffaf1;border-radius:12px;padding:13px 16px}
-.stAtt.ok{border-color:var(--line);border-left-color:var(--fairway);background:var(--paper)}
+.stAtt.ok{border-color:var(--line);border-left-color:var(--fairway);background:var(--paper)}.stAtt.lvl.mid{border-left-color:#c9981f}
 .stAttH{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--pine)}.stAttH em{font-style:normal;font-family:var(--cond);font-size:12px;background:#b3541e;color:#fff;border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 .stAttP{margin:5px 0 0;font-size:14.5px;color:var(--ink-soft)}
 .stAR{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);margin-top:8px}.stAR.z{opacity:.6}
@@ -12408,8 +12443,12 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
    var EV=keys.map(ev).filter(function(o){return o;}),withLim=EV.filter(function(o){return !o.need&&o.S;});
    if(!act.length&&!withLim.length){var nd=EV.map(function(o){return o.need||0;}).filter(function(x){return x>0;}),mn=nd.length?Math.min.apply(null,nd):8;
      return '<div class="stAtt early"><div class="stAttH">'+T('Too early for signals','Todavía es pronto para señales')+'</div><p class="stAttP">'+T('Your normal range needs 8 rounds. '+mn+' more round'+(mn>1?'s':'')+' and Golfimbul starts telling you what is real and what is noise.','Tu rango normal necesita 8 vueltas. Con '+mn+' vuelta'+(mn>1?'s':'')+' más, Golfimbul empieza a decirte qué es real y qué es ruido.')+'</p></div>';}
-   return '<div class="stAtt'+(act.length?'':' ok')+'"><div class="stAttH">'+(act.length?T('Needs your attention','Necesita tu atención')+' <em>'+act.length+'</em>':'✓ '+T('No signals: your game is stable','Sin señales: tu juego está estable'))+'</div>'+
-     (act.length?act.map(row).join(''):'<p class="stAttP">'+T('Every number'+(scope?' here':'')+' is inside your normal range: nothing changed.','Todos los números'+(scope?' de acá':'')+' están dentro de tu rango normal: nada cambió.')+'</p>'+goalGap(area))+
+   /* stable is not the same as working: the tab says the same as the board on Overview */
+   var lv=null;if(!act.length&&area){try{var BC=boardCalc();if(BC)lv=BC.rows.filter(function(r){return r.a[1]===area&&r.st!=='ok';})[0]||null;}catch(e){lv=null;}}
+   var lvN=lv?'−'+Math.abs(lv.per).toFixed(1):'',okH=lv?(lv.st==='bad'?T('Not working: '+lvN+' a round against '+BC.ref,'No funciona: '+lvN+' por vuelta contra '+BC.ref):T('Costing strokes: '+lvN+' a round against '+BC.ref,'Cuesta golpes: '+lvN+' por vuelta contra '+BC.ref)):'✓ '+T('No signals: your game is stable','Sin señales: tu juego está estable');
+   var okP=lv?T('Stable, no number changed: the level is the problem, not a bad run.','Estable, ningún número cambió: el problema es el nivel, no una mala racha.'):T('Every number'+(scope?' here':'')+' is inside your normal range: nothing changed.','Todos los números'+(scope?' de acá':'')+' están dentro de tu rango normal: nada cambió.');
+   return '<div class="stAtt'+(act.length?'':lv?' lvl '+lv.st:' ok')+'"><div class="stAttH">'+(act.length?T('Needs your attention','Necesita tu atención')+' <em>'+act.length+'</em>':okH)+'</div>'+
+     (act.length?act.map(row).join(''):'<p class="stAttP">'+okP+'</p>'+goalGap(area))+
      (zz.length?'<div class="stAttZ">'+zz.map(row).join('')+'</div>':'')+
      (bad.length&&!scope?'<div class="stWrong">'+bad.map(function(b){return '<div><s>'+E(b[1])+'</s> '+E(b[0])+' · '+T('this looks wrong: open the round and check it','esto parece un error: abrí la vuelta y revisala')+'</div>';}).join('')+'</div>':'')+'</div>';}
  /* stable is not the same as good enough: with no signal, say where the goal is still out of reach (the biggest gap, as Improve ranks it) */
@@ -12424,9 +12463,9 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
  var legend=function(){return '<div class="stLeg"><span><i style="background:'+COL.b2+'"></i>'+T('changed for the worse','cambió para peor')+'</span><span><i style="background:'+COL.b1+'"></i>'+T('a round outside, bad side','una vuelta afuera, lado malo')+'</span><span><i style="background:'+COL.g1+'"></i>'+T('a round outside, good side','una vuelta afuera, lado bueno')+'</span><span><i style="background:'+COL.g2+'"></i>'+T('changed for the better','cambió para mejor')+'</span><span><i style="background:'+COL.z+'"></i>'+T('snoozed','en pausa')+'</span><span class="stLegN">'+T('No dot = inside your normal range. Flags come from your control charts.','Sin punto = dentro de tu rango normal. Las marcas salen de tus gráficos de control.')+'</span></div>';};
  var allKeys=function(){var a=[];for(var x in AREAS)a=a.concat(AREAS[x][1]);return a;};
  /* the board a busy person reads first: each part of the game, working or not. "Not working" is about the level (strokes a round against the goal, or the benchmark when no goal is set), not only about what moved */
- function boardHTML(){try{if(!window.OPP)return '';var rs=(window.getLoggedRounds?window.getLoggedRounds():R)||[];
+ function boardCalc(){try{if(!window.OPP)return null;var rs=(window.getLoggedRounds?window.getLoggedRounds():R)||[];
    var g=(typeof PROF!=='undefined'&&PROF)?PROF.goalHI:null,hasG=!(g==null||g===''||isNaN(+g)),bk=hasG?'goal':((typeof sgBase==='function')?sgBase():'tour');
-   var A=window.OPP.analyze(rs,bk);if(!A||!A.rows||!A.rows.some(function(o){return o.ok;}))return '';
+   var A=window.OPP.analyze(rs,bk);if(!A||!A.rows||!A.rows.some(function(o){return o.ok;}))return null;
    var AR=[['t','tee',T('Off the tee','Desde el tee'),'SG: Off tee'],['a','app',T('Approach','Approach'),'SG: Approach'],['s','short',T('Short game','Juego corto'),'SG: Around green'],['p','putt',T('Putting','Putt'),'SG: Putting']];
    var rows=AR.map(function(a){var L=A.rows.filter(function(o){return o.ok&&o.grp===a[0];});if(!L.length)return null;var per=L.reduce(function(x,o){return x+o.per;},0),worst=L.slice().sort(function(x,y){return x.per-y.per;})[0],o=null;try{o=ev(a[3]);}catch(e){}
      var fl=o&&o.flag?o.flag:null;
@@ -12434,8 +12473,10 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
    /* an ambitious goal would paint everything red: "not working" is the part that carries the gap (30% or more of the strokes lost); smaller losses are "watch" */
    var lost=rows.reduce(function(x,r){return x+Math.min(0,r.per);},0);
    rows.forEach(function(r){r.sh=lost<0?Math.round(100*Math.min(0,r.per)/lost):0;r.st=r.per<=-0.3?(r.sh>=30?'bad':'mid'):'ok';if(r.fl&&!r.fl.good&&r.st==='ok')r.st='mid';});
-   if(!rows.length)return '';
+   if(!rows.length)return null;
    var ref=hasG?T('your goal (handicap '+(+g<0?'+'+(-g):String(+g))+')','tu objetivo (hándicap '+(+g<0?'+'+(-g):String(+g))+')'):T('your benchmark','tu referencia');
+   return {rows:rows,ref:ref};}catch(e){return null;}}
+ function boardHTML(){try{var BC=boardCalc();if(!BC)return '';var rows=BC.rows,ref=BC.ref;
    var W={bad:T('Not working','No funciona'),mid:T('Watch','Atención'),ok:T('Working','Funciona')},f1=function(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);};
    return '<div class="stGrp ceoB"><h4>'+T('What is working, what is not','Qué funciona y qué no')+'</h4>'+rows.map(function(r){
      return '<button type="button" class="ceoR '+r.st+'" data-tab="'+r.a[1]+'"><i></i><span class="ceoN">'+r.a[2]+'</span><span class="ceoS">'+W[r.st]+'</span><span class="ceoV"><b>'+f1(r.per)+'</b> '+T('a round','por vuelta')+'</span><span class="ceoD">'+(r.st!=='ok'&&r.sh?r.sh+'% '+T('of the gap','de la brecha')+' · ':'')+
