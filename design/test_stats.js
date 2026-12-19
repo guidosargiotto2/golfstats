@@ -1,0 +1,143 @@
+/* Checks on the numbers Golfimbul shows. Run:  node design/test_stats.js
+   The functions are read straight out of index.html, so the code that is tested is the code that ships.
+   Each check states the expected value and where it comes from (arithmetic by hand, or the published chart constants). */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+/* --- pull code out of the page --- */
+function fnAt(i) {                       // text of the function that starts at index i (brace matching, strings and comments skipped)
+  let j = SRC.indexOf('{', i), d = 0;
+  for (; j < SRC.length; j++) {
+    const c = SRC[j];
+    if (c === '/' && SRC[j + 1] === '*') { j = SRC.indexOf('*/', j) + 1; continue; }
+    if (c === '/' && SRC[j + 1] === '/' ) { j = SRC.indexOf('\n', j); continue; }
+    if (c === "'" || c === '"' || c === '`') { const q = c; j++; while (SRC[j] !== q) { if (SRC[j] === '\\') j++; j++; } continue; }
+    if (c === '{') d++; else if (c === '}') { d--; if (!d) return SRC.slice(i, j + 1); }
+  }
+  throw new Error('unbalanced function');
+}
+function fn(name, nth) { let i = -1; for (let k = 0; k <= (nth || 0); k++) { i = SRC.indexOf('\nfunction ' + name + '(', i + 1); if (i < 0) throw new Error('not found: ' + name + ' #' + k); } return fnAt(i + 1); }
+function line(start, nth) { let i = -1; for (let k = 0; k <= (nth || 0); k++) { i = SRC.indexOf('\n' + start, i + 1); if (i < 0) throw new Error('not found: ' + start + ' #' + k); } return SRC.slice(i + 1, SRC.indexOf('\n', i + 1)); }
+
+/* --- tiny test kit --- */
+let pass = 0, fail = 0;
+const near = (a, b, tol) => Math.abs(a - b) <= (tol == null ? 1e-9 : tol);
+function check(name, ok, detail) { if (ok) { pass++; console.log('  ok   ' + name); } else { fail++; console.log('  FAIL ' + name + (detail ? '  -> ' + detail : '')); } }
+function section(t) { console.log('\n' + t); }
+
+/* seeded random numbers, so the simulations give the same answer every run */
+function rngSeed(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function normal(r) { let u = 0, v = 0; while (!u) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+/* ================= control charts ================= */
+const chart = {};
+vm.createContext(chart);
+vm.runInContext('var window={};' + line('const mean=') + '\n' + fn('limitsOf') + '\n' + fn('rng') + '\n' + fn('spcAll') + '\n' + fn('noteSignals') + '\n' + fn('shiftIndex') +
+  '\nthis.limitsOf=limitsOf;this.shiftIndex=shiftIndex;this.noteSignals=noteSignals;this.mean=mean;', chart);
+const { limitsOf, shiftIndex } = chart;
+
+section('Control chart constants (individuals chart, moving range of 2)');
+check('2.66 is 3 / d2, with d2 = 1.128', near(3 / 1.128, 2.66, 0.001));
+check('3.267 is D4 for a moving range of 2', /3\.267\*mrb/.test(fn('limitsOf')));
+
+section('Limits, worked by hand');
+{ // 10,12,11,13,12: mean 11.6; moving ranges 2,1,2,1 -> average 1.5; limits 11.6 +/- 2.66*1.5
+  const L = limitsOf([10, 12, 11, 13, 12], true);
+  check('average = 11.6', near(L.m, 11.6));
+  check('average moving range = 1.5', near(L.mrb, 1.5));
+  check('upper limit = 15.59', near(L.u, 15.59));
+  check('lower limit = 7.61', near(L.l, 7.61));
+  check('moving range limit = 4.9005', near(L.mrucl, 4.9005));
+}
+{ // counts cannot go below zero
+  const L = limitsOf([0, 2, 0, 3, 1, 0, 2], true);
+  check('a count never gets a lower limit under 0', L.l === 0);
+}
+{ // measured values with no unusual round: screening must change nothing
+  const v = [72, 75, 73, 76, 74, 73, 75, 74, 76, 73], a = limitsOf(v, false), b = limitsOf(v, true);
+  check('steady rounds: screened limits equal the plain ones', near(a.u, b.u) && near(a.l, b.l) && near(a.m, b.m));
+}
+{ // one freak round must not widen the limits that judge it
+  const v = [74, 75, 73, 76, 74, 73, 75, 74, 76, 73, 95, 74, 75], plain = limitsOf(v, true), scr = limitsOf(v, false);
+  check('a freak round is left out of its own limits', scr.u < plain.u && 95 > scr.u, 'screened upper ' + scr.u.toFixed(2) + ', plain ' + plain.u.toFixed(2));
+  check('the other rounds stay inside', v.filter(x => x !== 95).every(x => x <= scr.u && x >= scr.l));
+}
+
+section('Signals');
+{ // steady series: nothing to report
+  const v = [74, 76, 73, 75, 74, 76, 75, 73, 74, 76, 75, 74, 73, 75, 76, 74, 75, 73, 76, 74];
+  check('steady rounds give no signal', shiftIndex(v, 0, 1, v.length, false) === null);
+}
+{ // a round far outside
+  const v = [74, 76, 73, 75, 74, 76, 75, 73, 74, 76, 75, 74, 73, 75, 76, 74, 75, 73, 76, 74, 90];
+  const s = shiftIndex(v, 0, 1, v.length, false);
+  check('one round beyond the limit is found, at that round', s && s.type === 'out' && s.at === 20, JSON.stringify(s));
+}
+{ // eight in a row on the better side of the average
+  const base = [74, 76, 73, 75, 74, 76, 75, 73, 74, 76, 75, 74, 73, 75, 76, 74, 75, 73, 76, 74], v = base.concat([74, 73, 74, 73, 74, 73, 74, 73]);
+  const s = shiftIndex(v, 0, 20, v.length, false);
+  check('eight in a row below the average is found, starting at the first of them', s && s.type === 'run' && s.at === 20, JSON.stringify(s));
+}
+{ // seven in a row is not enough
+  const base = [74, 76, 73, 75, 74, 76, 75, 73, 74, 76, 75, 74, 73, 75, 76, 74, 75, 73, 76, 74], v = base.concat([74, 73, 74, 73, 74, 73, 74, 76]);
+  const s = shiftIndex(v, 0, 20, v.length, false);
+  check('seven in a row is not a signal', s === null, JSON.stringify(s));
+}
+
+section('How often the chart is wrong (10,000 simulated golfers, fixed seed)');
+{
+  const r = rngSeed(20261219); let falseAlarm = 0, caught = 0; const N = 10000;
+  for (let k = 0; k < N; k++) {
+    const steady = []; for (let i = 0; i < 28; i++) steady.push(80 + 3 * normal(r));
+    if (shiftIndex(steady, 0, 20, steady.length, false)) falseAlarm++;          // 20 rounds set the limits, 8 more with no change
+    const moved = steady.slice(0, 20); for (let i = 0; i < 12; i++) moved.push(80 - 6 + 3 * normal(r));   // then a real gain of 2 sigma
+    if (shiftIndex(moved, 0, 20, moved.length, false)) caught++;
+  }
+  const fa = falseAlarm / N, hit = caught / N;
+  console.log('  no change in 8 more rounds, yet a signal: ' + (fa * 100).toFixed(1) + '%');
+  console.log('  a real 2-sigma gain, found within 12 rounds: ' + (hit * 100).toFixed(1) + '%');
+  check('false alarms stay under 15%', fa < 0.15, (fa * 100).toFixed(1) + '%');
+  check('a real 2-sigma change is found at least 90% of the time', hit >= 0.90, (hit * 100).toFixed(1) + '%');
+}
+
+/* ================= strokes gained ================= */
+function sgEngine(nth) { const c = {}; vm.createContext(c); vm.runInContext(line('const LG=', nth) + '\n' + line('const PT=', nth) + '\n' + line('const LIECOL=', nth) + '\n' + fn('flook', nth) + '\n' + fn('Estart', nth) + '\nthis.Estart=Estart;', c); return c.Estart; }
+const E1 = sgEngine(0), E2 = sgEngine(1);
+
+section('Strokes gained: expected strokes');
+check('a putt of 8 ft takes 1.50 on average (holed half the time)', near(E1('putt', 8), 1.5, 0.02), String(E1('putt', 8)));
+check('a tap-in takes exactly 1', E1('putt', 1) === 1);
+{ let ok = true; for (let d = 1; d < 90; d++) if (E1('putt', d + 1) < E1('putt', d)) ok = false; check('a longer putt never takes fewer strokes', ok); }
+{ let ok = true; for (let d = 30; d < 590; d += 10) if (E1('fw', d + 10) < E1('fw', d)) ok = false; check('a longer fairway shot never takes fewer strokes', ok); }
+{ let ok = true; for (let d = 30; d <= 250; d += 10) { const f = E1('fw', d), r = E1('rough', d), s = E1('sand', d); if (!(r >= f) || !(s >= f)) ok = false; } check('rough and sand are never easier than the fairway from the same distance', ok); }
+check('a 400-yard hole from the tee is close to 4 strokes', near(E1('tee', 400), 4, 0.1), String(E1('tee', 400)));
+{ let ok = true; for (const lie of ['tee', 'fw', 'rough', 'sand', 'rec']) for (let d = 5; d <= 650; d += 5) { const v = E1(lie, d); if (!(typeof v === 'number' && isFinite(v) && v > 0)) ok = false; } check('every lie and distance gives a number (no gaps in the tables)', ok); }
+
+section('Strokes gained: the arithmetic');
+{ // par 4: tee 400, fairway 150, putt 20 ft, putt 2 ft, holed. The four shots must add up to expected-from-the-tee minus 4.
+  const S = [['tee', 400], ['fw', 150], ['putt', 20], ['putt', 2]];
+  let tot = 0; S.forEach((s, i) => { const nx = S[i + 1]; tot += E1(s[0], s[1]) - (nx ? E1(nx[0], nx[1]) : 0) - 1; });
+  check('the shots of a hole add up to expected strokes minus strokes taken', near(tot, E1('tee', 400) - 4, 1e-9));
+}
+{ // a penalty stroke costs exactly one
+  const a = E1('tee', 400) - E1('fw', 150) - 1, b = E1('tee', 400) - E1('fw', 150) - 1 - 1;
+  check('a penalty stroke costs exactly one stroke', near(a - b, 1));
+}
+
+section('One engine, two copies');
+{ let ok = true; for (const lie of ['tee', 'fw', 'rough', 'sand', 'rec', 'putt']) for (let d = 1; d <= 600; d += 7) if (E1(lie, d) !== E2(lie, d)) ok = false; check('Statistics and the logger compute the same expected strokes', ok); }
+
+/* ================= on-target circle ================= */
+section('On-target circle');
+{
+  const c = { B: 'scratch0' }; vm.createContext(c);
+  vm.runInContext(line('var LVX=') + '\n' + SRC.slice(SRC.indexOf('\nvar LV_LEAVE={') + 1, SRC.indexOf('\nvar LV_BANDS=')) + '\n' + fn('lvScore') + '\n' + fn('lvInterp') + '\n' + fn('onTargetFt') + '\nfunction sgBase(){return B;}\nthis.onTargetFt=onTargetFt;', c);
+  const at = (b, lie, d) => { c.B = b; return c.onTargetFt(lie, d); };
+  check('PGA Tour pro, 150 yd fairway: 23 ft (the table value)', near(at('tour', 'fw', 150), 23, 0.01), String(at('tour', 'fw', 150)));
+  check('a higher handicap always gets a bigger circle', ['tour', 'scratch0', 's80', 's85', 's90', 's95', 's100'].every((b, i, a) => !i || at(b, 'fw', 120) > at(a[i - 1], 'fw', 120)));
+  { let ok = true; for (let d = 10; d < 260; d += 5) if (at('scratch0', 'fw', d + 5) < at('scratch0', 'fw', d)) ok = false; check('a longer shot never gets a smaller circle', ok); }
+  check('a recovery shot has no circle', at('scratch0', 'rec', 120) === 0);
+}
+
+console.log('\n' + pass + ' passed, ' + fail + ' failed');
+process.exit(fail ? 1 : 0);

@@ -39,3 +39,14 @@ print('staging.html', len(out) // 1024, 'KB')
 exec(io.open(os.path.join(root, 'design', 'build_es.py'), encoding='utf-8').read())
 # the guide pages (strokes gained, Tiger 5, control charts; English and Spanish)
 exec(io.open(os.path.join(root, 'design', 'build_articles.py'), encoding='utf-8').read())
+# the checks on the numbers (control charts, strokes gained, on-target circle): a failure is printed loudly on every build
+try:
+    import subprocess
+    _t = subprocess.run(['node', os.path.join(root, 'design', 'test_stats.js')], capture_output=True, text=True, timeout=120)
+    _lines = [l for l in _t.stdout.splitlines() if l.strip()]
+    print('checks:', _lines[-1] if _lines else 'no output')
+    if _t.returncode:
+        print('!!! CHECKS FAILED: do not deploy !!!')
+        print('\n'.join(l for l in _lines if 'FAIL' in l))
+except Exception as _e:
+    print('checks: could not run (' + str(_e) + ')')
