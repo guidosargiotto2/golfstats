@@ -6444,6 +6444,8 @@ function focusEntry(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){
   if(fb&&holed&&!(hh&&hh._rePred)){   /* every shot of the hole is in: the cursor goes once to the first shot's club, so Tab or Enter walk the details shot by shot and end on Next hole */
     var xk=(R._editId||'live')+'|'+R.cur+'|'+cs.length;window.__xfSeen=window.__xfSeen||{};
     if(!window.__xfSeen[xk]){window.__xfSeen[xk]=1;var xr=Array.prototype.slice.call(document.querySelectorAll('#lgBody tr.shot.conf'));for(var xi=0;xi<xr.length;xi++){var xs=rowExtras(xr[xi]);if(xs.length){xs[0].focus();if(xs[0].select)xs[0].select();return;}}}
+    /* Next hole only once every detail the level asks for is filled: while one is missing, the cursor goes to the first empty one */
+    try{var xe=lgFirstEmpty();if(xe){var ae=document.activeElement,onX=ae&&ae.closest&&ae.closest('#lgBody tr.shot.conf')&&rowExtras(ae.closest('tr')).indexOf(ae)>=0;if(!onX){xe.focus();if(xe.select)xe.select();}return;}}catch(e){}
     fb.focus();return;}var on=document.querySelector('#lgBody tr.entry input.lc.on');var el=on||document.querySelector('#lgBody tr.entry input.lc[data-lie="fw"]')||document.querySelector('#lgBody tr.entry input.lc');if(el){el.focus({preventScroll:false});if(el.select)el.select();}}catch(e){}},0);}
 /* on the predicted row, moving to another category takes the number already typed with it (the shot only moves to another lie); nothing is confirmed until Enter */
 function entryMove(from,to){var tr=from.closest('tr'),v=(from.value||'').trim();tr._moving=true;if(from.dataset.stage==='editing'&&v!=='')tr._carry=v;else if(v!==''){tr._prev=v;tr._prevLie=from.dataset.lie;}   /* the predicted value goes along, so the next category is never empty */
@@ -6506,12 +6508,13 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
    Enter / Tab = next extra cell (then the next row, then Next hole) · Shift+Tab = back · ← → = move along the row
    dispersion: type its code (L, R, S, LO, SL, SR, LL, LR — or the Spanish ones), Space = on target, digits = yards offline, Backspace = clear
    compliance: Y / S = yes, N = no, Space = switch, Backspace = clear */
+function lgFirstEmpty(){try{var hh=R.holes[R.cur];if(!hh||!holeGaps(hh).length)return null;var rs=Array.prototype.slice.call(document.querySelectorAll('#lgBody tr.shot.conf'));for(var i=0;i<rs.length;i++){var e=rowExtras(rs[i]).filter(function(q){return q.tagName==='BUTTON'?!/\b(y|n)\b/.test(q.className):String(q.value||'')==='';})[0];if(e)return e;}}catch(e){}return null;}
 function rowExtras(tr){return tr?Array.prototype.slice.call(tr.querySelectorAll('select.clubsel, select.dispsel, input.dispyd, select.readsel, button.compbtn')).filter(function(x){return x.offsetParent!==null;}):[];}
 function extrasStep(el,dir){var tr=el.closest('tr'),xs=rowExtras(tr),i=xs.indexOf(el)+dir;
  if(i>=0&&i<xs.length){xs[i].focus();if(xs[i].select)xs[i].select();return;}
  var rows=Array.prototype.slice.call(document.querySelectorAll('#lgBody tr.shot.conf')),r=rows.indexOf(tr)+dir;
  while(r>=0&&r<rows.length){var ys=rowExtras(rows[r]);if(ys.length){var t=dir>0?ys[0]:ys[ys.length-1];t.focus();if(t.select)t.select();return;}r+=dir;}
- if(dir>0){var ent=document.querySelector('#lgBody tr.entry input.lc.on')||document.querySelector('#lgBody tr.entry input.lc');if(ent){focusEntry();return;}var nb=document.getElementById('btnHoled');if(nb)nb.focus();}
+ if(dir>0){var ent=document.querySelector('#lgBody tr.entry input.lc.on')||document.querySelector('#lgBody tr.entry input.lc');if(ent){focusEntry();return;}var fe=lgFirstEmpty();if(fe&&fe!==el){fe.focus();if(fe.select)fe.select();return;}var nb=document.getElementById('btnHoled');if(nb)nb.focus();}
  else{var lc=tr.querySelector('input.lc.on')||tr.querySelector('input.lc');if(lc){lc.focus();if(lc.select)lc.select();}}}
 function wireExtras(){
  document.querySelectorAll('#lgBody select.clubsel, #lgBody select.dispsel, #lgBody input.dispyd, #lgBody select.readsel, #lgBody button.compbtn').forEach(function(el){el.addEventListener('keydown',function(e){
@@ -10226,7 +10229,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 23:21:57';
+ window.__BUILD='2026-12-18 23:32:12';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
