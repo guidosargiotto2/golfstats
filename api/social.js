@@ -250,7 +250,7 @@ module.exports = async (req, res) => {
       Object.keys(NUMK).forEach(k => { const v = num(d[k], NUMK[k][0], NUMK[k][1]); if (v != null) data[k] = v; });
       if (d.t5part) data.t5part = true;
       if (/^(tour|scratch0|s80|s85|s90|s95|s100)$/.test(String(d.bench || ''))) data.bench = String(d.bench);   /* the golfer's own benchmark level, so the public page compares like the golfer sees it */
-      if (Array.isArray(d.hl)) data.hl = d.hl.slice(0, 18).map(h => [num(h && h[0], 3, 6) || 4, num(h && h[1], 0, 15) || 0, /^[tfrsxp0-9*]{0,240}$/.test(String(h && h[2] || '')) ? String(h[2] || '') : '']);
+      if (Array.isArray(d.hl)) data.hl = d.hl.slice(0, 18).map(h => [num(h && h[0], 3, 6) || 4, num(h && h[1], 0, 15) || 0, /^[tfrsxp0-9*]{0,240}$/.test(String(h && h[2] || '')) ? String(h[2] || '') : '', /^[A-Za-z0-9.~;]{0,500}$/.test(String(h && h[3] || '')) ? String(h[3] || '') : '']);   /* 4th: club~miss~distance~read~compliance per shot */
       if (Array.isArray(d.hs)) data.hs = d.hs.slice(0, 18).map(v => num(v, 1, 15));
       if (Array.isArray(d.hp)) data.hp = d.hp.slice(0, 18).map(v => num(v, 3, 6));
       if (d._rv && Array.isArray(d._rv.rows)) {   /* the round against the golfer's normal: numbers and two short texts only */

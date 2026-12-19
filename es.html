@@ -17,7 +17,7 @@
 .chFsBar .chFsT{flex:1;min-width:0;font:600 14px 'Optima','Segoe UI',Candara,sans-serif;color:#1f3a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chFsBar button{min-width:40px;height:40px;padding:0 10px;border:1px solid rgba(31,58,46,.25);border-radius:8px;background:#fff;color:#1f3a2e;font:600 16px 'Optima','Segoe UI',sans-serif;cursor:pointer}
 html.chFsOn,html.chFsOn body{overflow:hidden}
-.rsHDw table.rsLg{border-collapse:collapse;width:100%;min-width:560px}.rsHDw table.rsLg th{background:#1f3a2e;color:#fff;font:700 10px 'Optima','Segoe UI',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:8px 6px;text-align:center;border-right:1px solid rgba(255,255,255,.12)}.rsHDw table.rsLg th.g{background:#3a7a56}
+.rsHDw table.rsLg{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed}.rsLg th:first-child,.rsLg td.n{width:34px}.rsLg td.n{font-weight:700;color:#3a7a56}.rsLg td.hx{background:repeating-linear-gradient(135deg,rgba(15,58,44,.05) 0 6px,rgba(15,58,44,.02) 6px 12px)}.rsLg td{font-size:14px}.rsHDw table.rsLg th{background:#1f3a2e;color:#fff;font:700 10px 'Optima','Segoe UI',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:8px 6px;text-align:center;border-right:1px solid rgba(255,255,255,.12)}.rsHDw table.rsLg th.g{background:#3a7a56}
 .rsHDw table.rsLg td{text-align:center;padding:5px 6px;border-bottom:1px solid rgba(31,58,46,.1)}.rsHDw table.rsLg td.lcv.off{color:#c9c3ae}
 .rsLg .rsC{display:inline-block;min-width:44px;padding:3px 8px;border-radius:6px;font-weight:700;background:#efe9d6;color:#1f3a2e}.rsLg .rsC.c-tee{background:#1c1c1c;color:#fff}.rsLg .rsC.c-fw{background:#d9ead9}.rsLg .rsC.c-rough{background:#e6dfb8}.rsLg .rsC.c-sand{background:#f1e3bf}.rsLg .rsC.c-rec{background:#ead3c6}.rsLg .rsC.c-putt{background:#cfe6d6}
 .rsLgN{margin:6px 0 0;font-size:11px;color:#66614f}
@@ -7097,7 +7097,7 @@ function netFlip(){PROF.netPar=(PROF.netPar===false);try{saveProf();}catch(e){}}
 /* ===== round sheet: every round opens full screen — its card and an analysis as deep as its data allows ===== */
 function rsHl(r){if(r.hl)return r.hl;if(!r.holes)return null;var LC={tee:'t',fw:'f',rough:'r',sand:'s',rec:'x',putt:'p'};
  var H=r.holes.filter(function(h){return h&&h.shots&&h.shots.filter(function(x){return x.conf!==false;}).length;});if(!H.length)return null;
- return H.map(function(h){return [h.par,0,h.shots.filter(function(x){return x.conf!==false;}).map(function(x){var p='';for(var i=0;i<(x.pen||0);i++)p+='*';return (LC[x.lie]||'f')+(+x.dist||0)+p;}).join('')];});}
+ return H.map(function(h){return [h.par,0,h.shots.filter(function(x){return x.conf!==false;}).map(function(x){var p='';for(var i=0;i<(x.pen||0);i++)p+='*';return (LC[x.lie]||'f')+(+x.dist||0)+p;}).join(''),h.shots.filter(function(x){return x.conf!==false;}).map(function(x){var c=function(v){return String(v==null?'':v).replace(/✓/g,'ok').replace(/[^A-Za-z0-9.]/g,'').slice(0,6);};return [c(x.club),c(x.disp),c(x.dispYd),c(x.read),x.comp===true?'y':x.comp===false?'n':''].join('~');}).join(';')];});}   /* 4th item: club~miss~miss distance~read~compliance for each shot, so a shared round shows the same table */
 function rsPH(r){if(r.ph!=null&&r.ph!=='')return +r.ph;if(r.chcp!=null&&r.chcp!=='')return +r.chcp;if(r.hi!=null&&r.slope&&r.cr)return (function(){var nn=(r.holesPlayed||18)<=9,ch=r.hi*r.slope/113+(r.cr-(nn?(r.par||36)*2:(r.par||72)));return Math.round(nn?ch/2:ch);})();return null;}
 function rsMed(a){a=a.filter(function(x){return x!=null&&!isNaN(x);}).sort(function(x,y){return x-y;});if(!a.length)return null;var m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;}
 /* ===== what moves a player's score: the pattern across all their detailed rounds, in their own numbers. Never from one round. =====
@@ -7354,7 +7354,7 @@ function rsMore(r){try{if(typeof LOGLVL==='undefined')return '';var es=window.__
    (Mark Broadie's single most telling number for a mid handicap), set against his ladder ===== */
 function rsShotList(r){var out=[];try{
   if(Array.isArray(r.holes)&&r.holes.some(function(h){return h&&Array.isArray(h.shots)&&h.shots.length;})){r.holes.forEach(function(h){if(!h||!Array.isArray(h.shots))return;var s=h.shots.filter(function(x){return x&&x.conf!==false;}).map(function(x){return {lie:x.lie,dist:+x.dist||0,pen:+x.pen||0};});if(s.length&&(h.done!==false))out.push({par:+h.par||4,s:s});});}
-  else{var hl=rsHl(r),LC={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};(hl||[]).forEach(function(row){var s=[],m,re=/([tfrsxp])([\d.]+)(\*+)?/g;while((m=re.exec(String(row[2]||''))))s.push({lie:LC[m[1]],dist:+m[2],pen:m[3]?m[3].length:0});if(s.length)out.push({par:+row[0]||4,s:s});});}
+  else{var hl=rsHl(r),LC={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};(hl||[]).forEach(function(row){var s=[],m,re=/([tfrsxp])([\d.]+)(\*+)?/g;while((m=re.exec(String(row[2]||''))))s.push({lie:LC[m[1]],dist:+m[2],pen:m[3]?m[3].length:0});String(row[3]||'').split(';').forEach(function(q,i){if(!s[i]||!q)return;var a=q.split('~');if(a[0])s[i].club=a[0];if(a[1])s[i].disp=a[1];if(a[2])s[i].dispYd=a[2];if(a[3])s[i].read=a[3];if(a[4]==='y')s[i].comp=true;else if(a[4]==='n')s[i].comp=false;});if(s.length)out.push({par:+row[0]||4,s:s});});}
  }catch(e){}return out;}
 function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a,b){return es?b:a;},H=rsShotList(r);if(!H.length)return '';
   var phLv=function(ph){ph=+ph;return !isFinite(ph)?'tour':ph<=1?'scratch0':ph<=7?'s80':ph<=12?'s85':ph<=17?'s90':ph<=22?'s95':'s100';},b=opt.public?(r.bench||phLv(r.ph)):sgBase(),adj=function(role){return benchShot(b,{date:r.date,hi:r.hi},role);};
@@ -7906,7 +7906,7 @@ function rsHoleDetail(r,k,ic,canEdit){try{var es=window.__LANG==='es',T=function
     var miss=s.disp?(String(s.disp)==='ok'||String(s.disp)==='✓'?'✓':rsE(s.disp)+(s.dispYd!=null&&s.dispYd!==''?' '+rsE(s.dispYd):'')):'';
     /* the same table the round is logged in: one column per lie, the distance to the flag under the lie the shot was hit from */
     var dv=s.lie==='putt'?Math.round(+s.dist):Y2U(Math.round(+s.dist));
-    return '<tr><td class="n">'+(i+1)+'</td>'+LC.map(function(lc){return s.lie===lc?'<td class="lcv"><b class="rsC c-'+lc+'">'+dv+'</b></td>':'<td class="lcv off">·</td>';}).join('')+
+    return '<tr><td class="n">'+(i+1)+'</td>'+LC.map(function(lc){return s.lie===lc?'<td class="lcv"><b class="rsC c-'+lc+'">'+dv+'</b></td>':((lc==='tee')!==(s.lie==='tee')?'<td class="lcv hx"></td>':'<td class="lcv off">·</td>');}).join('')+
       '<td>'+(+s.pen||0)+'</td><td class="sg '+(sg<0?'dn':'up')+'">'+(sg>0?'+':'')+sg.toFixed(2)+'</td>'+
       (hasClub?'<td>'+rsE(s.club||'·')+'</td>':'')+(hasDisp?'<td>'+(miss||'·')+(s.read?' <small>'+rsE(s.read)+'</small>':'')+'</td>':'')+
       (hasComp?'<td>'+(s.comp===true?'<b class="up">✓</b>':s.comp===false?'<b class="dn">✕</b>':'·')+'</td>':'')+'<td class="shl">'+len+'</td></tr>';}).join('');
@@ -10284,7 +10284,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-19 08:57:16';
+ window.__BUILD='2026-12-19 09:03:54';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
