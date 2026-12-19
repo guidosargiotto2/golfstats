@@ -39,8 +39,8 @@ html.chFsOn,html.chFsOn body{overflow:hidden}
 .ceoB .ceoR .ceoS.s-ok{color:#5c6357}.ceoB .ceoR .ceoS.s-w{color:#c2502e}.ceoB .ceoR .ceoS.s-g{color:#1f7a4d}
 .ceoB .ceoSig{margin:-4px 0 8px 26px;padding:9px 12px;border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;background:#fffdf7}
 .ceoB .ceoSc{cursor:default}.ceoB .ceoSc:hover{transform:none;box-shadow:none}
-#stBody .clbBox .crT2{width:100%}#stBody .clbBox .crT2 th{white-space:normal;padding:6px 7px;line-height:1.2;vertical-align:bottom}#stBody .clbBox .crT2 td{padding:6px 7px}
-@media(max-width:1500px){#stBody .clbGrid{grid-template-columns:1fr}}
+#stBody .clbBox .crT2{width:100%!important}#stBody .clbBox .crT2 th{white-space:normal!important;padding:6px 7px!important;line-height:1.2;vertical-align:bottom}#stBody .clbBox .crT2 td{padding:6px 7px!important}
+@media(max-width:1500px){#stBody .clbBox .clbGrid{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 <script>/* example mode (viewing the founder's game): read-only. No request that could read or write an account leaves this page; only course lookups pass */
 try{if(localStorage.getItem('gs-example')){var _gf=window.fetch;window.fetch=function(u,o){try{var s=String((u&&u.url)||u),m=String((o&&o.method)||'GET').toUpperCase();if(/\/api\/(sync|social|pay|log|mcp|oauth)/.test(s)||(/\/api\/login/.test(s)&&m!=='GET'))return Promise.resolve(new Response(JSON.stringify({ok:false,error:'example'}),{status:200,headers:{'Content-Type':'application/json'}}));}catch(e){}return _gf.apply(this,arguments);};try{navigator.sendBeacon=function(){return true;};}catch(e){}document.documentElement.classList.add('exMode');}}catch(e){}</script>
@@ -10339,7 +10339,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-19 19:39:57';
+ window.__BUILD='2026-12-19 19:42:23';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
