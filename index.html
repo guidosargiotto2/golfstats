@@ -2861,8 +2861,8 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 
  <div id="playPanel" style="display:none">
    <div id="holeView">
-   <div class="holebar" id="holebar"></div>
    <div class="holenav" id="holenav"></div>
+   <div class="holebar" id="holebar"></div>
    <div class="warn" id="warn"></div>
    <div class="lgtablewrap"><table id="lgTable"><caption class="lgDh"><b>↓</b> <span data-i18n="Distance to the flag from where you hit · not how far the shot went">Distance to the flag from where you hit · not how far the shot went</span> <small id="lgDhU"></small><button type="button" id="lgDhX" aria-label="Close">✕</button></caption><thead><tr><th class="lh">#</th><th data-i18n="Tee">Tee</th><th data-i18n="Fairway">Fairway</th><th data-i18n="Rough">Rough</th><th data-i18n="Sand">Sand</th><th data-i18n="Recovery" class="recH">Recovery</th><th data-i18n="Green" class="ghFt" title="Putts are in feet: 3 ft = 1 yard (1 m ≈ 3.3 ft)">Green</th><th data-i18n="Pen">Pen</th><th>SG</th><th data-i18n="Club" title="Club used — predicted from your bag and past rounds">Club</th><th data-i18n="Disp." title="Dispersion — where the shot finished against your target. On putts, also the read: slope and break">Disp.</th><th data-i18n="Compl." title="Compliance — did you follow your process on this shot?">Compl.</th><th class="shdH" data-i18n="Shot" title="How far the shot went: this distance to the flag minus the next one (feet on the green). Worked out for you — if it looks wrong, check the distances.">Shot</th><th></th></tr></thead>
    <tbody id="lgBody"></tbody></table></div>
@@ -6225,6 +6225,10 @@ function renderHoleBar(hi){
      e.preventDefault();h.pin=D[d];h.pinSide=S[sd];recomputeHoleYd(hi);render();var nf=document.querySelector('[data-hpin2="'+hi+':'+D[d]+':'+S[sd]+'"]');if(nf)nf.focus();};});   /* arrows move the flag on the green, Tab steps its depth; Enter confirms it */
 }
 function pinYd(c){var m=PROF.pinYdC||{},v=(c&&m[c]!=null)?+m[c]:(PROF.pinYd!=null?+PROF.pinYd:10);return isNaN(v)?10:Math.max(0,Math.min(40,Math.round(v)));}
+/* a typed hole length: a par 4 is never under 200 yd, a par 5 never under 300; anything shorter (a slip of the finger) or empty goes back to the hole's own length */
+function teeCommit(hi,str){var hole=R.holes[hi],raw=parseInt(String(str==null?'':str).trim(),10),v=isNaN(raw)?0:U2Y(raw),mn=+hole.par>=5?300:+hole.par===4?200:40;
+  if(!(v>=mn)){recomputeHoleYd(hi);try{var es=window.__LANG==='es';if(v>0&&window.gsToast)window.gsToast(es?('Par '+hole.par+': mínimo '+Y2U(mn)+'. Se repuso la distancia del hoyo.'):('Par '+hole.par+': at least '+Y2U(mn)+'. Hole length restored.'));}catch(e){}return hole.yd;}
+  hole.yd=v;if(hole.shots[0]&&hole.shots[0].lie==='tee')hole.shots[0].dist=v;return v;}
 function recomputeHoleYd(hi){var h=R.holes[hi];var base=stdYd(R.course,h.teeOv||R.markers||R.tee,hi);var py=pinYd(R.course),off=h.pin==='F'?-py:h.pin==='B'?py:0;h.yd=Math.max(20,base+off);if(h.shots&&h.shots[0]&&h.shots[0].lie==='tee')h.shots[0].dist=h.yd;}
 /* ===== club per shot: predicted from My bag distances, your past rounds on this hole, and the shot type ===== */
 var CLUBDEF=[['Dr','Driver',1],['3W','3 Wood',.92],['5W','5 Wood',.86],['Hy','Hybrid',.8],['4i','4 Iron',.74],['5i','5 Iron',.7],['6i','6 Iron',.66],['7i','7 Iron',.62],['8i','8 Iron',.58],['9i','9 Iron',.54],['PW','Pitching Wedge',.49],['GW','Gap Wedge',.44],['SW','Sand Wedge',.38],['LW','Lob Wedge',.31],['Pt','Putter',0]];
@@ -6511,10 +6515,11 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
        if(v!==''){var lie=el.dataset.lie,raw=Math.max(1,parseInt(v,10)||1),dist=(lie==='putt')?raw:U2Y(raw);entryBusy=true;R.holes[h].shots.push({lie:lie,dist:dist,pen:0,conf:true});render();focusEntry();setTimeout(function(){entryBusy=false;},0);return;}
        var pr=predictNext(h);if(pr&&pr.lie!==''&&pr.dist!==''){entryBusy=true;R.holes[h].shots.push({lie:pr.lie,dist:pr.dist,pen:0,conf:true});render();focusEntry();setTimeout(function(){entryBusy=false;},0);}return;}
      /* Enter on the tee cell → commit the length, reveal the prediction, jump to it */
-     if(el.dataset.ydtee!=null){var thi=+el.dataset.ydtee,raw=Math.max(20,parseInt(el.value||'0',10)||0),v=U2Y(raw),hole=R.holes[thi];hole.yd=v;if(hole.shots[0]&&hole.shots[0].lie==='tee')hole.shots[0].dist=v;teeArmed=true;hole._armed=true;save();render();focusEntry();return;}
+     if(el.dataset.ydtee!=null){var thi=+el.dataset.ydtee,hole=R.holes[thi];teeCommit(thi,el.value);teeArmed=true;hole._armed=true;save();render();focusEntry();return;}
      /* Enter on another confirmed shot → commit the edit and jump to the predicted next shot */
      try{var hE=R.holes[R.cur];if(hE&&hE._predOff&&el.dataset.s!=null&&+el.dataset.s===confShots(hE).length-1){hE._predOff=false;hE.done=false;hE._sank=false;hE._rePred=true;scMode=false;el.blur();render();focusEntry();return;}}catch(_){}   /* the prediction was removed: Enter on the last shot brings it back */
      el.blur();focusEntry();return;}
+   if(e.key==='Escape'&&el.dataset.ydtee!=null){e.preventDefault();var eh=+el.dataset.ydtee;recomputeHoleYd(eh);save();render();var te2=document.querySelector('input[data-ydtee="'+eh+'"]');if(te2){te2.focus();if(te2.select)te2.select();}return;}   /* Esc on the tee cell: the hole's own length comes back */
    if(e.key==='Escape'){e.preventDefault();el.blur();finishHole(false);return;}
    if(e.key==='Delete'){var trr=el.closest('tr');
      if(trr.classList.contains('entry')){e.preventDefault();dropPred();return;}
@@ -6657,7 +6662,7 @@ function wire(){
    sh.splice(ins,0,{lie:lie,dist:d,pen:0,conf:true});render();
    var nx=document.querySelector('#lgBody input.lc[data-h="'+h+'"][data-s="'+ins+'"][data-lie="'+lie+'"]');if(nx){nx.focus();if(nx.select)nx.select();}};});
  document.querySelectorAll('[data-par]').forEach(function(b){b.onclick=function(){var a=b.dataset.par.split(':').map(Number);R.holes[a[0]].par=a[1];render();};});
- document.querySelectorAll('input[data-ydtee]').forEach(function(el){el.addEventListener('change',function(){var hi=+el.dataset.ydtee,raw=Math.max(20,parseInt(el.value||'0',10)||0),v=U2Y(raw),hole=R.holes[hi];hole.yd=v;if(hole.shots[0]&&hole.shots[0].lie==='tee')hole.shots[0].dist=v;render();});});
+ document.querySelectorAll('input[data-ydtee]').forEach(function(el){el.addEventListener('change',function(){teeCommit(+el.dataset.ydtee,el.value);save();render();});});
  var nsb=document.getElementById('btnNextShot');if(nsb){nsb.addEventListener('pointerdown',function(e){e.preventDefault();});nsb.onclick=function(){tapEnter();};}
  var acc=document.getElementById('btnAccept');if(acc)acc.onclick=function(){var pr=predictNext(R.cur);if(pr.lie==='')return;R.holes[R.cur].shots.push({lie:pr.lie,dist:pr.dist,pen:0,conf:true});render();focusEntry();};
  var add=document.getElementById('btnAdd');if(add)add.onclick=function(){var h=R.holes[R.cur],last=confShots(h).slice(-1)[0];h._sank=false;h.done=false;scMode=false;h.shots.push({lie:last&&last.lie==='putt'?'putt':'fw',dist:last&&last.lie==='putt'?2:20,pen:0,conf:true});render();focusEntry();};
@@ -10284,7 +10289,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-19 09:07:29';
+ window.__BUILD='2026-12-19 09:10:29';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
