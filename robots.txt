@@ -39,6 +39,8 @@ Allow: /tiger-5-golf
 Allow: /tiger-5-en-golf
 Allow: /control-charts-golf
 Allow: /graficos-de-control-golf
+Allow: /how-golfimbul-works
+Allow: /como-funciona-golfimbul
 Allow: /sitemap.xml
 Allow: /icons/
 Allow: /golfimbul-icon.svg
@@ -68,6 +70,8 @@ Allow: /tiger-5-golf
 Allow: /tiger-5-en-golf
 Allow: /control-charts-golf
 Allow: /graficos-de-control-golf
+Allow: /how-golfimbul-works
+Allow: /como-funciona-golfimbul
 Allow: /legal.css
 Allow: /legal.js
 Disallow: /api/
