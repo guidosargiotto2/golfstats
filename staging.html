@@ -5641,7 +5641,7 @@ function predictNext(hi){var pr=predictNext0(hi);try{var h=R.holes[hi],card=+h.c
    var k=cs.reduce(function(n,x){return n+1+(x.pen||0);},0),rem=card-k,END={lie:'',dist:'',pen:0,conf:false},prev=cs[cs.length-1];
    if(rem<=0)return END;   /* the card's strokes are all used: the hole is over */
    if(rem===1&&pr.lie!=='putt'&&prev.lie!=='putt'){var gd=(prev.lie==='tee'||+prev.dist>60)?12:6;return {lie:'putt',dist:gd,pen:0,conf:false};}   /* one stroke left: on the green, holed with the next one */
-   if(rem>=2&&pr.lie===''&&prev.lie==='putt')return {lie:'putt',dist:Math.max(1,Math.min(3,Math.round(+prev.dist*0.3)||1)),pen:0,conf:false};   /* the card has more strokes than a holed putt: another one is coming */
+   if(rem>=1&&pr.lie===''&&prev.lie==='putt')return {lie:'putt',dist:Math.max(1,Math.min(3,Math.round(+prev.dist*0.3)||1)),pen:0,conf:false};   /* the card has more strokes than a holed putt: another one is coming */
  }catch(e){}return pr;}
 function predictNext0(hi){
  var h=R.holes[hi],shots=confShots(h),idx=shots.length;
@@ -8149,7 +8149,9 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
  function show(v){if(v!=='log'&&window.LGR&&window.LGR.pause)window.LGR.pause();
    for(var k in views){document.getElementById(views[k]).style.display=(k===v)?'':'none';}
    var bs=document.querySelectorAll('#tabnav button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].dataset.v===(v==='log'?'ledger':v));   /* logging lives under Rounds */
-   if(v==='log'&&window.LGR)window.LGR.card();
+   if(v==='log'&&window.LGR){window.LGR.card();
+     /* a round in progress is listed in Rounds; opening the logger goes straight back into it, with no card asking first (Cancel round is inside the round) */
+     setTimeout(function(){try{var br=document.getElementById('btnResume'),rc=document.getElementById('resumeCard');if(br&&rc&&rc.style.display!=='none'&&window.LGR.inProgress&&window.LGR.inProgress())br.click();}catch(e){}},0);}
    if(v==='profile'&&window.LGR)window.LGR.profile();
    if(v==='profile'&&window.FRIENDS)window.FRIENDS.render();
    if(v==='ideas'&&window.IDEAS)window.IDEAS.render();
@@ -10228,7 +10230,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 23:18:39';
+ window.__BUILD='2026-12-18 23:21:57';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
