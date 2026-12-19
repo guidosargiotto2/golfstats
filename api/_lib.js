@@ -213,4 +213,6 @@ async function coachDiscount(sql, user) {
   const r = await sql`select p.professor, c.display, coalesce(c.coach, false) as coach from gs_profiles p join gs_profiles c on c.username = p.professor where p.username = ${user} and p.prof_status = 'accepted'`;
   return r.length && r[0].coach ? { off: COACH_OFF, coach: r[0].professor, coachName: r[0].display } : null;
 }
-module.exports = { SITE, COACH_OFF, coachDiscount, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, earlyInfo, EARLY_MAX, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
+/* cloud region of the database (from its host name, nothing secret), to see how far it sits from the functions */
+function dbRegion() { try { const m = String(URL).match(/@[^/]*?\.([a-z]{2}-[a-z]+-\d)\./); return m ? m[1] : ''; } catch (e) { return ''; } }
+module.exports = { dbRegion, SITE, COACH_OFF, coachDiscount, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, earlyInfo, EARLY_MAX, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };

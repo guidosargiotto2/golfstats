@@ -14,9 +14,12 @@ module.exports = async (req, res) => {
   try {
     const me = L.auth(req);
     if (!me) return res.status(401).json({ error: 'auth' });
+    const t0 = Date.now();
     await L.init();
+    const t1 = Date.now();
     const sql = L.db();
     if (!(await L.alive(sql, me))) return res.status(401).json({ error: 'auth' });
+    try { res.setHeader('Server-Timing', 'init;dur=' + (t1 - t0) + ', q1;dur=' + (Date.now() - t1) + ', db;desc="' + L.dbRegion() + '", fn;desc="' + (process.env.VERCEL_REGION || '') + '"'); } catch (e) {}   /* one query's cost and where things run: read in the browser to find slow hops */
     const b = L.body(req);
     const action = String(b.action || '');
     const target = String(b.user || '').trim().toLowerCase();
