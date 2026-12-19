@@ -5966,7 +5966,8 @@ function showParCard(go){
 /* when the strokes logged reach the score on the card, the hole is over: close it and go to the next one */
 function cardAuto(){try{var h=R.holes[R.cur];if(!h||h.done||!(+h.card>0))return;var k=confShots(h).reduce(function(n,x){return n+1+(x.pen||0);},0);
   if(k<+h.card){delete h._cardAt;return;}if(h._cardAt===k)return;h._cardAt=k;var at=R.cur;
-  setTimeout(function(){try{if(R.cur===at&&!R.holes[at].done)finishHole(at<(R.hEnd!=null?R.hEnd:18)-1);}catch(e){}},450);}catch(e){}}
+  setTimeout(function(){try{if(R.cur===at&&!R.holes[at].done){var gp=[];try{gp=holeGaps(R.holes[at])||[];}catch(_){}   /* details still empty (club, miss, read, process): the hole closes but you stay on it, cursor on the first empty one */
+    finishHole(!gp.length&&at<(R.hEnd!=null?R.hEnd:18)-1);if(gp.length)setTimeout(function(){try{var fe=lgFirstEmpty();if(fe){fe.focus();if(fe.select)fe.select();}}catch(_){}},80);}}catch(e){}},450);}catch(e){}}
 function render(){setTimeout(cardAuto,0);
  var setup=document.getElementById('setupPanel'),play=document.getElementById('playPanel');
  if(R.phase!=='play'||!lgEntered){setup.style.display='';play.style.display='none';renderSetup();save();return;}
@@ -6514,7 +6515,7 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
    Enter / Tab = next extra cell (then the next row, then Next hole) · Shift+Tab = back · ← → = move along the row
    dispersion: type its code (L, R, S, LO, SL, SR, LL, LR — or the Spanish ones), Space = on target, digits = yards offline, Backspace = clear
    compliance: Y / S = yes, N = no, Space = switch, Backspace = clear */
-function lgFirstEmpty(){try{var hh=R.holes[R.cur];if(!hh||!holeGaps(hh).length)return null;var rs=Array.prototype.slice.call(document.querySelectorAll('#lgBody tr.shot.conf'));for(var i=0;i<rs.length;i++){var e=rowExtras(rs[i]).filter(function(q){return q.tagName==='BUTTON'?!/\b(y|n)\b/.test(q.className):String(q.value||'')==='';})[0];if(e)return e;}}catch(e){}return null;}
+function lgFirstEmpty(){try{var hh=R.holes[R.cur];if(!hh||!holeGaps(hh).length)return null;var rs=Array.prototype.slice.call(document.querySelectorAll('#lgBody tr.shot.conf'));for(var i=0;i<rs.length;i++){var e=rowExtras(rs[i]).filter(function(q){if(q.classList.contains('dispyd')&&!PROF.dispExact)return false;return q.tagName==='BUTTON'?!/\b(y|n)\b/.test(q.className):String(q.value||'')==='';})[0];if(e)return e;}}catch(e){}return null;}
 function rowExtras(tr){return tr?Array.prototype.slice.call(tr.querySelectorAll('select.clubsel, select.dispsel, input.dispyd, select.readsel, button.compbtn')).filter(function(x){return x.offsetParent!==null;}):[];}
 function extrasStep(el,dir){var tr=el.closest('tr'),xs=rowExtras(tr),i=xs.indexOf(el)+dir;
  if(i>=0&&i<xs.length){xs[i].focus();if(xs[i].select)xs[i].select();return;}
@@ -10235,7 +10236,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 23:43:13';
+ window.__BUILD='2026-12-18 23:46:05';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
