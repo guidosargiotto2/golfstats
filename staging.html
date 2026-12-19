@@ -3151,7 +3151,7 @@ function computeRound(dr){
    else if(hs-h.par>=2)db++;
    if(nonPutt+pens<=h.par-2)girN++;
    // fairway hit: 2nd shot from fairway on par4/5
-   if((h.par===4||h.par===5)&&shots.length>1&&(shots[1].lie==='fw'||shots[1].lie==='putt'))fwHit++;
+   if((h.par===4||h.par===5)&&shots.length>1&&!(shots[0].pen>0)&&(shots[1].lie==='fw'||shots[1].lie==='putt'))fwHit++;
    // near-green struggles
    const near150=shots.filter(s=>s.lie==='putt'||s.dist<=150).length+pens;
    if(near150>3)f150++;
@@ -3879,7 +3879,7 @@ function dpCollect(rows){
        if(s.lie==='putt'){if(+s.dist>=22&&(i===0||S[i-1].lie!=='putt')){var lv=(nx&&nx.lie==='putt')?+nx.dist:0;lag.n++;lag.sum+=lv;if(lv<=6)lag.in6++;if(S[i+2]&&S[i+2].lie==='putt')lag.three++;}
          if(s.disp&&s.disp!=='ok'&&nx&&nx.lie==='putt')putts.push({code:s.disp,len:+s.dist,leave:+nx.dist});return;}
        if(i===0&&s.lie==='tee'&&h.par!==3){if(!nx)return;tee.n++;
-         if(nx.lie==='fw'||nx.lie==='putt'){tee.fw++;return;}
+         if(!(+s.pen>0)&&(nx.lie==='fw'||nx.lie==='putt')){tee.fw++;return;}   /* a tee shot with a penalty is not a fairway hit, even when the drop is on the fairway */
          if(s.disp==='L'){tee.L++;if(s.dispYd!=null&&!ydGuess(s,nx))tee.ydL.push(+s.dispYd);}else if(s.disp==='R'){tee.R++;if(s.dispYd!=null&&!ydGuess(s,nx))tee.ydR.push(+s.dispYd);}else if(s.disp==='ok')tee.aim=(tee.aim||0)+1;else tee.unk++;
          return;}
        if(!s.disp)return;
@@ -10228,7 +10228,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 23:15:20';
+ window.__BUILD='2026-12-18 23:18:39';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
