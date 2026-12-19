@@ -36,6 +36,9 @@ async function init() {
   if (!ready) {
     const s = db();
     ready = (async () => {
+      /* the tables are checked once per change of this function, not on every cold start: its own text is the version */
+      let sig = '';
+      try { sig = crypto.createHash('sha1').update(String(init)).digest('hex').slice(0, 16); const r = await s`select v from gs_settings where k = 'schema_sig'`; if (r.length && r[0].v === sig) return; } catch (e) {}
       await s`create table if not exists gs_users (username text primary key, salt text not null, hash text not null, created timestamptz default now())`;
       await s`alter table gs_users add column if not exists must_change boolean not null default false`;
       await s`alter table gs_users add column if not exists gone boolean not null default false`;
@@ -76,6 +79,7 @@ async function init() {
       await s`alter table gs_history add column if not exists extra jsonb`;   // a player's own bag and per-hole tendencies, kept with their history
       await s`create table if not exists gs_early (username text primary key, at bigint not null)`;   // the first golfers to log a shot-by-shot round: Pro free for six months from that day
       await s`create table if not exists gs_identities (provider text not null, sub text not null, username text not null, email text, created timestamptz default now(), primary key (provider, sub))`;
+      try { if (sig) await s`insert into gs_settings (k, v) values ('schema_sig', ${sig}) on conflict (k) do update set v = excluded.v`; } catch (e) {}
     })().catch(e => { ready = null; throw e; });
   }
   return ready;

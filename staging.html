@@ -21,9 +21,18 @@
 .chFsBar .chFsT{flex:1;min-width:0;font:600 14px 'Optima','Segoe UI',Candara,sans-serif;color:#1f3a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chFsBar button{min-width:40px;height:40px;padding:0 10px;border:1px solid rgba(31,58,46,.25);border-radius:8px;background:#fff;color:#1f3a2e;font:600 16px 'Optima','Segoe UI',sans-serif;cursor:pointer}
 html.chFsOn,html.chFsOn body{overflow:hidden}
-.rsHDw table.rsLg{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed}.rsLg th:first-child,.rsLg td.n{width:34px}.rsLg td.n{font-weight:700;color:#3a7a56}.rsLg td.hx{background:repeating-linear-gradient(135deg,rgba(15,58,44,.05) 0 6px,rgba(15,58,44,.02) 6px 12px)}.rsLg td{font-size:14px}.rsHDw table.rsLg th{background:#1f3a2e;color:#fff;font:700 10px 'Optima','Segoe UI',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:8px 6px;text-align:center;border-right:1px solid rgba(255,255,255,.12)}.rsHDw table.rsLg th.g{background:#3a7a56}
-.rsHDw table.rsLg td{text-align:center;padding:5px 6px;border-bottom:1px solid rgba(31,58,46,.1)}.rsHDw table.rsLg td.lcv.off{color:#c9c3ae}
-.rsLg .rsC{display:inline-block;min-width:44px;padding:3px 8px;border-radius:6px;font-weight:700;background:#efe9d6;color:#1f3a2e}.rsLg .rsC.c-tee{background:#1c1c1c;color:#fff}.rsLg .rsC.c-fw{background:#d9ead9}.rsLg .rsC.c-rough{background:#e6dfb8}.rsLg .rsC.c-sand{background:#f1e3bf}.rsLg .rsC.c-rec{background:#ead3c6}.rsLg .rsC.c-putt{background:#cfe6d6}
+.rsHDw table.rsLg{border-collapse:collapse;width:100%;min-width:900px;table-layout:fixed;background:#f6f4ea}
+.rsLg th{background:#1f3a2e;color:#fff;font:700 11px 'Optima','Segoe UI',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:13px 4px;text-align:center;border-right:1px solid rgba(255,255,255,.12)}.rsLg th.g{background:#3a7a56}
+.rsLg th:first-child,.rsLg td.n{width:34px}.rsLg td.n{font-weight:700;color:#3a7a56;font-size:16px}
+.rsLg td{text-align:center;padding:5px 4px;height:56px;border-bottom:1px solid rgba(31,58,46,.08);font-size:17px;font-variant-numeric:tabular-nums}
+.rsLg td.lcv.off{color:#b9b4a3}.rsLg td.hx{background:repeating-linear-gradient(135deg,rgba(15,58,44,.05) 0 6px,rgba(15,58,44,.02) 6px 12px)}
+.rsLg tr td:nth-child(7){background:rgba(58,122,86,.07)}.rsLg td.pn,.rsLg td.sg{background:rgba(201,152,31,.07)}.rsLg td.pn{border-left:2px solid #d9cba3}.rsLg td.dt{background:rgba(31,58,46,.05)}.rsLg td.sg{font-weight:600}
+.rsLg .rsC{display:block;margin:0 3px;padding:11px 4px;border-radius:8px;font-weight:600;font-size:19px;background:#fff;color:#1c1c1c;border:1px solid #e6e0cc}.rsLg .rsC.c-tee{background:#1c1c1c;color:#fff;border-color:#1c1c1c;font-size:20px}
+.rsLg .rsP{display:inline-block;min-width:34px;padding:6px 8px;margin:0 1px;border-radius:8px;border:1.5px solid #1f3a2e;background:#fff;font:700 13px 'Optima','Segoe UI',sans-serif;color:#1f3a2e;line-height:1.1}
+.rsLg .rsP.q{border:1px solid #e6e0cc;font-weight:600}.rsLg .rsP.cl{border:1px solid #d5cfba;font-weight:600}.rsLg .rsP.e{border-color:#d5cfba;color:#b9b4a3}.rsLg .rsP.y{border-color:#3a7a56;color:#1f7a4d;background:#eef6f0}.rsLg .rsP.n{border-color:#c2502e;color:#c2502e;background:#f7e9e3}
+.rsLg .rsPl{display:inline-flex;flex-direction:column;align-items:center}.rsLg .rsPl small{font:700 8px 'Optima',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#66614f;margin-bottom:1px}
+.rsLg .rsSh{display:inline-block;min-width:30px;padding:4px 8px;border-radius:7px;background:#cfe6d6;font-weight:700}.rsLg td.shl{font-weight:600;color:#3a4a40}
+.rsLg tr.rsTot td{background:#ecebdf;border-top:2px solid #1f3a2e;border-bottom:none;font-weight:700;height:50px}.rsLg tr.rsTot td.tl{text-align:right;padding-right:14px;font:700 12px 'Optima',sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .rsLgN{margin:6px 0 0;font-size:11px;color:#66614f}
 </style>
 <script>/* example mode (viewing the founder's game): read-only. No request that could read or write an account leaves this page; only course lookups pass */
@@ -5898,7 +5907,7 @@ function reviewParts(rec,all){
  if(rec&&rec._rv&&Array.isArray(rec._rv.rows)){var MK={};M.forEach(function(m){MK[m[0]]=m;});var NUMS=['today','typ','avg','sd','lo','hi','n','z'];
    rows=rec._rv.rows.filter(function(x){return x&&MK[x.k];}).map(function(x){var o={m:MK[x.k],v:x.v,floor:!!x.floor};NUMS.forEach(function(q){if(x[q]!=null&&isFinite(+x[q]))o[q]=+x[q];});return o;});
    enough=!!rec._rv.enough;var cln=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}).replace(/&lt;(\/?)b&gt;/g,'<$1b>');};head=cln(rec._rv.head);lead=cln(rec._rv.lead);prev={length:+rec._rv.n||0};
-   try{better=[];worse=[];rows.forEach(function(q){if(q.v==='sigB')better.push(String(q.m[1]).toLowerCase());else if(q.v==='sigW')worse.push(String(q.m[1]).toLowerCase());});if(enough)mkHead();}catch(e){}}   /* the words follow the reader's language; only the numbers travel */
+   try{better=[];worse=[];rows.forEach(function(q){if(q.v==='sigB')better.push(String(q.m[1]).toLowerCase().replace(/\bsg\b/g,'SG').replace(/\btiger\b/g,'Tiger'));else if(q.v==='sigW')worse.push(String(q.m[1]).toLowerCase().replace(/\bsg\b/g,'SG').replace(/\btiger\b/g,'Tiger'));});if(enough)mkHead();}catch(e){}}   /* the words follow the reader's language; only the numbers travel */
  var V={b3:T('very good · 2σ+','muy buena · 2σ+'),b2:T('good · 1σ+','buena · 1σ+'),b1:T('better than avg','mejor que el prom.'),avg:T('average','promedio'),w1:T('worse than avg','peor que el prom.'),w2:T('poor · 1σ+','mala · 1σ+'),w3:T('bad · 2σ+','muy mala · 2σ+'),sigB:T('signal · better','señal · mejor'),sigW:T('signal · worse','señal · peor')};
  /* one strip per number: your average in the middle, 1σ and 2σ bands, your limits, and today as a dot. Better is always to the right */
  var strip=function(r){if(r.avg==null||!(r.sd>0))return '';var m=r.m,dir=m[2]===1?-1:1,Z=function(v){return (v-r.avg)/r.sd*dir;},zt=Z(r.today),zl=Z(r.lo),zh=Z(r.hi),zw=Math.min(zl,zh),zb=Math.max(zl,zh);
@@ -7106,7 +7115,7 @@ function netFlip(){PROF.netPar=(PROF.netPar===false);try{saveProf();}catch(e){}}
 /* ===== round sheet: every round opens full screen — its card and an analysis as deep as its data allows ===== */
 function rsHl(r){if(r.hl)return r.hl;if(!r.holes)return null;var LC={tee:'t',fw:'f',rough:'r',sand:'s',rec:'x',putt:'p'};
  var H=r.holes.filter(function(h){return h&&h.shots&&h.shots.filter(function(x){return x.conf!==false;}).length;});if(!H.length)return null;
- return H.map(function(h){return [h.par,0,h.shots.filter(function(x){return x.conf!==false;}).map(function(x){var p='';for(var i=0;i<(x.pen||0);i++)p+='*';return (LC[x.lie]||'f')+(+x.dist||0)+p;}).join(''),h.shots.filter(function(x){return x.conf!==false;}).map(function(x){var c=function(v){return String(v==null?'':v).replace(/✓/g,'ok').replace(/[^A-Za-z0-9.]/g,'').slice(0,6);};return [c(x.club),c(x.disp),c(x.dispYd),c(x.read),x.comp===true?'y':x.comp===false?'n':''].join('~');}).join(';')];});}   /* 4th item: club~miss~miss distance~read~compliance for each shot, so a shared round shows the same table */
+ return H.map(function(h){return [h.par,0,h.shots.filter(function(x){return x.conf!==false;}).map(function(x){var p='';for(var i=0;i<(x.pen||0);i++)p+='*';return (LC[x.lie]||'f')+(+x.dist||0)+p;}).join(''),h.shots.filter(function(x){return x.conf!==false;}).map(function(x){var c=function(v){return String(v==null?'':v).replace(/✓/g,'ok').replace(/[^A-Za-z0-9.]/g,'').slice(0,6);};return [c(x.club),c(x.disp),c(x.dispYd),c(x.read),x.comp===true?'y':x.comp===false?'n':'',x.line===true?'y':x.line===false?'n':''].join('~');}).join(';')];});}   /* 4th item: club~miss~miss distance~read~compliance for each shot, so a shared round shows the same table */
 function rsPH(r){if(r.ph!=null&&r.ph!=='')return +r.ph;if(r.chcp!=null&&r.chcp!=='')return +r.chcp;if(r.hi!=null&&r.slope&&r.cr)return (function(){var nn=(r.holesPlayed||18)<=9,ch=r.hi*r.slope/113+(r.cr-(nn?(r.par||36)*2:(r.par||72)));return Math.round(nn?ch/2:ch);})();return null;}
 function rsMed(a){a=a.filter(function(x){return x!=null&&!isNaN(x);}).sort(function(x,y){return x-y;});if(!a.length)return null;var m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;}
 /* ===== what moves a player's score: the pattern across all their detailed rounds, in their own numbers. Never from one round. =====
@@ -7363,7 +7372,7 @@ function rsMore(r){try{if(typeof LOGLVL==='undefined')return '';var es=window.__
    (Mark Broadie's single most telling number for a mid handicap), set against his ladder ===== */
 function rsShotList(r){var out=[];try{
   if(Array.isArray(r.holes)&&r.holes.some(function(h){return h&&Array.isArray(h.shots)&&h.shots.length;})){r.holes.forEach(function(h){if(!h||!Array.isArray(h.shots))return;var s=h.shots.filter(function(x){return x&&x.conf!==false;}).map(function(x){return {lie:x.lie,dist:+x.dist||0,pen:+x.pen||0};});if(s.length&&(h.done!==false))out.push({par:+h.par||4,s:s});});}
-  else{var hl=rsHl(r),LC={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};(hl||[]).forEach(function(row){var s=[],m,re=/([tfrsxp])([\d.]+)(\*+)?/g;while((m=re.exec(String(row[2]||''))))s.push({lie:LC[m[1]],dist:+m[2],pen:m[3]?m[3].length:0});String(row[3]||'').split(';').forEach(function(q,i){if(!s[i]||!q)return;var a=q.split('~');if(a[0])s[i].club=a[0];if(a[1])s[i].disp=a[1];if(a[2])s[i].dispYd=a[2];if(a[3])s[i].read=a[3];if(a[4]==='y')s[i].comp=true;else if(a[4]==='n')s[i].comp=false;});if(s.length)out.push({par:+row[0]||4,s:s});});}
+  else{var hl=rsHl(r),LC={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};(hl||[]).forEach(function(row){var s=[],m,re=/([tfrsxp])([\d.]+)(\*+)?/g;while((m=re.exec(String(row[2]||''))))s.push({lie:LC[m[1]],dist:+m[2],pen:m[3]?m[3].length:0});String(row[3]||'').split(';').forEach(function(q,i){if(!s[i]||!q)return;var a=q.split('~');if(a[0])s[i].club=a[0];if(a[1])s[i].disp=a[1];if(a[2])s[i].dispYd=a[2];if(a[3])s[i].read=a[3];if(a[4]==='y')s[i].comp=true;else if(a[4]==='n')s[i].comp=false;if(a[5]==='y')s[i].line=true;else if(a[5]==='n')s[i].line=false;});if(s.length)out.push({par:+row[0]||4,s:s});});}
  }catch(e){}return out;}
 function rsShots(r,opt){try{opt=opt||{};var es=window.__LANG==='es',T=function(a,b){return es?b:a;},H=rsShotList(r);if(!H.length)return '';
   var phLv=function(ph){ph=+ph;return !isFinite(ph)?'tour':ph<=1?'scratch0':ph<=7?'s80':ph<=12?'s85':ph<=17?'s90':ph<=22?'s95':'s100';},b=opt.public?(r.bench||phLv(r.ph)):sgBase(),adj=function(role){return benchShot(b,{date:r.date,hi:r.hi},role);};
@@ -7905,25 +7914,32 @@ function rsHoleDetail(r,k,ic,canEdit){try{var es=window.__LANG==='es',T=function
   else{var L=rsShotList(r)[k];S=L?L.s:[];}
   if(!S||!S.length)return '';
   var par=hh?+hh.par:(ic&&ic.pars?+ic.pars[k]:4),LN={tee:'Tee',fw:'Fairway',rough:'Rough',sand:T('Sand','Bunker'),rec:T('Recovery','Recuperación'),putt:'Green'},U=(typeof PROF!=='undefined'&&PROF.units)||'yd';
-  var any=function(f){return S.some(f);},hasClub=any(function(x){return x.club;}),hasDisp=any(function(x){return x.disp;}),hasComp=any(function(x){return x.comp===true||x.comp===false;}),hasPen=any(function(x){return +x.pen>0;});
+  var any=function(f){return S.some(f);},hasClub=any(function(x){return x.club;}),hasDisp=any(function(x){return x.disp||x.read||x.line===true||x.line===false;}),hasComp=any(function(x){return x.comp===true||x.comp===false;}),hasPen=any(function(x){return +x.pen>0;});
   var LC=['tee','fw','rough','sand','rec','putt'];
+  var penT=0,cmpN=0,cmpY=0;
   var tot=0,strokes=0,rows=S.map(function(s,i){var nx=S[i+1],sg=Estart(s.lie,+s.dist)-(nx?Estart(nx.lie,+nx.dist):0)-1-(+s.pen||0);tot+=sg;strokes+=1+(+s.pen||0);
     var from=s.lie==='putt'?Math.round(+s.dist)+' ft':Y2U(Math.round(+s.dist))+' '+U,len;
     if(s.lie==='putt')len=(nx?Math.max(0,Math.round(+s.dist-(+nx.dist))):Math.round(+s.dist))+' ft';
     else{var rem=nx?(nx.lie==='putt'?(+nx.dist)/3:+nx.dist):0;len=Y2U(Math.max(0,Math.round(+s.dist-rem)))+' '+U;}
     var leave=!nx?T('holed','embocado'):(nx.lie==='putt'?Math.round(+nx.dist)+' ft':Y2U(Math.round(+nx.dist))+' '+U+' · '+(LN[nx.lie]||nx.lie));
     var miss=s.disp?(String(s.disp)==='ok'||String(s.disp)==='✓'?'✓':rsE(s.disp)+(s.dispYd!=null&&s.dispYd!==''?' '+rsE(s.dispYd):'')):'';
-    /* the same table the round is logged in: one column per lie, the distance to the flag under the lie the shot was hit from */
-    var dv=s.lie==='putt'?Math.round(+s.dist):Y2U(Math.round(+s.dist));
+    /* the same table the round is logged in, read-only: one column per lie, the distance to the flag under the lie the shot was hit from */
+    var dv=s.lie==='putt'?Math.round(+s.dist):Y2U(Math.round(+s.dist)),pt=s.lie==='putt',sgT=(sg>0?'+':sg<0?'-':'')+Math.abs(sg).toFixed(2).replace(/^0/,'');
+    penT+=(+s.pen||0);if(s.comp===true||s.comp===false){cmpN++;if(s.comp===true)cmpY++;}
+    var okD=String(s.disp)==='ok'||String(s.disp)==='✓',pill=function(v,cls){return '<b class="rsP'+(cls?' '+cls:'')+'">'+v+'</b>';},lab=function(t,v){return '<span class="rsPl"><small>'+t+'</small>'+v+'</span>';};
+    var dispC=pt?((s.line===true||s.line===false||s.read||s.disp)?lab(T('Start','Salida'),s.line===true?pill('✓','y'):s.line===false?pill('✕','n'):pill('·','e'))+lab(T('Break','Caída'),pill(s.read?rsE(s.read):'·',s.read?'':'e'))+lab(T('Miss','Error'),pill(s.disp?(okD?'✓':rsE(s.disp)):'·',s.disp?'':'e')):'')
+      :(s.disp?pill(okD?'✓':rsE(s.disp),okD?'y':'')+(s.dispYd!=null&&s.dispYd!==''&&!okD?pill(rsE(s.dispYd),'q'):''):'');
+    var lenN=String(len).replace(/\s.*$/,'');
     return '<tr><td class="n">'+(i+1)+'</td>'+LC.map(function(lc){return s.lie===lc?'<td class="lcv"><b class="rsC c-'+lc+'">'+dv+'</b></td>':((lc==='tee')!==(s.lie==='tee')?'<td class="lcv hx"></td>':'<td class="lcv off">·</td>');}).join('')+
-      '<td>'+(+s.pen||0)+'</td><td class="sg '+(sg<0?'dn':'up')+'">'+(sg>0?'+':'')+sg.toFixed(2)+'</td>'+
-      (hasClub?'<td>'+rsE(s.club||'·')+'</td>':'')+(hasDisp?'<td>'+(miss||'·')+(s.read?' <small>'+rsE(s.read)+'</small>':'')+'</td>':'')+
-      (hasComp?'<td>'+(s.comp===true?'<b class="up">✓</b>':s.comp===false?'<b class="dn">✕</b>':'·')+'</td>':'')+'<td class="shl">'+len+'</td></tr>';}).join('');
+      '<td class="pn">'+(pt?'':'<b class="rsP q">'+(+s.pen||0)+'</b>')+'</td><td class="sg '+(sg<0?'dn':'up')+'">'+sgT+'</td>'+
+      (hasClub?'<td class="dt">'+(pt?'':(s.club?pill(rsE((function(){try{return clubLbl(s.club);}catch(e){return s.club;}})()),'cl'):''))+'</td>':'')+(hasDisp?'<td class="dt">'+dispC+'</td>':'')+
+      (hasComp?'<td class="dt">'+(s.comp===true?pill('✓','y'):s.comp===false?pill('✕','n'):'')+'</td>':'')+'<td class="shl">'+(i===0?'—':(pt?'<b class="rsSh">'+lenN+'</b>':lenN))+'</td></tr>';}).join('');
   var d=strokes-par,nm=d<=-2?T('Eagle','Eagle'):d===-1?'Birdie':d===0?'Par':d===1?'Bogey':d===2?T('Double bogey','Doble bogey'):'+'+d;
   var no=hh&&Array.isArray(r.holes)?r.holes.indexOf(hh)+1:k+1;
   return '<div class="rsHD"><div class="rsHDh"><b>'+T('Hole','Hoyo')+' '+no+'</b><span>Par '+par+'</span><span class="sc">'+strokes+' · '+nm+'</span><span class="sg '+(tot<0?'dn':'up')+'">SG '+(tot>0?'+':'')+tot.toFixed(2)+'</span>'+
     (canEdit?'<button type="button" class="rsHDe" data-rshe="'+k+'">✎ '+T('Edit this hole','Editar este hoyo')+'</button>':'')+'<button type="button" class="rsHDx" data-rshx="1" aria-label="close">✕</button></div>'+
-    '<div class="rsHDw"><table class="rsLg"><tr><th>#</th>'+LC.map(function(lc){return '<th'+(lc==='putt'?' class="g"':'')+'>'+LN[lc]+'</th>';}).join('')+'<th>Pen</th><th>SG</th>'+(hasClub?'<th>'+T('Club','Palo')+'</th>':'')+(hasDisp?'<th>'+T('Disp.','Disp.')+'</th>':'')+(hasComp?'<th>'+T('Compl.','Cumpl.')+'</th>':'')+'<th>'+T('Shot','Tiro')+'</th></tr>'+rows+'</table>'+
+    '<div class="rsHDw"><table class="rsLg"><tr><th>#</th>'+LC.map(function(lc){return '<th'+(lc==='putt'?' class="g"':'')+'>'+LN[lc]+'</th>';}).join('')+'<th>Pen</th><th>SG</th>'+(hasClub?'<th>'+T('Club','Palo')+'</th>':'')+(hasDisp?'<th>'+T('Disp.','Disp.')+'</th>':'')+(hasComp?'<th>'+T('Compl.','Cumpl.')+'</th>':'')+'<th>'+T('Shot','Tiro')+'</th></tr>'+rows+
+      '<tr class="rsTot"><td></td><td colspan="6" class="tl">'+T('Hole total','Total del hoyo')+'</td><td><b>'+penT+'</b></td><td class="sg '+(tot<0?'dn':'up')+'">'+(tot>0?'+':tot<0?'-':'')+Math.abs(tot).toFixed(2).replace(/^0/,'')+'</td>'+(hasClub?'<td></td>':'')+(hasDisp?'<td></td>':'')+(hasComp?'<td>'+cmpY+'/'+cmpN+'</td>':'')+'<td></td></tr></table>'+
       '<p class="rsLgN">'+T('Distance to the flag from where each shot was hit: '+U+', feet on the green.','Distancia a la bandera desde donde se pegó cada tiro: '+U+', pies en el green.')+'</p></div></div>';}catch(e){return '';}}
 /* ===== the round sheet edits in place: tap a hole on the card and the real hole editor (markers, pin, the shot table) opens right under it.
    It is the logger's own hole view, moved into the sheet, so there is one scorecard and no second screen. The view always goes home before the sheet is removed ===== */
@@ -10293,7 +10309,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-19 09:10:29';
+ window.__BUILD='2026-12-19 12:25:08';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
