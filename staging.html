@@ -6246,6 +6246,10 @@ function predictClub(hi,si,s){
      var bd=bc&&bc.d?bc.d:stdD(best.c),fitD=bd>0&&Math.abs(bd-D)<=Math.max(15,D*0.12),   /* the club you usually hit here only when it fits today's distance */fitSand=!(s.lie==='sand'&&D<=40)||isWedge(best.c);if(fitD&&fitSand)return best.c;}}
  if(si===0&&s.lie==='tee'&&h.par!==3)return L[0]?L[0].c:'Dr';
  if(s.lie==='sand'&&D<=40){if(L.some(function(x){return x.c==='SW';}))return 'SW';var w=L.filter(function(x){return isWedge(x.c)&&x.c!=='PW';});if(w.length)return w[Math.min(w.length-1,Math.floor(w.length/2))].c;return (L[L.length-2]||{}).c;}
+ /* your own choices from this distance (within 10 yd or 8%), in this round and your logged rounds, beat the bag's distances: a bag median counts half swings too */
+ try{if(D>=30&&s.lie!=='tee'){var tol=Math.max(10,D*0.08),cnt={},inBag={};L.forEach(function(x){inBag[x.c]=1;});var see=function(x){if(!x||x===s||x.conf===false||!x.club||x.clubSet===false||x.club==='Pt'||x.lie==='putt'||x.lie==='tee'||x.lie==='rec')return;if(Math.abs((+x.dist||0)-D)<=tol&&inBag[x.club])cnt[x.club]=(cnt[x.club]||0)+1;};
+   (R.holes||[]).forEach(function(q){(q.shots||[]).forEach(see);});(window.getLoggedRounds?window.getLoggedRounds():[]).slice(-20).forEach(function(r){(r.holes||[]).forEach(function(q){(q&&q.shots||[]).forEach(see);});});
+   var top=null;Object.keys(cnt).forEach(function(c){if(!top||cnt[c]>top.n)top={c:c,n:cnt[c]};});if(top&&top.n>=2)return top.c;}}catch(e){}
  var cand=L.filter(function(x){return x.c!=='Pt'&&x.d>0&&(x.c!=='Dr'||s.lie==='tee');});if(!cand.length)return '';
  var sh=cand.slice().sort(function(a,b2){return a.d-b2.d;});if(D<=sh[0].d)return sh[0].c;   /* shorter than your shortest club: that club */
  var b=cand[0];cand.forEach(function(x){if(Math.abs(x.d-D)<Math.abs(b.d-D))b=x;});return b.c;}
@@ -6272,6 +6276,7 @@ function dispSel(hi,si,s){var k=dispKind(hi,si,s);if(!k)return '';var es=window.
  /* a pure long or short miss: the distance left is the miss distance, so it is filled from the next shot and follows it. Left, right and diagonal misses are only what the golfer types (older guesses for them are cleared) */
  var p3tee=si===0&&+R.holes[hi].par===3,pureLS=k==='app'&&/^(S|G|L|R|SL|SR|GL|GR)$/.test(s.disp||''),   /* any miss at the flag: the next shot's distance is how far it missed (editable when the target was not the flag) */nx0=R.holes[hi].shots[si+1];   /* par-3 tee shot: the target is the flag, so any miss is as far off as the next shot is long */
  if(k==='app'&&!s.disp&&!s._holedSet&&R.holes[hi].done&&(!nx0||nx0.conf===false)){s.disp='ok';s._holedSet=true;}   /* holed from off the green: it was on target; set once, the golfer can still change it */
+ if(k==='app'&&!s.disp&&!s._nearSet&&!PROF.dispExact&&nx0&&nx0.conf!==false&&nx0.lie==='putt'&&+nx0.dist>0&&+nx0.dist<=10){s.disp='ok';s._nearSet=true;}
  if(pureLS&&s.dispYd==null&&!s._ydMan&&!PROF.dispExact)s.dispAuto=true;
  if(s.dispAuto){if(pureLS&&nx0&&nx0.conf!==false&&+nx0.dist>0){var y0=nx0.lie==='putt'?Math.max(1,Math.round(+nx0.dist/3)):Math.round(+nx0.dist);if(y0<=150||/^[SG]/.test(s.disp))s.dispYd=y0;else{delete s.dispYd;delete s.dispAuto;}}else{delete s.dispYd;delete s.dispAuto;}}
  else if(!pureLS&&window.ydGuess&&window.ydGuess(s,nx0)){delete s.dispYd;}
@@ -6443,7 +6448,7 @@ function lgTouch(){return !!(window.matchMedia&&matchMedia('(pointer:coarse)').m
 function lgStay(){try{var y=window.scrollY;var w=document.querySelector('#view-log .lgtablewrap'),row=document.querySelector('#lgBody tr.entry')||document.querySelector('#lgBody tr.shot:last-of-type');
   if(w&&row){var r=row.getBoundingClientRect(),wr=w.getBoundingClientRect();if(r.bottom>wr.bottom-4)w.scrollTop+=r.bottom-wr.bottom+10;}
   if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);}catch(e){}}
-function focusTee(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){lgStay();if(Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0);},0);return;}setTimeout(function(){try{var hh=R.holes[R.cur];if(hh&&hh.done){var nb=document.getElementById('btnHoled');if(nb){nb.focus();return;}}var cs=hh?confShots(hh):[];if(hh&&!hh.done&&cs.length===1&&cs[0].lie==='tee'){var te=document.querySelector('input[data-ydtee="'+R.cur+'"]');if(te){te.focus();if(te.select)te.select();return;}}}catch(e){}focusEntry();},0);}
+function focusTee(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){lgStay();if(Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0);},0);return;}setTimeout(function(){try{var hh=R.holes[R.cur];if(hh&&hh.done){var fe0=lgFirstEmpty();if(fe0){fe0.focus();if(fe0.select)fe0.select();return;}var nb=document.getElementById('btnHoled');if(nb){nb.focus();return;}}var cs=hh?confShots(hh):[];if(hh&&!hh.done&&cs.length===1&&cs[0].lie==='tee'){var te=document.querySelector('input[data-ydtee="'+R.cur+'"]');if(te){te.focus();if(te.select)te.select();return;}}}catch(e){}focusEntry();},0);}
 function focusEntry(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){lgStay();if(Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0);},0);return;}setTimeout(function(){try{var fb=document.getElementById('btnHoled');var hh=R.holes[R.cur];var cs=hh?confShots(hh):[],l=cs[cs.length-1];var holed=(PROF.predict&&l&&l.lie==='putt'&&l.dist<=4)||(hh&&hh._sank)||(hh&&+hh.card>0&&cs.reduce(function(n,x){return n+1+(x.pen||0);},0)>=+hh.card)||(PROF.predict&&l&&l.lie==='putt'&&(function(){try{return predictNext(R.cur).lie==='';}catch(e){return false;}})());
   if(fb&&holed&&!(hh&&hh._rePred)){   /* every shot of the hole is in: the cursor goes once to the first shot's club, so Tab or Enter walk the details shot by shot and end on Next hole */
     var xk=(R._editId||'live')+'|'+R.cur+'|'+cs.length;window.__xfSeen=window.__xfSeen||{};
@@ -10233,7 +10238,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 23:32:12';
+ window.__BUILD='2026-12-18 23:35:26';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
