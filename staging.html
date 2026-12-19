@@ -5795,7 +5795,7 @@ function startRound(){var sc=document.getElementById('selScore'),ch=document.get
  if(NOW){R.score='';R.scoreAuto=false;R.live=true;R.chcp=String(cn);R.phase='play';lgEntered=true;window.LGNOW(false);gotoHole(R.hStart);return;}
  R.live=false;R.score=sv;R.chcp=String(cn);R.phase='play';lgEntered=true;showParCard(function(){gotoHole(R.hStart);});}
 /* the + on the phone means "I am on the first tee": the form asks for no score */
-window.LGNOW=function(on){window.__lgNow=!!on;try{var v=document.getElementById('view-log');if(v)v.classList.toggle('lgNow',!!on);var b=document.getElementById('startBtn');if(b)b.textContent=on?(window.__LANG==='es'?'Jugar ahora →':'Play now →'):t('Start round →');}catch(e){}};
+window.LGNOW=function(on){window.__lgNow=!!on;try{var v=document.getElementById('view-log');if(v)v.classList.toggle('lgNow',!!on);var b=document.getElementById('startBtn');if(b)b.textContent=on?(window.__LANG==='es'?'Jugar ahora →':'Play now →'):(window.__LANG==='es'?'Empezar vuelta →':'Start round →');}catch(e){}};
 var scMode=false;
 /* ===== "Your par today": before hole 1, the card with the player's own par on every hole (par + handicap strokes).
    Gross par is a scratch player's target; this makes the player's real target visible from the first tee. ===== */
@@ -6417,7 +6417,7 @@ function totals(){
  var rem=count-done.length,w=document.getElementById('warn');
  var cross=(rem===0&&R.score!==''&&R.score!=null&&+R.score!==sc)?(window.__LANG==='es'?('⚠︎ Score ingresado: '+R.score+'. Tus tiros suman '+sc+'.'):('⚠︎ Score entered: '+R.score+'. Your shots add up to '+sc+'.')):'';
  if(cross){w.className='warn';w.textContent=cross;w.style.display='';}else{w.textContent='';w.style.display='none';}
- var sv=document.getElementById('lgSaveBtn');sv.disabled=rem>0;sv.textContent=rem>0?(rem+(window.__LANG==='es'?' por jugar':' to go')):t('Save round');
+ var sv=document.getElementById('lgSaveBtn');sv.disabled=rem>0;sv.textContent=rem>0?(rem+(window.__LANG==='es'?' por jugar':' to go')):(window.__LANG==='es'?'Guardar vuelta':'Save round');
  var sbar=sv.closest('.savebar');if(sbar)sbar.style.display=rem>0?'none':'';document.body.classList.toggle('lgReady',rem<=0);   /* the bottom band only appears when the round is ready to save */
  document.getElementById('snote').textContent=(R.courseName||R.course)+' · '+R.tee+' · '+R.date;
  document.getElementById('meta').textContent=(R.courseName||R.course)+' · '+teeEN(R.course,R.tee);
@@ -6673,7 +6673,7 @@ function renderSel(){
  var si=document.getElementById('selScore');if(si&&!R.live&&document.activeElement!==si&&((R.score==null||R.score==='')||R.scoreAuto)){var ssug=suggestScore();if(ssug!=null){R.score=String(ssug);si.value=ssug;R.scoreAuto=true;}}
  const dEl=document.getElementById('selDate');if(dEl){dEl.value=R.date||new Date().toISOString().slice(0,10);if(!dEl.dataset.init){dEl.dataset.init='1';dEl.addEventListener('change',function(){R.date=dEl.value||R.date;save();if(window.DUPDATE)window.DUPDATE.note(dEl,R._editId||editRoundId);});}if(window.DUPDATE)window.DUPDATE.note(dEl,R._editId||editRoundId);}
  const d=loadDefault(),isd=d.course===R.course&&d.tee===R.tee,sb=document.getElementById('starBtn');
- sb.classList.toggle('isdef',isd);sb.textContent=isd?t('★ default'):(window.__LANG==='es'?'☆ hacer predeterminada':'☆ set default');
+ sb.classList.toggle('isdef',isd);sb.textContent=isd?(window.__LANG==='es'?'★ predeterminada':'★ default'):(window.__LANG==='es'?'☆ hacer predeterminada':'☆ set default');
 }
 document.getElementById('selCourse').onchange=e=>{let c=e.target.value;const go=k=>{const tee=COURSES[k].tees[R.tee]?R.tee:Object.keys(COURSES[k].tees)[0];switchTo(k,tee);};
  if(c==='__more'){e.target.value=R.course;coursePicker(function(k){go(k);try{renderSel();}catch(_){}});return;}go(c);};
@@ -10221,7 +10221,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 12:00:47';
+ window.__BUILD='2026-12-18 21:53:39';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
