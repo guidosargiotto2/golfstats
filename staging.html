@@ -5914,7 +5914,8 @@ function reviewParts(rec,all){
      '<line x1="'+X(zw)+'" y1="12" x2="'+X(zw)+'" y2="30" '+(r.floor&&dir>0?'stroke="#b9b4a3" stroke-width="2"':'stroke="#c2502e" stroke-width="1.5" stroke-dasharray="3 2"')+'/>'+
      '<line x1="'+X(zb)+'" y1="12" x2="'+X(zb)+'" y2="30" '+(r.floor&&dir<0?'stroke="#b9b4a3" stroke-width="2"':'stroke="#c2502e" stroke-width="1.5" stroke-dasharray="3 2"')+'/>'+
      '<line x1="'+X(0)+'" y1="12" x2="'+X(0)+'" y2="30" stroke="#0f3a2c" stroke-width="2"/>'+
-     (out?'<path d="M'+(zt>0?(cx-6)+' 15 L'+(cx+2)+' 21 L'+(cx-6)+' 27':(cx+6)+' 15 L'+(cx-2)+' 21 L'+(cx+6)+' 27')+'Z" fill="'+col+'"/>':'<circle cx="'+cx.toFixed(1)+'" cy="21" r="6.5" fill="'+col+'" stroke="#fff" stroke-width="2"/>')+
+     '<circle cx="'+cx.toFixed(1)+'" cy="21" r="6.5" fill="'+col+'" stroke="#fff" stroke-width="2"/>'+
+     (out?'<path d="M'+(zt>0?(cx+9)+' 17 L'+(cx+14)+' 21 L'+(cx+9)+' 25':(cx-9)+' 17 L'+(cx-14)+' 21 L'+(cx-9)+' 25')+'Z" fill="'+col+'"><title>'+T('Off the scale','Fuera de escala')+'</title></path>':'')+   /* off the scale: the dot stays at the edge, like every other row, with a small arrow saying it is further out */
      '<text x="'+tx.toFixed(1)+'" y="45" text-anchor="middle" class="rvSt" fill="'+col+'">'+sg(r.today,m[3],sgn)+'</text>'+
      '</svg>';};
  var tbl='<div class="pcWrap"><table class="rvT"><thead><tr><th></th>'+(enough?'':'<th>'+T('Today','Hoy')+'</th>')+(enough?'<th class="rvSh"><span>← '+T('worse','peor')+'</span>'+'<span>'+T('better','mejor')+' →</span></th><th></th>':'')+'</tr></thead><tbody>'+
@@ -10278,7 +10279,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-19 08:29:25';
+ window.__BUILD='2026-12-19 08:54:46';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
