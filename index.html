@@ -6303,7 +6303,7 @@ function compBtn(hi,si,s){if(!compAsk(s))return '';   /* compliance starts empty
  return '<button type="button" class="compbtn'+(v?' '+v:'')+'" data-comp="'+hi+':'+si+'" title="'+(ES?'¿Cumpliste tu proceso en este tiro? Tocá: sí, no, vacío':'Did you follow your process on this shot? Tap: yes, no, empty')+'">'+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
 function compTot(h){var a=confShots(h).filter(function(s){return (s.comp===true||s.comp===false)&&compAsk(s);});if(!a.length)return '';return a.filter(function(s){return s.comp;}).length+'/'+a.length;}
 function renderShots(hi){
- try{var cp=document.querySelector('#lgTable caption.lgDh');if(cp){cp.style.display=PROF.hideDistTip?'none':'';var cu=document.getElementById('lgDhU'),esC=window.__LANG==='es',mt=PROF.units==='m';if(cu)cu.innerHTML=esC?('Tee, fairway, rough, arena y recovery: <b>'+(mt?'metros':'yardas')+'</b> · Green: <b>pies</b>'):('Tee, fairway, rough, sand and recovery: <b>'+(mt?'meters':'yards')+'</b> · Green: <b>feet</b>');}}catch(e){}
+ try{var cp=document.querySelector('#lgTable caption.lgDh');if(cp){var nLog=0;try{nLog=(window.getLoggedRounds?window.getLoggedRounds():[]).length;}catch(e){}cp.style.display=(PROF.hideDistTip||nLog>2)?'none':'';   /* a reminder for the first rounds only: gone once the golfer has logged more than two */var cu=document.getElementById('lgDhU'),esC=window.__LANG==='es',mt=PROF.units==='m';if(cu)cu.innerHTML=esC?('Tee, fairway, rough, arena y recovery: <b>'+(mt?'metros':'yardas')+'</b> · Green: <b>pies</b>'):('Tee, fairway, rough, sand and recovery: <b>'+(mt?'meters':'yards')+'</b> · Green: <b>feet</b>');}}catch(e){}
  var h=R.holes[hi],body=document.getElementById('lgBody'),html='';
  var CLB=!!PROF.trackClubs,CMP=!!PROF.trackComp,tb=document.getElementById('lgTable');if(tb){tb.classList.toggle('noclub',!CLB);tb.classList.toggle('nocomp',!CMP);tb.classList.toggle('nodisp',!(PROF.trackDisp||PROF.trackRead));}
  var hm5=holeMistakes({par:h.par,yd:h.yd,hcp:h.hcp,shots:confShots(h)},hi);
@@ -10224,7 +10224,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 22:55:25';
+ window.__BUILD='2026-12-18 23:15:20';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
