@@ -9739,11 +9739,12 @@ const BAG={};
   {k:'personal',t:['Personal','Personal'],ids:['pf_avatar','pf_name','pf_nick','pf_birth','pf_gender','pf_hand','pf_golfid']},
   {k:'about',t:['About your game','Sobre tu juego'],ids:['pf_about']},
   {k:'course',t:['Course & tees','Cancha y tees'],ids:['pf_homeclub','pf_course','pf_favbtn','pf_tee','pf_teeset','pf_hidered']},
-  {k:'game',t:['My game & handicap','Mi juego y hándicap'],ids:['pf_himode','pf_goal','pf_bench','pf_spc','pf_drive','pf_nine','pf_pinyd','pf_pinc','pf_impbtn','pf_imphbtn']},
+  {k:'game',t:['My game & handicap','Mi juego y hándicap'],ids:['pf_himode','pf_goal','pf_bench','pf_drive','pf_nine','pf_pinyd','pf_pinc','pf_impbtn','pf_imphbtn']},
   {k:'bag',t:['My bag','Mi bolsa'],link:'bag',sub:['Your clubs, short names and distances','Tus palos, abreviaturas y distancias']},
   {k:'logging',t:['Round logging','Carga de vueltas'],ids:['pf_level','pf_logest','pf_predict','pf_clubs','pf_disp','pf_putt','pf_read','pf_setup','pf_comp','pf_printcard']},
   {k:'analysis',t:['Scoring & analysis','Score y análisis'],ids:['pf_netpar','pf_sgbase','pf_atg']},
   {k:'t5',t:["Tiger's 5",'Tiger 5'],ids:['pf_t5mode','pf_t5x']},
+  {k:'spc',t:['Control charts','Gráficos de control'],ids:['pf_spc']},
   {k:'app',t:['Preferences','Preferencias'],ids:['pf_units','pf_lang']},
   {k:'other',t:['Other','Otros'],ids:[]},
   {head:['Account','Cuenta'],forExt:'acctBody'},
@@ -9770,6 +9771,7 @@ const BAG={};
    if(k==='game')return 'Drive '+P.driveYd+' yd'+(P.hiManual!==''&&P.hiManual!=null?' · HI '+(+P.hiManual<0?'+'+(-P.hiManual):P.hiManual):'');
    if(k==='logging')return (es?'Predicción ':'Prediction ')+oo(P.predict)+' · '+(es?'Palo por tiro ':'Club per shot ')+oo(P.trackClubs)+' · '+(es?'Cumplimiento ':'Compliance ')+oo(P.trackComp)+' · '+(es?'Dispersión ':'Dispersion ')+oo(P.trackDisp)+' · '+(es?'Lectura ':'Read ')+oo(P.trackRead);
    if(k==='analysis')return (es?'Par neto ':'Net par ')+oo(P.netPar)+' · '+(es?'Juego corto ≤ ':'Around the green ≤ ')+(P.atgYd||50)+' yd';
+   if(k==='spc')return P.spcRules==='all'?(es?'Reglas de Wheeler y Nelson':'Wheeler and Nelson rules'):(es?'Reglas de Wheeler (recomendado)':'Wheeler rules (recommended)');
    if(k==='t5')return (P.t5mode==='dchip'?(es?'Doble chip':'Double chip'):(es?'3+ golpes':'3+ shots'))+' ≤ '+(P.t5x||30)+' yd · 9i '+(P.nineIron||140)+' yd';
  }catch(e){}return '';}
  /* account / admin sections arrive as plain blocks: fold each into a collapsed card */
@@ -10222,7 +10224,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 22:36:58';
+ window.__BUILD='2026-12-18 22:52:38';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
