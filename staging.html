@@ -6277,6 +6277,7 @@ function dispSel(hi,si,s){var k=dispKind(hi,si,s);if(!k)return '';var es=window.
  var p3tee=si===0&&+R.holes[hi].par===3,pureLS=k==='app'&&/^(S|G|L|R|SL|SR|GL|GR)$/.test(s.disp||''),   /* any miss at the flag: the next shot's distance is how far it missed (editable when the target was not the flag) */nx0=R.holes[hi].shots[si+1];   /* par-3 tee shot: the target is the flag, so any miss is as far off as the next shot is long */
  if(k==='app'&&!s.disp&&!s._holedSet&&R.holes[hi].done&&(!nx0||nx0.conf===false)){s.disp='ok';s._holedSet=true;}   /* holed from off the green: it was on target; set once, the golfer can still change it */
  if(k==='app'&&!s.disp&&!s._nearSet&&!PROF.dispExact&&nx0&&nx0.conf!==false&&nx0.lie==='putt'&&+nx0.dist>0&&+nx0.dist<=10){s.disp='ok';s._nearSet=true;}
+ if(s.lie==='rec'){pureLS=false;if(s.dispAuto){delete s.dispYd;delete s.dispAuto;}}   /* a recovery is played back into position, not at the flag: its miss distance is never taken from the next shot */
  if(pureLS&&s.dispYd==null&&!s._ydMan&&!PROF.dispExact)s.dispAuto=true;
  if(s.dispAuto){if(pureLS&&nx0&&nx0.conf!==false&&+nx0.dist>0){var y0=nx0.lie==='putt'?Math.max(1,Math.round(+nx0.dist/3)):Math.round(+nx0.dist);if(y0<=150||/^[SG]/.test(s.disp))s.dispYd=y0;else{delete s.dispYd;delete s.dispAuto;}}else{delete s.dispYd;delete s.dispAuto;}}
  else if(!pureLS&&window.ydGuess&&window.ydGuess(s,nx0)){delete s.dispYd;}
@@ -10238,7 +10239,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-18 23:38:08';
+ window.__BUILD='2026-12-18 23:40:53';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12547,7 +12548,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
      '<p class="oppN">'+T('The hole is the center. A holed putt counts at the center; a missed putt sits on the side you marked, as far out as your next putt was long. Dots are the misses. Rings in feet. Only rounds where you logged the miss side.','El hoyo es el centro. Un putt embocado cuenta en el centro; uno errado va del lado que marcaste, tan lejos como fue largo tu putt siguiente. Los puntos son los errados. Anillos en pies. Solo vueltas donde cargaste el lado del error.')+'</p></div></div></div></div>';}catch(e){return '';}}
  function clubsHTML(){var C={},AT=(typeof atgYd==='function')?atgYd():30;
    (R||[]).slice(-40).forEach(function(r){if(!Array.isArray(r.holes))return;r.holes.forEach(function(h){if(!h)return;var S=(h.shots||[]).filter(function(x){return x&&x.conf!==false;});if(h.done===false)return;
-     S.forEach(function(x,k){var cc=cNorm(x.club);if(!x.club||x.lie==='putt'||cc==='Pt')return;var nx=S[k+1],o=C[cc]=C[cc]||{c:cc,n:0,d:[],sg:0,sgn:0,m:{ok:0,L:0,R:0,S:0,G:0},mn:0,pts:[]};o.n++;
+     S.forEach(function(x,k){var cc=cNorm(x.club);if(!x.club||x.lie==='putt'||x.lie==='rec'||cc==='Pt')return;   /* a punch-out says nothing about how far or how straight a club goes */var nx=S[k+1],o=C[cc]=C[cc]||{c:cc,n:0,d:[],sg:0,sgn:0,m:{ok:0,L:0,R:0,S:0,G:0},mn:0,pts:[]};o.n++;
        if(+x.dist>AT&&!(+x.pen>0)){var left=!nx?0:nx.lie==='putt'?+nx.dist/3:+nx.dist;if(!nx||nx.lie!=='tee'){var dd=+x.dist-left;o.d.push(dd);if(x.disp){var cd=String(x.disp),lr=/L$/.test(cd)&&cd!=='LO'?-1:/R$/.test(cd)?1:0,yv=x.dispYd!=null?+x.dispYd:null;if(cd==='ok'||!lr)(o.tv=o.tv||[]).push([dd,0]);else if(yv!=null)(o.tv=o.tv||[]).push([dd,lr*yv*(/^(SL|SR|GL|GR|LL|LR)$/.test(cd)?0.707:1)]);}}}
        try{var sg=Estart(x.lie,+x.dist)-(nx?Estart(nx.lie,+nx.dist):0)-1-(+x.pen||0);if(isFinite(sg)){o.sg+=sg;o.sgn++;}}catch(e){}
        if(x.disp){var c=String(x.disp);o.mn++;if(c==='ok')o.m.ok++;else{if(/L$|^L/.test(c)&&c!=='LO')o.m.L++;if(/R$|^R/.test(c)&&c!=='LO')o.m.R++;if(/^S/.test(c))o.m.S++;if(/^G|^LO/.test(c))o.m.G++;}
