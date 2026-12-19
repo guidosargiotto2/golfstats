@@ -5877,7 +5877,7 @@ function reviewParts(rec,all){
      if(!done0){var hv2=hv.slice(-20),mean=hv2.reduce(function(a,b){return a+b;},0)/hv2.length,mr=0;for(var i=1;i<hv2.length;i++)mr+=Math.abs(hv2[i]-hv2[i-1]);mr=mr/(hv2.length-1);row.typ=med(hv2);row.avg=mean;row.sd=mr/1.128;row.lo=mean-2.66*mr;row.hi=mean+2.66*mr;row.n=hv2.length;}
      if(CNT[k]&&row.lo<=0){row.lo=0;row.floor=true;}   /* only counts cannot go below zero; score to par can. Zero is a floor, not a limit */
      var out=row.today>row.hi?'up':row.today<row.lo?'down':'';
-     if(out){var good=(out==='down')===(m[2]===1);row.v=good?'sigB':'sigW';(good?better:worse).push(m[1].toLowerCase());}
+     if(out){var good=(out==='down')===(m[2]===1);row.v=good?'sigB':'sigW';(good?better:worse).push(m[1].toLowerCase().replace(/\bsg\b/g,'SG').replace(/\btiger\b/g,'Tiger'));}
      else{var z=row.sd>0?(row.today-row.avg)/row.sd:0;if(m[2]===1)z=-z;row.z=z;   /* positive = better than your average */
        row.v=z>2?'b3':z>1?'b2':z>0.25?'b1':z>=-0.25?'avg':z>=-1?'w1':z>=-2?'w2':'w3';   /* within a quarter of a sigma = on your average */}}
    if(enough&&row.avg==null){if(!SGK[k])return;row.need=Math.max(1,7-hv.length);}   /* too little history of its own: left out, except strokes gained, which says how many shot-by-shot rounds it still needs */
@@ -10319,7 +10319,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-19 12:33:29';
+ window.__BUILD='2026-12-19 12:35:48';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
