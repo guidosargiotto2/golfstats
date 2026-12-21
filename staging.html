@@ -51,6 +51,10 @@ html.chFsOn,html.chFsOn body{overflow:hidden}
 #view-ledger .ledhead .ledMid{display:flex!important;flex:0 0 auto!important;padding:0 6px!important}
 @media(max-width:1319px){#view-ledger .ledrow .lsT5::before{content:"T5 ";font-weight:400;font-size:11px;color:var(--ink-soft);letter-spacing:.04em}}
 #view-ledger .ledrow,#view-ledger .ledhead{max-width:860px}
+.selTix{margin:14px 0 4px}.selTix.need .tixAsk{outline:2px solid #c9981f;outline-offset:4px;border-radius:12px}
+.pfTix{grid-column:1/-1}.pfTixP{margin:0 0 10px;font-size:13px;color:#4d4a3d}.pfTixR{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:4px 8px;margin-bottom:10px;align-items:center}.pfTixR input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:600 14px var(--cond);background:#fff}.pfTixR button{width:40px;height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#c2502e;cursor:pointer}.pfTixR small{grid-column:1/-1;font-size:12px;color:#66614f}
+.pfTixA{display:flex;gap:10px;flex-wrap:wrap}.pfTixA button{border:1px solid var(--pine);border-radius:9px;background:transparent;color:var(--pine);padding:9px 14px;font:700 12px var(--cond);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.ceoB .ceoTx{cursor:default}.ceoB .ceoTx:hover{transform:none;box-shadow:none}
 </style>
 <script>/* example mode (viewing the founder's game): read-only. No request that could read or write an account leaves this page; only course lookups pass */
 try{if(localStorage.getItem('gs-example')){var _gf=window.fetch;window.fetch=function(u,o){try{var s=String((u&&u.url)||u),m=String((o&&o.method)||'GET').toUpperCase();if(/\/api\/(sync|social|pay|log|mcp|oauth)/.test(s)||(/\/api\/login/.test(s)&&m!=='GET'))return Promise.resolve(new Response(JSON.stringify({ok:false,error:'example'}),{status:200,headers:{'Content-Type':'application/json'}}));}catch(e){}return _gf.apply(this,arguments);};try{navigator.sendBeacon=function(){return true;};}catch(e){}document.documentElement.classList.add('exMode');}}catch(e){}</script>
@@ -2885,6 +2889,7 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
        <label class="tournchk"><input type="checkbox" id="selHcp" checked><span data-i18n="Counts for my handicap">Counts for my handicap</span></label>
      </div>
    </div>
+   <div id="selTix" class="selTix"></div>
    <div class="teeline"><span class="est" id="teeEst" style="display:none"></span><button class="star" id="starBtn" style="display:none">★ default</button></div>
    <div class="setupacts"><button class="startbtn" id="startBtn" data-i18n="Start round →">Start round →</button></div>
    </div>
@@ -5129,7 +5134,7 @@ function roundRecord(){
    ph:phForRound(),netpar:netpar,stpNet:strokes-netpar,girNet:girNet,
    p3Net:net.p3,dbNet:net.db,bp5Net:net.bp5,f150Net:net.f150,fxNet:net.short,mtotNet:mtotN,
    ott:r2(sg.ott),app:r2(sg.app),atg:r2(sg.atg),putt:r2(sg.putt),sgtot:r2(sg.tot),bir:bir,bog:bog,dbl:dbl,
-   courseCode:R.course,tee:R.tee,notes:R.notes||'',lesson:R.lesson||'',whyMet:R.whyMet||'',tix:R.tix||null,tourn:!!R.tourn,mode:(R.mode||(R.tourn?'tourn':'casual')),noHcp:!!R.noHcp,holes:JSON.parse(JSON.stringify(R.holes)).map(function(h){if(h&&h.pu){h.puShots=h.shots||[];h.shots=[];}return h;})};
+   courseCode:R.course,tee:R.tee,notes:R.notes||'',lesson:R.lesson||'',whyMet:R.whyMet||'',tix:R.tix||null,tixN:(R.tix?tixList().length:null),tourn:!!R.tourn,mode:(R.mode||(R.tourn?'tourn':'casual')),noHcp:!!R.noHcp,holes:JSON.parse(JSON.stringify(R.holes)).map(function(h){if(h&&h.pu){h.puShots=h.shots||[];h.shots=[];}return h;})};
 }
 /* ===== detail levels: one recommendation instead of five switches. Strokes gained, prediction and compliance are in every level ===== */
 /* missed putts: off · speed (short or past) · full (side too, and the start line). Older settings: 'Everything' meant full */
@@ -5860,6 +5865,7 @@ function startRound(){var sc=document.getElementById('selScore'),ch=document.get
  var es=document.getElementById('err_score'),ec=document.getElementById('err_chcp');
  if(es)es.textContent='';if(ec)ec.textContent='';if(sc)sc.classList.remove('bad');if(ch)ch.classList.remove('bad');
  var NOW=!!window.__lgNow;
+ if(R.tix==null&&!R._editId&&!R._tour&&!(typeof DEMO_ON!=='undefined'&&DEMO_ON)){var stq=document.getElementById('selTix');if(stq){stq.classList.add('need');try{stq.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}}lgToast(window.__LANG==='es'?'Marcá qué <b>números de rifa</b> traés a esta vuelta, o <b>Ninguno</b>.':'Mark which <b>raffle tickets</b> you bring to this round, or <b>None</b>.');return;}   /* required at every level: an unanswered question teaches nothing */
  if(!NOW){
  if(sv===''){if(es)es.textContent=window.__LANG==='es'?'Ingresá tu score para empezar la vuelta.':'Enter your score to start the round.';if(sc){sc.classList.add('bad');sc.focus();}return;}
  if(+sv<minSc||+sv>maxSc){if(es)es.textContent=window.__LANG==='es'?('Ingresá entre '+minSc+' y '+maxSc+'.'):('Enter '+minSc+'–'+maxSc+'.');if(sc){sc.classList.add('bad');sc.focus();}return;}
@@ -6769,6 +6775,7 @@ function switchTo(course,tee){
 }
 function gmList(){var a=(window.PROF&&Array.isArray(PROF.gameModes))?PROF.gameModes.filter(function(x){return /^(casual|practice|tourn)$/.test(x);}):[];return a.length?a:['casual','practice','tourn'];}
 function renderSel(){
+ try{var stx=document.getElementById('selTix');if(stx&&!stx.contains(document.activeElement))stx.innerHTML=tixAskHTML();}catch(e){}   /* the inputs of the round, asked before it starts */
  {try{var GL=gmList(),sm=document.getElementById('selMode');if(R.phase!=='play'&&!editRoundId&&GL.indexOf(R.mode||(R.tourn?'tourn':'casual'))<0){R.mode=GL[0];R.tourn=GL[0]==='tourn';R.noHcp=GL[0]==='practice';}
    if(sm){sm.style.display=GL.length>1?'':'none';sm.querySelectorAll('[data-gm]').forEach(function(b){b.style.display=GL.indexOf(b.getAttribute('data-gm'))>=0?'':'none';});}}catch(e){}}
  {const tn=document.getElementById('selTourn');if(tn&&R.phase!=='play')tn.checked=!!R.tourn;try{var gmv=R.mode||(R.tourn?'tourn':'casual');document.querySelectorAll('#selMode [data-gm]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-gm')===gmv);});}catch(e){}const hc=document.getElementById('selHcp');if(hc&&R.phase!=='play')hc.checked=!R.noHcp;}
@@ -6838,6 +6845,7 @@ function renderProf(){
   <label title="${window.__LANG==='es'?'Wheeler: solo un punto fuera de los límites, una racha de 8 o 3 de 4 cerca de un límite recalculan los límites. Wheeler y Nelson: suma las reglas de Nelson: tendencias de 6, 14 alternados, 15 pegados al promedio, 8 lejos de él, 2 de 3 fuera de 2σ y 4 de 5 fuera de 1σ; más etapas y más falsas alarmas':'Wheeler: only a point outside the limits, a run of 8 or 3 of 4 near a limit recalculate the limits. Wheeler & Nelson: adds the Nelson rules: trends of 6, 14 alternating, 15 hugging the average, 8 avoiding it, 2 of 3 beyond 2σ and 4 of 5 beyond 1σ; more stages and more false alarms'}">${window.__LANG==='es'?'Qué recalcula los límites de los gráficos':'What recalculates the chart limits'}<select id="pf_spc"><option value="wheeler"${(PROF.spcRules||'wheeler')!=='all'?' selected':''}>${window.__LANG==='es'?'Reglas de Wheeler (recomendado)':'Wheeler rules (recommended)'}</option><option value="all"${PROF.spcRules==='all'?' selected':''}>${window.__LANG==='es'?'Wheeler y Nelson':'Wheeler & Nelson'}</option></select><span class="pfSpcN">${window.__LANG==='es'
  ?'<b>Una señal</b> dice que tus últimas vueltas ya no encajan en tu rango normal. Vale la pena mirarla; no es una prueba.<br><b>Reglas de Wheeler:</b> 1 de cada 8 golfistas sin ningún cambio ve una señal falsa en 8 vueltas. Un cambio real se detecta 99 veces de 100.<br><b>Wheeler y Nelson:</b> 1 de cada 6 ve una señal falsa, y casi no detecta más (99,6 de 100). Más falsas alarmas, casi ningún beneficio.<br><i>Una señal que se sostiene en las vueltas siguientes es real. Una que desaparece fue suerte. Medido con 10.000 golfistas simulados.</i>'
  :'<b>A signal</b> says your recent rounds no longer fit your normal range. It is worth looking into; it is not proof.<br><b>Wheeler rules:</b> 1 golfer in 8 with no change at all sees a false signal within 8 rounds. A real change is found 99 times in 100.<br><b>Wheeler & Nelson:</b> 1 in 6 sees a false signal, and it finds almost nothing more (99.6 in 100). More false alarms, almost no benefit.<br><i>A signal that holds over the next rounds is real. One that disappears was luck. Measured on 10,000 simulated golfers.</i>'}</span></label>
+  <div id="pf_tix" class="pfTix"></div>
   <label>${window.__LANG==='es'?'Benchmark: con quién te comparás':'Benchmark: who you compare yourself with'}<select id="pf_bench">${(function(){var es=window.__LANG==='es',cur=(typeof benchStored==='function'?benchStored():'')||'',auto=(typeof benchAutoKey==='function'?benchAutoKey():'tour'),nm=function(k){return k==='tour'?(es?'Profesional del PGA Tour':'PGA Tour pro'):k==='scratch0'?'Scratch':(es?'Hándicap '+hcpOf(k):hcpOf(k)+' handicap');};
       return '<option value="auto"'+(cur?'':' selected')+'>'+(es?'Automático, por mi hándicap: ':'Automatic, from my handicap: ')+nm(auto)+'</option>'+['tour','scratch0','s80','s85','s90','s95','s100'].map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+nm(k)+'</option>';}).join('');})()}</select></label>
   <label title="${window.__LANG==='es'?'Cuánto suma o resta la bandera atrás o adelante':'How much a back or front flag adds or takes off'}">${window.__LANG==='es'?'Bandera adelante / atrás, todas las canchas (yardas)':'Front / back flag, every course (yards)'}<input id="pf_pinyd" type="number" min="0" max="40" step="1" value="${PROF.pinYd!=null?PROF.pinYd:10}"></label>
@@ -6986,6 +6994,7 @@ ${(function(){if(!window.COURSES)return '';var es=window.__LANG==='es',m=PROF.pi
  document.getElementById('pf_course').addEventListener('change',e=>{if(!e.target.value)return;const set=k=>{PROF.homeCourse=k;if(!PROF.homeClub)PROF.homeClub=clubOf(k);PROF.defaultTee=Object.keys(COURSES[k].tees)[0];saveProf();renderProf();try{renderSel();}catch(_){}};if(e.target.value==='__more'){e.target.value=PROF.homeCourse;coursePicker(set);return;}set(e.target.value);});
  document.getElementById('pf_tee').addEventListener('change',e=>{if(!e.target.value)return;PROF.defaultTee=e.target.value;saveProf();});
  var pfb=document.getElementById('pf_favbtn');if(pfb)pfb.onclick=function(){coursePicker(function(k){if(!isFav(k))toggleFav(k);try{renderProf();renderSel();}catch(_){}});var mo=new MutationObserver(function(){if(!document.querySelector('.cpBox')){mo.disconnect();try{renderProf();renderSel();}catch(_){}}});mo.observe(document.body,{childList:true});};
+  try{pfTixRender();}catch(_){}
   (function(){var s=document.getElementById('pf_spc');if(s)s.addEventListener('change',function(){PROF.spcRules=s.value==='all'?'all':'wheeler';saveProf();try{if(window.renderAll)window.renderAll();}catch(_){}try{lgToast(window.__LANG==='es'?'Listo: los gráficos ya usan estas reglas.':'Done: the charts use these rules now.');}catch(_){}});})();
   (function(){var s=document.getElementById('pf_bench');if(s)s.addEventListener('change',function(){try{var k='gs-bench2::'+(localStorage.getItem('app-user')||'');if(s.value==='auto')localStorage.removeItem(k);else localStorage.setItem(k,s.value);}catch(_){}
      try{(window.ALLROUNDS?window.ALLROUNDS():[]).forEach(function(r){delete r._sgv;});}catch(_){}try{if(window.renderAll)window.renderAll();}catch(_){}
@@ -7037,20 +7046,45 @@ function lgPause(){if(R.phase==='play'){var act=R.holes.slice(R.hStart,R.hEnd),a
 /* scorecard for score-only rounds (club portal imports): par, score per hole with birdie circles / bogey boxes, running status, Tiger 5 flags we can know (double, bogey on par 5) */
 /* ===== raffle tickets: the inputs a golfer brings to a round. You can play well with none of them and badly with all of them; each one only raises the chances.
    Marked after the round (one tap each), kept on the round as R.tix; {} means "none of these". Golfimbul never fills them in. ===== */
-var TIX=[['prac',['Practiced this week','Practiqué en la semana']],['sleep',['Slept well','Dormí bien']],['prep',['Prepared the round','Preparé la vuelta']],['fuel',['Hydrated and fed','Hidratado y comido']],['warm',['Warmed up','Hice la entrada en calor']],['early',['Arrived early','Llegué con tiempo']]];
-function tixCount(t){return t?TIX.filter(function(x){return t[x[0]];}).length:null;}
-function tixAskHTML(){var es=window.__LANG==='es',t=R.tix,none=!!t&&tixCount(t)===0;
- return '<div class="whyAsk tixAsk"><span class="whyL">'+(es?'Números de rifa':'Raffle tickets')+(t?' · '+tixCount(t)+'/'+TIX.length:'')+'</span><div class="whyQ">'+(es?'¿Cuáles trajiste a esta vuelta? Cada uno sube tus chances; ninguno asegura un buen día.':'Which did you bring to this round? Each one raises your chances; none guarantees a good day.')+'</div><div class="whyB tixB">'+
-  TIX.map(function(x){return '<button type="button" data-tix="'+x[0]+'" class="'+(t&&t[x[0]]?'on':'')+'">'+x[1][es?1:0]+'</button>';}).join('')+'<button type="button" data-tix="none" class="'+(none?'on':'')+'">'+(es?'Ninguno':'None')+'</button></div></div>';}
+var TIXDEF=[['prac',['Practiced this week','Practiqué en la semana'],['At least one session on my current priority','Al menos una sesión sobre mi prioridad actual']],
+ ['body',['Trained my body','Entrené el cuerpo'],['At least one strength or mobility session this week','Al menos una sesión de fuerza o movilidad esta semana']],
+ ['prep',['Prepared the round','Preparé la vuelta'],['I know my targets off the tee and where to miss','Sé mis objetivos desde el tee y dónde fallar']],
+ ['sleep',['Slept well','Dormí bien'],['Rested when I woke up','Descansado al despertar']],
+ ['fuel',['Ate and hydrated','Comí y me hidraté'],['Fed before the round, water and food in the bag','Comí antes de la vuelta, agua y comida en la bolsa']],
+ ['early',['Arrived early','Llegué con tiempo'],['Enough time to warm up without rushing','Tiempo para entrar en calor sin apuro']],
+ ['warm',['Warmed up','Entré en calor'],['Body, full swing, short game and putting','Cuerpo, swing completo, juego corto y putt']],
+ ['mind',['Set my mind','Preparé la cabeza'],['I remembered why I play, with one intention for the round','Recordé por qué juego, con una intención para la vuelta']]];
+/* the inputs asked before every round: [key, label, what "yes" means]. The golfer's own list from Settings when there is one, the eight defaults otherwise */
+function tixList(){var es=window.__LANG==='es'?1:0,L=(typeof PROF!=='undefined'&&PROF&&Array.isArray(PROF.tixList))?PROF.tixList.filter(function(x){return x&&x.k;}):null;
+ if(L&&L.length)return L.map(function(x){var d=TIXDEF.filter(function(q){return q[0]===x.k;})[0],own=(x.t!=null&&String(x.t).trim()!=='');return [x.k,own?String(x.t):(d?d[1][es]:x.k),(!own&&d)?d[2][es]:''];});
+ return TIXDEF.map(function(d){return [d[0],d[1][es],d[2][es]];});}
+function TIXv(){return tixList().map(function(x){return [x[0],[x[1],x[1]],x[2]];});}
+window.TIXLIST=tixList;
+function tixCount(t){return t?Object.keys(t).filter(function(k){return t[k];}).length:null;}
+function tixAskHTML(){var es=window.__LANG==='es',t=R.tix,none=!!t&&tixCount(t)===0,L=tixList(),X=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+ return '<div class="whyAsk tixAsk"><span class="whyL">'+(es?'Números de rifa':'Raffle tickets')+(t?' · '+tixCount(t)+'/'+L.length:'')+'</span><div class="whyQ">'+(es?'¿Cuáles traés a esta vuelta? Cada uno sube tus chances; ninguno asegura un buen día.':'Which do you bring to this round? Each one raises your chances; none guarantees a good day.')+'</div><div class="whyB tixB">'+
+  L.map(function(x){return '<button type="button" data-tix="'+X(x[0])+'" class="'+(t&&t[x[0]]?'on':'')+'" title="'+X(x[2])+'">'+X(x[1])+'</button>';}).join('')+'<button type="button" data-tix="none" class="'+(none?'on':'')+'">'+(es?'Ninguno':'None')+'</button></div></div>';}
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.tixAsk [data-tix]');if(!b)return;var k=b.getAttribute('data-tix');
- if(k==='none')R.tix={};else{R.tix=Object.assign({},R.tix||{});if(R.tix[k])delete R.tix[k];else R.tix[k]=1;}save();var box=b.closest('.tixAsk');if(box)box.outerHTML=tixAskHTML();});
+ if(k==='none')R.tix={};else{R.tix=Object.assign({},R.tix||{});if(R.tix[k])delete R.tix[k];else R.tix[k]=1;}save();var st0=document.getElementById('selTix');if(st0)st0.classList.remove('need');var box=b.closest('.tixAsk');if(box)box.outerHTML=tixAskHTML();});
+/* Settings → Round inputs: rename, add, remove, restore. Every change saves as it is made */
+function pfTixRender(){var el=document.getElementById('pf_tix');if(!el)return;var es=window.__LANG==='es',L=tixList(),own=Array.isArray(PROF.tixList)&&PROF.tixList.length,X=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+ el.innerHTML='<p class="pfTixP">'+(es?'Lo que te preguntamos antes de cada vuelta. Un toque por cada uno.':'What we ask before every round. One tap each.')+'</p>'+
+  L.map(function(x){return '<div class="pfTixR"><input type="text" maxlength="40" data-tixn="'+X(x[0])+'" value="'+X(x[1])+'" placeholder="'+(es?'Nombre del insumo':'Name of the input')+'"><button type="button" data-tixd="'+X(x[0])+'" aria-label="'+(es?'Quitar':'Remove')+'">✕</button>'+(x[2]?'<small>'+X(x[2])+'</small>':'')+'</div>';}).join('')+
+  '<div class="pfTixA"><button type="button" data-tixa="1">+ '+(es?'Agregar':'Add an input')+'</button>'+(own?'<button type="button" data-tixr="1">'+(es?'Volver a los ocho de Golfimbul':'Restore the Golfimbul eight')+'</button>':'')+'</div>';}
+function pfTixOwn(){if(!Array.isArray(PROF.tixList)||!PROF.tixList.length)PROF.tixList=tixList().map(function(x){return {k:x[0],t:null};});return PROF.tixList;}
+document.addEventListener('input',function(e){var i=e.target&&e.target.closest&&e.target.closest('#pf_tix [data-tixn]');if(!i)return;var k=i.getAttribute('data-tixn'),L=pfTixOwn();L.forEach(function(x){if(x.k===k)x.t=i.value;});try{saveProf();}catch(_){}});
+document.addEventListener('click',function(e){var c=e.target&&e.target.closest&&e.target.closest('#pf_tix button');if(!c)return;e.preventDefault();
+ if(c.hasAttribute('data-tixr')){delete PROF.tixList;}
+ else if(c.hasAttribute('data-tixa')){pfTixOwn().push({k:'c'+Date.now().toString(36),t:''});}
+ else if(c.hasAttribute('data-tixd')){var k=c.getAttribute('data-tixd'),L=pfTixOwn();if(L.length<=1)return;PROF.tixList=L.filter(function(x){return x.k!==k;});}
+ try{saveProf();}catch(_){}pfTixRender();if(c.hasAttribute('data-tixa')){var ins=document.querySelectorAll('#pf_tix [data-tixn]');if(ins.length)ins[ins.length-1].focus();}});
 /* Statistics → Process: what you bring, and (once there are enough rounds on each side) how you score with many tickets against few. Score differential, so courses compare. */
 window.tixStats=function(){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;},MIN=8,CUT=4;
  var L=(window.getLoggedRounds?window.getLoggedRounds():[]).filter(function(r){return r&&r.tix&&typeof r.tix==='object';});
  var dif=function(r){var s=+r.score,cr=+r.cr,sl=+r.slope;if(!s||!cr||!sl)return null;var f=(r.holesPlayed&&r.holesPlayed<=9)?2:1;return f===2?null:(s-cr)*113/sl;};
  var head='<section class="crS tixSt"><h3>'+T('Raffle tickets','Números de rifa')+'</h3><p class="oppN">'+T('Practice, sleep, preparation, food and water, a warm-up, time to settle: you can play well without any of them, but each one is another ticket in the draw. More tickets, better chances, never a guarantee.','Práctica, sueño, preparación, comida y agua, entrada en calor, tiempo para acomodarte: podés jugar bien sin ninguno, pero cada uno es un número más en el sorteo. Más números, más chances, nunca una garantía.')+'</p>';
  if(!L.length)return head+'<p class="oppN">'+T('Mark your tickets on the screen that closes each round; this fills in from there.','Marcá tus números en la pantalla que cierra cada vuelta; esto se completa desde ahí.')+'</p></section>';
- var bring=TIX.map(function(x){var n=L.filter(function(r){return r.tix[x[0]];}).length;return '<tr><td>'+x[1][es?1:0]+'</td><td>'+Math.round(100*n/L.length)+'%</td></tr>';}).join('');
+ var bring=TIXv().map(function(x){var n=L.filter(function(r){return r.tix[x[0]];}).length;return '<tr><td>'+x[1][es?1:0]+'</td><td>'+Math.round(100*n/L.length)+'%</td></tr>';}).join('');
  var med=function(a){a=a.slice().sort(function(x,y){return x-y;});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;},f1=function(v){return (v>0?'+':'')+v.toFixed(1);};
  var many=L.filter(function(r){return tixCount(r.tix)>=CUT;}).map(dif).filter(function(v){return v!=null;}),few=L.filter(function(r){return tixCount(r.tix)<CUT;}).map(dif).filter(function(v){return v!=null;});
  var cmp;if(many.length>=MIN&&few.length>=MIN){var a=med(many),b=med(few),d=b-a;
@@ -9879,6 +9913,7 @@ const BAG={};
   {k:'analysis',t:['Scoring & analysis','Score y análisis'],ids:['pf_netpar','pf_sgbase','pf_atg']},
   {k:'t5',t:["Tiger's 5",'Tiger 5'],ids:['pf_t5mode','pf_t5x']},
   {k:'spc',t:['Control charts','Gráficos de control'],ids:['pf_spc']},
+  {k:'tix',t:['Round inputs','Insumos de la vuelta'],ids:['pf_tix']},
   {k:'app',t:['Preferences','Preferencias'],ids:['pf_units','pf_lang']},
   {k:'other',t:['Other','Otros'],ids:[]},
   {head:['Account','Cuenta'],forExt:'acctBody'},
@@ -10358,7 +10393,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-21 10:07:30';
+ window.__BUILD='2026-12-21 10:30:14';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12591,6 +12626,9 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
    /* the process, next to the results: the share of shots played with the golfer's own process (only when compliance is logged) */
    try{var pc=ev('Process compliance %');if(pc&&pc.n>0&&pc.avg!=null&&isFinite(pc.avg)){var pf=pc.flag&&!snoozed(pc.k)?pc.flag:null,pst=pf?[pf.good?'g':'w',pf.good?T('better','mejor'):T('worse','peor')]:['ok',pc.need?T(pc.need+' more rounds for limits','faltan '+pc.need+' vueltas para los límites'):T('Stable','Estable')];
      h+='<button type="button" class="ceoR ceoPr" data-tab="proc"><i style="background:#8a8f86"></i><span class="ceoN">'+T('Process','Proceso')+'</span><span class="ceoS s-'+pst[0]+'">'+pst[1]+'</span><span class="ceoV"><b>'+Math.round(pc.avg)+'%</b> '+T('of shots','de los tiros')+'</span><span class="ceoD">'+T('played with your process, over '+pc.n+' rounds','jugados con tu proceso, en '+pc.n+' vueltas')+'</span><em>›</em></button>';}}catch(e){}
+   /* preparation: the raffle tickets brought to the last rounds (only once they are being marked) */
+   try{var TR=((window.getLoggedRounds?window.getLoggedRounds():[])||[]).filter(function(r){return r&&r.tix&&typeof r.tix==='object';}).slice(-20);if(TR.length){var tn=TR.reduce(function(a,r){return a+Object.keys(r.tix).filter(function(k){return r.tix[k];}).length;},0)/TR.length,td=(window.TIXLIST?window.TIXLIST().length:8);
+     h+='<div class="ceoR ceoPr ceoTx"><i style="background:#8a8f86"></i><span class="ceoN">'+T('Preparation','Preparación')+'</span><span class="ceoS s-ok"></span><span class="ceoV"><b>'+tn.toFixed(1)+'</b> '+T('of '+td+' tickets','de '+td+' números')+'</span><span class="ceoD">'+T('brought to a round, over '+TR.length+' rounds','por vuelta, en '+TR.length+' vueltas')+'</span><em></em></div>';}}catch(e){}
    var bad=wrong();
    h+='<p class="ceoF">'+T('Number: strokes a round against ','Número: golpes por vuelta contra ')+BC.ref+T(', last 20 rounds logged shot by shot. Label: what changed against your own normal range.',', últimas 20 vueltas cargadas tiro por tiro. Etiqueta: qué cambió contra tu propio rango normal.')+'</p>'+
      (bad.length?'<div class="stWrong">'+bad.map(function(b){return '<div><s>'+E(b[1])+'</s> '+E(b[0])+' · '+T('this looks wrong: open the round and check it','esto parece un error: abrí la vuelta y revisala')+'</div>';}).join('')+'</div>':'')+'</div>';
@@ -13771,8 +13809,8 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    /* 5 what I learned */
    if(r.lesson&&String(r.lesson).trim()&&String(r.lesson).trim()!=='·')C.push({id:'ls',html:'<div class="stK">'+T('What I learned','Qué aprendí')+'</div><blockquote>'+E(String(r.lesson).trim().slice(0,320))+'</blockquote>'});
    /* 6 raffle tickets */
-   if(r.tix&&typeof r.tix==='object'){var n=Object.keys(TIXL).filter(function(q){return r.tix[q];}).length;
-     C.push({id:'tx',html:'<div class="stK">'+T('Raffle tickets','Números de rifa')+'</div><h2>'+T(n+' of 6 tickets brought','Traje '+n+' de 6 números')+'</h2><div class="stTix">'+Object.keys(TIXL).map(function(q){return '<span class="'+(r.tix[q]?'on':'')+'">'+TIXL[q][es()?1:0]+'</span>';}).join('')+'</div><p>'+T('Each one raises the chances of a good round. None guarantees it.','Cada uno sube las chances de una buena vuelta. Ninguno la asegura.')+'</p>'});}
+   if(r.tix&&typeof r.tix==='object'){try{var TL0=window.TIXLIST?window.TIXLIST():null;if(TL0&&TL0.length){TIXL={};TL0.forEach(function(x){TIXL[x[0]]=[x[1],x[1]];});}}catch(e){}var n=Object.keys(TIXL).filter(function(q){return r.tix[q];}).length,nT=Object.keys(TIXL).length;
+     C.push({id:'tx',html:'<div class="stK">'+T('Raffle tickets','Números de rifa')+'</div><h2>'+T(n+' of '+nT+' tickets brought','Traje '+n+' de '+nT+' números')+'</h2><div class="stTix">'+Object.keys(TIXL).map(function(q){return '<span class="'+(r.tix[q]?'on':'')+'">'+TIXL[q][es()?1:0]+'</span>';}).join('')+'</div><p>'+T('Each one raises the chances of a good round. None guarantees it.','Cada uno sube las chances de una buena vuelta. Ninguno la asegura.')+'</p>'});}
    return C;}
  function frame(c){var r=S.r,who=(window.PROF&&window.PROF.name)||localStorage.getItem('app-user')||'';
    return '<div class="stCard" data-card="'+c.id+'"><div class="stHd"><img src="/icons/icon-192.png" alt=""><span>Golfimbul · '+E(who)+'</span></div><div class="stHd" style="margin-top:6px;font-weight:600;letter-spacing:.06em">'+E((r.date||'')+' · '+(r.courseName||r.course||''))+'</div>'+c.html+
