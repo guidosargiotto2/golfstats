@@ -5,7 +5,7 @@ import io, os, json, html
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://golfimbul.com'
-UPDATED = '2026-12-19'
+UPDATED = '2026-12-21'
 AUTHOR = {"@type": "Person", "@id": SITE + "/about#guido", "name": "Guido Sargiotto", "url": SITE + "/about", "jobTitle": "Founder of Golfimbul"}
 
 # Each topic: slug per language, then the page in each language.
@@ -83,6 +83,10 @@ TOPICS = [
      ('p', 'As the story is told, if the five added up to six or fewer over the four rounds of a tournament, he would win it. That is about one and a half a round, for the best player in the world. Count yours for a round and compare.'),
      ('h2', 'One hole can count twice'),
      ('p', 'A wedge to 25 feet, then three putts for a 5 on a par 4, is two mistakes: a 3-putt, and a bogey with a short iron in your hands.'),
+     ('h2', 'A real round, counted'),
+     ('p', 'A 73 on a par 72, from the founder\'s own rounds. Seven Tiger 5 mistakes, all on four holes:'),
+     ('table', [['Hole', 'Par', 'Score', 'Tiger 5 mistakes'], ['1', '4', '7', '3-putt, double bogey or worse, bogey with a short iron'], ['3', '5', '7', 'Bogey on a par 5, bogey with a short iron'], ['16', '5', '6', 'Bogey on a par 5'], ['17', '3', '4', 'Blown easy save']]),
+     ('p', 'Those four holes cost 7 over par. The other fourteen were played in 6 under. The round was not lost by a lack of birdies.'),
      ('h2', 'Why it works for amateurs'),
      ('p', 'You do not need to hit it better to score better. You need to stop paying for the same five mistakes every round. They are easy to count from a scorecard and the shots, and they shrink with decisions, not swing changes.'),
     ],
@@ -104,6 +108,10 @@ TOPICS = [
      ('p', 'Según se cuenta, si los cinco sumaban seis o menos en las cuatro vueltas de un torneo, lo ganaba. Eso es cerca de uno y medio por vuelta, para el mejor jugador del mundo. Contá los tuyos en una vuelta y compará.'),
      ('h2', 'Un hoyo puede contar dos veces'),
      ('p', 'Un wedge a 25 pies y después tres putts para un 5 en un par 4 son dos errores: 3 putts, y un bogey con un hierro corto en la mano.'),
+     ('h2', 'Una vuelta real, contada'),
+     ('p', 'Un 73 en un par 72, de las vueltas del fundador. Siete errores Tiger 5, todos en cuatro hoyos:'),
+     ('table', [['Hoyo', 'Par', 'Score', 'Errores Tiger 5'], ['1', '4', '7', '3 putts, doble bogey o peor, bogey con un hierro corto'], ['3', '5', '7', 'Bogey en par 5, bogey con un hierro corto'], ['16', '5', '6', 'Bogey en par 5'], ['17', '3', '4', 'Salvada fácil perdida']]),
+     ('p', 'Esos cuatro hoyos costaron 7 sobre el par. Los otros catorce se jugaron en 6 bajo el par. La vuelta no se perdió por falta de birdies.'),
      ('h2', 'Por qué sirve para amateurs'),
      ('p', 'No necesitás pegarle mejor para hacer mejor score. Necesitás dejar de pagar por los mismos cinco errores en cada vuelta. Se cuentan fácil con la tarjeta y los tiros, y bajan con decisiones, no con cambios de swing.'),
     ],
@@ -128,6 +136,8 @@ TOPICS = [
      ('h2', 'Three signals of a real change'),
      ('ul', ['A round outside the limits.', 'Eight rounds in a row on the same side of your average.', 'Three of four rounds in a row close to the same limit.']),
      ('p', 'Everything else is noise. Do not change your swing because of one bad round, and do not celebrate a new level after one good one.'),
+     ('h2', 'A real example'),
+     ('p', 'The founder\'s score to par over 79 rounds. For the first 23 rounds the average was <b>+4.8</b>, with limits from −6.8 to +16.4: on a par 72, a 70 and an 86 were the same game. Then came eight rounds in a row better than +4.8 (−2, −5, +3, +2, +3, +1, +1, +4). That run was the signal. The chart redrew the limits, and the average over the 56 rounds since is <b>+2.3</b>.'),
      ('h2', 'Why a trend line misleads'),
      ('p', 'A trend line always points somewhere, even through pure noise. A control chart only speaks when the evidence is there, and when a real change happens it redraws your limits from that point on.'),
     ],
@@ -150,6 +160,8 @@ TOPICS = [
      ('h2', 'Tres señales de un cambio real'),
      ('ul', ['Una vuelta fuera de los límites.', 'Ocho vueltas seguidas del mismo lado de tu promedio.', 'Tres de cuatro vueltas seguidas cerca del mismo límite.']),
      ('p', 'Todo lo demás es ruido. No cambies el swing por una mala vuelta, y no festejes un nivel nuevo después de una buena.'),
+     ('h2', 'Un ejemplo real'),
+     ('p', 'El score contra el par del fundador en 79 vueltas. En las primeras 23 el promedio fue <b>+4,8</b>, con límites de −6,8 a +16,4: en un par 72, un 70 y un 86 eran el mismo juego. Después vinieron ocho vueltas seguidas mejores que +4,8 (−2, −5, +3, +2, +3, +1, +1, +4). Esa racha fue la señal. El gráfico volvió a dibujar los límites, y el promedio de las 56 vueltas desde entonces es <b>+2,3</b>.'),
      ('h2', 'Por qué una línea de tendencia engaña'),
      ('p', 'Una línea de tendencia siempre apunta a algún lado, aunque sea puro ruido. Un gráfico de control solo habla cuando hay evidencia, y cuando ocurre un cambio real redibuja tus límites desde ese punto.'),
     ],
@@ -276,11 +288,86 @@ TOPICS = [
     'cta': 'Cargá una vuelta y mirá tu propio gráfico. Los primeros límites aparecen a las cinco vueltas.',
    },
   }},
+ {'en': 'golfimbul-vs-golf-stats-apps', 'es': 'golfimbul-vs-apps-de-estadisticas-de-golf',
+  'page': {
+   'en': {
+    'title': 'Golfimbul compared with golf stats apps: what each kind does',
+    'h1': 'Golfimbul compared with golf stats apps',
+    'desc': 'Sensor systems, GPS apps, analytics tools and Golfimbul: what each one does, what it costs, and what Golfimbul does not do.',
+    'lead': 'Most golf stats products answer <b>where you lose strokes</b>. Golfimbul adds a second question: <b>did your game really change, or was it a good week?</b> Here is how the kinds of product differ, including what Golfimbul does not do.',
+    'blocks': [
+     ('h2', 'Four kinds of product'),
+     ('table', [['Kind', 'How shots get in', 'Typical cost (US, December 2026)', 'What you get'],
+                ['Sensor and watch systems', 'Sensors on the clubs or a watch; you correct what it missed', 'US$250 to US$800 of hardware, some with a yearly fee', 'Automatic tracking, GPS distances, strokes gained'],
+                ['GPS and social apps', 'GPS on the phone; strokes gained in the top tier', 'Around US$100 a year for the tier with strokes gained', 'Distances, scoring, side games, strokes gained'],
+                ['Analytics tools', 'You enter the shots, or import them', 'US$55 to US$300 a year', 'Strokes gained against a benchmark, practice suggestions'],
+                ['Golfimbul', 'You enter lie and distance in a table, after or during the round', 'Free; paid plans from about US$4.92 a month', 'Strokes gained, Tiger 5, control charts, process compliance, practice priorities']]),
+     ('h2', 'What only Golfimbul does, as far as we found'),
+     ('ul', ['<b>Tells a real change from a good week.</b> Control charts with limits from your own rounds. We reviewed the public pages of 13 products in December 2026 and found none that describes a method for this.',
+             '<b>Measures the process, not only the result.</b> One tap a shot records whether you followed your own process, and what skipping it costs you.',
+             '<b>Built in Spanish and English.</b> Most analytics tools are English only.',
+             '<b>No hardware.</b> A scorecard and a pencil are enough on the course.']),
+     ('h2', 'What Golfimbul does not do'),
+     ('ul', ['<b>No GPS and no distances on the course.</b> Keep your watch or rangefinder for that.',
+             '<b>No automatic shot tracking.</b> Logging a round takes 5 to 15 minutes, depending on how much detail you choose.',
+             '<b>No app in the App Store or Google Play.</b> It runs in the browser and can be added to the phone\'s home screen.',
+             '<b>No swing analysis, no video.</b>']),
+     ('h2', 'Which one fits you'),
+     ('ul', ['You want distances and automatic tracking, and do not mind correcting shots afterwards: a <b>sensor or watch system</b>.',
+             'You want GPS, scoring and games with friends: a <b>GPS app</b>.',
+             'You want to know what to practice and whether it is working, and you will spend ten minutes on a round to find out: <b>Golfimbul</b>.']),
+     ('p', 'They also combine: many golfers keep a GPS watch on the course and log the round in Golfimbul afterwards.'),
+     ('h2', 'About this page'),
+     ('p', 'Prices and features of other products change. The figures here are ranges we collected from their public pages in December 2026; check each product for its current offer.'),
+    ],
+    'faq': [
+     ('Do I need a GPS watch to use Golfimbul?', 'No. You need the lie and the distance to the hole of each shot, which you can read from the course markers, a rangefinder or a watch you already own.'),
+     ('Can I bring my rounds from another product?', 'Yes, as far as your data allows. Golfimbul imports rounds from a shot-by-shot spreadsheet and from Garmin exports.'),
+    ],
+    'cta': 'Log one round and see what a control chart of your own game looks like.',
+   },
+   'es': {
+    'title': 'Golfimbul frente a las apps de estadísticas de golf: qué hace cada tipo',
+    'h1': 'Golfimbul frente a las apps de estadísticas de golf',
+    'desc': 'Sistemas con sensores, apps con GPS, herramientas de análisis y Golfimbul: qué hace cada uno, cuánto cuesta, y qué no hace Golfimbul.',
+    'lead': 'Casi todos los productos de estadísticas de golf responden <b>dónde perdés golpes</b>. Golfimbul suma una segunda pregunta: <b>¿tu juego cambió de verdad, o fue una buena semana?</b> Así se diferencian los tipos de producto, incluido lo que Golfimbul no hace.',
+    'blocks': [
+     ('h2', 'Cuatro tipos de producto'),
+     ('table', [['Tipo', 'Cómo entran los tiros', 'Costo típico (EE. UU., diciembre de 2026)', 'Qué te da'],
+                ['Sistemas con sensores y relojes', 'Sensores en los palos o un reloj; corregís lo que no detectó', 'US$250 a US$800 de equipo, algunos con cuota anual', 'Registro automático, distancias por GPS, strokes gained'],
+                ['Apps con GPS y red social', 'GPS en el teléfono; strokes gained en el plan más alto', 'Cerca de US$100 por año en el plan con strokes gained', 'Distancias, score, juegos, strokes gained'],
+                ['Herramientas de análisis', 'Cargás los tiros, o los importás', 'US$55 a US$300 por año', 'Strokes gained contra una referencia, sugerencias de práctica'],
+                ['Golfimbul', 'Cargás lie y distancia en una tabla, después o durante la vuelta', 'Gratis; planes pagos desde unos US$4,92 por mes', 'Strokes gained, Tiger 5, gráficos de control, cumplimiento del proceso, prioridades de práctica']]),
+     ('h2', 'Lo que solo hace Golfimbul, hasta donde encontramos'),
+     ('ul', ['<b>Distingue un cambio real de una buena semana.</b> Gráficos de control con límites tomados de tus propias vueltas. Revisamos las páginas públicas de 13 productos en diciembre de 2026 y no encontramos ninguno que describa un método para esto.',
+             '<b>Mide el proceso, no solo el resultado.</b> Un toque por tiro registra si seguiste tu propio proceso, y cuánto te cuesta saltearlo.',
+             '<b>Hecho en español y en inglés.</b> La mayoría de las herramientas de análisis están solo en inglés.',
+             '<b>Sin equipo.</b> En la cancha alcanza con una tarjeta y un lápiz.']),
+     ('h2', 'Lo que Golfimbul no hace'),
+     ('ul', ['<b>No tiene GPS ni distancias en la cancha.</b> Para eso, seguí usando tu reloj o tu telémetro.',
+             '<b>No registra los tiros automáticamente.</b> Cargar una vuelta lleva de 5 a 15 minutos, según el detalle que elijas.',
+             '<b>No está en el App Store ni en Google Play.</b> Funciona en el navegador y se puede agregar a la pantalla de inicio del teléfono.',
+             '<b>No analiza el swing ni usa video.</b>']),
+     ('h2', 'Cuál te sirve'),
+     ('ul', ['Querés distancias y registro automático, y no te molesta corregir tiros después: un <b>sistema con sensores o reloj</b>.',
+             'Querés GPS, score y juegos con amigos: una <b>app con GPS</b>.',
+             'Querés saber qué practicar y si está funcionando, y le dedicás diez minutos a una vuelta para saberlo: <b>Golfimbul</b>.']),
+     ('p', 'También se combinan: muchos golfistas usan un reloj con GPS en la cancha y cargan la vuelta en Golfimbul después.'),
+     ('h2', 'Sobre esta página'),
+     ('p', 'Los precios y funciones de otros productos cambian. Las cifras de acá son rangos que tomamos de sus páginas públicas en diciembre de 2026; consultá la oferta actual de cada producto.'),
+    ],
+    'faq': [
+     ('¿Necesito un reloj con GPS para usar Golfimbul?', 'No. Necesitás el lie y la distancia al hoyo de cada tiro, que podés leer en las marcas de la cancha, con un telémetro o con el reloj que ya tengas.'),
+     ('¿Puedo traer mis vueltas de otro producto?', 'Sí, hasta donde lo permitan tus datos. Golfimbul importa vueltas desde una planilla tiro por tiro y desde las exportaciones de Garmin.'),
+    ],
+    'cta': 'Cargá una vuelta y mirá cómo se ve un gráfico de control de tu propio juego.',
+   },
+  }},
 ]
 
 T = {'en': {'q': 'Questions', 'try': 'Try it with Golfimbul', 'btn': 'Start free', 'home': '/', 'by': 'By', 'upd': 'Updated', 'more': 'More guides'},
      'es': {'q': 'Preguntas', 'try': 'Probalo con Golfimbul', 'btn': 'Empezá gratis', 'home': '/es', 'by': 'Por', 'upd': 'Actualizado', 'more': 'Más guías'}}
-DATE = {'en': 'December 19, 2026', 'es': '19 de diciembre de 2026'}
+DATE = {'en': 'December 21, 2026', 'es': '21 de diciembre de 2026'}
 
 
 def block(b):
