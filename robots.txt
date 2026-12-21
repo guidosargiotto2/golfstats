@@ -82,6 +82,7 @@ Allow: /reembolsos
 Allow: /golfimbul-vs-golf-stats-apps
 Allow: /golfimbul-vs-apps-de-estadisticas-de-golf
 Allow: /legal.css
+Allow: /app.css
 Allow: /legal.js
 Disallow: /api/
 Disallow: /logo-concepts.html
