@@ -41,6 +41,8 @@ exec(io.open(os.path.join(root, 'design', 'build_es.py'), encoding='utf-8').read
 exec(io.open(os.path.join(root, 'design', 'build_articles.py'), encoding='utf-8').read())
 # the support pages, one URL per language (Help, Privacy, Terms, Refunds, About)
 exec(io.open(os.path.join(root, 'design', 'build_pages.py'), encoding='utf-8').read())
+# the landing page alone, as a preview at /lean
+exec(io.open(os.path.join(root, 'design', 'build_landing.py'), encoding='utf-8').read())
 # the checks on the numbers (control charts, strokes gained, on-target circle): a failure is printed loudly on every build
 try:
     import subprocess
