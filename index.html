@@ -42,6 +42,7 @@ html.chFsOn,html.chFsOn body{overflow:hidden}
 #landing .hero .ctas .btn1{font-size:15px;padding:16px 30px}#landing .hero .ctas .btn2{padding:12px 16px;font-size:12px}
 #landing .lEarly{background:transparent;box-shadow:none;border:1px solid rgba(15,58,44,.25);color:var(--pine)}#landing .lEarly .lEarlyBar{background:rgba(15,58,44,.12)}#landing .lEarly #lEarlyB{background:var(--fairway)}
 #landing .tiers .tier.plus .tierGo,#landing .tiers .tier.pro .tierGo{color:#f6f2e7;border-color:rgba(246,242,231,.65)}
+#view-ledger .ledsrc.im{background:none!important;border:none!important;padding:0!important;box-shadow:none!important;font:400 10.5px var(--cond)!important;letter-spacing:.02em!important;text-transform:lowercase!important;color:#9a957f!important}
 </style>
 <script>/* example mode (viewing the founder's game): read-only. No request that could read or write an account leaves this page; only course lookups pass */
 try{if(localStorage.getItem('gs-example')){var _gf=window.fetch;window.fetch=function(u,o){try{var s=String((u&&u.url)||u),m=String((o&&o.method)||'GET').toUpperCase();if(/\/api\/(sync|social|pay|log|mcp|oauth)/.test(s)||(/\/api\/login/.test(s)&&m!=='GET'))return Promise.resolve(new Response(JSON.stringify({ok:false,error:'example'}),{status:200,headers:{'Content-Type':'application/json'}}));}catch(e){}return _gf.apply(this,arguments);};try{navigator.sendBeacon=function(){return true;};}catch(e){}document.documentElement.classList.add('exMode');}}catch(e){}</script>
@@ -4673,9 +4674,9 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
      var cell=function(i){var v=S[i],pr=P[i];if(!(v>0)||!(pr>0))return '<i class="lsN">·</i>';var d=v-pr;return '<i class="'+(d<=-2?'lsE':d===-1?'lsB':d===0?'lsP':d===1?'lsO':'lsD')+'">'+v+'</i>';};
      var half=function(a,b){var o='';for(var i=a;i<b&&i<S.length;i++)o+=cell(i);return o?'<span class="lsH">'+o+'</span>':'';};
      var t5=(r.mtot!=null&&!r.t5part)?'<span class="lsT5'+(r.mtot===0?' z':'')+'" title="Tiger 5"><b>'+r.mtot+'</b></span>':'<span class="lsT5"></span>';
-     return '<div class="ledMid"><span class="lsStrip">'+half(0,9)+half(9,18)+'</span>'+t5+'</div>';}catch(e){return '<div class="ledMid"></div>';}}
+     return '<div class="ledMid">'+t5+'</div>';}catch(e){return '<div class="ledMid"></div>';}}
    var _es=window.__LANG==='es',_hn=function(a,b){var o='';for(var i=a;i<=b;i++)o+='<i>'+i+'</i>';return '<span class="lsH">'+o+'</span>';};
-   el.innerHTML='<div class="ledcount">'+all.length+' '+T('rounds')+'</div>'+(all.length?'<div class="ledhead" aria-hidden="true"><div class="ledL"><span class="leddate">'+(_es?'Fecha':'Date')+'</span><span class="ledcourse">'+(_es?'Cancha':'Course')+'</span></div><div class="ledMid"><span class="lsStrip">'+_hn(1,9)+_hn(10,18)+'</span><span class="lsT5">Tiger 5</span></div><div class="ledR"><span class="ledsc">Score</span><span class="ledsg">'+(_es?'Golpes ganados':'Strokes gained')+'</span><span class="ledsrc"></span></div></div>':'')+all.map(function(o,i){var r=o.r,stp=(r.stp>=0?'+':'')+r.stp,sg=r.sgtot,card=(o.src==='logged'&&r.holes),icard=(!card&&r.hl);
+   el.innerHTML='<div class="ledcount">'+all.length+' '+T('rounds')+'</div>'+(all.length?'<div class="ledhead" aria-hidden="true"><div class="ledL"><span class="leddate">'+(_es?'Fecha':'Date')+'</span><span class="ledcourse">'+(_es?'Cancha':'Course')+'</span></div><div class="ledMid"><span class="lsT5">Tiger 5</span></div><div class="ledR"><span class="ledsc">Score</span><span class="ledsg">'+(_es?'Golpes ganados':'Strokes gained')+'</span><span class="ledsrc"></span></div></div>':'')+all.map(function(o,i){var r=o.r,stp=(r.stp>=0?'+':'')+r.stp,sg=r.sgtot,card=(o.src==='logged'&&r.holes),icard=(!card&&r.hl);
      return '<div class="ledrow" data-li="'+i+'">'+
        '<div class="ledL"><span class="leddate">'+r.date+'</span><span class="ledcourse">'+esc(r.course||'')+'</span></div>'+ledStrip(r)+
        '<div class="ledR"><span class="ledsc">'+r.score+' <small>('+stp+')</small></span>'+
@@ -10349,7 +10350,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-21 09:47:38';
+ window.__BUILD='2026-12-21 09:50:03';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
