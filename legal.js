@@ -9,10 +9,10 @@
   var L=function(en,es){return en+'|'+es;};
   var item=function(href,en,es,cls){return '<a href="'+href+'"'+(cls?' class="'+cls+'"':'')+(href===here?' aria-current="page"':'')+' data-l="'+L(en,es)+'">'+en+'</a>';};
   var head='<div class="sw"><a href="/" class="brand"><img src="/golfimbul-icon.svg" alt="" width="30" height="30">Golfimbul</a>'+
-    '<a class="hgo" href="/?signup" data-l="'+L('Start free','Empezá gratis')+'">Start free</a>'+
+    '<a class="hgo" href="/app?signup" data-l="'+L('Start free','Empezá gratis')+'">Start free</a>'+
     '<button class="mnu" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>'+
     '<nav>'+item('/process-driven-golf','Process-Driven Golf','Golf guiado por procesos')+item('/#l-simple','Logging','Carga')+item('/#l-plans','Pricing','Precios')+item('/#l-fit','Is it for you?','¿Es para vos?')+item('/guides','Guides','Guías')+item('/about','About us','Sobre nosotros')+
-    '<button id="lang" type="button">ES</button><a class="sin" href="/?login" data-l="'+L('Sign in','Entrar')+'">Sign in</a></nav></div>';
+    '<button id="lang" type="button">ES</button><a class="sin" href="/app?login" data-l="'+L('Sign in','Entrar')+'">Sign in</a></nav></div>';
   var foot='<div class="sw"><span>© 2025–2026 Golfimbul · Córdoba, Argentina</span><span class="fl">'+
     item('/process-driven-golf','Process-Driven Golf','Golf guiado por procesos')+item('/about','About us','Sobre nosotros')+item('/help','Help','Ayuda')+
     item('/what-is-strokes-gained','Strokes gained','Strokes gained')+item('/tiger-5-golf','Tiger 5','Tiger 5')+item('/control-charts-golf','Control charts','Gráficos de control')+item('/how-golfimbul-works','How it works','Cómo funciona')+

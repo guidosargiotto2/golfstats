@@ -3,7 +3,7 @@
   "short_name": "Golfimbul",
   "description": "Golfimbul is a golf improvement tool. It reads your rounds to find where you lose strokes, tells you what to work on, and proves whether it worked. Pro is free until your 8th round.",
   "id": "/",
-  "start_url": "/?source=pwa",
+  "start_url": "/app?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
@@ -18,6 +18,6 @@
     { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Log a round", "short_name": "Log", "url": "/?source=pwa&go=log", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Log a round", "short_name": "Log", "url": "/app?source=pwa&go=log", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

@@ -1,4 +1,6 @@
 {
+  "buildCommand": "node build-dist.js",
+  "outputDirectory": "dist",
   "regions": [
     "gru1"
   ],
@@ -53,6 +55,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/app(.html)?",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }
