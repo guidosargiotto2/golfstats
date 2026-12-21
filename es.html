@@ -5922,6 +5922,16 @@ function reviewParts(rec,all){
    var B=W,bi=wi;for(var j=wi+1;j<run.length;j++)if(run[j]<B){B=run[j];bi=j;}
    var tp=function(v){return v===0?'E':(v>0?'+':'−')+Math.abs(v);};
    return '<b>'+T('Perseverance:','Perseverancia:')+'</b> '+tp(W)+T(' after '+(wi+1)+' holes',' después de '+(wi+1)+' hoyos')+(B<F?T(', back to '+tp(B)+' after '+(bi+1),', de vuelta a '+tp(B)+' después del '+(bi+1)):'')+T(', finished '+tp(F)+'. ',', terminó '+tp(F)+'. ')+T((W-B)+' strokes won back after a start that ends most rounds.',(W-B)+' golpes recuperados después de un arranque que termina con la mayoría de las vueltas.');};
+ /* a missing input, and the part of the round where it would show: stated only when the hole scores (or the penalties) show it. Facts side by side, never a cause */
+ var rvInputs=function(x){var t=x&&x.tix;if(!t||typeof t!=='object')return '';var have={};try{(window.TIXLIST?window.TIXLIST():[]).forEach(function(q){have[q[0]]=1;});}catch(e){}
+   var miss=function(k){return have[k]&&!t[k];},sc=[],pa=[];
+   if(Array.isArray(x.hs)&&Array.isArray(x.hp)&&x.hs.length===x.hp.length){x.hs.forEach(function(v,i){if(+v>0&&+x.hp[i]>0){sc.push(+v);pa.push(+x.hp[i]);}});}
+   else if(Array.isArray(x.holes)){x.holes.forEach(function(h){if(!h||!Array.isArray(h.shots))return;var S=h.shots.filter(function(q){return q&&q.conf!==false;});if(!S.length||!(+h.par>0))return;sc.push(S.reduce(function(a,q){return a+1+(+q.pen||0);},0));pa.push(+h.par);});}
+   var n=sc.length,d=sc.map(function(v,i){return v-pa[i];}),sum=function(a,b){var z=0;for(var i=a;i<b;i++)z+=d[i];return z;},tp=function(v){return v===0?'E':(v>0?'+':'−')+Math.abs(v);},out=[];
+   if(n>=9&&(miss('warm')||miss('early'))){var f3=sum(0,3),rs=sum(3,n);if(f3>=2&&f3/3>=rs/(n-3)+0.34)out.push(T((miss('warm')?'No warm-up':'No time before the round')+': '+tp(f3)+' on the first three holes, '+tp(rs)+' on the other '+(n-3)+'.',(miss('warm')?'Sin entrada en calor':'Sin tiempo antes de la vuelta')+': '+tp(f3)+' en los primeros tres hoyos, '+tp(rs)+' en los otros '+(n-3)+'.'));}
+   if(n>=18&&(miss('fuel')||miss('sleep'))){var l6=sum(n-6,n),fr=sum(0,n-6);if(l6>=3&&l6/6>=fr/(n-6)+0.25)out.push(T((miss('fuel')?'Not fed and hydrated':'Short on sleep')+': '+tp(l6)+' on the last six holes, '+tp(fr)+' on the first '+(n-6)+'.',(miss('fuel')?'Sin comer ni hidratarte':'Dormiste mal')+': '+tp(l6)+' en los últimos seis hoyos, '+tp(fr)+' en los primeros '+(n-6)+'.'));}
+   if(miss('prep')&&+x.pen>=2)out.push(T('Round not prepared: '+(+x.pen)+' penalty strokes.','Vuelta sin preparar: '+(+x.pen)+' golpes de penalidad.'));
+   return out.length?'<b>'+T('Inputs:','Insumos:')+'</b> '+out.join(' '):'';};
  var head,lead,mkHead=function(){
  if(!enough){head=T('Saved. Your normal comes next.','Guardada. Tu normalidad viene después.');lead=T('To tell you whether a round was normal for you, Golfimbul needs at least 8 earlier rounds of the same length. This one has '+prev.length+'. Keep logging: from round 8 every round gets measured against your own game.','Para decirte si una vuelta fue normal para vos, Golfimbul necesita al menos 8 vueltas anteriores del mismo largo. Esta tiene '+prev.length+'. Seguí cargando: desde la vuelta 8 cada vuelta se mide contra tu propio juego.');}
  else if(!better.length&&!worse.length){var hr=rows.filter(function(r){return r.m[0]==='stp';})[0]||rows.filter(function(r){return r.m[0]==='sgtot';})[0],zz=hr&&hr.z!=null?hr.z:0,sz=Math.abs(zz).toFixed(1);
@@ -5942,6 +5952,7 @@ function reviewParts(rec,all){
         (worse.length?T('Worse than your normal range: <b>'+list(worse)+'</b>. That is a real signal, not bad luck: ask yourself what was different today. ','Peor que tu rango normal: <b>'+list(worse)+'</b>. Es una señal real, no mala suerte: preguntate qué fue distinto hoy. '):'')+
         T('Everything else was your usual game.','Todo lo demás fue tu juego de siempre.');}
  try{var cbk=rvComeback(rec);if(cbk)lead+=' '+cbk;}catch(e){}
+ try{var tkx=rvInputs(rec);if(tkx)lead+=' '+tkx;}catch(e){}
  };mkHead();
  /* a shared round (public link): the comparison was worked out by the golfer's app when they shared it; only those numbers travel */
  if(rec&&rec._rv&&Array.isArray(rec._rv.rows)){var MK={};M.forEach(function(m){MK[m[0]]=m;});var NUMS=['today','typ','avg','sd','lo','hi','n','z'];
@@ -10401,7 +10412,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-21 10:52:17';
+ window.__BUILD='2026-12-21 10:57:00';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
