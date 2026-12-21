@@ -69,10 +69,7 @@ module.exports = async (req, res) => {
     let user;
     if (known.length) user = known[0].username;
     else {
-      // new player: same rule as a password sign-up — an invite code is required
-      const inv = await sql`select v from gs_settings where k = 'invite'`;
-      const want = inv.length ? String(inv[0].v || '') : '';
-      if (!want || st.inv !== want) return back(res, req, 'gsautherr=needinvite&p=' + st.p);
+      // new player: sign-up is open, as with a password
       user = await uniqueUsername(sql, email, c.name);
       const salt = L.crypto.randomBytes(16).toString('hex');
       await sql`insert into gs_users (username, salt, hash) values (${user}, ${salt}, ${L.hashPass(L.crypto.randomBytes(24).toString('hex'), salt)})`;

@@ -51,3 +51,7 @@ footer.lg .fx{margin-top:8px;font-size:11.5px;display:block}
  header.lg #lang{align-self:flex-start;margin:10px 0 0}header.lg nav a.sin{margin:10px 0 0;text-align:center;border-bottom:1px solid var(--pine)}
  header.lg.open .mnu span:nth-child(1){transform:translateY(6px) rotate(45deg)}header.lg.open .mnu span:nth-child(2){opacity:0}header.lg.open .mnu span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 }
+
+header.lg .hgo{margin-left:auto;border-radius:11px;padding:9px 16px;font:700 12px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:linear-gradient(160deg,var(--fairway),var(--pine));white-space:nowrap;text-decoration:none}
+header.lg .hgo+.mnu{margin-left:0}
+@media(min-width:1101px){header.lg .hgo{order:3;margin-left:10px}header.lg nav{margin-left:auto}}

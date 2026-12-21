@@ -1,6 +1,6 @@
 // GET  /api/login  -> { api:true, db:<bool> }   (lets the app know sync is available)
 // POST /api/login  { user, pass }                              -> sign in
-//                  { user, pass, register:true, name, code }   -> create an account with the invite code
+//                  { user, pass, register:true, name, code }   -> create an account (open sign-up; email asked for)
 //                  { action:'setpass', old, pass } + Bearer     -> change password
 //                  { action:'resetRequest', who, contact }      -> forgot password: a request the founder answers with a one-time link
 //                  { action:'resetDo', token, pass }            -> set a new password with that link
@@ -20,6 +20,7 @@ let extraReady = null;
 function extra(sql) {
   if (!extraReady) extraReady = Promise.all([
     sql`create table if not exists gs_login_fails (k text primary key, n int not null default 0, first bigint not null)`,
+    sql`create table if not exists gs_emails (username text primary key, email text not null unique, created timestamptz default now())`,   // the address a golfer signs up with, to recover the account
     sql`create table if not exists gs_resets (id text primary key, who text, username text, contact text, status text not null default 'new', token_hash text, expires bigint, created bigint not null)`
   ]).catch(e => { extraReady = null; throw e; });
   return extraReady;
@@ -177,9 +178,16 @@ module.exports = async (req, res) => {
     } else {
       if (!b.register) { await failed(sql, fk); return res.status(401).json({ error: 'bad-login' }); }
       if (L.FIRST[user]) return res.status(409).json({ error: 'user-taken' });
-      const inv = await sql`select v from gs_settings where k = 'invite'`;
-      const want = inv.length ? String(inv[0].v || '') : '';
-      if (!want || String(b.code || '').trim() !== want) return res.status(403).json({ error: 'bad-invite' });
+      /* sign-up is open: no invite code. An email is asked for (one account per address), and new accounts are capped per connection and per day */
+      const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return res.status(400).json({ error: 'bad-email' });
+      const DAY = 864e5, nowR = Date.now(), rk = 'reg:' + ipOf(req);
+      const rr = await sql`select n, first from gs_login_fails where k = ${rk}`;
+      if (rr.length && nowR - Number(rr[0].first) < DAY && rr[0].n >= 5) return res.status(429).json({ error: 'too-many-signups' });
+      const tot = await sql`select count(*)::int as n from gs_users where created > now() - interval '1 day'`;
+      if ((tot[0].n || 0) >= 300) return res.status(429).json({ error: 'signups-paused' });
+      const dupE = await sql`select 1 as x from gs_emails where email = ${email}`;
+      if (dupE.length) return res.status(409).json({ error: 'email-taken' });
       display = String(b.name || '').trim().replace(/\s+/g, ' ');
       if (display.length < 2 || display.length > 24 || /[<>&"']/.test(display)) return res.status(400).json({ error: 'bad-name' });
       const low = display.toLowerCase();
@@ -191,6 +199,10 @@ module.exports = async (req, res) => {
       const again = await sql`select salt, hash from gs_users where username = ${user}`;
       if (!again.length || !L.safeEq(L.hashPass(pass, again[0].salt), again[0].hash)) return res.status(401).json({ error: 'bad-login' });
       created = true;
+      try { await sql`insert into gs_emails (username, email) values (${user}, ${email}) on conflict do nothing`; } catch (e) {}
+      try { await sql`insert into gs_login_fails (k, n, first) values (${rk}, 1, ${nowR}) on conflict (k) do update set
+        n = case when ${nowR} - gs_login_fails.first > ${DAY} then 1 else gs_login_fails.n + 1 end,
+        first = case when ${nowR} - gs_login_fails.first > ${DAY} then ${nowR} else gs_login_fails.first end`; } catch (e) {}
     }
     display = await profileName(sql, user, display);
     return res.status(200).json({ ok: true, name: display, username: user, token: L.sign(user), created, mustChange });

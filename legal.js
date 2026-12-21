@@ -9,8 +9,9 @@
   var L=function(en,es){return en+'|'+es;};
   var item=function(href,en,es,cls){return '<a href="'+href+'"'+(cls?' class="'+cls+'"':'')+(href===here?' aria-current="page"':'')+' data-l="'+L(en,es)+'">'+en+'</a>';};
   var head='<div class="sw"><a href="/" class="brand"><img src="/golfimbul-icon.svg" alt="" width="30" height="30">Golfimbul</a>'+
+    '<a class="hgo" href="/?signup" data-l="'+L('Start free','Empezá gratis')+'">Start free</a>'+
     '<button class="mnu" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>'+
-    '<nav>'+item('/process-driven-golf','Process-Driven Golf','Golf guiado por procesos')+item('/#l-simple','Logging','Carga')+item('/#l-plans','Pricing','Precios')+item('/#l-fit','Is it for you?','¿Es para vos?')+item('/about','About us','Sobre nosotros')+
+    '<nav>'+item('/process-driven-golf','Process-Driven Golf','Golf guiado por procesos')+item('/#l-simple','Logging','Carga')+item('/#l-plans','Pricing','Precios')+item('/#l-fit','Is it for you?','¿Es para vos?')+item('/guides','Guides','Guías')+item('/about','About us','Sobre nosotros')+
     '<button id="lang" type="button">ES</button><a class="sin" href="/?login" data-l="'+L('Sign in','Entrar')+'">Sign in</a></nav></div>';
   var foot='<div class="sw"><span>© 2025–2026 Golfimbul · Córdoba, Argentina</span><span class="fl">'+
     item('/process-driven-golf','Process-Driven Golf','Golf guiado por procesos')+item('/about','About us','Sobre nosotros')+item('/help','Help','Ayuda')+
@@ -24,7 +25,7 @@
   /* the article pages: Process-Driven Golf in the menu points to the reader's language */
   /* Spanish readers go to the Spanish home page */
   if(lang==='es')document.querySelectorAll('header.lg a[href="/"],header.lg a[href^="/#l-"]').forEach(function(a){a.setAttribute('href','/es'+a.getAttribute('href').slice(1));});
-  if(lang==='es'){var GES={'/what-is-strokes-gained':'/que-es-strokes-gained','/tiger-5-golf':'/tiger-5-en-golf','/control-charts-golf':'/graficos-de-control-golf','/how-golfimbul-works':'/como-funciona-golfimbul'};document.querySelectorAll('a').forEach(function(a){var h=a.getAttribute('href');if(GES[h]){a.setAttribute('href',GES[h]);if(here===GES[h])a.setAttribute('aria-current','page');}});}
+  if(lang==='es'){var GES={'/what-is-strokes-gained':'/que-es-strokes-gained','/tiger-5-golf':'/tiger-5-en-golf','/control-charts-golf':'/graficos-de-control-golf','/how-golfimbul-works':'/como-funciona-golfimbul','/guides':'/guias'};document.querySelectorAll('a').forEach(function(a){var h=a.getAttribute('href');if(GES[h]){a.setAttribute('href',GES[h]);if(here===GES[h])a.setAttribute('aria-current','page');}});}
   if(lang==='es')document.querySelectorAll('a[href="/process-driven-golf"]').forEach(function(a){a.href='/golf-guiado-por-procesos';if(here==='/golf-guiado-por-procesos')a.setAttribute('aria-current','page');});
   function apply(l){lang=l==='es'?'es':'en';document.documentElement.setAttribute('data-lang',lang);if(!fixed)document.documentElement.lang=lang;
     document.querySelectorAll('[data-l]').forEach(function(el){var p=el.getAttribute('data-l').split('|');el.textContent=lang==='es'?(p[1]||p[0]):p[0];});

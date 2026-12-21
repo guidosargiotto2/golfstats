@@ -6,7 +6,7 @@ import io, os, json, html
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://golfimbul.com'
 UPDATED = '2026-12-19'
-AUTHOR = {"@type": "Person", "name": "Guido Sargiotto", "url": SITE + "/about", "jobTitle": "Founder of Golfimbul"}
+AUTHOR = {"@type": "Person", "@id": SITE + "/about#guido", "name": "Guido Sargiotto", "url": SITE + "/about", "jobTitle": "Founder of Golfimbul"}
 
 # Each topic: slug per language, then the page in each language.
 # Blocks: ('h2', text) · ('p', html) · ('ul', [html, ...]) · ('table', [[cells], ...])  (first row is the header)
@@ -345,3 +345,19 @@ for tp in TOPICS:
     for lang in ('en', 'es'):
         io.open(os.path.join(root, tp[lang] + '.html'), 'w', encoding='utf-8').write(page(tp, lang))
 print('guides:', ', '.join(tp[l] for tp in TOPICS for l in ('en', 'es')))
+
+# the guides hub: one page listing every guide, linked from the menu (English /guides, Spanish /guias)
+HUB = {'en': ('guides', 'Golf guides: strokes gained, Tiger 5, control charts | Golfimbul', 'Guides', 'Short, plain guides to the ideas behind Golfimbul: strokes gained, the Tiger 5, control charts and how the method works.', 'process-driven-golf', 'What is Process-Driven Golf?', 'Golf analyzed as a process: find what costs strokes, change it, and check that the change was real.'),
+       'es': ('guias', 'Guías de golf: strokes gained, Tiger 5, gráficos de control | Golfimbul', 'Guías', 'Guías cortas y simples sobre las ideas detrás de Golfimbul: strokes gained, los Tiger 5, los gráficos de control y cómo funciona el método.', 'golf-guiado-por-procesos', '¿Qué es el golf guiado por procesos?', 'El golf analizado como un proceso: encontrar qué cuesta golpes, cambiarlo, y comprobar que el cambio fue real.')}
+for lang in ('en', 'es'):
+    slug, title, h1, desc, pslug, pname, pdesc = HUB[lang]
+    alt = ''.join('<link rel="alternate" hreflang="%s" href="%s/%s">' % (l, SITE, HUB[l][0]) for l in ('en', 'es')) + '<link rel="alternate" hreflang="x-default" href="%s/guides">' % SITE
+    items = ''.join('<li><a href="/%s"><b>%s</b></a><br>%s</li>' % (tp[lang], html.escape(tp['page'][lang]['h1']), html.escape(tp['page'][lang]['desc'])) for tp in TOPICS)
+    items += '<li><a href="/%s"><b>%s</b></a><br>%s</li>' % (pslug, html.escape(pname), html.escape(pdesc))
+    io.open(os.path.join(root, slug + '.html'), 'w', encoding='utf-8').write(
+        '<!DOCTYPE html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>' + html.escape(title) + '</title><meta name="description" content="' + html.escape(desc) + '"><link rel="canonical" href="' + SITE + '/' + slug + '">' + alt +
+        '<meta property="og:title" content="' + html.escape(title) + '"><meta property="og:description" content="' + html.escape(desc) + '"><meta property="og:image" content="' + SITE + '/og-golfimbul-v2.jpg"><meta property="og:url" content="' + SITE + '/' + slug + '">'
+        '<link rel="icon" href="/golfimbul-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/legal.css"><style>.ghub{list-style:none;padding:0}.ghub li{padding:16px 0;border-bottom:1px solid var(--line);line-height:1.5}.ghub a{font-size:19px}</style></head>'
+        '<body><header class="lg"></header><main><h1>' + html.escape(h1) + '</h1><p>' + html.escape(desc) + '</p><ul class="ghub">' + items + '</ul></main><footer class="lg"></footer><script src="/legal.js"></script></body></html>\n')
+print('hub: guides, guias')

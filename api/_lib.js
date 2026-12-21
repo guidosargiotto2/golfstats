@@ -98,7 +98,7 @@ async function shotRounds(sql, user) {   /* rounds logged shot by shot (they car
 }
 /* The first EARLY_MAX golfers (everyone but the founder's own account and test accounts) who log a shot-by-shot round get Pro free for EARLY_DAYS from the day the spot is taken.
    Spots are written once and never move: one statement fills whatever is still open, in order of first round. */
-const EARLY_MAX = 30, EARLY_DAYS = 183;
+const EARLY_MAX = 30, EARLY_DAYS = 365;
 async function earlySync(sql) {
   const skip = [ADMIN].concat(Object.keys(TESTERS));
   await sql`insert into gs_early (username, at)
