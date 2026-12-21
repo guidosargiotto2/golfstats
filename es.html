@@ -5027,7 +5027,8 @@ function coursePicker(onPick){var es=window.__LANG==='es',T=function(a,b){return
 window.coursePicker=coursePicker;window.favCourses=favCourses;
 const LU=(localStorage.getItem('app-user')||'anon')+'::';  // per-user namespace (never another player's data when nobody is signed in)
 const PKEY=LU+'scard-profile-v4',RKEY=LU+'scard-round-v4',DKEY=LU+'scard-default-v1';
-function loadDefault(){return {course:PROF.homeCourse||'CGC',tee:PROF.defaultTee||'Negras'};}
+function loadDefault(){   /* the golfer's home course and tee; while that course is not loaded on this device yet (a new account, a course fetched later), a course that is */
+ var c=PROF.homeCourse;if(!c||!COURSES[c])c=COURSES.CGC?'CGC':Object.keys(COURSES)[0];var t=PROF.defaultTee;if(!t||!COURSES[c].tees[t])t=COURSES[c].tees.Negras?'Negras':Object.keys(COURSES[c].tees)[0];return {course:c,tee:t};}
 function setDefault(course,tee){PROF.homeCourse=course;PROF.defaultTee=tee;saveProf();}
 const YKEY=LU+'scard-yover-v1';   // user overrides of hole length, keyed course|tee#hole
 function loadYover(){try{return JSON.parse(localStorage.getItem(YKEY))||{}}catch(e){return{}}}
@@ -5574,7 +5575,8 @@ function pkey(course,tee,i){return course+'|'+tee+'#'+i;}
 function predictHole(course,tee,i,par,yd){const p=PROFILE[pkey(course,tee,i)];
  if(p&&p.shots&&p.shots.length)return p.shots.map(x=>({lie:x.lie,dist:x.dist,pen:x.pen||0,conf:false}));
  return seedHole(par,yd);}
-function newRound(course,tee,markers){const c=COURSES[course],t=c.tees[tee];markers=(markers&&c.tees[markers])?markers:tee;
+function newRound(course,tee,markers){if(!COURSES[course]||!COURSES[course].tees[tee]){const d=loadDefault();if(!COURSES[course]){course=d.course;tee=d.tee;}else tee=Object.keys(COURSES[course].tees)[0];}   /* never crash on a course or tee this device does not have */
+ const c=COURSES[course],t=c.tees[tee];markers=(markers&&c.tees[markers])?markers:tee;
  return {_rid:Date.now().toString(36)+Math.random().toString(36).slice(2,7),course,tee,markers,courseName:c.name,cr:t.cr,slope:t.slope,date:gsToday(),
   score:'',chcp:'',notes:'',lesson:'',phase:'setup',cur:0,holesMode:'18',hStart:0,hEnd:18,
   holes:c.par.map((par,i)=>{const yd=stdYd(course,markers,i);return{par,yd,hcp:c.hcp[i],shots:[],done:false};})};}
@@ -10347,7 +10349,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-21 09:24:30';
+ window.__BUILD='2026-12-21 09:47:38';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
