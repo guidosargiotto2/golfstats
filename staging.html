@@ -45,6 +45,7 @@ html.chFsOn,html.chFsOn body{overflow:hidden}
 @media(min-width:1001px){#landing .tiers .lteam{grid-column:span 2}}
 #landing .hero .ctas .btn1{font-size:15px;padding:16px 30px}#landing .hero .ctas .btn2{padding:12px 16px;font-size:12px}
 #landing .lEarly{background:transparent;box-shadow:none;border:1px solid rgba(15,58,44,.25);color:var(--pine)}#landing .lEarly .lEarlyBar{background:rgba(15,58,44,.12)}#landing .lEarly #lEarlyB{background:var(--fairway)}
+#landing .tiers .tier.plus .tierGo,#landing .tiers .tier.pro .tierGo{color:#f6f2e7;border-color:rgba(246,242,231,.65)}
 </style>
 <script>/* example mode (viewing the founder's game): read-only. No request that could read or write an account leaves this page; only course lookups pass */
 try{if(localStorage.getItem('gs-example')){var _gf=window.fetch;window.fetch=function(u,o){try{var s=String((u&&u.url)||u),m=String((o&&o.method)||'GET').toUpperCase();if(/\/api\/(sync|social|pay|log|mcp|oauth)/.test(s)||(/\/api\/login/.test(s)&&m!=='GET'))return Promise.resolve(new Response(JSON.stringify({ok:false,error:'example'}),{status:200,headers:{'Content-Type':'application/json'}}));}catch(e){}return _gf.apply(this,arguments);};try{navigator.sendBeacon=function(){return true;};}catch(e){}document.documentElement.classList.add('exMode');}}catch(e){}</script>
@@ -10350,7 +10351,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-21 09:21:23';
+ window.__BUILD='2026-12-21 09:24:30';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
