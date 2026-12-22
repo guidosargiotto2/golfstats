@@ -72,6 +72,7 @@ html.chFsOn,html.chFsOn body{overflow:hidden}
 .scTbl tr.scRh td.scTotH.scGrand{color:var(--pine)!important;font-weight:800!important}.scTbl td.scTotH,.scTbl td.scTotH *,.scTbl td.scGrand,.scTbl td.scGrand *{font-weight:800!important}
 .lgscope table.mc thead th.mcGr{color:var(--pine)!important;font-weight:800!important}.lgscope table.mc .mcTot,.lgscope table.mc .mcTot *{font-weight:800!important}
 #rsheet .rsTixRO button{pointer-events:none;cursor:default}
+.pfAbout .abSelf textarea{width:100%;box-sizing:border-box;margin-top:10px;padding:12px 14px;border:1px solid #d9d2bd;border-radius:10px;background:#fffdf7;font:inherit;color:inherit;resize:vertical}
 </style>
 <script>/* example mode (viewing the founder's game): read-only. No request that could read or write an account leaves this page; only course lookups pass */
 try{if(localStorage.getItem('gs-example')){var _gf=window.fetch;window.fetch=function(u,o){try{var s=String((u&&u.url)||u),m=String((o&&o.method)||'GET').toUpperCase();if(/\/api\/(sync|social|pay|log|mcp|oauth)/.test(s)||(/\/api\/login/.test(s)&&m!=='GET'))return Promise.resolve(new Response(JSON.stringify({ok:false,error:'example'}),{status:200,headers:{'Content-Type':'application/json'}}));}catch(e){}return _gf.apply(this,arguments);};try{navigator.sendBeacon=function(){return true;};}catch(e){}document.documentElement.classList.add('exMode');}}catch(e){}</script>
@@ -2845,6 +2846,8 @@ function aboutHTML(){var es=window.__LANG==='es',a=PROF.about||{},T=function(x,y
    '<textarea data-ab="why" rows="3" maxlength="600" placeholder="'+T('I play because…','Juego porque…')+'">'+E(a.why)+'</textarea>'+whyKindHTML(a,es)+'</div>'+
    '<div class="abHeroR"><div class="abPrevK">'+T('After every round you will see','Después de cada vuelta vas a ver')+'</div><div class="abPrev"><small>'+T('Why you play','Por qué jugás')+'</small><q id="abPrevQ">'+E(why||T('Your words will appear here.','Acá van a aparecer tus palabras.'))+'</q><div class="abPrevAsk">'+T('Did this round give you that?','¿Esta vuelta te lo dio?')+'</div><div class="abPrevB"><i>'+T('Yes','Sí')+'</i><i>'+T('Partly','En parte')+'</i><i>No</i></div></div>'+
    '<p class="abPrevN">'+T('Over time, how often golf gives you what you play for becomes one of your own measures.','Con el tiempo, cada cuánto el golf te da lo que buscás se vuelve una de tus propias medidas.')+'</p></div></section>'+
+  '<section class="abCard abSelf"><div class="abCardH"><h4>'+T('How do you see yourself as a golfer?','¿Cómo te ves como golfista?')+'</h4><p>'+T('In your own words: your strengths, your weak spots, the golfer you are on a good day and on a bad one.','Con tus palabras: tus fortalezas, tus puntos débiles, el golfista que sos en un día bueno y en uno malo.')+'</p></div>'+
+   '<textarea data-ab="self" rows="4" maxlength="800" placeholder="'+T('As a golfer, I am…','Como golfista, soy…')+'">'+E(a.self)+'</textarea></section>'+
   '<div class="abGrid">'+wantHTML(a,es)+goalHTML(a,es)+'</div>'+
   '<section class="abCard"><div class="abCardH"><h4>'+T('Your golf week','Tu semana de golf')+'</h4><p>'+T('How much golf fits in your life today. It sets how much we suggest you log.','Cuánto golf entra hoy en tu vida. Define cuánto te sugerimos cargar.')+'</p></div><div class="abQs">'+
    sel('years',T('Playing for','Jugás hace'),[['lt1','Less than a year','Menos de un año'],['1-3','1–3 years','1–3 años'],['3-10','3–10 years','3–10 años'],['10+','More than 10 years','Más de 10 años']],IC.cal)+
@@ -2879,7 +2882,7 @@ document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribut
    if(v&&!swingOk(v)){t.classList.add('swBad');if(sm){sm._h=sm._h||sm.textContent;sm.textContent=es?'Tiene que ser un link que empiece con https://':'It needs to be a link starting with https://';}return;}
    t.classList.remove('swBad');if(sm&&sm._h)sm.textContent=sm._h;abSet(k,v);var rw=t.parentNode,go=rw.querySelector('.swGo');if(v){if(!go){go=document.createElement('a');go.className='swGo';go.target='_blank';go.rel='noopener noreferrer';go.textContent=(es?'Abrir':'Open')+' ↗︎';rw.appendChild(go);}go.href=v;}else if(go)go.remove();return;}
  abSet(k,t.value);if(k==='sit'||k==='live'){var bx=document.getElementById('pf_about');if(bx){var w=document.createElement('div');w.innerHTML=aboutHTML();bx.replaceWith(w.firstChild);}}try{var lv=document.getElementById('pf_level');if(lv&&window.LOGLVL)lv.innerHTML=LOGLVL.html();}catch(_){}});
-document.addEventListener('input',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-ab');if(k==='why')abSet(k,t.value);});
+document.addEventListener('input',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-ab');if(k==='why'||k==='self')abSet(k,t.value);});
 function abSet(k,v){PROF.about=PROF.about||{};PROF.about[k]=(k==='why'?String(v).trim():v);if(!PROF.about.at)PROF.about.at=gsToday();saveProf();
  clearTimeout(ABOUT_T);ABOUT_T=setTimeout(function(){try{var tok=localStorage.getItem('gs-token');if(tok)fetch('/api/social',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({action:'setAbout',about:Object.assign({name:PROF.name,hand:PROF.hand||null,drive:PROF.driveYd,nine:PROF.nineIron,homeClub:PROF.homeClub,home:PROF.homeCourse,tee:PROF.defaultTee},PROF.about)})}).catch(function(){});}catch(_){}},1200);}
 /* ---- what the golfer wants from Golfimbul, and one golf goal written the way a business writes a target: specific, measurable, achievable, relevant, time-bound ---- */
@@ -8468,7 +8471,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-22 14:29:30';
+ window.__BUILD='2026-12-22 15:15:34';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}

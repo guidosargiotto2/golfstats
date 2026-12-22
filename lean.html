@@ -68,6 +68,7 @@ html.chFsOn,html.chFsOn body{overflow:hidden}
 .scTbl tr.scRh td.scTotH.scGrand{color:var(--pine)!important;font-weight:800!important}.scTbl td.scTotH,.scTbl td.scTotH *,.scTbl td.scGrand,.scTbl td.scGrand *{font-weight:800!important}
 .lgscope table.mc thead th.mcGr{color:var(--pine)!important;font-weight:800!important}.lgscope table.mc .mcTot,.lgscope table.mc .mcTot *{font-weight:800!important}
 #rsheet .rsTixRO button{pointer-events:none;cursor:default}
+.pfAbout .abSelf textarea{width:100%;box-sizing:border-box;margin-top:10px;padding:12px 14px;border:1px solid #d9d2bd;border-radius:10px;background:#fffdf7;font:inherit;color:inherit;resize:vertical}
 </style>
 <script>/* example mode (viewing the founder's game): read-only. No request that could read or write an account leaves this page; only course lookups pass */
 try{if(localStorage.getItem('gs-example')){var _gf=window.fetch;window.fetch=function(u,o){try{var s=String((u&&u.url)||u),m=String((o&&o.method)||'GET').toUpperCase();if(/\/api\/(sync|social|pay|log|mcp|oauth)/.test(s)||(/\/api\/login/.test(s)&&m!=='GET'))return Promise.resolve(new Response(JSON.stringify({ok:false,error:'example'}),{status:200,headers:{'Content-Type':'application/json'}}));}catch(e){}return _gf.apply(this,arguments);};try{navigator.sendBeacon=function(){return true;};}catch(e){}document.documentElement.classList.add('exMode');}}catch(e){}</script>
