@@ -261,6 +261,21 @@ module.exports = async (req, res) => {
         data._rv = { enough: !!d._rv.enough, n: num(d._rv.n, 0, 500), head: str(d._rv.head, 300).replace(/<(?!\/?b>)[^>]*>/g, ''), lead: str(d._rv.lead, 900).replace(/<(?!\/?b>)[^>]*>/g, ''),
           rows: d._rv.rows.slice(0, 20).map(x => { const o = { k: str(x && x.k, 10), v: V.includes(x && x.v) ? x.v : '', floor: !!(x && x.floor) }; ['today', 'typ', 'avg', 'sd', 'lo', 'hi', 'n', 'z'].forEach(q => { const v = num(x && x[q], -1000, 1000); if (v != null) o[q] = v; }); return o; }) };
       }
+      { const les = str(d.lesson, 600).trim(); if (les) data.lesson = les; }   /* the golfer's own line about the round */
+      if (Array.isArray(d.tx)) data.tx = d.tx.slice(0, 12).map(x => [str(x && x[0], 40), x && x[1] ? 1 : 0]).filter(x => x[0]);   /* round inputs: label and yes/no */
+      if (d._hist && Array.isArray(d._hist.rows)) {   /* the round in the golfer's history: numbers only */
+        const H = d._hist, ST = ['og', 'ob', 'cg', 'cb', 's'];
+        const rows = H.rows.slice(0, 7).map(x => { const o = { k: num(x && x.k, 0, 6) }; if (o.k == null) return null;
+          ['m', 'l', 'u', 'pm'].forEach(q2 => { const v = num(x && x[q2], -1000, 1000); if (v != null) o[q2] = v; });
+          const nd = num(x && x.need, 1, 50); if (nd != null) { o.need = nd; return o; }
+          o.v = (Array.isArray(x.v) ? x.v : []).slice(0, 24).map(v => num(v, -1000, 1000)).filter(v => v != null);
+          o.segs = (Array.isArray(x.segs) ? x.segs : []).slice(0, 12).map(g => (Array.isArray(g) ? g : []).slice(0, 5).map(v => num(v, -1000, 1000))).filter(g => g.length === 5 && g.every(v => v != null));
+          o.hi = num(x.hi, -1, 23); if (o.hi == null) o.hi = -1;
+          o.st = ST.includes(x.st) ? x.st : 's'; o.len = num(x.len, 0, 1000) || 0;
+          if (/^\d{4}-\d{2}-\d{2}$/.test(String(x.since || ''))) o.since = String(x.since);
+          return o.v.length ? o : null; }).filter(Boolean);
+        if (rows.length) data._hist = { rows, early: !!H.early, shiftN: num(H.shiftN, 0, 7) || 0, stripN: num(H.stripN, 0, 20) || 0, rank: (Array.isArray(H.rank) && num(H.rank[0], 1, 20) != null && num(H.rank[1], 1, 21) != null) ? [num(H.rank[0], 1, 20), num(H.rank[1], 1, 21)] : null };
+      }
       if (data.sgtot == null && data.sg != null) data.sgtot = data.sg;
       if (!data.course || data.score == null) return bad(400, 'bad-round');
       const recent = await sql`select count(*)::int as n from gs_shares where username = ${me} and created > ${Date.now() - 864e5}`;
