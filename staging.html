@@ -63,6 +63,9 @@ html.chFsOn,html.chFsOn body{overflow:hidden}
 .rsBW li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}.rsBW li:first-child{border-top:none}
 .rsBW .bwH{font-weight:700;color:var(--pine)}.rsBW .bwD{color:#4d4a3d}.rsBW b{font:600 16px var(--serif)}.rsBW b.up{color:#1f7a4d}.rsBW b.dn{color:#c2502e}
 @media(max-width:760px){.rsBW{grid-template-columns:1fr}}
+.stTile{position:relative}.stTile.att{border:2px solid #c2502e!important;box-shadow:0 10px 22px -16px rgba(194,80,46,.7)}.stTile.gd{border:2px solid #1f7a4d!important}
+.stAttT{position:absolute;top:-10px;left:12px;background:#c2502e;color:#fff;font:700 10px var(--cond);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.stGap{font-size:12px;line-height:1.3;color:#4d4a3d;margin-top:2px}.stGrid{row-gap:18px}
 </style>
 <script>/* example mode (viewing the founder's game): read-only. No request that could read or write an account leaves this page; only course lookups pass */
 try{if(localStorage.getItem('gs-example')){var _gf=window.fetch;window.fetch=function(u,o){try{var s=String((u&&u.url)||u),m=String((o&&o.method)||'GET').toUpperCase();if(/\/api\/(sync|social|pay|log|mcp|oauth)/.test(s)||(/\/api\/login/.test(s)&&m!=='GET'))return Promise.resolve(new Response(JSON.stringify({ok:false,error:'example'}),{status:200,headers:{'Content-Type':'application/json'}}));}catch(e){}return _gf.apply(this,arguments);};try{navigator.sendBeacon=function(){return true;};}catch(e){}document.documentElement.classList.add('exMode');}}catch(e){}</script>
@@ -8420,7 +8423,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-21 15:39:05';
+ window.__BUILD='2026-12-22 10:12:59';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -10574,11 +10577,14 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
  window.BSTAT=BSTAT;
  function bmOf(k){try{var b=(typeof sgBase==='function')?sgBase():'tour',i=['tour','scratch0','s80','s85','s90','s95','s100'].indexOf(b),row=BSTAT[k];if(i<0||!row||row[i]==null)return null;return {v:row[i],lbl:b==='tour'?T('PGA Tour pro','Profesional del PGA Tour'):b==='scratch0'?'Scratch':T(hcpOf(b)+' handicap','Hándicap '+hcpOf(b))};}catch(e){return null;}}
  function tile(o,big){if(!o)return '';var c=fcol(o),k=o.k;var bm=o.avg!=null?bmOf(k):null,bmC=bm?(((o.avg<bm.v)===lowerBetter(k))?'up':'dn'):'';
-   return '<div class="stTile'+(big?' big':'')+(o.flag&&!snoozed(k)?' fl':'')+'" data-open="'+E(k)+'" tabindex="0" role="button">'+
+   var lvR=null;try{var BC0=CACHE.__bc===undefined?(CACHE.__bc=boardCalc()||null):CACHE.__bc;if(BC0)lvR=BC0.rows.filter(function(r){return r.a[3]===k;})[0]||null;}catch(e){lvR=null;}
+   var flOn=o.flag&&!snoozed(k),att=(flOn&&!o.flag.good)||(lvR&&lvR.st==='bad'),good=!att&&flOn&&o.flag.good;
+   var gapL=(lvR&&lvR.st!=='ok'&&lvR.sh)?'<div class="stGap">'+lvR.sh+'% '+T('of your gap to the goal','de tu brecha con el objetivo')+(lvR.worst&&lvR.worst.per<-0.05?' · '+T('mostly ','sobre todo ')+E(lvR.worst.lbl[window.__LANG==='es'?1:0]).toLowerCase():'')+'</div>':'';
+   return '<div class="stTile'+(big?' big':'')+(flOn?' fl':'')+(att?' att':'')+(good?' gd':'')+'" data-open="'+E(k)+'" tabindex="0" role="button">'+(att?'<span class="stAttT">'+T('Needs attention','Necesita atención')+'</span>':'')+
      '<div class="stTH"><span>'+E(name(k))+'</span>'+(c?'<i class="stDot" style="background:'+c+'" title="'+E(o.flag.t)+'"></i>':'')+'<button type="button" class="stQ" data-info="'+E(k)+'" aria-label="'+T('About this number','Sobre este número')+'">?</button></div>'+
      '<div class="stTV"><b>'+fmt(k,o.avg)+'</b>'+(o.n?'<em>'+T('last ','última ')+fmt(k,o.v[o.n-1])+'</em>':'')+'</div>'+(bm?'<div class="stBm '+bmC+'" title="'+T('Average of golfers at your benchmark level','Promedio de golfistas de tu nivel de referencia')+'">'+bm.lbl+': '+fmt(k,bm.v)+'</div>':'<div class="stBm stBmX" aria-hidden="true">&nbsp;</div>')+   /* same line kept empty: every chart starts at the same height */
      (o.need?'<div class="stNeed">'+(o.n?T(o.need+' more round'+(o.need>1?'s':'')+' for its limits','faltan '+o.need+' vuelta'+(o.need>1?'s':'')+' para sus límites'):(noShots()&&NEEDS(k)?T('needs a round logged shot by shot','necesita una vuelta cargada tiro por tiro'):T('no data in this range','sin datos en este rango')))+'</div>':spark(o))+
-     (o.flag?'<div class="stTF" style="color:'+c+'">'+E(o.flag.t)+(snoozed(k)?' · '+T('snoozed','en pausa'):'')+'</div>':'')+'</div>';}
+     (o.flag?'<div class="stTF" style="color:'+c+'">'+E(o.flag.t)+(snoozed(k)?' · '+T('snoozed','en pausa'):'')+'</div>':'')+gapL+'</div>';}
   /* a golfer whose rounds are only club scorecards (imports): say why the boxes are empty, and what fills them */
   function noShots(){try{var A=(window.ALLROUNDS?window.ALLROUNDS():[])||[];return A.length>0&&!A.some(function(r){return r&&(r.hl||(Array.isArray(r.holes)&&r.holes.some(function(x){return x&&x.shots&&x.shots.length;})));});}catch(e){return false;}}
   var NEEDS=function(k){return !/^(Score to par|Birdies|Bogey avoidance|Mistakes: double|Mistakes: bogey par-5)/.test(k);};
@@ -10658,7 +10664,7 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
      (bad.length?'<div class="stWrong">'+bad.map(function(b){return '<div><s>'+E(b[1])+'</s> '+E(b[0])+' · '+T('this looks wrong: open the round and check it','esto parece un error: abrí la vuelta y revisala')+'</div>';}).join('')+'</div>':'')+'</div>';
    return h;}catch(e){return attention(allKeys().filter(vis),false);}}
  function homeHTML(){var grp=function(t,keys,big){return '<div class="stGrp"><h4>'+t+'</h4><div class="stGrid">'+keys.map(function(k){return tile(ev(k),big);}).join('')+'</div></div>';};
-   return (window.__exCard?window.__exCard():'')+startHTML()+grp(T('Your game','Tu juego'),HOME.slice(0,3).concat((function(){try{var c=ev('Process compliance %');return (c&&c.n>0)?['Greens / round','Bogey avoidance %','Process compliance %']:['Greens / round','Bogey avoidance %'];}catch(e){return ['Greens / round','Bogey avoidance %'];}})()),true)+gameHTML()   /* outcome, skill, mistakes, clean holes, and process once the golfer logs compliance */+'<div id="stHcpHome"></div><div id="stOppLite"></div>'+
+   return (window.__exCard?window.__exCard():'')+startHTML()+grp(T('Your game','Tu juego'),HOME.slice(0,3).concat(['SG: Off tee','SG: Approach','SG: Around green','SG: Putting']).concat((function(){try{var c=ev('Process compliance %');return (c&&c.n>0)?['Greens / round','Bogey avoidance %','Process compliance %']:['Greens / round','Bogey avoidance %'];}catch(e){return ['Greens / round','Bogey avoidance %'];}})()),true)   /* outcome, skill, mistakes, clean holes, and process once the golfer logs compliance */+'<div id="stHcpHome"></div><div id="stOppLite"></div>'+
      ''+
      '';}
  var MORE={score:[],tee:[],   /* where the tee shots miss is shown outright on the Tee tab; strokes gained by distance says nothing about a tee shot */app:[['sgdist',['Strokes gained by distance and lie','Strokes gained por distancia y lie']],['sec_dp',['Approach dispersion','Dispersión de approach']]],short:[['sec_dp',['Short-game dispersion','Dispersión del juego corto']],['sgdist',['Strokes gained by distance','Strokes gained por distancia']]],putt:[['sec_dp',['Putting by distance, speed zone and start line','Putt por distancia, zona de velocidad y línea']],['sgdist',['Putting strokes gained by first-putt distance','Strokes gained de putt por distancia']]]};
@@ -10668,7 +10674,7 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
  var vis=function(k){return HIDE.indexOf(k)<0||shown().indexOf(k)>=0;};
  function hidRow(keys){var h=keys.filter(function(k){return HIDE.indexOf(k)>=0;});if(!h.length)return '';
    return '<div class="stHid"><span>'+T('Traditional stats','Estadísticas tradicionales')+'</span>'+h.map(function(k){var on=vis(k);return '<button type="button" class="'+(on?'on':'')+'" data-addstat="'+E(k)+'" title="'+(on?T('Hide','Ocultar'):T('Show','Mostrar'))+'">'+(on?'− ':'+ ')+E(name(k))+'</button>';}).join('')+'<em>'+T('Hidden by default: strokes gained already tells you more.','Ocultas por defecto: strokes gained ya te dice más.')+'</em></div>';}
- function areaHTML(a){var A=AREAS[a],K=A[1].filter(vis);return startHTML()+attention(K,true,a)+'<div class="stGrp"><h4>'+T(A[0][0],A[0][1])+'</h4><div class="stGrid">'+K.map(function(k,i){return tile(ev(k),i===0);}).join('')+'</div>'+hidRow(A[1])+'</div>'+
+ function areaHTML(a){var A=AREAS[a],K=A[1].filter(vis);return startHTML()+'<div class="stGrp"><h4>'+T(A[0][0],A[0][1])+'</h4><div class="stGrid">'+K.map(function(k,i){return tile(ev(k),i===0);}).join('')+'</div>'+hidRow(A[1])+'</div>'+
    ((MORE[a]||[]).length?'<div class="stMore"><span>'+T('Go deeper','Más detalle')+'</span>':'<div class="stMore" style="display:none">')+(MORE[a]||[]).map(function(m){return '<button type="button" data-sec="'+m[0]+'">'+T(m[1][0],m[1][1])+' →</button>';}).join('')+'</div>'+legend();}
 
  /* ===== courses and holes: how you score on each course, hole by hole (scorecard imports count too) ===== */
