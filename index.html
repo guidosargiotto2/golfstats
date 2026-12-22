@@ -4850,11 +4850,11 @@ function renderProf(){
   <div id="pf_tix" class="pfTix"></div>
   <label>${window.__LANG==='es'?'Benchmark: con quién te comparás':'Benchmark: who you compare yourself with'}<select id="pf_bench">${(function(){var es=window.__LANG==='es',cur=(typeof benchStored==='function'?benchStored():'')||'',auto=(typeof benchAutoKey==='function'?benchAutoKey():'tour'),nm=function(k){return k==='tour'?(es?'Profesional del PGA Tour':'PGA Tour pro'):k==='scratch0'?'Scratch':(es?'Hándicap '+hcpOf(k):hcpOf(k)+' handicap');};
       return '<option value="auto"'+(cur?'':' selected')+'>'+(es?'Automático, por mi hándicap: ':'Automatic, from my handicap: ')+nm(auto)+'</option>'+['tour','scratch0','s80','s85','s90','s95','s100'].map(function(k){return '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+nm(k)+'</option>';}).join('');})()}</select></label>
-  <label title="${window.__LANG==='es'?'Cuánto suma o resta la bandera atrás o adelante':'How much a back or front flag adds or takes off'}">${window.__LANG==='es'?'Bandera adelante / atrás, todas las canchas (yardas)':'Front / back flag, every course (yards)'}<input id="pf_pinyd" type="number" min="0" max="40" step="1" value="${PROF.pinYd!=null?PROF.pinYd:10}"></label>
+  <label title="${window.__LANG==='es'?'Cuánto suma o resta la bandera atrás o adelante':'How much a back or front flag adds or takes off'}">${window.__LANG==='es'?'Bandera adelante o atrás: el hoyo cambia en (yardas)':'Front or back flag: the hole plays shorter or longer by (yards)'}<input id="pf_pinyd" type="number" min="0" max="40" step="1" value="${PROF.pinYd!=null?PROF.pinYd:10}"></label>
 ${(function(){if(!window.COURSES)return '';var es=window.__LANG==='es',m=PROF.pinYdC||{},cur=(typeof R!=='undefined'&&R&&R.course)||PROF.homeCourse,ks={};
    [cur,PROF.homeCourse].concat(PROF.favCourses||[],Object.keys(m)).forEach(function(k){if(k&&COURSES[k])ks[k]=1;});try{(window.getLoggedRounds?window.getLoggedRounds():[]).forEach(function(r){var k=r&&(r.courseCode||r.course);if(k&&COURSES[k])ks[k]=1;});}catch(e){}
    var L=Object.keys(ks).sort(function(a,b){return COURSES[a].name<COURSES[b].name?-1:1;});if(!L.length)return '';var c=COURSES[cur]?cur:L[0],v=m[c];
-   return `  <label title="${es?'Greens grandes: poné otras yardas solo para una cancha. Vacío = el valor de todas las canchas':'Bigger greens: set other yards for one course only. Empty = the value for every course'}">${es?'Distinto en una cancha':'Different on one course'}<span style="display:flex;gap:8px"><select id="pf_pincSel" style="flex:2;min-width:0">${L.map(function(k){return '<option value="'+k+'"'+(k===c?' selected':'')+'>'+COURSES[k].name+(m[k]!=null?' · '+m[k]:'')+'</option>';}).join('')}</select><input id="pf_pinc" data-c="${c}" type="number" min="0" max="40" step="1" style="flex:1;min-width:0" placeholder="${PROF.pinYd!=null?PROF.pinYd:10}" value="${v!=null?v:''}"></span></label>`;})()}
+   return '';})()}
   <div class="hiblock">
     <div class="hirow"><span>${t("Tiger\'s 5")}</span></div>
     <div class="hisub">The two configurable mistakes in your Tiger's 5.</div>
@@ -7932,8 +7932,8 @@ const BAG={};
   {head:['Settings','Configuración']},
   {k:'personal',t:['Personal','Personal'],ids:['pf_avatar','pf_name','pf_nick','pf_birth','pf_gender','pf_hand','pf_golfid']},
   {k:'about',t:['About your game','Sobre tu juego'],ids:['pf_about']},
-  {k:'course',t:['Course & tees','Cancha y tees'],ids:['pf_homeclub','pf_course','pf_favbtn','pf_tee','pf_teeset','pf_hidered']},
-  {k:'game',t:['My game & handicap','Mi juego y hándicap'],ids:['pf_himode','pf_goal','pf_bench','pf_drive','pf_nine','pf_pinyd','pf_pinc','pf_impbtn','pf_imphbtn']},
+  {k:'course',t:['Course & tees','Cancha y tees'],ids:['pf_homeclub','pf_course','pf_favbtn','pf_tee','pf_teeset','pf_hidered','pf_pinyd']},
+  {k:'game',t:['My game & handicap','Mi juego y hándicap'],ids:['pf_himode','pf_goal','pf_bench','pf_drive','pf_nine','pf_impbtn','pf_imphbtn']},
   {k:'bag',t:['My bag','Mi bolsa'],link:'bag',sub:['Your clubs, short names and distances','Tus palos, abreviaturas y distancias']},
   {k:'logging',t:['Round logging','Carga de vueltas'],ids:['pf_level','pf_logest','pf_predict','pf_clubs','pf_disp','pf_putt','pf_read','pf_setup','pf_comp','pf_printcard']},
   {k:'analysis',t:['Scoring & analysis','Score y análisis'],ids:['pf_netpar','pf_sgbase','pf_atg']},
@@ -8419,7 +8419,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-22 10:22:09';
+ window.__BUILD='2026-12-22 13:49:05';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
