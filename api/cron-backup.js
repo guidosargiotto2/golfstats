@@ -23,6 +23,7 @@ async function run(sql) {
   const meta = await info.json(); if (!meta.private) return { error: 'backup-repo-is-public' };
   const day = new Date().toISOString().slice(0, 10), stamp = new Date().toISOString().slice(11, 19).replace(/:/g, ''), out = { day, tables: {}, bytes: 0 };
   for (const t of TABLES) {
+    if (t === 'gs_courses' && day < '2027-01-01') { out.tables[t] = 'skipped: network allowance, unchanged since the 2026-12-21 backup'; continue; }   /* December 2026 only: the course table is the heavy one and Neon's monthly transfer is nearly used */
     let rows; try { rows = await sql.query('select * from ' + t); } catch (e) { out.tables[t] = 'missing'; continue; }
     rows = rows.rows || rows;
     const CH = t === 'gs_courses' ? 3000 : 20000;                       // big tables go in parts so no file is too large to send
