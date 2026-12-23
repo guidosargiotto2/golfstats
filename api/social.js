@@ -3,6 +3,7 @@
 // Friends see a per-round summary only; an accepted professor sees the student's full rounds.
 const L = require('./_lib');
 const CI = require('./_courseimp');
+const COACH = require('../coach-core.js');
 
 const SUM = ['id', 'date', 'course', 'score', 'par', 'stp', 'sgtot', 'ott', 'app', 'atg', 'putt', 'mtot', 'p3', 'db', 'bp5', 'f150', 'fx', 'fw', 'gir', 'putts', 'pen', 'holesPlayed'];
 const summary = d => { const o = {}; for (const k of SUM) if (d && d[k] != null) o[k] = d[k]; return o; };
@@ -139,19 +140,21 @@ module.exports = async (req, res) => {
       // full rounds of one accepted student
       // full rounds of one accepted student — or of anyone, for the admin (Guido prepares Pro calls)
       const s = me === L.ADMIN
-        ? await sql`select display, about from gs_profiles where username = ${target}`
-        : await sql`select display, about from gs_profiles where username = ${target} and professor = ${me} and prof_status = 'accepted'`;
+        ? await sql`select display, about, prefs from gs_profiles where username = ${target}`
+        : await sql`select display, about, prefs from gs_profiles where username = ${target} and professor = ${me} and prof_status = 'accepted'`;
       if (!s.length) return bad(403, 'not-your-student');
       const rows = await sql`select data from gs_rounds where username = ${target} and deleted = false`;
       const hs = await sql`select rounds from gs_history where username = ${target}`;
       const hist = hs.length ? (typeof hs[0].rounds === 'string' ? JSON.parse(hs[0].rounds) : (hs[0].rounds || [])) : [], logged = rows.map(r => r.data), have = new Set(logged.map(x => x.date + '|' + x.score));
-      return ok({ username: target, name: s[0].display, about: s[0].about || null, rounds: logged.concat(hist.filter(x => x && x.date && !have.has(x.date + '|' + x.score))).sort(byDateDesc).slice(0, 400) });
+      const pf = typeof s[0].prefs === 'string' ? JSON.parse(s[0].prefs) : (s[0].prefs || {}), prefs = {};
+      for (const k of ['atgYd', 'goalHI', 'hiManual', 'hiMode']) if (pf[k] != null && pf[k] !== '') prefs[k] = pf[k];   /* the settings their Statistics read, and nothing else of their profile */
+      return ok({ username: target, name: s[0].display, about: s[0].about || null, prefs, rounds: logged.concat(hist.filter(x => x && x.date && !have.has(x.date + '|' + x.score))).sort(byDateDesc).slice(0, 400) });
     }
 
     /* the Coach menu: every accepted student with what the list needs. Only the numbers of the last 40 rounds leave the database, never the shots, notes or lessons */
     if (action === 'coachHome') {
       const KEYS = ['date', 'score', 'holesPlayed', 'stp', 'sgtot', 'ott', 'app', 'atg', 'putt', 'putts', 'mtot', 't5part', 'p3', 'dbl'];
-      const st = await sql`select username, display, avatar, about from gs_profiles where professor = ${me} and prof_status = 'accepted' order by display`;
+      const st = await sql`select username, display, avatar, about, prefs->>'atgYd' as atg from gs_profiles where professor = ${me} and prof_status = 'accepted' order by display`;
       if (!st.length && !isCoach && me !== L.ADMIN) return bad(403, 'not-a-coach');   /* whoever accepted a student sees them, with or without the coach box ticked */
       const logged = await sql`select p.username, r.d from gs_profiles p cross join lateral (
           select (select jsonb_object_agg(e.key, e.value) from jsonb_each(case when jsonb_typeof(g.data) = 'object' then g.data else '{}'::jsonb end) e where e.key = any(${KEYS})) as d from gs_rounds g
@@ -159,13 +162,25 @@ module.exports = async (req, res) => {
       const old = await sql`select p.username, r.d from gs_profiles p join gs_history h on h.username = p.username cross join lateral (
           select (select jsonb_object_agg(e.key, e.value) from jsonb_each(case when jsonb_typeof(x) = 'object' then x else '{}'::jsonb end) e where e.key = any(${KEYS})) as d from jsonb_array_elements(case when jsonb_typeof(h.rounds) = 'array' then h.rounds else '[]'::jsonb end) x
           where x->>'date' > '' order by x->>'date' desc limit 40) r where p.professor = ${me} and p.prof_status = 'accepted'`;
-      const tasks = await sql`select t.username, t.kind, t.target, t.log, t.status, t.created from gs_tasks t join gs_profiles p on p.username = t.username where p.professor = ${me} and p.prof_status = 'accepted' and t.coach = ${me} and t.status = 'open'`;
+      /* the shots of the last 20 rounds, packed in the database to a few letters each (lie, distance, penalties, process) so little leaves it. They are added up by kind here and go no further */
+      const shots = await sql`select p.username, r.date, r.score, r.sh, r.hl from gs_profiles p cross join lateral (
+          select g.data->>'date' as date, g.data->>'score' as score, case when x.sh is null then g.data->'hl' end as hl, x.sh from gs_rounds g cross join lateral (
+            select string_agg(coalesce(h.v->>'par', '4') || ':' || s.t, '|' order by h.n) as sh from jsonb_array_elements(case when jsonb_typeof(g.data->'holes') = 'array' then g.data->'holes' else '[]'::jsonb end) with ordinality h(v, n) cross join lateral (
+              select string_agg(left(k.v->>'lie', 2) || ',' || coalesce(k.v->>'dist', '') || ',' || coalesce(k.v->>'pen', '0') || ',' || (case k.v->>'comp' when 'true' then 'y' when 'false' then 'n' else '' end), ';' order by k.n) as t
+              from jsonb_array_elements(case when jsonb_typeof(h.v->'shots') = 'array' then h.v->'shots' else '[]'::jsonb end) with ordinality k(v, n) where coalesce(k.v->>'conf', '') <> 'false') s where s.t is not null and coalesce(h.v->>'done', '') <> 'false') x
+          where g.username = p.username and g.deleted = false and g.data->>'date' > '' and coalesce(g.data->>'holesPlayed', '18') !~ '^(1[0-7]|[0-9])$' and (x.sh is not null or jsonb_typeof(g.data->'hl') = 'array') order by g.data->>'date' desc limit 20) r where p.professor = ${me} and p.prof_status = 'accepted'`;
+      const oldShots = await sql`select p.username, r.date, r.score, r.hl from gs_profiles p join gs_history h on h.username = p.username cross join lateral (
+          select x->>'date' as date, x->>'score' as score, x->'hl' as hl from jsonb_array_elements(case when jsonb_typeof(h.rounds) = 'array' then h.rounds else '[]'::jsonb end) x
+          where x->>'date' > '' and coalesce(x->>'holesPlayed', '18') !~ '^(1[0-7]|[0-9])$' and jsonb_typeof(x->'hl') = 'array' order by x->>'date' desc limit 20) r where p.professor = ${me} and p.prof_status = 'accepted'`;
+      const tasks = await sql`select t.username, t.kind, t.title, t.target, t.log, t.status, t.created from gs_tasks t join gs_profiles p on p.username = t.username where p.professor = ${me} and p.prof_status = 'accepted' and t.coach = ${me} and (t.status = 'open' or (t.status = 'done' and t.created > now() - interval '1 year'))`;   /* finished homework still counts while its change settles */
       const J = (x, d) => { if (typeof x !== 'string') return x || d; try { return JSON.parse(x) || d; } catch (e) { return d; } };
       return ok({ students: st.map(s => {
         const of = list => list.filter(r => r.username === s.username).map(r => J(r.d, null)).filter(r => r && r.date), mine = of(logged), have = new Set(mine.map(r => r.date + '|' + r.score)), ab = J(s.about, {});
+        const sh = shots.filter(r => r.username === s.username).map(r => Object.assign({}, r, { hl: J(r.hl, null) })), hs = new Set(sh.map(r => r.date + '|' + r.score));
+        const priced = sh.concat(oldShots.filter(r => r.username === s.username && !hs.has(r.date + '|' + r.score)).map(r => Object.assign({}, r, { hl: J(r.hl, null) }))).sort(byDateDesc).slice(0, 20);
         return { username: s.username, name: s.display, avatar: s.avatar || '', about: { goal: ab.goal || null, hi: ab.hi == null ? null : ab.hi },
           rounds: mine.concat(of(old).filter(r => !have.has(r.date + '|' + r.score))).sort(byDateDesc).slice(0, 40),
-          tasks: tasks.filter(t => t.username === s.username).map(t => ({ kind: t.kind, target: J(t.target, {}), log: J(t.log, []), status: t.status, created: t.created })) };
+          tally: COACH.tally(priced, Number(s.atg)), tasks: tasks.filter(t => t.username === s.username).map(t => ({ kind: t.kind, title: t.title, target: J(t.target, {}), log: J(t.log, []), status: t.status, created: t.created })) };
       }) });
     }
 
@@ -457,6 +472,8 @@ module.exports = async (req, res) => {
         const pw = parseInt((b.target || {}).perWeek, 10);
         tg = { perWeek: isNaN(pw) ? 0 : Math.min(14, Math.max(0, pw)) }; if (drill) tg.drill = drill;
       }
+      if (COACH.PARTS.includes((b.target || {}).part)) tg.part = b.target.part;   /* the part of the game it should change, and how many rounds the coach gives it to settle */
+      const settle = parseInt((b.target || {}).settle, 10); if (settle > 0) tg.settle = Math.min(40, settle);
       const upd = Date.now();
       if (b.id) {
         const r = await sql`select username from gs_tasks where id = ${String(b.id)}`;
