@@ -889,7 +889,7 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .dpSpdR span{font-size:12.5px;font-weight:700;color:var(--ink-soft)}
 .dpSpdR em{font-style:normal;font-weight:700;font-size:14px;color:var(--pine);text-align:right}
 .dpSpdB{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:1px;background:var(--line)}
-.dpSpdB i{display:block;min-width:2px;animation:dpIn .5s ease both}
+.dpSpdB i{display:flex;align-items:center;justify-content:center;min-width:2px;animation:dpIn .5s ease both;font:600 10px var(--cond);letter-spacing:.02em;white-space:nowrap;overflow:hidden}
 .dpLeg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:12px;color:var(--ink-soft)}
 .dpLeg span{display:inline-flex;align-items:center;gap:5px}
 .dpLeg i{width:10px;height:10px;border-radius:3px;display:inline-block}
@@ -2149,3 +2149,4 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 .scCheck b{display:block;font-family:var(--serif);font-size:16px;font-weight:600;color:var(--pine);margin-bottom:4px}
 .scCheck .scChk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:3px 0}.scCheck .scChk em{font-style:normal;font-weight:700;color:var(--pine)}.scCheck .scChk.ok em{color:#2f7a4a}
 .scCheck button{font:600 12px var(--cond);padding:4px 10px;border:1.5px solid var(--pine);border-radius:999px;background:#fff;color:var(--pine);cursor:pointer}.scCheck button:hover{background:var(--pine);color:#fff}
+.lgscope button.dpSpzBar.big{height:20px}.dpSpzBar.big i{display:flex;align-items:center;justify-content:center;font:600 10px var(--cond);color:#2a2a20;white-space:nowrap;overflow:hidden}.dpSpzBar.big i.l{color:#fff}
