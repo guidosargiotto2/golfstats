@@ -92,6 +92,15 @@ Mission fit: logging, strokes gained, Tiger 5, control charts, priorities, lesso
 7. 14-day full refund (refund.html) stated on the landing, not only the weaker monthly guarantee.
 8. Feed "what I learned" and "why you play" back into the report and the drill choice: they are collected and unused.
 
+## Decisions taken with the founder (2026-12-23)
+1. Per-shot strokes gained vs level: fix the scaling now and label it an estimate; real level tables later.
+2. Good-side wording: one-sided sigmas for skewed metrics (score, penalties, three-putts, doubles); the report states the real one-sided odds.
+3. Easy-save distance stays configurable; question for Scott Fawcett.
+4. Par line: redefine the steps as "still in position for par after each shot" (in play; on the green or inside 30 yd at shot par-2; holed or inside 3 ft at shot par-1; holed at shot par). Output becomes "par or better". Every step keeps a sample; the 20-hole gate per step stays.
+5. Improvement projects (DMAIC inside the app, never named to the golfer): one project at a time; Define = biggest leak + next-level target + 8 rounds; baseline frozen at start; drills as Improve; the stage logic as Control with three verdicts (real change, no change yet, worse). Own design doc after the fixes below.
+
+Order of work: measurement standard; chart and report fixes (1, 2, 3, 4, 5, 10) with the harness as gate; website contradictions; par-line steps; improvement projects.
+
 ## Expected Impact
 - False "your game changed" verdicts on a stable game at 40 rounds: 34% → under 10% (stage splits on runs only).
 - Per-shot SG total vs published gap for a 25 handicap: 39 vs 29 → within 1 stroke.
