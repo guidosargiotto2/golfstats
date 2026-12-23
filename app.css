@@ -2137,9 +2137,15 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 
 /* Overview: the sentence first */
 .stLead{position:relative;border:1px solid var(--line);border-left:5px solid var(--clay,#b3541e);border-radius:0 16px 16px 0;background:var(--paper,#fffdf7);padding:16px 20px 14px;margin:0 0 18px}
-.stLead.ok{border-left-color:#2f7a4a}.stLead.mid{border-left-color:var(--sand-deep,#b89a52)}
+.stLead.lv-ok{border-left-color:#2f7a4a}.stLead.lv-mid{border-left-color:var(--sand-deep,#b89a52)}
 .stLead .stLeadK{display:block;font:700 11px var(--cond);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
-.stLead p{margin:0;font-family:var(--serif);font-size:21px;line-height:1.3;color:var(--ink);text-wrap:pretty}.stLead p b{color:var(--clay,#b3541e);font-weight:600}.stLead.ok p b{color:#2f7a4a}
+.stLead p{margin:0;font-family:var(--serif);font-size:21px;line-height:1.3;color:var(--ink);text-wrap:pretty}.stLead p b{color:var(--clay,#b3541e);font-weight:600}.stLead.lv-ok p b{color:#2f7a4a}
 .stLead .stLeadD{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font:600 11px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 .stLead .stLeadGo{font:600 14px var(--cond);letter-spacing:.01em;text-transform:none;padding:8px 14px;border:1.5px solid var(--pine);border-radius:999px;background:#fff;color:var(--pine);cursor:pointer;transition:background .15s,color .15s}.stLead .stLeadGo:hover{background:var(--pine);color:#fff}
 @media(max-width:640px){.stLead p{font-size:18px}}
+
+/* scorecard sign-off: holes whose shots do not add up to the card */
+.scCheck{margin:10px 0 12px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--clay,#b3541e);border-radius:0 12px 12px 0;background:var(--paper,#fffdf7);font:500 13.5px/1.6 var(--cond);color:var(--ink)}
+.scCheck b{display:block;font-family:var(--serif);font-size:16px;font-weight:600;color:var(--pine);margin-bottom:4px}
+.scCheck .scChk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:3px 0}.scCheck .scChk em{font-style:normal;font-weight:700;color:var(--pine)}.scCheck .scChk.ok em{color:#2f7a4a}
+.scCheck button{font:600 12px var(--cond);padding:4px 10px;border:1.5px solid var(--pine);border-radius:999px;background:#fff;color:var(--pine);cursor:pointer}.scCheck button:hover{background:var(--pine);color:#fff}
