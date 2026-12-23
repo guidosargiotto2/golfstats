@@ -2021,12 +2021,12 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 .tabnav .acctCoach{display:none!important}
 #view-coach .coH{margin:4px 0 2px;font-weight:600;font-size:26px}
 #view-coach .coSum{font:500 15px var(--cond);color:var(--ink-soft);margin:0 0 14px}.coSum b{color:var(--pine)}.coSum b.dn{color:var(--clay)}
-.coList{display:grid;gap:8px;margin-bottom:12px}
-.coRow{display:grid;grid-template-columns:minmax(170px,1.5fr) .7fr 1.25fr 1.15fr .85fr 1.15fr 14px;gap:6px 18px;align-items:start;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-family:var(--cond);color:var(--ink);cursor:pointer;transition:border-color .16s,box-shadow .16s,transform .16s}
-.coRow:hover{border-color:var(--fairway);box-shadow:0 10px 22px -16px rgba(15,58,44,.55);transform:translateY(-1px)}
+.coList{margin-bottom:14px}.coHead,.coRow{display:grid;grid-template-columns:var(--cols);gap:6px 24px}.coHead{font:400 13px var(--cond);color:var(--ink-soft);padding:0 10px 8px;border-bottom:2px solid var(--pine)}
+.coRow{align-items:start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:16px 10px;font-family:var(--cond);color:var(--ink);cursor:pointer;transition:background .16s}
+@media (hover:hover){.coRow:hover{background:rgba(216,196,140,.2)}}
 .coRow:focus-visible{outline:3px solid var(--sand-deep);outline-offset:2px}
 .coRow:disabled{opacity:.6;cursor:progress}
-.coRow.att{box-shadow:inset 0 3px 0 var(--clay)}
+.coCall b{font-size:20px!important}.coCall u{font-size:15px!important;line-height:1.4;max-width:44ch}.coCall.dn b{color:var(--clay)}.coCall.up b{color:var(--fairway)}.coRow .coC>small{display:none}.coRow .coWho small{display:block}
 .coC{display:flex;flex-direction:column;gap:2px;min-width:0}
 .coC>small{font-size:12px;color:var(--ink-soft)}
 .coC b{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--pine);line-height:1.25;font-variant-numeric:tabular-nums}
@@ -2035,11 +2035,11 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 .coWho{flex-direction:row;align-items:center;gap:11px}.coWho>span:last-child{min-width:0}.coWho b{display:block;font-size:18px;overflow-wrap:anywhere}.coWho b i{font:600 12px var(--cond);color:var(--ink-soft)}.coWho small{font-size:13px;color:var(--ink-soft)}
 .coBar{position:relative;display:block;height:6px;border-radius:3px;background:var(--line);margin:4px 0 3px;max-width:150px}.coBar i{display:block;height:100%;border-radius:3px;background:var(--fairway)}.coBar s{position:absolute;top:-3px;width:2px;height:12px;background:var(--pine)}
 .coGo{align-self:center;font:400 24px/1 var(--serif);color:var(--sand-deep)}
-.coWhy{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;border-top:1px solid var(--line-soft);padding-top:8px;margin-top:4px;font-size:13.5px}.coWhy i{font-style:normal;color:var(--ink)}
+.coWhy{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;padding-left:49px;font-size:13.5px}.coWhy i{font-style:normal;color:var(--ink-soft)}.coWhy i.up{color:var(--fairway);font-weight:700}.coWhy i.dn{color:var(--clay);font-weight:700}
 .coRule{max-width:78ch}.coEnd{margin:0 0 20px}
-@media (max-width:900px){.coRow{grid-template-columns:1fr 1fr}.coWho{grid-column:1/-1}.coGo{display:none}}
+@media (max-width:900px){.coHead,.coGo{display:none}.coList{border-top:2px solid var(--pine)}.coRow{grid-template-columns:repeat(3,auto);justify-content:start;padding:16px 2px;gap:10px 26px}.coWho,.coCall{grid-column:1/-1}.coRow .coC>small{display:block}.coWhy{padding-left:0}}
 @media (max-width:760px){#view-coach .coH{display:none}.tabnav .acctCoach{display:block!important}.tabnav .acctCoach[style*="none"]{display:none!important}}
-@media (prefers-reduced-motion:reduce){.coRow{transition:none}.coRow:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.coRow{transition:none}}
 
 #view-profile:not(.pfMe) .pgrp[data-k="procs"],#view-profile:not(.pfMe) .pgrp[data-k="ideas"]{display:none!important}   /* Processes and Ideas live in Profile, not in Settings */
 
@@ -2051,16 +2051,12 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stats [data-snz],body.viewAs #view-stats .stStart>div,body.viewAs #view-stats .hpNext,body.viewAs #view-stats .pcGo,body.viewAs #view-stats .masthead{display:none!important}
 
 /* ===== Coach: the week, one student, the comparison ===== */
-#view-coach h2{font:600 26px/1.15 var(--serif);color:var(--pine);margin:0}#view-coach .wk h3,#view-coach .cGrid h3,#view-coach .cRounds>h3{font:600 20px/1.2 var(--serif);color:var(--pine);margin:0}
+#view-coach h2{font:600 26px/1.15 var(--serif);color:var(--pine);margin:0}#view-coach .cGrid h3,#view-coach .cRounds>h3{font:600 20px/1.2 var(--serif);color:var(--pine);margin:0}
 .cB{font:600 14px var(--cond);color:var(--pine);background:transparent;border:1.5px solid var(--pine);border-radius:10px;padding:10px 15px;min-height:42px;cursor:pointer;transition:background .16s,color .16s}
 .cB.main{background:var(--pine);color:var(--cream)}.cB:disabled,.cGive:disabled{opacity:.55;cursor:progress}
-.cB:focus-visible,.rgR:focus-visible,.wkG button:focus-visible,.cmpM button:focus-visible{outline:3px solid var(--sand-deep);outline-offset:2px}
-.wk{margin:0 0 34px}.wkH{font:400 16px var(--cond);color:var(--ink-soft);margin:4px 0 0}.wkL{display:grid;grid-template-columns:repeat(4,1fr);gap:0 26px;border-top:2px solid var(--pine);margin-top:16px;padding-top:16px}
-.wkG{min-width:0}.wkG>small{display:block;font:400 13.5px var(--cond);color:var(--ink-soft);margin:2px 0 10px}.wkG>p{font:400 14px var(--cond);color:var(--ink-soft);margin:8px 0}
-.wkG button{display:block;width:calc(100% + 20px);margin:0 -10px;padding:9px 10px;text-align:left;background:none;border:0;border-radius:10px;cursor:pointer;font-family:var(--cond);color:var(--ink);transition:background .16s}
-.wkG button b{display:block;font-size:16px;font-weight:700;overflow-wrap:anywhere}.wkG button span{display:block;font-size:14px;line-height:1.42;color:var(--ink-soft)}.wkG small,.rgK small{font-weight:400;color:var(--ink-soft)}
-.wkT{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-top:20px}.wkP{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;margin-top:10px}.wkP p{margin:0;flex:1 1 300px;font:400 15.5px/1.5 var(--cond);max-width:72ch}.wkP p>span{display:block;color:var(--ink-soft);font-size:14px}
-.coTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.cB:focus-visible,.rgR:focus-visible,.cmpM button:focus-visible{outline:3px solid var(--sand-deep);outline-offset:2px}
+.rgK small{font-weight:400;color:var(--ink-soft)}
+.coTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 #view-coach #frStu.frsec{background:none;border:0;padding:0;box-shadow:none}
 .cHd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin:6px 0 20px}.cHd>div:first-child{min-width:0}#view-coach .cHd h2{font-size:38px;overflow-wrap:anywhere}.cHd p{margin:4px 0 0;font:400 15px var(--cond);color:var(--ink-soft)}.cHb{display:flex;gap:9px;flex-wrap:wrap}
 .cCall,.cParts,.cSide,.cmp{margin-top:0}#view-coach #frStu .fbT{display:block;overflow-x:auto}
@@ -2081,8 +2077,8 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 #rgTip{position:fixed;z-index:9000;pointer-events:none;opacity:0;transform:translate(-50%,-100%);background:var(--ink);color:var(--cream);font:600 13px var(--cond);padding:6px 10px;border-radius:7px;white-space:nowrap;transition:opacity .12s}
 .cmpM{display:flex;flex-wrap:wrap;gap:6px 4px;margin:14px 0 4px}.cmpM button{font:600 14px var(--cond);color:var(--ink-soft);background:none;border:0;border-bottom:3px solid transparent;padding:9px 11px;min-height:42px;cursor:pointer}.cmpM button.on{color:var(--pine);border-color:var(--sand-deep)}
 .hwS{display:flex;gap:10px 22px;flex-wrap:wrap;margin:8px 0}.hwS input{width:70px}
-@media (max-width:900px){.wkL{grid-template-columns:1fr 1fr;gap:22px 26px}.cCall,.cGrid{grid-template-columns:1fr}}
-@media (max-width:640px){.wkL{grid-template-columns:1fr;gap:20px}.wkG.none{display:none}.cCall{padding:20px 18px}.cCall dl{grid-template-columns:1fr;gap:2px}.cCall dd{margin-bottom:12px}.cGive{display:block;margin:9px 0 0}.cParts,.cSide,.cmp{padding:17px 13px}#stuBar{position:static}
+@media (max-width:900px){.cCall,.cGrid{grid-template-columns:1fr}}
+@media (max-width:640px){.cCall{padding:20px 18px}.cCall dl{grid-template-columns:1fr;gap:2px}.cCall dd{margin-bottom:12px}.cGive{display:block;margin:9px 0 0}.cParts,.cSide,.cmp{padding:17px 13px}#stuBar{position:static}
  .rgH{display:none}.cParts .cSub{border-bottom:1.5px solid var(--pine);padding-bottom:12px}.rgR{grid-template-columns:1fr auto auto;gap:4px 14px;padding:13px 2px}.rgK{grid-row:1;grid-column:1}.rgV,.rgA{grid-row:1;text-align:right}.rgV small,.rgA small{display:block;font:400 11.5px var(--cond);color:var(--ink-soft)}.rgP{grid-column:1/-1}.rgR .chg{grid-column:1/-1}.rgGo{display:none}#view-coach .cHd h2{font-size:32px}.cHb{width:100%}.cHb .cB{flex:1 1 auto}}
-@media (hover:hover){#stuBar button:hover{background:var(--cream)}.cB:hover{background:var(--pine);color:var(--cream)}.cB.main:hover{background:var(--fairway)}.wkG button:hover{background:rgba(216,196,140,.28)}.cGive:hover{background:var(--cream)}.rgR:hover{background:rgba(216,196,140,.2)}.cmpM button:hover{color:var(--pine)}}
-@media (prefers-reduced-motion:reduce){.rgD,.cB,.rgR,#rgTip,.wkG button{transition:none}}
+@media (hover:hover){#stuBar button:hover{background:var(--cream)}.cB:hover{background:var(--pine);color:var(--cream)}.cB.main:hover{background:var(--fairway)}.cGive:hover{background:var(--cream)}.rgR:hover{background:rgba(216,196,140,.2)}.cmpM button:hover{color:var(--pine)}}
+@media (prefers-reduced-motion:reduce){.rgD,.cB,.rgR,#rgTip{transition:none}}

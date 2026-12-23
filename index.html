@@ -7112,7 +7112,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    /* what really changed, by the rule of the golfer's own charts */
    [['stp',['Score','Score'],1]].concat(AREAS.map(function(a){return [a[0],a[1],0];})).forEach(function(m){
      var x=window.OPP&&window.OPP.signal?window.OPP.signal(R.map(function(r){return r[m[0]];}),m[2]):null;if(!x||x.k==='need'||x.k==='ok')return;
-     var nm=T(m[1][0],m[1][1]);if(x.k!=='run'){o.odd=1;return;}o.ch.push({good:x.good,t:nm});if(!x.good)flag(3,nm+': '+T('real shift for the worse','cambio real para peor'));});
+     var nm=T(m[1][0],m[1][1]);if(x.k!=='run'){o.odd=1;return;}o.ch.push({good:x.good,t:nm});if(!x.good)o.pts+=3;});
    if(o.odd)flag(0,T('unusual last round: wait for more before reading it','última vuelta fuera de lo normal: esperá más antes de leerla'));   /* one round is never a change, so it never counts as attention */
    o.goal=goalState(s.about,R);
    if(o.goal&&o.goal.st==='behind')flag(2,T('behind their goal','atrás de su objetivo'));if(o.goal&&o.goal.st==='late')flag(2,T('goal date has passed','pasó la fecha del objetivo'));
@@ -7121,23 +7121,23 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    o.open=op.length;o.want=0;o.did=0;pr.forEach(function(t){var pw=+t.target.perWeek;o.want+=pw;o.did+=Math.min(pw,(t.log||[]).filter(function(d){return d>=from;}).length);});
    if(pr.some(function(t){return daysAgo(t.created)>=7&&!(t.log||[]).some(function(d){return d>=from;});}))flag(2,T('homework not touched in 7 days','tarea sin tocar en 7 días'));
    if(o.ago==null)flag(1,T('no rounds yet','sin vueltas todavía'));else if(o.ago>=21)flag(1,T('no round in '+o.ago+' days','sin vueltas hace '+o.ago+' días'));
-   /* the weakest part of the game: the reading of the coach report (each part as the handicap it plays like) */
-   var R0=R.filter(function(r){return AREAS.every(function(a){return num(r[a[0]])!=null;});}).slice(-20);o.shot=R0.length;
-   var PT=CC.parts(R);o.x=decision(s.rounds,s.tasks,s.tally);if(PT){var wp=o.x.d==='data'?PT.order[0]:o.x.focus;o.weak={n:pName(wp),h:PT.plays[wp]};}   /* the same part the week's decision names, never a second opinion */
+   o.x=decision(s.rounds,s.tasks,s.tally);
    return o;}
  var hcpF=function(h){var x=Math.round(h*10)/10;return x<0?'+'+(-x).toFixed(1):x.toFixed(1);};
- function rosterCard(o){
+ /* C: which optional columns anyone fills. A column nobody fills is not shown */
+ function rosterCard(o,C){
    var s=o.s,G=o.goal,GS={nohi:T('No current handicap','Sin hándicap actual'),early:T('Too early to say','Muy pronto para decir'),on:T('On track','En camino'),behind:T('Behind','Atrasado'),done:T('Reached','Cumplido'),late:T('Date passed','Fecha vencida')},GN={hi:T('Handicap','Hándicap'),avg:T('Average score','Score promedio'),dbl:T('Doubles a round','Dobles por vuelta'),t5:T('Tiger 5 a round','Tiger 5 por vuelta'),putts:T('Putts a round','Putts por vuelta')},gf=function(v){return G.g.metric==='hi'?hcpF(+v):String(Math.round(+v*10)/10);};
-   var cell=function(k,l,b){return '<span class="coC co'+k+'"><small>'+l+'</small>'+b+'</span>';},dim=function(t){return '<em>'+t+'</em>';};
+   var cell=function(k,l,b){return '<span class="coC co'+k+'"><small>'+l+'</small>'+b+'</span>';},dim=function(t){return '<em>'+t+'</em>';},x=o.x;
    var ago=o.ago==null?T('no rounds yet','sin vueltas todavía'):o.ago<=0?T('played today','jugó hoy'):o.ago===1?T('played yesterday','jugó ayer'):T('played '+o.ago+' days ago','jugó hace '+o.ago+' días');
-   return '<button type="button" class="coRow'+(o.pts>=2?' att':'')+'" data-stu="'+esc(s.username)+'">'+
-     '<span class="coC coWho">'+avatarHTML(s.avatar,s.name,38)+'<span><b>'+esc(s.name)+(s.username===ME.username?' <i>'+T('you','vos')+'</i>':'')+'</b><small>'+ago+'</small></span></span>'+
-     cell('Num',T('Last ','Últimas ')+(o.a.n||10),o.a.n?'<b>'+(o.a.stp==null?'·':sgn(o.a.stp,1))+'</b><u>SG '+sgn(o.a.sg,1)+'</u>':dim('·'))+
-     cell('Goal',G?GN[G.g.metric]:T('Goal','Objetivo'),G?'<b>'+(G.now==null?gf(G.g.from):gf(G.now))+' → '+gf(G.g.to)+'</b><span class="coBar"><i style="width:'+Math.round(G.done*100)+'%"></i><s style="left:'+Math.round(G.time*100)+'%"></s></span><u class="st-'+G.st+'">'+GS[G.st]+'</u>':dim(T('not set','sin definir')))+
-     cell('Chg',T('Real change','Cambio real'),o.ch.length?o.ch.slice(0,3).map(function(c){return '<u class="'+(c.good?'up':'dn')+'">'+(c.good?'▲':'▼')+' '+c.t+'</u>';}).join(''):dim(o.R.length<8?T('needs 8 rounds','necesita 8 vueltas'):T('stable','estable')))+
-     cell('Hw',T('Homework, 7 days','Tarea, 7 días'),o.want?'<b>'+o.did+' / '+o.want+'</b><u>'+T('sessions','sesiones')+'</u>':o.open?'<b>'+o.open+'</b><u>'+T('open','abiertas')+'</u>':dim(T('none','ninguna')))+
-     (o.x.d==='hold'?cell('Wk',T('Settling','Asentándose'),'<b>'+pName(o.x.part)+'</b><u>'+T('round '+o.x.hold.played+' of '+o.x.hold.of,'vuelta '+o.x.hold.played+' de '+o.x.hold.of)+'</u>'):cell('Wk',T('Work on','Trabajar en'),o.weak?'<b>'+o.weak.n+'</b><u>'+T('plays like a ','juega como ')+hcpF(o.weak.h)+'</u>':dim(T(o.shot+' of 8 rounds shot by shot',o.shot+' de 8 vueltas tiro a tiro'))))+
-     '<span class="coGo" aria-hidden="true">›</span>'+(o.why.length?'<span class="coWhy">'+o.why.map(function(w){return '<i>'+w+'</i>';}).join('')+'</span>':'')+'</button>';}
+   /* what the decision already says is not said again below it */
+   var said=x.why==='worse'||x.why==='better'?pName(x.part):'',notes=o.ch.filter(function(c){return c.t!==said;}).map(function(c){return '<i class="'+(c.good?'up':'dn')+'">'+(c.good?'▲ ':'▼ ')+c.t+': '+(c.good?T('real improvement','mejora real'):T('real step back','retroceso real'))+'</i>';}).concat(o.why.map(function(w){return '<i>'+w+'</i>';}));
+   return '<button type="button" class="coRow" data-stu="'+esc(s.username)+'" data-d="'+x.d+'">'+
+     '<span class="coC coWho">'+avatarHTML(s.avatar,s.name,38)+'<span><b>'+stName(s)+(s.username===ME.username?' <i>'+T('you','vos')+'</i>':'')+'</b><small>'+ago+'</small></span></span>'+
+     '<span class="coC coCall'+(x.why==='worse'?' dn':x.d==='reinforce'?' up':'')+'"><b>'+decN(x.d)+'</b><u>'+whyLine(x)+(x.why==='stable'?T(', plays like a ',', juega como ')+hcpF(x.plays):'')+'</u></span>'+
+     cell('Num',T('Last 10','Últimas 10'),o.a.n?'<b>'+(o.a.stp==null?'·':sgn(o.a.stp,1))+'</b><u>SG '+sgn(o.a.sg,1)+(o.a.n<10?', '+(o.a.n===1?T('1 round','1 vuelta'):T(o.a.n+' rounds',o.a.n+' vueltas')):'')+'</u>':dim('·'))+
+     (C.goal?cell('Goal',T('Goal','Objetivo'),G?'<b>'+(G.now==null?gf(G.g.from):gf(G.now))+' → '+gf(G.g.to)+'</b><span class="coBar"><i style="width:'+Math.round(G.done*100)+'%"></i><s style="left:'+Math.round(G.time*100)+'%"></s></span><u class="st-'+G.st+'">'+GN[G.g.metric]+', '+lc(GS[G.st])+'</u>':dim(T('not set','sin definir'))):'')+
+     (C.hw?cell('Hw',T('Homework, 7 days','Tarea, 7 días'),o.want?'<b>'+o.did+' / '+o.want+'</b><u>'+T('sessions','sesiones')+'</u>':o.open?'<b>'+o.open+'</b><u>'+T('open','abiertas')+'</u>':dim(T('none','ninguna'))):'')+
+     '<span class="coGo" aria-hidden="true">›</span>'+(notes.length?'<span class="coWhy">'+notes.join('')+'</span>':'')+'</button>';}
  function coachHTML(){
    var hd='<h2 class="coH">'+T('My students','Mis alumnos')+'</h2>';
    if(CMP&&!STU&&ROSTER&&ROSTER.length)return cmpHTML();
@@ -7149,9 +7149,10 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    if(pend.length)h+=sec(T('Asking for you as coach','Te piden como profesor'),pend.map(function(s){return '<div class="frline"><b>'+esc(s.display)+'</b><span><button class="pf_btn" data-stok="'+esc(s.username)+'">'+T('Accept','Aceptar')+'</button> <button class="pf_btn frgrey" data-stno="'+esc(s.username)+'">'+T('Decline','Rechazar')+'</button></span></div>';}).join(''));
    if(!ROSTER)h+='<p class="frsub">'+(ROSTERERR||T('Loading…','Cargando…'))+'</p>';
    else if(!ROSTER.length)h+='<div class="frsec"><h3>'+T('No students yet','Todavía no tenés alumnos')+'</h3><p class="frsub">'+T('A golfer links to you in Settings → My coach, with your username below. You accept, and they appear here.','Un golfista se vincula con vos en Configuración → Mi profesor, con tu usuario de acá abajo. Lo aceptás y aparece acá.')+'</p></div>';
-   else{var L=ROSTER.map(rosterRow).sort(function(a,b){return b.pts-a.pts||(a.s.name<b.s.name?-1:1);}),at=L.filter(function(o){return o.pts>=2;}).length;
-     h+=weekHTML()+'<div class="coTop"><h2>'+T('Everyone','Todos')+'</h2>'+(L.length>1?'<button type="button" class="cB" data-cmp="1">'+T('Compare students','Comparar alumnos')+'</button>':'')+'</div><p class="coSum"><b>'+L.length+'</b> '+(L.length===1?T('student','alumno'):T('students','alumnos'))+' · '+(at?'<b class="dn">'+at+'</b> '+(at===1?T('needs attention','necesita atención'):T('need attention','necesitan atención')):T('nobody needs attention today','nadie necesita atención hoy'))+'</p><div class="coList">'+L.map(rosterCard).join('')+'</div>'+
-       '<p class="frsub coRule">'+T('Real change means eight rounds in a row on one side of the average. One unusual round is only noted; everything else is normal variation. On the goal, the bar is the progress and the mark is the time used.','Cambio real son ocho vueltas seguidas del mismo lado del promedio. Una sola vuelta rara solo se anota; todo lo demás es variación normal. En el objetivo, la barra es el avance y la marca es el tiempo usado.')+'</p>';}
+   else{var RK=function(o){return o.x.why==='worse'?0:{step:1,reinforce:2,hold:3,data:4}[o.x.d];},L=ROSTER.map(rosterRow).sort(function(a,b){return RK(a)-RK(b)||b.pts-a.pts||(a.s.name<b.s.name?-1:1);}),C={goal:L.some(function(o){return o.goal;}),hw:L.some(function(o){return o.open;})};
+     h='<div class="coTop">'+hd+(L.length>1?'<button type="button" class="cB" data-cmp="1">'+T('Compare students','Comparar alumnos')+'</button>':'')+'</div>'+h.slice(hd.length)+
+       '<div class="coList" style="--cols:minmax(170px,1.2fr) 2.3fr .7fr'+(C.goal?' 1.3fr':'')+(C.hw?' .9fr':'')+' 14px"><div class="coHead" aria-hidden="true"><span>'+T('Student','Alumno')+'</span><span>'+T('What to do','Qué hacer')+'</span><span>'+T('Last 10','Últimas 10')+'</span>'+(C.goal?'<span>'+T('Goal','Objetivo')+'</span>':'')+(C.hw?'<span>'+T('Homework, 7 days','Tarea, 7 días')+'</span>':'')+'<span></span></div>'+L.map(function(o){return rosterCard(o,C);}).join('')+'</div>'+
+       '<p class="frsub coRule">'+T('A change is real after eight rounds in a row on one side of the average. Anything less is normal variation.','Un cambio es real después de ocho vueltas seguidas del mismo lado del promedio. Menos que eso es variación normal.')+(C.goal?' '+T('On the goal, the bar is the progress and the mark is the time used.','En el objetivo, la barra es el avance y la marca es el tiempo usado.'):'')+'</p>';}
    h+='<p class="frsub">'+T('Your username, for students to link to you: ','Tu usuario, para que tus alumnos se vinculen: ')+'<b>'+esc(ME.username)+'</b></p>';
    return h+allPlayersHTML();}
  function loadRoster(){return api('coachHome').then(function(j){if(j&&j.ok){ROSTER=j.students||[];ROSTERERR='';}else ROSTERERR=T('Could not load your students. Try again later.','No se pudieron cargar tus alumnos. Probá más tarde.');}).catch(function(){ROSTERERR=T('Offline — try again later.','Sin conexión — probá más tarde.');});}
@@ -7254,25 +7255,15 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
  var DEC={step:['Step in','Intervenir'],hold:['Hold','Esperar'],reinforce:['Reinforce','Reforzar'],data:['Get data','Juntar datos']},decN=function(d){return T(DEC[d][0],DEC[d][1]);};
  /* two students can share a name: then the username goes with it */
  function stName(s){var twin=(ROSTER||[]).filter(function(x){return x.name===s.name;}).length>1;return esc(s.name)+(twin?' <small>@'+esc(s.username)+'</small>':'');}
- function join(L){return L.length<2?L.join(''):L.slice(0,-1).join(', ')+T(' and ',' y ')+L[L.length-1];}
  function whyLine(x){var p=pName(x.part);
    if(x.d==='data')return T(x.have+' of 8 rounds logged shot by shot',x.have+' de 8 vueltas cargadas tiro a tiro');
    if(x.d==='hold')return p+T(', round '+x.hold.played+' of '+x.hold.of+'. Wider scores are expected.',', vuelta '+x.hold.played+' de '+x.hold.of+'. Es normal que los scores varíen más.');
    if(x.d==='reinforce')return p+T(', really better. Next: ',', mejoró de verdad. Sigue: ')+lc(pName(x.focus))+'.';
    return x.why==='worse'?p+T(', a real step back',', un retroceso real'):p+T(', stable over '+x.n+' rounds',', estable en '+x.n+' vueltas');}
- function weekHTML(){
-   var L=ROSTER.map(function(s){return {s:s,x:decision(s.rounds,s.tasks,s.tally)};}),SUB={step:T('Really worse, or stuck','Peor de verdad, o sin moverse'),hold:T('A change is still settling','Un cambio todavía se asienta'),reinforce:T('The change is real','El cambio es real'),data:T('Too few rounds to say','Pocas vueltas para decir')};
-   var h='<section class="wk"><p class="wkH">'+T('What to do this week','Qué hacer esta semana')+'</p><div class="wkL">'+['step','hold','reinforce','data'].map(function(d){var G=L.filter(function(o){return o.x.d===d;});
-     return '<div class="wkG'+(G.length?'':' none')+'" data-d="'+d+'"><h3>'+decN(d)+'</h3><small>'+SUB[d]+'</small>'+(G.length?G.map(function(o){return '<button type="button" data-stu="'+esc(o.s.username)+'"><b>'+stName(o.s)+'</b><span>'+whyLine(o.x)+'</span></button>';}).join(''):'<p>'+T('Nobody','Nadie')+'</p>')+'</div>';}).join('')+'</div>';
-   var TG=CC.together(L.map(function(o){return {u:o.s.username,d:o.x};}));
-   if(TG.length)h+='<div class="wkT"><h3>'+T('Teach them together','Enseñales juntos')+'</h3>'+TG.map(function(g){var K=CC.KINDS[g.kind],P=g.list.map(function(u){return ROSTER.filter(function(s){return s.username===u;})[0];}),F=P.map(function(s){return window.DRILLS.fit(K,s.rounds);}),f=F.every(Boolean),one=f&&F.every(function(d){return d.id===F[0].id;}),lev=one&&!F.every(function(d){return d.detail===F[0].detail;});
-     return '<div class="wkP"><p><b>'+join(P.map(stName))+'</b> '+T('lose most on the same shot: ','pierden más en el mismo tiro: ')+lc(T(K.name[0],K.name[1]))+'.'+(f?'<span>'+T('Homework that fits: ','Tarea que encaja: ')+(one?esc(F[0].title)+(lev?T(', with a target for each one’s level',', con un objetivo para el nivel de cada uno'):''):P.map(function(s,i){return esc(F[i].title)+' ('+stName(s)+')';}).join(', '))+'</span>':'')+'</p>'+(f?'<button type="button" class="cB" data-both="'+esc(g.list.join(','))+'" data-kind="'+g.kind+'">'+(P.length===2?T('Give it to both','Dársela a los dos'):T('Give it to all '+P.length,'Dársela a los '+P.length))+'</button>':'')+'</div>';}).join('')+'</div>';
-   return h+'</section>';}
- /* the same homework for one or several students. Each is saved on its own: whoever fails is named, the rest keep theirs */
- function give(users,kind,btn){var K=CC.KINDS[kind],who=function(u){return (ROSTER||[]).filter(function(s){return s.username===u;})[0]||STU;};if(btn)btn.disabled=true;
-   Promise.all(users.map(function(u){var f=window.DRILLS.fit(K,who(u).rounds);if(!f)return u;   /* each at their own level */
-     return api('taskSave',{user:u,kind:'practice',title:f.title,detail:f.detail,target:{perWeek:f.perWeek,drill:f.id,part:K.part,settle:CC.SETTLE}}).then(function(j){return j&&j.ok?null:u;},function(){return u;});})).then(function(bad){bad=bad.filter(Boolean);
-     MSG=bad.length?T('Could not give it to ','No se pudo dar a ')+join(bad.map(function(u){return who(u).name;}))+T('. Try again.','. Probá de nuevo.'):'';refreshStu();});}
+ /* one tap: the homework that fits, to the student on screen, at their own level */
+ function give(kind,btn){var K=CC.KINDS[kind],s=STU,f=s&&window.DRILLS.fit(K,s.rounds);if(!f)return;btn.disabled=true;
+   var no=function(){MSG=T('Could not give it to ','No se pudo dar a ')+s.name+T('. Try again.','. Probá de nuevo.');};
+   api('taskSave',{user:s.username,kind:'practice',title:f.title,detail:f.detail,target:{perWeek:f.perWeek,drill:f.id,part:K.part,settle:CC.SETTLE}}).then(function(j){if(!(j&&j.ok))no();},no).then(refreshStu);}
  /* after homework changes, the decision is read again */
  function refreshStu(){var s=STU;return Promise.all([loadRoster(),s?api('taskList',{user:s.username}).catch(function(){return null;}):null]).then(function(a){if(s&&s===STU&&a[1]&&a[1].ok)STU.tasks=a[1].tasks;var cv=document.getElementById('coachBody');if(cv)cv._stu=null;var m=MSG;draw();MSG=m&&s===STU?'':MSG;});}
 
@@ -7440,8 +7431,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    el.querySelectorAll('[data-cmp]').forEach(function(b){b.onclick=function(){CMP=true;STU=null;STUQ++;draw();window.scrollTo(0,0);};});
    var cbk=el.querySelector('#cmpBack');if(cbk)cbk.onclick=function(){CMP=false;STUQ++;draw();window.scrollTo(0,0);};
    el.querySelectorAll('[data-met]').forEach(function(b){b.onclick=function(){CMET=b.getAttribute('data-met');draw();var n=document.querySelector('[data-met="'+CMET+'"]');if(n)n.focus({preventScroll:true});};});
-   el.querySelectorAll('[data-both]').forEach(function(b){b.onclick=function(){give(b.getAttribute('data-both').split(','),b.getAttribute('data-kind'),b);};});
-   el.querySelectorAll('[data-give]').forEach(function(b){b.onclick=function(){give([STU.username],b.getAttribute('data-give'),b);};});
+   el.querySelectorAll('[data-give]').forEach(function(b){b.onclick=function(){give(b.getAttribute('data-give'),b);};});
    el.querySelectorAll('[data-part],[data-full]').forEach(function(b){b.onclick=function(){window.STUDENTSTATS.open(STU,AREAK[b.getAttribute('data-part')]||'home');};});
    var crb=el.querySelector('#crOpenB');if(crb)crb.onclick=function(){if(window.OPP)window.OPP.coach(STU.name||STU.username,STU._all||[],STU.tasks||[]);};
    el.querySelectorAll('[data-card]').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-card'),box=document.getElementById('frcard_'+i);if(!box)return;
@@ -8653,7 +8643,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-23 16:30:00';
+ window.__BUILD='2026-12-23 18:10:00';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}

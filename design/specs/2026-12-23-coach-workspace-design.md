@@ -49,3 +49,8 @@ A coach's own student page and two students with the same name must not mix roun
 
 ## Left to the builder
 Exact spacing, chart scales, wording of the questions, and test data.
+
+## Changed after launch
+
+- The week view and the list of everyone are one list: each student appears once, with the decision in the row, most urgent first. Columns nobody fills are not shown.
+- "Teach them together" was removed at the owner's request. Homework is given from each student's page.

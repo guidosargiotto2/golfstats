@@ -112,10 +112,5 @@
     if (better.length) return done('reinforce', 'better', better[better.length - 1], P.order.filter(k => !better.includes(k))[0] || P.order[0]);
     return done('step', 'stable', P.order[0], P.order[0]);
   }
-  /* students who lose most on the same kind of shot, leaving out anyone who should be left alone */
-  function together(list) {
-    const by = {}; arr(list).forEach(s => { if ((s.d.d === 'step' || s.d.d === 'reinforce') && s.d.cost) (by[s.d.cost.kind] = by[s.d.cost.kind] || []).push(s.u); });
-    return Object.keys(by).filter(k => by[k].length > 1).map(kind => ({ kind, list: by[kind] })).sort((a, b) => b.list.length - a.list.length);
-  }
-  return { PARTS, KINDS, SETTLE, expected, share, holesOf, recent, tally, parts, costly, process, taskPart, holds, range, decide, together };
+  return { PARTS, KINDS, SETTLE, expected, share, holesOf, recent, tally, parts, costly, process, taskPart, holds, range, decide };
 });
