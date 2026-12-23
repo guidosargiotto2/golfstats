@@ -2652,10 +2652,16 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
    (r.hlx?'<div style="color:var(--clay);font-size:12px;grid-column:1/-1">'+T('Shot detail in the sheet is one stroke short of the recorded score.')+'</div>':'')+
    '</div>';}
  /* every round of the player, imported sheet history included, each with an id (used by the round review) */
- window.ALLROUNDS=function(){if(window.VIEWAS)return VIEWAS.all;var user=localStorage.getItem('app-user')||'Guido',SV=function(r){return window.SGVIEW?window.SGVIEW(r,'scratch'):r;};
-   return (PLAYERS[user]||[]).map(function(r,i){var o=SV(r);return Object.assign({},o,{id:'imp'+i+'-'+(r.date||'')});})
-     .concat((window.getLoggedRounds?window.getLoggedRounds():[]).map(function(r){return SV(r);})).filter(function(r){return r&&r.date;})
-     .filter(function(r,i,arr){if(String(r.id).indexOf('imp')!==0)return true;return !arr.some(function(x){return String(x.id).indexOf('imp')!==0&&x.date===r.date&&x.score===r.score;});});};   /* a round both imported and logged counts once */
+ /* every part of Statistics asks for this list, hundreds of times in one redraw, and pricing every shot of every round each time froze the page on a long history.
+    It is worked out once and reused while the four things it depends on are the same: who is signed in, their imported rounds, their logged rounds, and the 'around the green' setting.
+    The list is copied on the way out, so a screen that sorts it does not change it for the others */
+ var ARC=null;
+ window.ALLROUNDS=function(){if(window.VIEWAS)return VIEWAS.all.slice();var user=localStorage.getItem('app-user')||'Guido',imp=PLAYERS[user]||[],raw=localStorage.getItem(uckey())||'',atg=window.SGE&&window.SGE.atgYd?window.SGE.atgYd():50,sv=window.SGVIEW;
+   if(ARC&&ARC.user===user&&ARC.imp===imp&&ARC.n===imp.length&&ARC.atg===atg&&ARC.sv===sv&&ARC.raw===raw)return ARC.out.slice();
+   var SV=function(r){return sv?sv(r,'scratch'):r;},have={},own=(window.getLoggedRounds?window.getLoggedRounds():[]).map(function(r){return SV(r);}).filter(function(r){return r&&r.date;});
+   own.forEach(function(r){if(String(r.id).indexOf('imp')!==0)have[r.date+'|'+r.score]=1;});
+   var out=imp.map(function(r,i){var o=SV(r);return Object.assign({},o,{id:'imp'+i+'-'+(r.date||'')});}).concat(own).filter(function(r){return r&&r.date&&(String(r.id).indexOf('imp')!==0||!have[r.date+'|'+r.score]);});
+   ARC={user:user,imp:imp,n:imp.length,atg:atg,sv:sv,raw:raw,out:out};return out.slice();};   /* a round both imported and logged counts once */
  window.LEDGER={render:function(){
    var el=document.getElementById('ledgerList');if(!el)return;
    var user=localStorage.getItem('app-user')||'Guido';
@@ -8643,7 +8649,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-23 18:10:00';
+ window.__BUILD='2026-12-23 19:20:00';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
