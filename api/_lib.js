@@ -79,6 +79,11 @@ async function init() {
       await s`alter table gs_history add column if not exists extra jsonb`;   // a player's own bag and per-hole tendencies, kept with their history
       await s`create table if not exists gs_early (username text primary key, at bigint not null)`;   // the first golfers to log a shot-by-shot round: Pro free for six months from that day
       await s`create table if not exists gs_identities (provider text not null, sub text not null, username text not null, email text, created timestamptz default now(), primary key (provider, sub))`;
+      /* once only (the marker row and the update are one statement): Guido coaches, and he, Manuel, Nicolas and Diego are his accepted students.
+         Whoever already has another coach keeps them, and a student dropped later is not brought back */
+      await s`with once as (insert into gs_settings (k, v) values ('coach_guido_v1', 'done') on conflict (k) do nothing returning k)
+        update gs_profiles set coach = (coach or username = 'guido'), professor = 'guido', prof_status = 'accepted'
+        where username in ('guido', 'manuel', 'nicolas', 'diego') and (professor is null or professor = 'guido') and exists (select 1 from once)`;
       try { if (sig) await s`insert into gs_settings (k, v) values ('schema_sig', ${sig}) on conflict (k) do update set v = excluded.v`; } catch (e) {}
     })().catch(e => { ready = null; throw e; });
   }
