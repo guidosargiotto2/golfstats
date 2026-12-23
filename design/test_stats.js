@@ -159,6 +159,31 @@ console.log('\nThe good side, with one-sided odds');
   check('a 2-sigma day is worded as odds and asks for a repeat', /1-in-|1 en /.test(SRC) && /twice in a row|dos seguidas/.test(SRC));
 }
 
+console.log('\nThe par line: still in position for par after each shot');
+{ const c = {}; vm.createContext(c);
+  vm.runInContext('var window={__LANG:"en"};' + line('var PAR_INPLAY=') + '\n' + line('var PAR_NEAR=') + '\n' + fn('parStages') + '\n' + fn('parPassed') + '\n' + fn('parCollect') + '\nfunction shotsOf(r){return r.H;}\nthis.parStages=parStages;this.parPassed=parPassed;this.parCollect=parCollect;', c);
+  const P = (par, S) => c.parPassed(par, S);
+  check('a par 4 has four steps, a par 3 three, a par 5 five', c.parStages(4).length === 4 && c.parStages(3).length === 3 && c.parStages(5).length === 5);
+  check('the steps say what position keeps par alive', /in play/i.test(c.parStages(4)[0][1]) && /green or inside 30/i.test(c.parStages(4)[1][1]) && /holed or inside 3 ft/i.test(c.parStages(4)[2][1]) && /holed/i.test(c.parStages(4)[3][1]) && /green or inside 30/i.test(c.parStages(3)[0][1]) && /in play/i.test(c.parStages(5)[1][1]));
+  const T = { lie: 'tee', dist: 400 }, F = d => ({ lie: 'fw', dist: d }), R = d => ({ lie: 'rough', dist: d }), U = d => ({ lie: 'putt', dist: d });
+  check('green in regulation and two putts: every step', P(4, [T, F(150), U(25), U(2)]) === 4);
+  check('a scrambling par (missed green, chip to 2 ft, one putt) also passes every step', P(4, [T, F(150), R(20), U(2)]) === 4);
+  check('a bogey from a missed 2-footer fails only the last step; a first putt left 5 ft fails the third', P(4, [T, F(150), U(30), U(2), U(1)]) === 3 && P(4, [T, F(150), U(30), U(5), U(1)]) === 2);
+  check('a chip left 8 ft fails the third step', P(4, [T, F(150), R(20), U(8), U(1)]) === 2);
+  check('an approach that misses by 40 yards fails the second step', P(4, [T, F(150), R(40), U(6), U(1)]) === 1);
+  check('a penalty off the tee fails the first step', P(4, [{ lie: 'tee', dist: 400, pen: 1 }, F(150), U(20), U(2)]) === 0);
+  check('a penalty on the approach fails the second step, even if the ball then sits on the green', P(4, [T, { lie: 'fw', dist: 150, pen: 1 }, U(20), U(2)]) === 1);
+  check('a birdie passes every step', P(4, [T, F(150), U(12)]) === 4 && P(5, [{ lie: 'tee', dist: 520 }, F(230), U(20), U(3)]) === 5);
+  check('par 3: tee shot inside 30 yd, chip in: every step', P(3, [{ lie: 'tee', dist: 160 }, R(25)]) === 3 && P(3, [{ lie: 'tee', dist: 160 }, R(45), U(5), U(1)]) === 0);
+  check('par 5: two shots in play, third on or near, fourth close, holed', P(5, [{ lie: 'tee', dist: 520 }, F(260), F(100), U(30), U(3)]) === 5 && P(5, [{ lie: 'tee', dist: 520 }, { lie: 'sand', dist: 260 }, F(100), U(30), U(3)]) === 0);
+  check('a short-bucket putt still counts as inside 3 ft', P(4, [T, F(150), U(20), { lie: 'putt', dist: 4, bk: 's' }]) === 4);
+  const rows = [{ H: [{ par: 4, shots: [T, F(150), U(25), U(2)] }, { par: 4, shots: [T, F(150), R(40), U(6), U(1)] }, { par: 4, shots: [T, F(150), U(30), U(5), U(1)] }] }];
+  const D = c.parCollect(rows);
+  check('every hole reaches step 1; only the holes that passed a step reach the next', D[4].reach[0] === 3 && D[4].reach[1] === 3 && D[4].reach[2] === 2 && D[4].reach[3] === 1 && D[4].pass[3] === 1 && D[4].cn === 1, D[4]);
+  check('the output is par or better, not clean par', !/clean par|par limpio/i.test(fn('parHTML')) && /par or better/i.test(fn('parHTML')));
+  check('a step is named weakest only with 20 holes reaching it, and the strokes-worth line hides without data (no 1.3 fallback)', /reach\[i\]\s*>=\s*MIN/.test(fn('parHTML')) && !/:1\.3/.test(fn('parHTML')));
+}
+
 console.log('\nPutts entered with a length key');
 { const c = {}; vm.createContext(c);
   vm.runInContext(line('var PAR_INPLAY=') + '\n' + fn('parPassed') + '\n' + fn('compAsk') + '\n' + fn('rsQuality') + '\nthis.parPassed=parPassed;this.compAsk=compAsk;this.rsQuality=rsQuality;this.window={__LANG:"en"};', c);
