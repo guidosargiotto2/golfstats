@@ -1833,7 +1833,7 @@ function SGSHARE(H){var lo={ott:.29,app:.39,atg:.18,putt:.14},hi={ott:.24,app:.3
 window.SGSHARE=SGSHARE;
 function shotsOf(r){
  if(r.hl){const LM={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};return r.hl.map(a=>{const sh=[],re=/([tfrsxp])([\d.]+)(\**)/g;let m;while((m=re.exec(a[2])))sh.push({lie:LM[m[1]],dist:+m[2],pen:m[3].length});return {par:a[0],shots:sh};});}
- if(r.holes)return r.holes.filter(h=>h&&h.shots&&h.shots.length).map(h=>({par:h.par,shots:h.shots.map(x=>({lie:x.lie,dist:+x.dist,pen:x.pen||0}))}));
+ if(r.holes)return r.holes.filter(h=>h&&h.shots&&h.shots.length).map(h=>({par:h.par,shots:h.shots.map(x=>{var o={lie:x.lie,dist:+x.dist,pen:x.pen||0};if(x.bk)o.bk=x.bk;return o;})}));   /* the length-key bucket travels with the putt */
  return null;}
 function rawSG(r){                                         /* cached per record: raw phases + shot counts per phase */
  const E=window.SGE,key=E&&E.atgYd?E.atgYd():50;
@@ -2140,7 +2140,7 @@ function parPassed(par,S){
  if(par>=4)checks.push(function(){return inPlay(0);});
  if(par===5)checks.push(function(){return inPlay(1);});
  checks.push(function(){return fp<=par-2&&!pen(0,fp);});
- checks.push(function(){return fp>=n||fp+1>=n||+S[fp+1].dist<=3;});
+ checks.push(function(){return fp>=n||fp+1>=n||+S[fp+1].dist<=3||S[fp+1].bk==='s';});   /* a putt entered with the "short" key (≤5 ft, stored 4) counts as inside 3 ft: the golfer did not measure it */
  checks.push(function(){return n-fp<=2;});
  var k=0;for(;k<checks.length;k++){if(!checks[k]())break;}return k;}
 function parCollect(rows){
@@ -3893,7 +3893,7 @@ function dropPred(){var h=R.holes[R.cur],n=confShots(h).length;window.__noPred=1
 function finishHole(adv){var h=R.holes[R.cur];h._rePred=false;
  /* a distance typed in the next-shot row but not confirmed with Enter is still a shot: finishing the hole keeps it */
  try{var te=document.querySelector('#lgBody tr.entry input.lc[data-typed="1"]');if(te&&+te.dataset.entry===R.cur&&confShots(h).length>=1){var tv=String(te.value||'').trim(),tn=parseInt(tv,10);
-   if(tv!==''&&!isNaN(tn)&&tn>0){var tl=te.dataset.lie;h.shots=confShots(h);h.shots.push({lie:tl,dist:(tl==='putt')?tn:U2Y(tn),pen:0,conf:true});te.removeAttribute('data-typed');save();}}
+   if(tv!==''&&!isNaN(tn)&&tn>0){var tl=te.dataset.lie;h.shots=confShots(h);var tsh={lie:tl,dist:(tl==='putt')?tn:U2Y(tn),pen:0,conf:true};if(tl==='putt'&&te.dataset.bk)tsh.bk=te.dataset.bk;h.shots.push(tsh);te.removeAttribute('data-typed');save();}}
    else if(!h.done&&!window.__noPred&&h._predTaken!==confShots(h).length){   /* once only: if finishing stops for a question (a missing club, the card), the next attempt must not log another predicted shot */   /* a predicted shot left as it stands when the hole is finished: the prediction was right, so it is logged */
      var pe=document.querySelector('#lgBody tr.entry.pred input.lc.on');if(pe&&+pe.dataset.entry===R.cur&&confShots(h).length>=1){var pv=parseInt(String(pe.value||'').trim(),10),pl=pe.dataset.lie;
        if(pv>0&&pl&&pl!=='tee'){h.shots=confShots(h);h.shots.push({lie:pl,dist:(pl==='putt')?pv:U2Y(pv),pen:0,conf:true});h._predTaken=h.shots.length;try{var ptr=pe.closest('tr');if(ptr)ptr.classList.remove('pred');pe.classList.remove('on');}catch(_){}save();}}}}catch(e){}
@@ -4655,7 +4655,7 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
        /* first Enter after navigating = drop the cursor in to edit the yards; second Enter = confirm */
        if(el.dataset.stage!=='editing'){el.dataset.stage='editing';var L=(el.value||'').length;try{el.setSelectionRange(L,L);}catch(_){}return;}
        var h=+el.dataset.entry,v=(el.value||'').trim();
-       if(v!==''){var lie=el.dataset.lie,raw=Math.max(1,parseInt(v,10)||1),dist=(lie==='putt')?raw:U2Y(raw);entryBusy=true;R.holes[h].shots.push({lie:lie,dist:dist,pen:0,conf:true});render();focusEntry();setTimeout(function(){entryBusy=false;},0);return;}
+       if(v!==''){var lie=el.dataset.lie,raw=Math.max(1,parseInt(v,10)||1),dist=(lie==='putt')?raw:U2Y(raw),ns={lie:lie,dist:dist,pen:0,conf:true};if(lie==='putt'&&el.dataset.bk)ns.bk=el.dataset.bk;delete el.dataset.bk;entryBusy=true;R.holes[h].shots.push(ns);render();focusEntry();setTimeout(function(){entryBusy=false;},0);return;}
        var pr=predictNext(h);if(pr&&pr.lie!==''&&pr.dist!==''){entryBusy=true;R.holes[h].shots.push({lie:pr.lie,dist:pr.dist,pen:0,conf:true});render();focusEntry();setTimeout(function(){entryBusy=false;},0);}return;}
      /* Enter on the tee cell → commit the length, reveal the prediction, jump to it */
      if(el.dataset.ydtee!=null){var thi=+el.dataset.ydtee,hole=R.holes[thi];teeCommit(thi,el.value);teeArmed=true;hole._armed=true;save();render();focusEntry();return;}
@@ -5472,6 +5472,9 @@ function rsAnalysis(r,hl,ph){
 /* under the round: the next logging level, what it adds, and that it is only a little more typing */
 /* ===== the round inside the golfer's history: one round says little, the run of rounds says whether the game is changing.
    Paid plans see it; Free sees what it would say, and the way to get it ===== */
+/* data quality: how many putts of the round were entered with a length key (bucket) instead of a measured distance */
+function rsQuality(r){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;},n=0,b=0;(r&&r.holes||[]).forEach(function(h){((h&&h.shots)||[]).forEach(function(x){if(x&&x.conf!==false&&x.lie==='putt'){n++;if(x.bk)b++;}});});
+  if(!b)return '';return '<p class="rsQ">'+T(b+' of '+n+' putts were entered by length key (short, medium, long): their strokes gained are approximate.',b+' de '+n+' putts se cargaron con tecla de largo (corto, medio, largo): sus golpes ganados son aproximados.')+'</p>';}catch(e){return '';}}
 function rsHist(r){try{var es=window.__LANG==='es',T=function(a,b){return es?b:a;};var noLim=0;
   var pl=localStorage.getItem('gs-token')?(localStorage.getItem('gs-plan')||''):'',free=pl==='free';
   if(free)return '<div class="rsHist lock"><div class="rsMoreK">'+T('This round in your history','Esta vuelta en tu historia')+'</div><h4>'+T('Was this round you, or just a day?','¿Esta vuelta fuiste vos, o fue solo un día?')+'</h4>'+
@@ -6086,7 +6089,7 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
    return sh+lv;})()+   /* handicap by category stays in Statistics: one round has too few shots per category to rate it */   /* even from one round: the handicap each part of the game played at */
   rsBestWorst(r)+
   '<h3 class="rsH">'+T('What this round says','Qué dice esta vuelta')+'</h3>'+rsAnalysis(r,hl,ph)+
-  (opt.public?(r._hist?rsHistDraw(r._hist,true):'')+rsCTA(r):rsHist(r)+(window.forecastHTML?forecastHTML('rsFc'):'')+(rsOff(r)||rsMore(r)))+
+  (opt.public?(r._hist?rsHistDraw(r._hist,true):'')+rsCTA(r):rsHist(r)+rsQuality(r)+(window.forecastHTML?forecastHTML('rsFc'):'')+(rsOff(r)||rsMore(r)))+
   ((!opt.public&&r.notes)?'<div class="rsNotes"><div><span>'+T('Notes','Notas')+'</span>'+rsE(r.notes)+'</div></div>':'')+
   '</div>';
  document.body.appendChild(el);el.__rsOpt=opt;document.documentElement.classList.add('rsOpen');
@@ -11385,9 +11388,9 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
  var fire=function(el,type,key){if(key)el.dispatchEvent(new KeyboardEvent('keydown',{key:key,bubbles:true,cancelable:true}));else el.dispatchEvent(new Event(type,{bubbles:true}));};
  pad.addEventListener('pointerdown',function(e){e.preventDefault();});   /* keep the cell focused */
  pad.addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b||!cur||!document.body.contains(cur))return;var k=b.getAttribute('data-k'),el=cur;
-   if(/^\d$/.test(k)){var v=fresh?'':String(el.value||'');fresh=false;v=(v+k).replace(/^0+(\d)/,'$1');if(v.length>3)return;el.value=v;fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
-   if(k==='del'){fresh=false;el.value=String(el.value||'').slice(0,-1);fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
-   if(/^set:/.test(k)){fresh=false;el.value=k.slice(4);fire(el,'input');k='ok';}   /* a length key: the number goes in and the shot is taken, as ✓ would */
+   if(/^\d$/.test(k)){var v=fresh?'':String(el.value||'');fresh=false;v=(v+k).replace(/^0+(\d)/,'$1');if(v.length>3)return;el.value=v;delete el.dataset.bk;fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
+   if(k==='del'){fresh=false;el.value=String(el.value||'').slice(0,-1);delete el.dataset.bk;fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
+   if(/^set:/.test(k)){fresh=false;el.value=k.slice(4);el.dataset.bk={4:'s',12:'m',30:'l'}[k.slice(4)]||'';fire(el,'input');k='ok';}   /* a length key: a representative distance goes in, the bucket is kept on the shot (bk: s ≤5 ft, m 6–20, l 21+), and the shot is taken, as ✓ would */
    if(k==='tab'){fire(el,null,'Tab');setTimeout(function(){var a=document.activeElement;if(a&&a.matches&&a.matches(SEL)){cur=a;fresh=true;build(a);}},20);return;}
    if(k==='hole'){if(b.disabled)return;var bh=document.getElementById('btnHoled');wantUntil=0;hide();try{el.blur();}catch(_){}if(bh){bh.click();wantUntil=Date.now()+1800;}return;}
    if(k==='x'){wantUntil=0;fire(el,'change');el.blur();hide();return;}

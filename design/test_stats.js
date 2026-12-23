@@ -139,5 +139,17 @@ section('On-target circle');
   check('a recovery shot has no circle', at('scratch0', 'rec', 120) === 0);
 }
 
+console.log('\nPutts entered with a length key');
+{ const c = {}; vm.createContext(c);
+  vm.runInContext(line('var PAR_INPLAY=') + '\n' + fn('parPassed') + '\n' + fn('compAsk') + '\n' + fn('rsQuality') + '\nthis.parPassed=parPassed;this.compAsk=compAsk;this.rsQuality=rsQuality;this.window={__LANG:"en"};', c);
+  const P = (s) => c.parPassed(4, s);
+  const hit = { lie: 'tee', dist: 400 }, app = { lie: 'fw', dist: 150 };
+  check('a first putt entered as "short" (stored 4 ft, bucket s) passes the within-3-ft step like a tap-in', P([hit, app, { lie: 'putt', dist: 20 }, { lie: 'putt', dist: 4, bk: 's' }]) === 4 && P([hit, app, { lie: 'putt', dist: 20 }, { lie: 'putt', dist: 4 }]) === 2);
+  check('a "medium" second putt does not', P([hit, app, { lie: 'putt', dist: 20 }, { lie: 'putt', dist: 12, bk: 'm' }]) === 2);
+  check('the process question is still asked on a short-bucket putt (it may be 5 ft), never on a tap-in', c.compAsk({ lie: 'putt', dist: 4, bk: 's' }) === true && c.compAsk({ lie: 'putt', dist: 3 }) === false);
+  const r = { holes: [{ par: 4, shots: [hit, app, { lie: 'putt', dist: 12, bk: 'm' }, { lie: 'putt', dist: 4, bk: 's' }] }, { par: 3, shots: [{ lie: 'tee', dist: 150 }, { lie: 'putt', dist: 8 }, { lie: 'putt', dist: 2 }] }] };
+  check('the report says how many putts were entered by length key', /2 of 4 putts/.test(c.rsQuality(r)) && c.rsQuality({ holes: [{ par: 3, shots: [{ lie: 'tee', dist: 150 }, { lie: 'putt', dist: 8 }] }] }) === '', c.rsQuality(r));
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

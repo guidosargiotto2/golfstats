@@ -2150,3 +2150,6 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 .scCheck .scChk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:3px 0}.scCheck .scChk em{font-style:normal;font-weight:700;color:var(--pine)}.scCheck .scChk.ok em{color:#2f7a4a}
 .scCheck button{font:600 12px var(--cond);padding:4px 10px;border:1.5px solid var(--pine);border-radius:999px;background:#fff;color:var(--pine);cursor:pointer}.scCheck button:hover{background:var(--pine);color:#fff}
 .lgscope button.dpSpzBar.big{height:20px}.dpSpzBar.big i{display:flex;align-items:center;justify-content:center;font:600 10px var(--cond);color:#2a2a20;white-space:nowrap;overflow:hidden}.dpSpzBar.big i.l{color:#fff}
+
+/* report: data-quality note */
+.rsQ{font:italic 13px/1.4 var(--serif);color:var(--ink-soft);margin:6px 0 0;padding:0 2px}
