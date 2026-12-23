@@ -44,13 +44,18 @@ const hw = (d, part, x) => Object.assign({ kind: 'practice', target: Object.assi
 { const x = R(19); const d = D(x.slice().reverse()); check('order of arrival does not matter', JSON.stringify(d) === JSON.stringify(D(x))); }
 for (const bad of [null, undefined, [null, 5, {}, { date: 'x' }]]) check('no usable rounds: get data', D(bad).d === 'data');
 check('homework from a drill finds its part', C.taskPart({ target: { drill: 'z' } }, id => id === 'z' ? 'putt' : '') === 'putt' && C.taskPart({ target: { metric: 'p3' } }) === 'putt' && C.taskPart({ target: { part: 'nope' } }) === '');
+{ const old = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), t = (n, st) => [{ created: old(n), status: st, target: { part: 'putt', settle: 40 } }]; check('finished homework stops counting after a year', C.holds(t(400, 'done'), []).length === 0 && C.holds(t(300, 'done'), []).length === 1 && C.holds(t(400, 'open'), []).length === 1); }
+check('nothing to measure means no hold, whatever the drill', C.taskPart({ target: { part: 'none', drill: 'z' } }, () => 'putt') === '');
+{ const c = new Date(2026, 5, 10, 23, 30), h = C.holds([{ created: c.toISOString(), status: 'open', target: { part: 'app' } }], [{ date: '2026-06-11', holesPlayed: 18 }]); check('the hold starts on the local day', h[0].from === '2026-06-10' && h[0].played === 1, h); }
 
 console.log('\nThe evidence');
-const ty = { n: 19, k: { a150: [60, -26, 12, -1.2, 40, -20], a100: [50, -5, 5, -.5, 5, -.5], a50: [5, -9, 0, 0, 0, 0], p10: [90, -2, 0, 0, 0, 0] } };
+const ty = { n: 19, k: { a150: [60, -26, 12, -1.2, 40, -20, 18], a100: [50, -5, 5, -.5, 5, -.5, 1], a50: [5, -9, 0, 0, 0, 0, 0], p10: [90, -2, 0, 0, 0, 0, 0] } };
 { const c = C.costly(ty, 'app', 12); check('the kind of shot that costs most, never from under 8 shots', c.kind === 'a150' && near(c.perRound, 60 / 19, .01) && near(c.loss, (26 - 60 * 1.06 * 17 * .39 / 24) / 19, .02), c); check('nothing to say without shots', C.costly(null, 'app', 12) === null && C.costly({ n: 0, k: {} }, 'app', 12) === null); }
 { const c = C.costly({ n: 19, k: { a150: [60, 20, 0, 0, 0, 0] } }, 'app', 12); check('better than their level is not a cost', c === null, c); }
 { const p = C.process(ty, 'app'); check('decision first when skipping costs more', p.verdict === 'decision' && near(p.y, -1.7 / 17, .001) && near(p.n, -20.5 / 45, .001), p); }
-check('swing first when following it changes nothing', C.process({ n: 9, k: { a150: [40, -4, 20, -2, 20, -2] } }, 'app').verdict === 'swing');
+check('swing first when following it changes nothing', C.process({ n: 9, k: { a150: [400, -40, 200, -20, 200, -20, 40] } }, 'app').verdict === 'swing');
+check('a gap chance can explain is not a verdict', C.process({ n: 9, k: { a150: [40, -4, 20, -1, 20, -4, 8] } }, 'app').verdict === 'unclear' && C.process({ n: 9, k: { a150: [40, -4, 20, -2, 20, -2, 8] } }, 'app').verdict === 'unclear');
+{ let x = 7, wrong = 0; const u = () => (x = (x * 16807) % 2147483647) / 2147483647, g = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(6.283185 * u()) * .4; for (let t = 0; t < 2000; t++) { const o = [0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < 60; i++) { const v = g(), j = i % 2 ? 2 : 4; o[0]++; o[1] += v; o[j]++; o[j + 1] += v; o[6] += v * v; } if (C.process({ n: 9, k: { a150: o } }, 'app').verdict === 'decision') wrong++; } check('no true effect: decision named in fewer than 1 of 20', wrong / 2000 < .05, wrong / 2000); }
 check('not known under 10 of each', C.process({ n: 9, k: { a150: [40, -4, 9, -2, 20, -2] } }, 'app') === null);
 { const d = D(R(19), [], ty); check('the decision carries its evidence', d.cost.kind === 'a150' && d.proc.verdict === 'decision', d); }
 { const s = (u, d, k) => ({ u, d: { d, cost: k ? { kind: k } : null } }); const g = C.together([s('a', 'step', 'a150'), s('b', 'reinforce', 'a150'), s('c', 'hold', 'a150'), s('d', 'step', 'p5'), s('e', 'step', null), s('f', 'step', null)]); check('teach together: same shot, nobody who should be left alone', g.length === 1 && g[0].list.join() === 'a,b', g); }

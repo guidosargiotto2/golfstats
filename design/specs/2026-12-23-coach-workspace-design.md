@@ -33,7 +33,7 @@ The student shows one decision. Between parts: Step in for a real step back, the
 
 ## What supports the decision
 - **What costs most:** the kind of shot with the largest loss a round (shots a round x loss per shot). At least 8 shots.
-- **Swing or decision?** Loss per shot with the process followed against skipped, for that part of the game. At least 10 of each; otherwise it says it is not known. Worded as a clue, not proof.
+- **Swing or decision?** Loss per shot with the process followed against skipped, for that part of the game. At least 10 of each; otherwise it says it is not known. A verdict is named only when the gap is larger than chance explains; otherwise it says the numbers do not say (added after review). Worded as a clue, not proof.
 - **Homework that fits:** the drill library's first match for that situation, given in one tap.
 - **Ask in the lesson:** one fixed question for each kind of shot, English and Spanish.
 

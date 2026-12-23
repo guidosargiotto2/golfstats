@@ -50,12 +50,12 @@
     if (d <= atg) return s.lie === 'sand' ? 'bk' : d > 30 ? 's20' : 's0';
     return d >= 200 ? 'a200' : d >= 150 ? 'a150' : d >= 100 ? 'a100' : d >= 50 ? 'a50' : 'a20';
   }
-  /* shots by kind: [shots, strokes gained, shots with the process followed, their strokes gained, shots with it skipped, theirs] */
+  /* shots by kind: [shots, strokes gained, shots with the process followed, their strokes gained, shots with it skipped, theirs, and the sum of squares of both groups, for their spread] */
   function tally(rounds, atgYd) {
     const atg = atgYd >= 10 && atgYd <= 100 ? +atgYd : 50, k = {}; let n = 0;
     arr(rounds).forEach(r => { const H = holesOf(r); if (!H.length) return; n++;
-      H.forEach(h => h.s.forEach((s, i) => { const nx = h.s[i + 1], g = expected(s.lie, s.dist) - (nx ? expected(nx.lie, nx.dist) : 0) - 1 - s.pen, o = k[kindOf(s, i, h.par, atg)] = k[kindOf(s, i, h.par, atg)] || [0, 0, 0, 0, 0, 0];
-        o[0]++; o[1] += g; if (s.comp !== null && !(s.lie === 'putt' && s.dist <= 3)) { const j = s.comp ? 2 : 4; o[j]++; o[j + 1] += g; } })); });
+      H.forEach(h => h.s.forEach((s, i) => { const nx = h.s[i + 1], g = expected(s.lie, s.dist) - (nx ? expected(nx.lie, nx.dist) : 0) - 1 - s.pen, o = k[kindOf(s, i, h.par, atg)] = k[kindOf(s, i, h.par, atg)] || [0, 0, 0, 0, 0, 0, 0];
+        o[0]++; o[1] += g; if (s.comp !== null && !(s.lie === 'putt' && s.dist <= 3)) { const j = s.comp ? 2 : 4; o[j]++; o[j + 1] += g; o[6] += g * g; } })); });
     Object.keys(k).forEach(x => { k[x] = k[x].map(v => Math.round(v * 1000) / 1000); });
     return { n, k };
   }
@@ -78,19 +78,21 @@
     Object.keys(t.k).forEach(k => { const o = t.k[k]; if (!KINDS[k] || KINDS[k].part !== part || o[0] < MIN_SHOTS) return; const loss = -(o[1] + per * o[0]) / t.n; if (loss >= .05 && (!best || loss > best.loss)) best = { kind: k, perRound: o[0] / t.n, loss }; });
     return best;
   }
-  /* the same golfer with and without the process, inside one part. A clue, not proof */
+  /* the same golfer with and without the process, inside one part. A gap is named only when it is at least twice its own margin of error,
+     and 'swing' only when there are enough shots to rule out a gap that matters. Everything else is 'unclear'. A clue, not proof */
   function process(t, part) {
-    if (!t || !t.k) return null; const s = [0, 0, 0, 0];
-    Object.keys(t.k).forEach(k => { if (KINDS[k] && KINDS[k].part === part) for (let i = 0; i < 4; i++) s[i] += t.k[k][i + 2]; });
+    if (!t || !t.k) return null; const s = [0, 0, 0, 0, 0];
+    Object.keys(t.k).forEach(k => { if (KINDS[k] && KINDS[k].part === part) for (let i = 0; i < 5; i++) s[i] += t.k[k][i + 2] || 0; });
     if (s[0] < MIN_PROCESS || s[2] < MIN_PROCESS) return null;
-    const y = s[1] / s[0], n = s[3] / s[2]; return { y, n, followed: s[0] / (s[0] + s[2]), verdict: y - n >= .05 ? 'decision' : 'swing' };
+    const y = s[1] / s[0], n = s[3] / s[2], gap = y - n, sd = Math.sqrt(Math.max(0, s[4] - s[0] * y * y - s[2] * n * n) / (s[0] + s[2] - 2)), err = 2 * sd * Math.sqrt(1 / s[0] + 1 / s[2]); return { y, n, followed: s[0] / (s[0] + s[2]), verdict: gap >= .05 && gap >= err ? 'decision' : gap < .05 && gap + err < .1 ? 'swing' : 'unclear' };
   }
   const METRIC = { ott: 'ott', fw: 'ott', app: 'app', gir: 'app', atg: 'atg', putt: 'putt', putts: 'putt', p3: 'putt' };
-  function taskPart(t, areaOf) { const g = (t && t.target) || {}; if (PARTS.includes(g.part)) return g.part; if (METRIC[g.metric]) return METRIC[g.metric]; const a = g.drill && areaOf ? areaOf(g.drill) : ''; return PARTS.includes(a) ? a : ''; }
+  function taskPart(t, areaOf) { const g = (t && t.target) || {}; if (g.part === 'none') return ''; if (PARTS.includes(g.part)) return g.part; if (METRIC[g.metric]) return METRIC[g.metric]; const a = g.drill && areaOf ? areaOf(g.drill) : ''; return PARTS.includes(a) ? a : ''; }
+  const localDay = x => { const s = String(x || ''); if (s.length <= 10) return s; const d = new Date(s); return isNaN(d) ? s.slice(0, 10) : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   /* homework whose change is still settling: fewer rounds since it was given than the settling time */
   function holds(tasks, rounds, areaOf) {
-    const R = usable(rounds);
-    return arr(tasks).map(t => { const part = taskPart(t, areaOf), from = String((t && t.created) || '').slice(0, 10); if (!part || !from || (t.status !== 'open' && t.status !== 'done')) return null;
+    const R = usable(rounds), yearAgo = localDay(new Date(Date.now() - 365 * 864e5).toISOString());
+    return arr(tasks).map(t => { const part = taskPart(t, areaOf), from = localDay(t && t.created); if (!part || !from || (t.status !== 'open' && !(t.status === 'done' && from >= yearAgo))) return null;   /* finished homework counts for a year */
       const of = num(t.target.settle) || SETTLE, played = R.filter(r => r.date > from).length; return played < of ? { part, played, of, title: t.title || '', from } : null; })
       .filter(Boolean).sort((a, b) => a.from < b.from ? 1 : a.from > b.from ? -1 : 0);
   }

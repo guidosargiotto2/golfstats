@@ -2734,7 +2734,7 @@ window.STUDENTSTATS=(function(){
    var nv=document.getElementById('tabnav'),cs=nv&&getComputedStyle(nv);b.style.top=(cs&&cs.position==='sticky'?nv.offsetHeight+(parseFloat(cs.top)||0):0)+'px';   /* below the site's own header, never behind it */
    b.innerHTML='<button type="button" id="stuBack"></button><p><b></b><span></span></p>';var nm=VIEWAS.name;
    b.querySelector('button').textContent='← '+LX('Back to '+nm,'Volver a '+nm);b.querySelector('b').textContent=LX('Statistics of '+nm,'Estadísticas de '+nm);
-   b.querySelector('span').textContent=LX('View only. This is the page '+nm+' sees, so “you” means '+nm+'.','Solo lectura. Es la página que ve '+nm+': cuando dice “vos”, habla de '+nm+'.');
+   b.querySelector('span').textContent=LX('View only. These are the numbers of '+nm+', so “you” means '+nm+'.','Solo lectura. Son los números de '+nm+': cuando dice “vos”, habla de '+nm+'.');
    b.querySelector('button').onclick=function(){if(window.FRIENDS)window.FRIENDS.keep();if(window.showView)window.showView('coach');window.scrollTo(0,0);};}
  function open(stu,tab){
    if(window.VIEWAS)close();stu=clean(stu)||{};var P=stu.prefs||{},ab=stu.about||{},n=function(x){return x==null||x===''||isNaN(+x)?null:+x;},L=(stu.rounds||[]).filter(function(r){return r&&typeof r==='object'&&r.date;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
@@ -2746,7 +2746,7 @@ window.STUDENTSTATS=(function(){
    PLAYER=VIEWAS.name+'\u200b';BASE=[];CUSTOM=L;kpiRange='all';   /* the invisible mark keeps a student who shares the coach's name apart from the coach */
    document.body.classList.add('viewAs');bar();window.showView('stats');if(window.STATSNAV)window.STATSNAV.tab(tab||'home');window.scrollTo(0,0);}
  function close(){if(!keep)return;var k=keep;keep=null;window.VIEWAS=null;window.PROF=k.prof;PLAYER=k.player;BASE=PLAYERS[PLAYER]||[];CUSTOM=load(ckey(),[]);kpiRange=k.range;document.body.classList.remove('viewAs');
-   var b=document.getElementById('stuBar');if(b)b.remove();try{window.STATSNAV.tab('home');}catch(e){}try{renderAll();}catch(e){}}
+   var b=document.getElementById('stuBar');if(b)b.remove();document.querySelectorAll('.stInfo').forEach(function(e){e.remove();});try{window.STATSNAV.tab('home');}catch(e){}try{renderAll();}catch(e){}}
  return {open:open,close:close};
 })();
 
@@ -7112,7 +7112,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
  function rosterRow(s){
    var R=(s.rounds||[]).filter(function(r){return r&&r.date&&(r.holesPlayed==null||r.holesPlayed>=18);}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;}),o={s:s,R:R,a:agg(R,10),why:[],pts:0,ch:[]};
    var flag=function(p,t){o.pts+=p;o.why.push(t);};
-   o.last=R.length?R[R.length-1].date:null;o.ago=o.last?daysAgo(o.last):null;
+   o.last=s.last||(R.length?R[R.length-1].date:null);o.ago=o.last?daysAgo(o.last):null;
    /* what really changed, by the rule of the golfer's own charts */
    [['stp',['Score','Score'],1]].concat(AREAS.map(function(a){return [a[0],a[1],0];})).forEach(function(m){
      var x=window.OPP&&window.OPP.signal?window.OPP.signal(R.map(function(r){return r[m[0]];}),m[2]):null;if(!x||x.k==='need'||x.k==='ok')return;
@@ -7269,12 +7269,13 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    var h='<section class="wk"><p class="wkH">'+T('What to do this week','Qué hacer esta semana')+'</p><div class="wkL">'+['step','hold','reinforce','data'].map(function(d){var G=L.filter(function(o){return o.x.d===d;});
      return '<div class="wkG'+(G.length?'':' none')+'" data-d="'+d+'"><h3>'+decN(d)+'</h3><small>'+SUB[d]+'</small>'+(G.length?G.map(function(o){return '<button type="button" data-stu="'+esc(o.s.username)+'"><b>'+stName(o.s)+'</b><span>'+whyLine(o.x)+'</span></button>';}).join(''):'<p>'+T('Nobody','Nadie')+'</p>')+'</div>';}).join('')+'</div>';
    var TG=CC.together(L.map(function(o){return {u:o.s.username,d:o.x};}));
-   if(TG.length)h+='<div class="wkT"><h3>'+T('Teach them together','Enseñales juntos')+'</h3>'+TG.map(function(g){var K=CC.KINDS[g.kind],P=g.list.map(function(u){return ROSTER.filter(function(s){return s.username===u;})[0];}),f=window.DRILLS.fit(K,P[0].rounds);
-     return '<div class="wkP"><p><b>'+join(P.map(stName))+'</b> '+T('lose most on the same shot: ','pierden más en el mismo tiro: ')+lc(T(K.name[0],K.name[1]))+'.'+(f?'<span>'+T('Homework that fits: ','Tarea que encaja: ')+esc(f.title)+'</span>':'')+'</p>'+(f?'<button type="button" class="cB" data-both="'+esc(g.list.join(','))+'" data-kind="'+g.kind+'">'+(P.length===2?T('Give it to both','Dársela a los dos'):T('Give it to all '+P.length,'Dársela a los '+P.length))+'</button>':'')+'</div>';}).join('')+'</div>';
+   if(TG.length)h+='<div class="wkT"><h3>'+T('Teach them together','Enseñales juntos')+'</h3>'+TG.map(function(g){var K=CC.KINDS[g.kind],P=g.list.map(function(u){return ROSTER.filter(function(s){return s.username===u;})[0];}),F=P.map(function(s){return window.DRILLS.fit(K,s.rounds);}),f=F.every(Boolean),one=f&&F.every(function(d){return d.id===F[0].id;}),lev=one&&!F.every(function(d){return d.detail===F[0].detail;});
+     return '<div class="wkP"><p><b>'+join(P.map(stName))+'</b> '+T('lose most on the same shot: ','pierden más en el mismo tiro: ')+lc(T(K.name[0],K.name[1]))+'.'+(f?'<span>'+T('Homework that fits: ','Tarea que encaja: ')+(one?esc(F[0].title)+(lev?T(', with a target for each one’s level',', con un objetivo para el nivel de cada uno'):''):P.map(function(s,i){return esc(F[i].title)+' ('+stName(s)+')';}).join(', '))+'</span>':'')+'</p>'+(f?'<button type="button" class="cB" data-both="'+esc(g.list.join(','))+'" data-kind="'+g.kind+'">'+(P.length===2?T('Give it to both','Dársela a los dos'):T('Give it to all '+P.length,'Dársela a los '+P.length))+'</button>':'')+'</div>';}).join('')+'</div>';
    return h+'</section>';}
  /* the same homework for one or several students. Each is saved on its own: whoever fails is named, the rest keep theirs */
- function give(users,kind,btn){var K=CC.KINDS[kind],who=function(u){return (ROSTER||[]).filter(function(s){return s.username===u;})[0]||STU;},f=window.DRILLS.fit(K,who(users[0]).rounds);if(!f)return;if(btn)btn.disabled=true;
-   Promise.all(users.map(function(u){return api('taskSave',{user:u,kind:'practice',title:f.title,detail:f.detail,target:{perWeek:f.perWeek,drill:f.id,part:K.part,settle:CC.SETTLE}}).then(function(j){return j&&j.ok?null:u;},function(){return u;});})).then(function(bad){bad=bad.filter(Boolean);
+ function give(users,kind,btn){var K=CC.KINDS[kind],who=function(u){return (ROSTER||[]).filter(function(s){return s.username===u;})[0]||STU;};if(btn)btn.disabled=true;
+   Promise.all(users.map(function(u){var f=window.DRILLS.fit(K,who(u).rounds);if(!f)return u;   /* each at their own level */
+     return api('taskSave',{user:u,kind:'practice',title:f.title,detail:f.detail,target:{perWeek:f.perWeek,drill:f.id,part:K.part,settle:CC.SETTLE}}).then(function(j){return j&&j.ok?null:u;},function(){return u;});})).then(function(bad){bad=bad.filter(Boolean);
      MSG=bad.length?T('Could not give it to ','No se pudo dar a ')+join(bad.map(function(u){return who(u).name;}))+T('. Try again.','. Probá de nuevo.'):'';refreshStu();});}
  /* after homework changes, the decision is read again */
  function refreshStu(){var s=STU;return Promise.all([loadRoster(),s?api('taskList',{user:s.username}).catch(function(){return null;}):null]).then(function(a){if(s&&s===STU&&a[1]&&a[1].ok)STU.tasks=a[1].tasks;var cv=document.getElementById('coachBody');if(cv)cv._stu=null;var m=MSG;draw();MSG=m&&s===STU?'':MSG;});}
@@ -7313,9 +7314,9 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    else if(x.why==='worse')h+=T(part+' has been below their average for eight rounds in a row. That is a real step back, not a bad day.',part+' lleva ocho vueltas seguidas abajo de su promedio. Es un retroceso real, no un mal día.');
    else h+=T(part+' has been stable for '+x.n+' rounds, and plays like a '+hcpF(x.plays)+' handicap. More of the same practice gives the same result: something has to change.',part+' está estable hace '+x.n+' vueltas, y juega como un hándicap '+hcpF(x.plays)+'. Más de la misma práctica da el mismo resultado: algo tiene que cambiar.');
    h+='</p></div><dl>';var K=x.cost&&CC.KINDS[x.cost.kind],q=x.proc;
-   h+=row(T('What costs most','Qué cuesta más'),K?T(K.name[0],K.name[1])+'. '+T(x.cost.perRound.toFixed(1)+' shots a round, '+x.cost.loss.toFixed(1)+' strokes a round lost against golfers of their level.',x.cost.perRound.toFixed(1)+' tiros por vuelta, '+x.cost.loss.toFixed(1)+' golpes por vuelta perdidos contra golfistas de su nivel.'):T('No single kind of shot stands out.','Ningún tipo de tiro se destaca.'));
+   h+=row(T('What costs most','Qué cuesta más'),K?T(K.name[0],K.name[1])+'. '+T(x.cost.perRound.toFixed(1)+' shots a round, '+x.cost.loss.toFixed(1)+' strokes a round lost against golfers of their level.',x.cost.perRound.toFixed(1)+' tiros por vuelta, '+x.cost.loss.toFixed(1)+' golpes por vuelta perdidos contra golfistas de su nivel.'):STU._tn?T('No single kind of shot stands out.','Ningún tipo de tiro se destaca.'):T('Not known: their rounds have no detail of each shot.','No se sabe: sus vueltas no tienen el detalle de cada tiro.'));
    if(q)var pc=Math.round(q.followed*100);
-   h+=row(T('Swing or decision?','¿Swing o decisión?'),!q?T('Not known yet: it takes 10 shots with their process followed and 10 without.','Todavía no se sabe: hacen falta 10 tiros con su proceso cumplido y 10 sin cumplir.'):q.verdict==='decision'?T('Decision first. They follow their process on '+pc+'% of these shots; each one that skips it costs '+(q.y-q.n).toFixed(2)+' strokes more. A clue, not proof.','Primero la decisión. Cumple su proceso en el '+pc+'% de estos tiros; cada tiro sin proceso cuesta '+(q.y-q.n).toFixed(2)+' golpes más. Es una pista, no una prueba.'):T('Swing first. They follow their process on '+pc+'% of these shots, and skipping it costs nothing here. A clue, not proof.','Primero el swing. Cumple su proceso en el '+pc+'% de estos tiros, y saltearlo acá no cuesta nada. Es una pista, no una prueba.'));
+   h+=row(T('Swing or decision?','¿Swing o decisión?'),!q?T('Not known yet: it takes 10 shots with their process followed and 10 without.','Todavía no se sabe: hacen falta 10 tiros con su proceso cumplido y 10 sin cumplir.'):q.verdict==='decision'?T('Look at the decision first. They followed their process on '+pc+'% of these shots, and those went '+(q.y-q.n).toFixed(2)+' strokes better each. More than chance explains, but a clue, not proof.','Mirá primero la decisión. Cumplió su proceso en el '+pc+'% de estos tiros, y esos salieron '+(q.y-q.n).toFixed(2)+' golpes mejor cada uno. Es más de lo que explica el azar, pero es una pista, no una prueba.'):q.verdict==='swing'?T('Look at the swing first. They followed their process on '+pc+'% of these shots, and those went no better than the rest. A clue, not proof.','Mirá primero el swing. Cumplió su proceso en el '+pc+'% de estos tiros, y esos no salieron mejor que el resto. Es una pista, no una prueba.'):T('The numbers do not say. They followed their process on '+pc+'% of these shots, and the gap with the rest is within chance.','Los números no lo dicen. Cumplió su proceso en el '+pc+'% de estos tiros, y la diferencia con el resto puede ser azar.'));
    if(x.d!=='hold'){var k0=K?x.cost.kind:Object.keys(CC.KINDS).filter(function(k){return CC.KINDS[k].part===x.focus;})[0],f=K?window.DRILLS.fit(K,STU.rounds):null;
      if(f)h+=row(T('Homework that fits','Tarea que encaja'),esc(f.title)+' <button type="button" class="cGive" data-give="'+k0+'">'+T('Give it to ','Dársela a ')+NM+'</button>');
      if(K)h+=row(T('Ask in the lesson','Preguntá en la clase'),'“'+T(K.ask[0],K.ask[1])+'”');}
@@ -7324,7 +7325,8 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    if(!STU)return '';
    var rounds=(STU.rounds||[]).filter(function(r){return r&&typeof r==='object';}).sort(function(a,b){return (a.date||'')<(b.date||'')?1:-1;}),R=R18(rounds),AB=STU.about||{};
    STU._all=rounds;STU._rounds=rounds;
-   var x=decision(rounds,STU.tasks,CC.tally(CC.recent(rounds),(STU.prefs||{}).atgYd)),last=rounds.length&&rounds[0].date?daysAgo(rounds[0].date):null;
+   var tl=CC.tally(CC.recent(rounds),(STU.prefs||{}).atgYd),x=decision(rounds,STU.tasks,tl);STU._tn=tl.n;
+   var last=rounds.length&&rounds[0].date?daysAgo(rounds[0].date):null;
    var facts=[AB.homeClub?esc(AB.homeClub):'',num(AB.hi)!=null?T('Handicap ','Hándicap ')+hcpF(num(AB.hi)):'',last==null?'':last<=0?T('Played today','Jugó hoy'):last===1?T('Played yesterday','Jugó ayer'):T('Played '+last+' days ago','Jugó hace '+last+' días'),rounds.length===1?T('1 round','1 vuelta'):T(rounds.length+' rounds',rounds.length+' vueltas')].filter(Boolean);
    var h='<header class="cHd"><div><h2>'+esc(STU.name)+'</h2><p>'+facts.join('. ')+'.</p></div><div class="cHb">'+((ROSTER||[]).length>1?'<button type="button" class="cB" data-cmp="1">'+T('Compare','Comparar')+'</button>':'')+'<button type="button" class="cB" id="crOpenB">'+T('Coach report','Informe para el profesor')+'</button><button type="button" class="cB main" data-full="1">'+T('Full statistics','Estadísticas completas')+'</button></div></header>'+callHTML(x);
    var M=AREAS.map(function(a){return {k:a[0],m:measure(R,a[0],0)};}),sc=scaleOf(M.map(function(o){return o.m;}),1),more=R.length===40&&rounds.length>40;
@@ -7390,7 +7392,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    if(!ME){if(el)el.innerHTML='<p class="frsub">'+(MSG||'…')+'</p>';if(ac)ac.innerHTML=MSG?'<p class="frsub">'+esc(MSG)+'</p>':'';return;}
    if(el){el.innerHTML=msg+compareHTML()+feedHTML()+findHTML();wire(el);}
    var cv=document.getElementById('coachBody');
-   if(cv&&shown('view-coach')&&!(STU&&!MSG&&cv._stu===STU&&document.getElementById('frStu'))){cv._stu=STU;cv.innerHTML=msg+coachHTML();wire(cv);var cb=document.getElementById('coBack');if(cb)cb.onclick=function(){STU=null;draw();window.scrollTo(0,0);loadRoster().then(draw);};
+   if(cv&&shown('view-coach')&&!(STU&&!MSG&&cv._stu===STU&&document.getElementById('frStu'))){cv._stu=STU;cv.innerHTML=msg+coachHTML();wire(cv);var cb=document.getElementById('coBack');if(cb)cb.onclick=function(){STU=null;STUQ++;draw();window.scrollTo(0,0);loadRoster().then(draw);};
      tips(cv);     var hc=document.getElementById('hwCoach');if(hc&&STU&&window.HW)window.HW.mountCoach(hc,STU.username,STU._all||[],refreshStu);}
    if(ac){ac.innerHTML=msg+planHTML()+profHTML()+privacyHTML()+aiHTML()+dataHTML()+(ME.admin?'<div class="pgHead pgAdmH">Admin</div>':'')+adminHTML();if(window.PGRP&&window.PGRP.fold)window.PGRP.fold(ac);wire(ac);wireData(ac);wireAI(ac);
      var pc=document.getElementById('plChooser');if(pc&&window.PLANS&&window.PLANS.chooser)window.PLANS.chooser(pc);}
@@ -7440,7 +7442,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    el.querySelectorAll('[data-stno]').forEach(function(b){b.onclick=function(){var nm=b.getAttribute('data-stnm');if(nm&&!confirm(T('Stop coaching '+nm+'? You will no longer see their rounds. Only they can link to you again.','¿Dejar de entrenar a '+nm+'? No vas a ver más sus vueltas. Solo esa persona puede volver a vincularse.')))return;STU=null;act('profRespond',{user:b.getAttribute('data-stno'),accept:false});};});
    el.querySelectorAll('[data-stu]').forEach(function(b){b.onclick=function(){b.disabled=true;var q=++STUQ;Promise.all([api('student',{user:b.getAttribute('data-stu')}),api('taskList',{user:b.getAttribute('data-stu')}).catch(function(){return null;})]).then(function(a){var j=a[0];if(j&&j.ok)j.tasks=(a[1]&&a[1].tasks)||[];if(q!==STUQ||!shown('view-coach'))return;if(j&&j.ok){STU=j;MSG='';}else{MSG=T('Could not open that student.','No se pudo abrir ese alumno.');}draw();window.scrollTo(0,0);}).catch(function(){if(q!==STUQ)return;MSG=T('Offline — try again later.','Sin conexión — probá más tarde.');draw();});};});
    el.querySelectorAll('[data-cmp]').forEach(function(b){b.onclick=function(){CMP=true;STU=null;STUQ++;draw();window.scrollTo(0,0);};});
-   var cbk=el.querySelector('#cmpBack');if(cbk)cbk.onclick=function(){CMP=false;draw();window.scrollTo(0,0);};
+   var cbk=el.querySelector('#cmpBack');if(cbk)cbk.onclick=function(){CMP=false;STUQ++;draw();window.scrollTo(0,0);};
    el.querySelectorAll('[data-met]').forEach(function(b){b.onclick=function(){CMET=b.getAttribute('data-met');draw();var n=document.querySelector('[data-met="'+CMET+'"]');if(n)n.focus({preventScroll:true});};});
    el.querySelectorAll('[data-both]').forEach(function(b){b.onclick=function(){give(b.getAttribute('data-both').split(','),b.getAttribute('data-kind'),b);};});
    el.querySelectorAll('[data-give]').forEach(function(b){b.onclick=function(){give([STU.username],b.getAttribute('data-give'),b);};});
@@ -8339,7 +8341,7 @@ const BAG={};
        '<textarea id="hwD" rows="3" maxlength="1000" placeholder="'+T('How to do it, what to focus on','Cómo hacerlo, en qué enfocarse')+'"></textarea>'+
        '<div class="hwP"><label>'+T('Sessions per week','Sesiones por semana')+' <input id="hwPW" type="number" min="0" max="14" value="3"></label><label>'+T('Due','Vence')+' <input id="hwDue" type="date"></label></div>'+
        '<div class="hwC" style="display:none"><label>'+T('Stat','Estadística')+' <select id="hwM">'+mOpts+'</select></label><label><select id="hwOp"><option value="le">≤</option><option value="ge">≥</option></select></label><label>'+T('Target','Objetivo')+' <input id="hwV" type="number" step="0.1" value="1"></label><label>'+T('over next','en las próximas')+' <input id="hwN" type="number" min="1" max="20" value="5"> '+T('rounds','vueltas')+'</label></div>'+
-       '<div class="hwS"><label>'+T('What it should change','Qué debería cambiar')+' <select id="hwPart"><option value="">'+T('Nothing to measure','Nada para medir')+'</option>'+[['ott',T('Off the tee','Desde el tee')],['app','Approach'],['atg',T('Around the green','Alrededor del green')],['putt',T('Putting','Putt')]].map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>';}).join('')+'</select></label><label>'+T('Rounds to settle','Vueltas para asentarse')+' <input id="hwSt" type="number" min="1" max="40" value="10"></label></div>'+
+       '<div class="hwS"><label>'+T('What it should change','Qué debería cambiar')+' <select id="hwPart"><option value="none">'+T('Nothing to measure','Nada para medir')+'</option>'+[['ott',T('Off the tee','Desde el tee')],['app','Approach'],['atg',T('Around the green','Alrededor del green')],['putt',T('Putting','Putt')]].map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>';}).join('')+'</select></label><label>'+T('Rounds to settle','Vueltas para asentarse')+' <input id="hwSt" type="number" min="1" max="40" value="10"></label></div>'+
        '<button class="pf_btn" id="hwSave">'+T('Assign','Asignar')+'</button><span class="hwMsg"></span></div></details></div>';
      var form=el.querySelector('.hwForm');try{if(window.DRILLS)window.DRILLS.coachPicker(form,rounds);}catch(e){}
      el.querySelectorAll('input[name=hwk]').forEach(function(r){r.onchange=function(){var c=el.querySelector('input[name=hwk]:checked').value==='challenge';form.querySelector('.hwP').style.display=c?'none':'';form.querySelector('.hwC').style.display=c?'':'none';};});
@@ -8349,7 +8351,8 @@ const BAG={};
          target:c?{metric:el.querySelector('#hwM').value,op:el.querySelector('#hwOp').value,value:el.querySelector('#hwV').value,rounds:el.querySelector('#hwN').value}:{perWeek:el.querySelector('#hwPW').value,drill:form.getAttribute('data-drill')||''}};
        body.target.part=el.querySelector('#hwPart').value;body.target.settle=el.querySelector('#hwSt').value;
        if((body.title||'').trim().length<3){msg.textContent=T('Add a title.','Agregá un título.');return;}
-       api('taskSave',body).then(function(r){if(r&&r.ok){if(changed)changed();else mountCoach(el,username,rounds);}else msg.textContent=T('Could not save.','No se pudo guardar.');});};
+       var sb=this;if(sb.disabled)return;sb.disabled=true;var no=function(){sb.disabled=false;msg.textContent=T('Could not save.','No se pudo guardar.');};
+       api('taskSave',body).then(function(r){if(r&&r.ok){if(changed)changed();else mountCoach(el,username,rounds);}else no();}).catch(no);};
      el.querySelectorAll('[data-hwst]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-hwst').split(':');if(a[0]==='deleted'&&!confirm(T('Delete this homework?','¿Borrar esta tarea?')))return;api('taskStatus',{id:a[1],status:a[0]}).then(function(){if(changed)changed();else mountCoach(el,username,rounds);});};});
    }).catch(function(){el.innerHTML='';});}
  window.HW={loadMine:loadMine,mountCoach:mountCoach,evalChallenge:evalChallenge};
@@ -8654,7 +8657,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-23 12:10:41';
+ window.__BUILD='2026-12-23 16:30:00';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -10605,11 +10608,11 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
      '<label class="prPickS">'+T('Or pick from the library ('+D.length+')','O elegí de la biblioteca ('+D.length+')')+'<select><option value="">—</option>'+opt+'</select></label>';
    form.insertBefore(box,form.firstChild);
    var fill=function(id){var d=BY[id];if(!d)return;var t=form.querySelector('#hwT'),dd=form.querySelector('#hwD'),pw=form.querySelector('#hwPW'),pr=form.querySelector('input[name=hwk][value=practice]');if(pr&&!pr.checked){pr.checked=true;if(pr.onchange)pr.onchange();}
-     if(t)t.value=titleOf(d);if(dd)dd.value=howOf(d)+' '+T('Goal: ','Objetivo: ')+goalOf(d,S.lvl);if(pw)pw.value=d.pl==='course'?1:2;var pt=form.querySelector('#hwPart');if(pt)pt.value={tee:'ott',app:'app',short:'atg',putt:'putt'}[d.a]||'';form.setAttribute('data-drill',id);box.querySelectorAll('[data-pick]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-pick')===id);});};
+     if(t)t.value=titleOf(d);if(dd)dd.value=howOf(d)+' '+T('Goal: ','Objetivo: ')+goalOf(d,S.lvl);if(pw)pw.value=d.pl==='course'?1:2;var pt=form.querySelector('#hwPart');if(pt)pt.value={tee:'ott',app:'app',short:'atg',putt:'putt'}[d.a]||'none';form.setAttribute('data-drill',id);box.querySelectorAll('[data-pick]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-pick')===id);});};
    box.addEventListener('click',function(e){var b=e.target.closest('[data-pick]');if(b)fill(b.getAttribute('data-pick'));});
    box.querySelector('select').onchange=function(){if(this.value)fill(this.value);};}
- /* the drill for one kind of shot, at the student's level: used by the coach's page */
- function fit(K,rounds){var S=situation(rounds),A={ott:'tee',app:'app',atg:'short',putt:'putt'}[K.part],pick=function(c){return drillsFor({k:c,pref:null},S.lvl,null,S).filter(function(d){return d.a===A||(K.cond===c&&d.a!=='mind'&&d.a!=='score');})[0];},d=pick(K.cond)||pick({ott:'t.gen',app:'a.gen',atg:'s.gen',putt:'p.gen'}[K.part]);
+ /* the drill for one kind of shot, at the student's level: used by the coach's page. Only the kind and the level decide, so the week (light rounds) and the student's page (full rounds) always name the same one */
+ function fit(K,rounds){var S={lvl:situation(rounds).lvl},A={ott:'tee',app:'app',atg:'short',putt:'putt'}[K.part],pick=function(c){return drillsFor({k:c,pref:null},S.lvl,null,S).filter(function(d){return d.a===A||(K.cond===c&&d.a!=='mind'&&d.a!=='score');})[0];},d=pick(K.cond)||pick({ott:'t.gen',app:'a.gen',atg:'s.gen',putt:'p.gen'}[K.part]);
    return d?{id:d.id,title:titleOf(d),detail:howOf(d)+' '+T('Goal: ','Objetivo: ')+goalOf(d,S.lvl),perWeek:d.pl==='course'?1:2}:null;}
  window.DRILLS={fit:fit,all:D,by:BY,situation:situation,suggest:suggest,coachPicker:coachPicker,count:D.length,purpose:purposeOf,kind:kindOf,reload:loadDrills};Object.defineProperty(window.DRILLS,'count',{get:function(){return D.length;}});
  if(tok())loadDrills();
