@@ -1234,7 +1234,7 @@ html.rsOpen{overflow:hidden}
 #demoSlot{margin-top:22px}
 .scCC{margin-top:10px}.scCC label{display:flex;flex-direction:column;gap:5px;font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 .scCC select{max-width:420px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:14px var(--sans);color:var(--ink);text-transform:none;letter-spacing:0}
-#view-profile.pfMe .pgrp:not([data-k="personal"]):not([data-k="about"]),#view-profile.pfMe .pgHead,#view-profile.pfMe #obRedo{display:none!important}#view-profile.pfMe .pgrp>summary{pointer-events:none;cursor:default}#view-profile.pfMe .pgrp>summary .pgS,#view-profile.pfMe .pgrp>summary::after,#view-profile.pfMe .pgrp>summary .pgC{display:none!important}#view-profile.pfMe .pgrp{margin-bottom:18px}
+#view-profile.pfMe .pgrp:not([data-k="personal"]):not([data-k="about"]):not([data-k="procs"]):not([data-k="ideas"]),#view-profile.pfMe .pgHead,#view-profile.pfMe #obRedo{display:none!important}#view-profile.pfMe .pgrp>summary{pointer-events:none;cursor:default}#view-profile.pfMe .pgrp>summary .pgS,#view-profile.pfMe .pgrp>summary::after,#view-profile.pfMe .pgrp>summary .pgC{display:none!important}#view-profile.pfMe .pgrp{margin-bottom:18px}
 #view-profile.pfSet .pgrp[data-k="personal"],#view-profile.pfSet .pgrp[data-k="about"]{display:none!important}
 #gimBox{display:none!important}   /* Garmin import hidden for now */
 .tnext.pready{box-shadow:0 0 0 3px var(--sand,#d8c48c),0 6px 14px -6px rgba(15,58,44,.6);animation:pReady 1.1s ease-in-out infinite}
@@ -2040,3 +2040,5 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 @media (max-width:900px){.coRow{grid-template-columns:1fr 1fr}.coWho{grid-column:1/-1}.coGo{display:none}}
 @media (max-width:760px){#view-coach .coH{display:none}.tabnav .acctCoach{display:block!important}.tabnav .acctCoach[style*="none"]{display:none!important}}
 @media (prefers-reduced-motion:reduce){.coRow{transition:none}.coRow:hover{transform:none}}
+
+#view-profile:not(.pfMe) .pgrp[data-k="procs"],#view-profile:not(.pfMe) .pgrp[data-k="ideas"]{display:none!important}   /* Processes and Ideas live in Profile, not in Settings */
