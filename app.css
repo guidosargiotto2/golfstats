@@ -2106,3 +2106,6 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 }
 /* upright: VTA and TOT share the narrow back nine, so their headers are a size smaller and never touch */
 @media (max-width:520px){#rsheet .scStack .scRh td.scTotH{font-size:11px!important;letter-spacing:0}#rsheet .scStack .scRh td.scGrand{width:33px}}
+
+/* the caddie: a card on top of Clubs, read before the round */
+#stBody .cadCard{border-color:var(--sand-deep,#b89a52)}#stBody .cadT td b{color:var(--pine)}#stBody .cadT small{color:var(--ink-soft)}

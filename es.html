@@ -115,7 +115,7 @@ window.__exCard=function(){try{var es=function(){return window.__LANG==='es';};i
 <meta name="apple-mobile-web-app-title" content="Golfimbul">
 <meta name="application-name" content="Golfimbul">
 <meta name="theme-color" content="#0f3a2c">
-<script src="/coach-core.js"></script><script src="/sg-levels.js"></script><link rel="stylesheet" href="/app.css"><!-- the styles of the page live in app.css (served and cached as a file); this first block above holds only what the first paint needs -->
+<script src="/coach-core.js"></script><script src="/sg-levels.js"></script><script src="/caddie.js"></script><link rel="stylesheet" href="/app.css"><!-- the styles of the page live in app.css (served and cached as a file); this first block above holds only what the first paint needs -->
 
 
 
@@ -1861,6 +1861,12 @@ var BENCH_GAP={scratch0:{ott:1.12,app:1.56,atg:0.76,putt:0.56},s80:{ott:2.52,app
 function benchGap(b,r){if(b==='tour')return {ott:0,app:0,atg:0,putt:0,tot:0};var G=BENCH_GAP[b];if(!G){var H=benchH(r||{},b);if(H==null||isNaN(+H))H=0;var A=1.06*(+H+5),S=SGSHARE(+H);G={ott:A*S.ott,app:A*S.app,atg:A*S.atg,putt:A*S.putt};}return {ott:G.ott,app:G.app,atg:G.atg,putt:G.putt,tot:G.ott+G.app+G.atg+G.putt};}
 function benchShot(b,r,role){var G=benchGap(b,r),n={ott:14,app:24,atg:8,putt:31};return (G[role]||0)/(n[role]||1);}
 /* the same gap, shaped by the shot: a 15 handicap loses more from 200 yards than from 100, more on a 5 foot putt than on a 3 footer (sg-levels.js); a level without a table (goal, own handicap) keeps the flat share */
+/* the caddie's reading of the golfer's bag (caddie.js), cached until the rounds change */
+var __cad=null;
+function caddieBag(){try{if(!window.CADDIE)return null;var A=window.ALLROUNDS?window.ALLROUNDS():[],key=A.length+'|'+(A.length?A[A.length-1].date+(A[A.length-1].upd||''):'')+'|'+(localStorage.getItem('app-user')||'');
+  if(__cad&&__cad.key===key)return __cad.bag;var bag=CADDIE.bag(A);__cad={key:key,bag:bag};return bag;}catch(e){return null;}}
+function caddieTee(yd,par){try{var B=caddieBag();if(!B)return null;return CADDIE.tee(B,yd,par,benchAutoKey());}catch(e){return null;}}
+window.caddieBag=caddieBag;window.caddieTee=caddieTee;
 function benchShotAt(b,r,role,lie,dist,par){try{if(window.SGL&&window.SGL.gap[b])return SGL.adjust(b,lie,dist,par,atgYd());}catch(e){}return benchShot(b,r,role);}
 window.benchShotAt=benchShotAt;
 window.benchGap=benchGap;window.benchShot=benchShot;
@@ -4338,8 +4344,7 @@ function renderHoleBar(hi){
    
    (h.card?(function(){var lg=confShots(h).reduce(function(n,x){return n+1+(x.pen||0);},0),ok=(h.done||h._sank)&&lg===h.card;if(ok)return '';   /* the shots match the card: the hole score already says it */
      return '<span class="cardchip'+(ok?' ok':'')+'" title="'+(window.__LANG==='es'?'Score de tu tarjeta':'Score from your card')+'">'+(window.__LANG==='es'?'Tarjeta ':'Card ')+h.card+'</span>';})():'')+
-   ''+'</div>'+
-   '<div class="hbR"><button type="button" style="margin-left:0" class="savedchip'+((Date.now()-(window.__lgSavedT||0))<1500?' flash':'')+'" id="lgSaved" title="'+(window.__LANG==='es'?'Tu vuelta se guarda sola después de cada tiro':'Your round saves itself after every shot')+'">✓ '+(window.__LANG==='es'?'Guardada':'Saved')+'</button></div>'+
+'" id="lgSaved" title="'+(window.__LANG==='es'?'Tu vuelta se guarda sola después de cada tiro':'Your round saves itself after every shot')+'">✓ '+(window.__LANG==='es'?'Guardada':'Saved')+'</button></div>'+
    ((PROF.assumeSetup&&!R._tour)?'':
       /* on a phone, once the hole is under way the markers and the flag fold into one line: the table needs the room. A tap opens them again */
       ((window.matchMedia&&matchMedia('(pointer:coarse)').matches&&confShots(h).length>1&&!h._adjOpen&&!R._tour)
@@ -11024,6 +11029,19 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
      '<text x="'+c0+'" y="18" text-anchor="middle" class="clbA">'+T('PAST','PASADO')+'</text><text x="'+c0+'" y="'+(S2-6)+'" text-anchor="middle" class="clbA">'+T('SHORT','CORTO')+'</text><text x="10" y="'+(c0-6)+'" class="clbA">'+T('LEFT','IZQ.')+'</text><text x="'+(S2-10)+'" y="'+(c0-6)+'" text-anchor="end" class="clbA">'+T('RIGHT','DER.')+'</text></svg>'+
      '<div class="clbTK"><div><span>'+T('Dispersion ellipse: half of the putts finish inside it','Elipse de dispersión: la mitad de los putts termina adentro')+'</span>'+rows+'<small class="clbDs" style="margin-top:6px">'+T('Long axis × short axis, in feet. A smaller ellipse means tighter putting from that length.','Eje largo × eje corto, en pies. Una elipse más chica es un putt más preciso desde esa distancia.')+'</small></div>'+
      '<p class="oppN">'+T('The hole is the center. A holed putt counts at the center; a missed putt sits on the side you marked, as far out as your next putt was long. Dots are the misses. Rings in feet. Only rounds where you logged the miss side.','El hoyo es el centro. Un putt embocado cuenta en el centro; uno errado va del lado que marcaste, tan lejos como fue largo tu putt siguiente. Los puntos son los errados. Anillos en pies. Solo vueltas donde cargaste el lado del error.')+'</p></div></div></div></div>';}catch(e){return '';}}
+ /* the caddie's card: which club off the tee, hole by hole length, and what it knows of each tee club */
+ function caddieCard(L){try{var B=window.caddieBag?caddieBag():null;if(!B)return '';var es=window.__LANG==='es',lv=benchAutoKey(),teeC=Object.keys(B).filter(function(k){return /^(Dr|\dW|\dH)$/.test(k)&&B[k].tee>0;}).sort(function(a,b){return B[b].tee-B[a].tee;});
+   var ready=teeC.filter(function(k){return B[k].tee>=CADDIE.MIN;});
+   var head='<div class="clbCard cadCard"><h4 class="lvH">Caddie</h4>';
+   if(!ready.length){var need=teeC.length?teeC.slice(0,3).map(function(k){return k+' '+B[k].tee+'/'+CADDIE.MIN;}).join(' · '):'';
+     return head+'<p class="oppN">'+T('Log the club on your tee shots and the caddie learns each one: how far it goes, which way it misses and how often it finds a penalty. Twelve tee shots with a club and it says which club to take on each hole, and where to aim.','Cargá el palo en tus salidas y el caddie aprende cada uno: cuánto va, hacia dónde falla y cuántas veces termina en penalidad. Con doce salidas con un palo te dice qué palo usar en cada hoyo, y a dónde apuntar.')+(need?' <b>'+need+'</b>':'')+'</p></div>';}
+   var rows=[[330,4],[370,4],[410,4],[450,4],[500,5],[540,5]].map(function(x){var d=CADDIE.tee(B,x[0],x[1],lv);if(!d.best)return '';var b=d.best,n=d.list[1];
+     return '<tr><td>'+T('Par '+x[1]+' · '+x[0]+' yd','Par '+x[1]+' · '+x[0]+' yd')+'</td><td><b>'+b.club+'</b></td><td>'+(b.aim===0?T('middle','centro'):(b.aim>0?T(b.aim+' yd right',b.aim+' yd derecha'):T((-b.aim)+' yd left',(-b.aim)+' yd izquierda')))+'</td><td>'+b.e.toFixed(2)+'</td><td>'+(n?n.club+' '+n.e.toFixed(2)+(d.gain>=0.03?' <small>(+'+d.gain.toFixed(2)+')</small>':''):'·')+'</td></tr>';}).join('');
+   var clubs=ready.map(function(k){var o=B[k];return '<tr><td><b>'+k+'</b> <small>'+o.tee+'</small></td><td>'+(o.carry!=null?Math.round(o.carry)+' yd':'·')+'</td><td>'+(o.lats>=5?(Math.abs(o.bias)<3?T('straight','recto'):(o.bias<0?T(Math.round(-o.bias)+' yd left',Math.round(-o.bias)+' yd izquierda'):T(Math.round(o.bias)+' yd right',Math.round(o.bias)+' yd derecha'))):'·')+'</td><td>'+(o.sd!=null?'±'+Math.round(o.sd)+' yd':'·')+'</td><td>'+Math.round(100*o.pen)+'%</td></tr>';}).join('');
+   return head+'<p class="oppN">'+T('Read before your round. Which club off the tee, by hole length, and where to aim: from your own shots with each club, priced with the table of a golfer at your level. Expected strokes to hole out from the tee; the next best club beside it.','Para leer antes de la vuelta. Qué palo en la salida, según el largo del hoyo, y a dónde apuntar: de tus propios tiros con cada palo, valuados con la tabla de un golfista de tu nivel. Golpes esperados para embocar desde el tee; al lado, el siguiente mejor palo.')+'</p>'+
+     '<div class="crW"><table class="crT2 cadT"><thead><tr><th>'+T('Hole','Hoyo')+'</th><th>'+T('Club','Palo')+'</th><th>'+T('Aim','Apuntar')+'</th><th>'+T('Expected','Esperado')+'</th><th>'+T('Next best','Siguiente')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+     '<div class="crW"><table class="crT2 cadT"><thead><tr><th>'+T('Tee club','Palo de salida')+'</th><th>'+T('Carry','Vuelo')+'</th><th>'+T('Bias','Desvío')+'</th><th>'+T('Spread','Dispersión')+'</th><th>'+T('Penalties','Penalidades')+'</th></tr></thead><tbody>'+clubs+'</tbody></table></div>'+
+     (teeC.length>ready.length?'<p class="oppN">'+T('Still learning: ','Todavía aprendiendo: ')+teeC.filter(function(k){return B[k].tee<CADDIE.MIN;}).map(function(k){return k+' '+B[k].tee+'/'+CADDIE.MIN;}).join(' · ')+'</p>':'')+'</div>';}catch(e){return '';}}
  function clubsHTML(){var C={},AT=(typeof atgYd==='function')?atgYd():30;
    (R||[]).slice(-40).forEach(function(r){if(!Array.isArray(r.holes))return;r.holes.forEach(function(h){if(!h)return;var S=(h.shots||[]).filter(function(x){return x&&x.conf!==false;});if(h.done===false)return;
      S.forEach(function(x,k){var cc=cNorm(x.club);if(!x.club||x.lie==='putt'||x.lie==='rec'||cc==='Pt')return;   /* a punch-out says nothing about how far or how straight a club goes */var nx=S[k+1],o=C[cc]=C[cc]||{c:cc,n:0,d:[],sg:0,sgn:0,m:{ok:0,L:0,R:0,S:0,G:0},mn:0,pts:[]};o.n++;
@@ -11086,7 +11104,7 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
        '<p class="oppN">'+T('Your logged misses (the distance you typed) and your Garmin shots (measured against the flag), in each club\'s color. Red dot: the average finish. Rings in yards.','Tus fallos cargados (la distancia que escribiste) y tus tiros de Garmin (respecto de la bandera), del color de cada palo. Punto rojo: el promedio. Anillos en yardas.')+'</p></div></div></div>';}
    var worst=L.filter(function(o){return o.avgSg!=null&&o.sgn>=5;}).sort(function(a,b){return a.avgSg*a.n-b.avgSg*b.n;})[0];
    var say=worst&&worst.avgSg<0?'<p class="crSay">'+T('The club costing you most is your <b>'+worst.c+'</b>: '+f2(worst.avgSg)+' a shot over '+worst.n+' shots.','El palo que más te cuesta es tu <b>'+worst.c+'</b>: '+f2(worst.avgSg)+' por tiro en '+worst.n+' tiros.')+'</p>':'';
-   return '<div class="stBoxX clbBox">'+say+chips+'<div class="clbGrid"><div><div class="crW"><table class="crT2"><thead><tr><th>'+T('Club','Palo')+'</th><th>'+T('Logged shots','Tiros cargados')+'</th><th>'+T('Typical distance','Distancia típica')+'</th><th>'+T('On target','En el objetivo')+'</th><th>'+T('Left','Izq.')+'</th><th>'+T('Right','Der.')+'</th><th>'+T('Short','Corto')+'</th><th>'+T('Long','Largo')+'</th><th>'+T('SG per shot','SG por tiro')+'</th></tr></thead><tbody>'+
+   return '<div class="stBoxX clbBox">'+caddieCard(L)+say+chips+'<div class="clbGrid"><div><div class="crW"><table class="crT2"><thead><tr><th>'+T('Club','Palo')+'</th><th>'+T('Logged shots','Tiros cargados')+'</th><th>'+T('Typical distance','Distancia típica')+'</th><th>'+T('On target','En el objetivo')+'</th><th>'+T('Left','Izq.')+'</th><th>'+T('Right','Der.')+'</th><th>'+T('Short','Corto')+'</th><th>'+T('Long','Largo')+'</th><th>'+T('SG per shot','SG por tiro')+'</th></tr></thead><tbody>'+
      L.map(function(o){var mn=o.mn,big=function(v){return pc(v,mn)>=40?' class="crHi"':'';};
      /* how far each kind of miss goes, on average: from the yards you typed and the Garmin shots (a Garmin shot within 5 yd is on target) */
      var avg=function(fn){var a=(o.pts||[]).map(function(p){var t=p[2]?5:0;return fn(p,t);}).filter(function(v){return v!=null;});return a.length?'<small class="clbAv">'+Math.round(a.reduce(function(x,y){return x+y;},0)/a.length)+' yd</small>':'';};
