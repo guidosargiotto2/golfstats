@@ -33,7 +33,7 @@ function normal(r) { let u = 0, v = 0; while (!u) u = r(); v = r(); return Math.
 const chart = {};
 vm.createContext(chart);
 vm.runInContext('var window={};' + line('const mean=') + '\n' + fn('limitsOf') + '\n' + fn('rng') + '\n' + fn('spcAll') + '\n' + fn('noteSignals') + '\n' + fn('shiftIndex') +
-  '\nthis.limitsOf=limitsOf;this.shiftIndex=shiftIndex;this.noteSignals=noteSignals;this.mean=mean;', chart);
+  '\n' + fn('mk') + '\n' + fn('segLimits') + '\nthis.limitsOf=limitsOf;this.shiftIndex=shiftIndex;this.noteSignals=noteSignals;this.mean=mean;this.segLimits=segLimits;', chart);
 const { limitsOf, shiftIndex } = chart;
 
 section('Control chart constants (individuals chart, moving range of 2)');
@@ -70,8 +70,18 @@ section('Signals');
 }
 { // a round far outside
   const v = [74, 76, 73, 75, 74, 76, 75, 73, 74, 76, 75, 74, 73, 75, 76, 74, 75, 73, 76, 74, 90];
-  const s = shiftIndex(v, 0, 1, v.length, false);
-  check('one round beyond the limit is found, at that round', s && s.type === 'out' && s.at === 20, JSON.stringify(s));
+  const s = shiftIndex(v, 0, 1, v.length, false), S = chart.segLimits(v, false);
+  check('one round beyond the limit is flagged, but does not start a new stage (a bad day is not a new game)', s === null && S.segs.length === 1 && S.r1.includes(21), JSON.stringify([s, S.segs.length, S.r1]));
+}
+{ // counts near one a round: the run rule works around the median, not the mean, or eight ordinary rounds of 1 or 2 read as a run
+  const v = [0, 1, 2, 0, 1, 1, 0, 2, 1, 0, 1, 0, 2, 1, 1, 0, 1, 2, 0, 1, 1, 2, 1, 1, 2, 1, 1, 1];
+  check('eight rounds at the median are not a run', shiftIndex(v, 0, 20, v.length, true) === null, JSON.stringify(shiftIndex(v, 0, 20, v.length, true)));
+  const w = v.slice(0, 20).concat([2, 3, 2, 2, 3, 2, 2, 3]);
+  check('eight rounds above the median are', (shiftIndex(w, 0, 20, w.length, true) || {}).type === 'run');
+}
+{ // 3 of 4 beyond 1.5 sigma used to open a stage: now only a run of 8 does, patterns are notes
+  const base = [74, 76, 73, 75, 74, 76, 75, 73, 74, 76, 75, 74, 73, 75, 76, 74, 75, 73, 76, 74], v = base.concat([71, 71, 75, 71]);
+  check('a zone pattern alone does not start a stage', shiftIndex(v, 0, 20, v.length, false) === null);
 }
 { // eight in a row on the better side of the average
   const base = [74, 76, 73, 75, 74, 76, 75, 73, 74, 76, 75, 74, 73, 75, 76, 74, 75, 73, 76, 74], v = base.concat([74, 73, 74, 73, 74, 73, 74, 73]);
@@ -97,7 +107,7 @@ section('How often the chart is wrong (10,000 simulated golfers, fixed seed)');
   console.log('  no change in 8 more rounds, yet a signal: ' + (fa * 100).toFixed(1) + '%');
   console.log('  a real 2-sigma gain, found within 12 rounds: ' + (hit * 100).toFixed(1) + '%');
   check('false alarms stay under 15%', fa < 0.15, (fa * 100).toFixed(1) + '%');
-  check('a real 2-sigma change is found at least 90% of the time', hit >= 0.90, (hit * 100).toFixed(1) + '%');
+  check('a real 2-sigma change is found at least 85% of the time (89% measured once runs alone move the baseline; single points and zone patterns used to add 5 points of power and 25 points of false stages over 40 rounds, design/harness.js)', hit >= 0.85, (hit * 100).toFixed(1) + '%');
 }
 
 /* ================= strokes gained ================= */
@@ -137,6 +147,16 @@ section('On-target circle');
   check('a higher handicap always gets a bigger circle', ['tour', 'scratch0', 's80', 's85', 's90', 's95', 's100'].every((b, i, a) => !i || at(b, 'fw', 120) > at(a[i - 1], 'fw', 120)));
   { let ok = true; for (let d = 10; d < 260; d += 5) if (at('scratch0', 'fw', d + 5) < at('scratch0', 'fw', d)) ok = false; check('a longer shot never gets a smaller circle', ok); }
   check('a recovery shot has no circle', at('scratch0', 'rec', 120) === 0);
+}
+
+console.log('\nThe good side, with one-sided odds');
+{ const c = {}; vm.createContext(c); vm.runInContext(fn('sideSigma') + '\n' + fn('tailOdds') + '\nthis.sideSigma=sideSigma;this.tailOdds=tailOdds;', c);
+  const v = [80, 82, 79, 85, 81, 90, 78, 83, 80, 88, 79, 81, 84, 80, 77, 86], m = 82;
+  check('the sigma of the good side comes from the rounds on that side only, and is smaller than the bad side\'s for a skewed metric', c.sideSigma(v, m, 76) < c.sideSigma(v, m, 90), [c.sideSigma(v, m, 76), c.sideSigma(v, m, 90)]);
+  check('under four rounds on a side there is no one-sided sigma', c.sideSigma([80, 82, 79, 85, 81], 81, 70) === null);
+  check('the one-sided odds of a z: 2 sigma is about 1 in 44, 1 sigma about 1 in 6, 3 sigma about 1 in 740', Math.abs(c.tailOdds(2) - 44) <= 1 && Math.abs(c.tailOdds(1) - 6) <= 1 && Math.abs(c.tailOdds(3) - 741) <= 5, [c.tailOdds(1), c.tailOdds(2), c.tailOdds(3)]);
+  check('the report never calls a good day proof or luck', !/That was not luck|Eso no fue suerte|not bad luck: ask|no mala suerte: preg|harder to reach than|difícil de alcanzar que/.test(SRC));
+  check('a 2-sigma day is worded as odds and asks for a repeat', /1-in-|1 en /.test(SRC) && /twice in a row|dos seguidas/.test(SRC));
 }
 
 console.log('\nPutts entered with a length key');

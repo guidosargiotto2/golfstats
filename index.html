@@ -1303,16 +1303,25 @@ function limitsOf(vals,count){
    incl=kp;
  }
  return {m,l,u,mrb,mrucl};}
+/* one-sided sigma: for skewed numbers (score, penalties, three-putts, doubles) the bad tail is long and the good tail short, so a good day's
+   distance is measured with the spread of the rounds on ITS side of the centre (half-normal: E[(x-m)²|side] = σ²). Null under 4 rounds there. */
+function sideSigma(vals,m,today){const side=(vals||[]).filter(x=>today>=m?x>m:x<m);if(side.length<4)return null;return Math.sqrt(side.reduce((a,x)=>a+(x-m)*(x-m),0)/side.length)||null;}
+/* the one-sided odds of a z: 1 in N days (upper tail of the normal; Abramowitz–Stegun 26.2.17) */
+function tailOdds(z){z=Math.abs(+z)||0;const t=1/(1+0.2316419*z),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return Math.max(2,Math.round(1/Math.max(p,1e-9)));}
 function rng(a,b){const o=[];for(let i=a;i<=b;i++)o.push(i);return o;}
 function shiftIndex(v,foundFrom,searchStart,N,cnt,cap){
  /* earliest stage-changing signal at index >= searchStart, judged against the SAME limits the chart draws for the current stage
-    (up to 20 rounds from the stage start, never past the round before the signal). Wheeler's detection rules that move the baseline:
-    a point beyond the limits, a run of 8 on one side, 3 of 4 closer to a limit than to the centre line (beyond 1.5 sigma) */
+    (up to 20 rounds from the stage start, never past the round before the signal). Only a run of 8 on one side of the centre moves
+    the baseline: a game that changed stays changed. A single round beyond the limits is flagged on the chart (r1) but opens no stage,
+    since one bad or great day is not a new game, and zone patterns are notes (noteSignals). Measured on simulated golfers who did not
+    change (design/harness.js): re-founding on single points and 3-of-4 zone patterns split 38% of stable games within 40 rounds; runs
+    alone split 11%, and still catch a 2-sigma change within 10 rounds about 87% of the time.
+    Counts near 1 a round sit between 0 and 1 on average, so their run rule uses the median of the founding rounds: a mean of 0.9 made
+    eight ordinary rounds of 1 read as "eight above". */
  const FOUND=Math.max(1,Math.min(20,N-foundFrom,(cap==null?N-1:cap)-foundFrom+1)),f=limitsOf(v.slice(foundFrom,foundFrom+FOUND),cnt),m=f.m,u=f.u,l=f.l,sg=(f.mrb/1.128)||1e9;
  const cands=[], s0=Math.max(searchStart,1);
- for(let i=s0;i<=N-8;i++){const w=v.slice(i,i+8);if(w.every(x=>x>m)||w.every(x=>x<m)){cands.push({at:i,type:'run',pts:rng(i,i+7)});break;}}
- for(let i=s0;i<=N-1;i++){if(v[i]>u||v[i]<l){cands.push({at:i,type:'out',pts:[i]});break;}}
- if(sg<1e8)for(let i=s0;i<=N-4;i++){const w=v.slice(i,i+4);const up=[],dn=[];for(let j=0;j<4;j++){if(w[j]-m>1.5*sg)up.push(i+j);if(m-w[j]>1.5*sg)dn.push(i+j);}if(up.length>=3||dn.length>=3){const pts=up.length>=3?up:dn;cands.push({at:pts[0],type:'zone',pts:pts});break;}}
+ const mc=(function(){if(!cnt)return m;const a=v.slice(foundFrom,foundFrom+FOUND).slice().sort((x,y)=>x-y);return a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2;})();
+ for(let i=s0;i<=N-8;i++){const w=v.slice(i,i+8);if(w.every(x=>x>mc)||w.every(x=>x<mc)){cands.push({at:i,type:'run',pts:rng(i,i+7)});break;}}
  if(spcAll()){noteSignals(v,{m:m,mrb:f.mrb,start:s0,end:N-1}).forEach(x=>{delete x.note;cands.push(x);});}   /* setting: Nelson's pattern rules also move the baseline */
  if(!cands.length)return null;
  cands.sort((a,b)=>a.at-b.at);
@@ -1346,9 +1355,9 @@ function segLimits(v,count){
    if(!s){ segs.push(mk(v,dispStart,N-1,foundFrom,Math.min(foundFrom+19,N-1),count)); break; }
    if(s.type!=='out'&&s.at-dispStart<6){searchFrom=s.at+1;if(searchFrom>N-1){segs.push(mk(v,dispStart,N-1,foundFrom,Math.min(foundFrom+19,N-1),count));break;}continue;}   /* a stage needs at least 6 rounds of its own: a pattern that starts sooner is not split off (it would leave a stage of 1 or 2 rounds with meaningless limits) */
    if(s.at-foundFrom<4&&segs.length){signals.push(s);if(s.type==='out')outs.push(s);searchFrom=s.at+1;if(searchFrom>N-1){segs.push(mk(v,dispStart,N-1,foundFrom,Math.min(foundFrom+19,N-1),count));break;}continue;}   /* a signal right after a new stage is flagged, not split off: a stage of fewer than 4 rounds has no reliable range */
-   if(s.type==='out')outs.push(s);   /* a round beyond the limits is a signal like any other: it re-founds the baseline too (user choice) */
+   if(s.type==='out')outs.push(s);   /* only with the pattern-rules setting can anything but a run arrive here */
    const o=s.at, w=s.type==='out'?o:Math.max(dispStart,o-1);   /* a run, trend or zone signal is the new process already: its new limits are drawn from the first point of the signal, so they show over it. A single point outside keeps the old limits on itself */
-   if(N-o < 2){   // every signal re-founds at once (user choice); only a signal on the very last round waits one round, since one point gives no range — hold the old limits, flag the signal as a watch, don't draw shaky new limits
+   if(N-o < 2){   // a signal on the very last round waits one round, since one point gives no range — hold the old limits, flag the signal as a watch, don't draw shaky new limits
      segs.push(mk(v,dispStart,N-1,foundFrom,Math.min(foundFrom+19,o-1),count));
      signals.push(Object.assign({},s,{pending:true}));
      break;
@@ -3966,13 +3975,14 @@ function reviewParts(rec,all){
    if(k==='mtot'&&rec.t5part)return;var hv=(k==='mtot'?prev.filter(function(x){return !x.t5part;}):prev).map(function(x){return vOf(x,k);}).filter(function(v){return v!=null&&!isNaN(v);});var row={m:m,today:+today};
    if(enough&&hv.length>=(SGK[k]?7:8)){   /* strokes gained: 7 earlier shot-by-shot rounds + today = the same 8 rounds the control charts ask for */
      /* the same limits as the control charts: the current stage, i.e. the rounds since this number last changed */
-     var CNT={putts:1,p3:1,db:1,pen:1,fw:1,gir:1,mtot:1,bogs:1,bp5:1,bir:1},done0=false;
+     var CNT={putts:1,p3:1,db:1,pen:1,fw:1,gir:1,mtot:1,bogs:1,bp5:1,bir:1},SKEWK={stp:1,stpNet:1,putts:1,p3:1,db:1,pen:1,mtot:1,bp5:1,bogs:1},done0=false;
      if(typeof window.segLimits==='function'){try{var S=window.segLimits(hv,!!CNT[k]),g=S.segs[S.segs.length-1];if(g&&(g.ct-g.cf+1)<8&&S.segs.length>1)g=S.segs[S.segs.length-2];if(g&&isFinite(g.u)&&isFinite(g.l)){var cur=hv.slice(g.start);row.typ=med(cur.length?cur:hv);row.avg=g.m;row.sd=(g.mrb/1.128)||0;row.lo=g.l;row.hi=g.u;row.n=cur.length;done0=true;}}catch(e){}}
      if(!done0){var hv2=hv.slice(-20),mean=hv2.reduce(function(a,b){return a+b;},0)/hv2.length,mr=0;for(var i=1;i<hv2.length;i++)mr+=Math.abs(hv2[i]-hv2[i-1]);mr=mr/(hv2.length-1);row.typ=med(hv2);row.avg=mean;row.sd=mr/1.128;row.lo=mean-2.66*mr;row.hi=mean+2.66*mr;row.n=hv2.length;}
      if(CNT[k]&&row.lo<=0){row.lo=0;row.floor=true;}   /* only counts cannot go below zero; score to par can. Zero is a floor, not a limit */
      var out=row.today>row.hi?'up':row.today<row.lo?'down':'';
      if(out){var good=(out==='down')===(m[2]===1);row.v=good?'sigB':'sigW';(good?better:worse).push(m[1].toLowerCase().replace(/\bsg\b/g,'SG').replace(/\btiger\b/g,'Tiger'));}
-     else{var z=row.sd>0?(row.today-row.avg)/row.sd:0;if(m[2]===1)z=-z;row.z=z;   /* positive = better than your average */
+     else{var sdz=row.sd;try{if(SKEWK[k]&&typeof window.sideSigma==='function'){var ss=window.sideSigma(hv.slice(-(row.n||hv.length)),row.avg,row.today);if(ss)sdz=ss;}}catch(e){}   /* skewed numbers: the sigma of today's own side */
+       var z=sdz>0?(row.today-row.avg)/sdz:0;if(m[2]===1)z=-z;row.z=z;   /* positive = better than your average */
        row.v=z>2?'b3':z>1?'b2':z>0.25?'b1':z>=-0.25?'avg':z>=-1?'w1':z>=-2?'w2':'w3';   /* within a quarter of a sigma = on your average */}}
    if(enough&&row.avg==null){if(!SGK[k])return;row.need=Math.max(1,7-hv.length);}   /* too little history of its own: left out, except strokes gained, which says how many shot-by-shot rounds it still needs */
    rows.push(row);});
@@ -4013,13 +4023,13 @@ function reviewParts(rec,all){
        T('Right on your average','Justo en tu promedio')+(beat?T(', and ',', y ')+beat:'')+'. '+T('This is your game today, and it is a solid base to build on. Nothing here asks for a change. To move these numbers, work on the process, not on your reaction to one round: when a run of rounds lands on the better side of your average, or one lands past a limit, Golfimbul will tell you it is real.','Este es tu juego hoy, y es una base firme para construir. Nada de esto pide un cambio. Para mover estos números, trabajá el proceso, no la reacción a una vuelta: cuando una racha de vueltas caiga del lado bueno de tu promedio, o una pase un límite, Golfimbul te va a avisar que es real.');}
  else{head=worse.length&&better.length?T('A round with signals both ways.','Una vuelta con señales para los dos lados.'):worse.length?T('Something was off today.','Algo no anduvo hoy.'):T('Something was different today, for the better.','Algo fue distinto hoy, para bien.');
    lead=(better.length?T('Better than your normal range: <b>'+list(better)+'</b>. One round is not a trend: if it repeats, your charts will confirm it. ','Mejor que tu rango normal: <b>'+list(better)+'</b>. Una vuelta no es una tendencia: si se repite, tus gráficos lo van a confirmar. '):'')+
-        (worse.length?T('Worse than your normal range: <b>'+list(worse)+'</b>. That is a real signal, not bad luck: ask yourself what was different today. ','Peor que tu rango normal: <b>'+list(worse)+'</b>. Es una señal real, no mala suerte: preguntate qué fue distinto hoy. '):'')+
+        (worse.length?T('Outside your normal range: <b>'+list(worse)+'</b>. Something was different today: ask yourself what. ','Fuera de tu rango normal: <b>'+list(worse)+'</b>. Algo fue distinto hoy: preguntate qué. '):'')+
         T('Everything else was your usual game.','Todo lo demás fue tu juego de siempre.');}
- /* the good side is said out loud: every part more than one sigma better than the average, inside the range, with its distance; from two sigma it gets the weight it deserves, because the good limit is the hard one to reach */
+ /* the good side is said out loud: every part more than one sigma better than the average, inside the range; from two sigma with its one-sided odds (for skewed numbers the sigma of the good side itself, sideSigma). Never proof, never luck: with ten numbers, one 2-sigma day shows up in a fifth of ordinary rounds (design/harness.js) */
  if(enough){try{var nm=function(q){return q.m[1].toLowerCase().replace(/\bsg\b/g,'SG').replace(/\btiger\b/g,'Tiger');},f1z=function(z){return (Math.round(z*10)/10).toFixed(1);};
    var up=rows.filter(function(q){return q&&q.z!=null&&q.z>=1&&q.avg!=null&&!/^(stp|stpNet)$/.test(q.m[0]);}).sort(function(a,b){return b.z-a.z;}),big=up.filter(function(q){return q.z>=2;}),mid=up.filter(function(q){return q.z<2;});
    if(up.length){var ln=' '+(worse.length?T('And on the good side, ','Y del lado bueno, '):T('On the good side, ','Del lado bueno, '))+
-     (big.length?T('<b>'+list(big.map(function(q){return nm(q)+' ('+f1z(q.z)+' sigma)';}))+'</b>: within a step of your good limit, which is far harder to reach than the bad one. That was not luck: keep what you did there.','<b>'+list(big.map(function(q){return nm(q)+' ('+f1z(q.z)+' sigma)';}))+'</b>: a un paso de tu límite bueno, que es mucho más difícil de alcanzar que el malo. Eso no fue suerte: quedate con lo que hiciste ahí.'):'')+
+     (big.length?T('<b>'+list(big.map(function(q){return nm(q)+' (for you a 1-in-'+tailOdds(q.z)+' day)';}))+'</b>: unusually good. Keep what you did there; twice in a row and it is real.','<b>'+list(big.map(function(q){return nm(q)+' (para vos, un día 1 en '+tailOdds(q.z)+')';}))+'</b>: inusualmente bueno. Quedate con lo que hiciste ahí; dos seguidas y es real.'):'')+
      (big.length&&mid.length?' ':'')+(mid.length?T((big.length?'Also better than your average by more than a sigma: ':'better than your average by more than a sigma: ')+'<b>'+list(mid.map(nm))+'</b>.',(big.length?'También mejor que tu promedio por más de una sigma: ':'mejor que tu promedio por más de una sigma: ')+'<b>'+list(mid.map(nm))+'</b>.'):'');
      lead+=ln;}}catch(e){}}
  try{var cbk=rvComeback(rec);if(cbk)lead+=' '+cbk;}catch(e){}

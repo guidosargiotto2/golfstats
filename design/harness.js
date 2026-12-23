@@ -30,6 +30,13 @@ console.log('\n1. False stage splits on a game that did not change (share of gol
 const sNorm20 = splitRate(() => 2.1 * gauss(), 20, false), sNorm40 = splitRate(() => 2.1 * gauss(), 40, false), sCnt20 = splitRate(() => poisson(1), 20, true), sCnt40 = splitRate(() => poisson(1), 40, true);
 console.log('   strokes gained, 20 rounds ' + pct(sNorm20) + '%   40 rounds ' + pct(sNorm40) + '%   |   counts ~1 a round, 20 rounds ' + pct(sCnt20) + '%   40 rounds ' + pct(sCnt40) + '%');
 out.push(['false stage split, SG, 40 rounds', pct(sNorm40) + '%'], ['false stage split, counts, 40 rounds', pct(sCnt40) + '%']);
+check('false stage splits on unchanged strokes gained stay at or under 15% over 40 rounds', sNorm40 <= 0.15, pct(sNorm40));
+check('false stage splits on unchanged counts near 1 a round stay at or under 20% over 40 rounds', sCnt40 <= 0.20, pct(sCnt40));
+/* and the chart still catches a real change: 20 stable rounds, then a gain of 2 sigma; a new stage within 10 rounds */
+let caught = 0; for (let r = 0; r < RUNS; r++) { const v = []; for (let i = 0; i < 20; i++) v.push(2.1 * gauss()); for (let i = 0; i < 10; i++) v.push(2.1 * gauss() - 4.2); if (C.segLimits(v, false).segs.length > 1) caught++; }
+console.log('   a real 2-sigma change, new stage within 10 rounds: ' + pct(caught / RUNS) + '%');
+check('a real 2-sigma change opens a new stage within 10 rounds at least 80% of the time', caught / RUNS >= 0.8, pct(caught / RUNS));
+out.push(['2-sigma change caught within 10 rounds', pct(caught / RUNS) + '%']);
 
 /* 2. The good side named in the round report: a stable golfer, 10 metrics each N(0,1) against their own limits; how often does one metric sit 2 sigma or better? */
 console.log('\n2. "Unusually good" (z >= 2 on at least one of 10 metrics) on an ordinary round of a stable golfer');
