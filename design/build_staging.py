@@ -46,7 +46,7 @@ exec(io.open(os.path.join(root, 'design', 'build_landing.py'), encoding='utf-8')
 # the checks on the numbers (control charts, strokes gained, on-target circle): a failure is printed loudly on every build
 try:
     import subprocess
-    for _f in ('test_stats.js', 'test_coach.js'):
+    for _f in ('test_stats.js', 'test_coach.js', 'test_levels.js'):
         _t = subprocess.run(['node', os.path.join(root, 'design', _f)], capture_output=True, text=True, timeout=120)
         _lines = [l for l in _t.stdout.splitlines() if l.strip()]
         print('checks:', _f, _lines[-1] if _lines else 'no output')
