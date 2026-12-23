@@ -13,7 +13,11 @@
   var LEVELS = ['tour', 'scratch0', 's80', 's85', 's90', 's95', 's100'], HCP = { tour: -4, scratch0: 0, s80: 5, s85: 10, s90: 15, s95: 20, s100: 25 };
   /* strokes a round between a PGA Tour pro and each level, by part of the game (the app's BENCH_GAP, kept equal by a test) */
   var GAP = { scratch0: { ott: 1.12, app: 1.56, atg: 0.76, putt: 0.56 }, s80: { ott: 2.52, app: 3.51, atg: 1.71, putt: 1.26 }, s85: { ott: 3.77, app: 5.51, atg: 2.76, putt: 1.96 }, s90: { ott: 5.02, app: 7.51, atg: 3.81, putt: 2.66 }, s95: { ott: 6.32, app: 9.51, atg: 4.81, putt: 3.36 }, s100: { ott: 7.62, app: 11.51, atg: 5.81, putt: 4.06 } };
-  var N = { ott: 14, app: 24, atg: 8, putt: 31 };   /* shots of each kind in a typical round */
+  /* shots of each kind in a typical round OF EACH LEVEL: 14 tee shots for all; approaches, short shots and putts grow with the score
+     (putts from the level benchmarks; the rest fills the score minus about one penalty stroke per 10 over par). The per-shot allowance is
+     the level's gap divided by ITS shot count, so a round of that level adds up to the published gap and a golfer is never paid for extra shots. */
+  var N = { tour: { ott: 14, app: 22, atg: 6, putt: 29 }, scratch0: { ott: 14, app: 23, atg: 7, putt: 30 }, s80: { ott: 14, app: 26, atg: 9, putt: 30 }, s85: { ott: 14, app: 29, atg: 10, putt: 31 },
+            s90: { ott: 14, app: 32, atg: 11, putt: 32 }, s95: { ott: 14, app: 34, atg: 12, putt: 33 }, s100: { ott: 14, app: 37, atg: 13, putt: 34 } };
   var num = function (x, d) { x = +x; return isFinite(x) ? x : d; };
   var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; };
   /* the role of a shot, as the app reads it: first shot off the tee on a par 4 or 5 is 'ott'; inside the short-game distance 'atg'; the rest 'app' */
@@ -33,15 +37,26 @@
   function wPutt(d) { return shape(d) / PMEAN; }
   /* strokes this shot costs a golfer of this level against the Tour (0 for the Tour itself). par and atg are optional. */
   function adjust(level, lie, dist, par, atg) {
-    var G = GAP[level]; if (!G) return 0;
+    var G = GAP[level], n = N[level]; if (!G || !n) return 0;
     var r = role(lie, dist, par == null ? 4 : par, atg);
-    if (r === 'putt') return G.putt / N.putt * wPutt(dist);
-    if (r === 'ott') return G.ott / N.ott * wTee(dist);
-    if (r === 'atg') return G.atg / N.atg;
-    return G.app / N.app * wApp(dist);
+    if (r === 'putt') return G.putt / n.putt * wPutt(dist);
+    if (r === 'ott') return G.ott / n.ott * wTee(dist);
+    if (r === 'atg') return G.atg / n.atg;
+    return G.app / n.app * wApp(dist);
+  }
+  /* the gap for any handicap: the named levels' table, interpolated between them, extended with the last slope beyond, 0 at the Tour */
+  var PTS = [['tour', -4], ['scratch0', 0], ['s80', 5], ['s85', 10], ['s90', 15], ['s95', 20], ['s100', 25]], KEYS = ['ott', 'app', 'atg', 'putt'];
+  function gapOf(level) { return level === 'tour' ? { ott: 0, app: 0, atg: 0, putt: 0 } : GAP[level]; }
+  function gapAt(h) {
+    h = num(h, 15); if (h <= -4) return gapOf('tour');
+    var i = 1; while (i < PTS.length - 1 && PTS[i][1] < h) i++;
+    var a = PTS[i - 1], b = PTS[i], t = (h - a[1]) / (b[1] - a[1]), ga = gapOf(a[0]), gb = gapOf(b[0]), out = {};
+    if (t >= 0 && t <= 1 && h === b[1]) return KEYS.reduce(function (o, k) { o[k] = gb[k]; return o; }, {});
+    KEYS.forEach(function (k) { out[k] = Math.round((ga[k] + (gb[k] - ga[k]) * t) * 1000) / 1000; });
+    return out;
   }
   function expected(level, lie, dist, par, atg) { return CC.expected(lie, dist) + adjust(level, lie, dist, par, atg); }
   /* the level a golfer plays at, from a handicap (index or playing handicap); the app's own cut points */
   function of(h) { h = num(h, 15); return h <= -3 ? 'tour' : h <= 2.5 ? 'scratch0' : h <= 7.5 ? 's80' : h <= 12.5 ? 's85' : h <= 17.5 ? 's90' : h <= 22.5 ? 's95' : 's100'; }
-  return { levels: LEVELS, hcp: HCP, gap: GAP, n: N, role: role, adjust: adjust, expected: expected, of: of, weights: { tee: wTee, app: wApp, putt: wPutt } };
+  return { levels: LEVELS, hcp: HCP, gap: GAP, gapAt: gapAt, n: N, role: role, adjust: adjust, expected: expected, of: of, weights: { tee: wTee, app: wApp, putt: wPutt } };
 });
