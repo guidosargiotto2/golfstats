@@ -2082,3 +2082,27 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
  .rgH{display:none}.cParts .cSub{border-bottom:1.5px solid var(--pine);padding-bottom:12px}.rgR{grid-template-columns:1fr auto auto;gap:4px 14px;padding:13px 2px}.rgK{grid-row:1;grid-column:1}.rgV,.rgA{grid-row:1;text-align:right}.rgV small,.rgA small{display:block;font:400 11.5px var(--cond);color:var(--ink-soft)}.rgP{grid-column:1/-1}.rgR .chg{grid-column:1/-1}.rgGo{display:none}#view-coach .cHd h2{font-size:32px}.cHb{width:100%}.cHb .cB{flex:1 1 auto}}
 @media (hover:hover){#stuBar button:hover{background:var(--cream)}.cB:hover{background:var(--pine);color:var(--cream)}.cB.main:hover{background:var(--fairway)}.cGive:hover{background:var(--cream)}.rgR:hover{background:rgba(216,196,140,.2)}.cmpM button:hover{color:var(--pine)}}
 @media (prefers-reduced-motion:reduce){.rgD,.cB,.rgR,#rgTip{transition:none}}
+
+/* round report on a phone: upright, one line invites to turn it; on its side, all 18 holes fit without scrolling */
+#rsheet .rsTurn{display:none}
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
+ #rsheet .rsTurn{display:flex;align-items:center;gap:12px;margin:14px 2px 10px;font:500 14.5px/1.35 var(--cond);color:var(--ink-soft)}
+ #rsheet .rsTurn b{color:var(--pine)}
+ #rsheet .rsTurn svg{flex:none;width:34px;height:34px;fill:none;stroke:var(--sand-deep,#b89a52);stroke-width:2.2;stroke-linecap:round}
+ #rsheet .rsTurn g{transform-origin:20px 20px;animation:rsTip 2.4s cubic-bezier(.6,0,.3,1) .6s 2 both}
+}
+@keyframes rsTip{0%{transform:rotate(0)}40%,75%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){#rsheet .rsTurn g{animation:none;transform:rotate(-90deg)}}
+@media (orientation:landscape) and (max-height:540px){
+ #rsheet .scStack{display:none}#rsheet .scStack+.scWrap{display:block}
+ #rsheet .rsCard{padding:8px}
+ #rsheet .rsCard .scTbl{table-layout:fixed}
+ #rsheet .rsCard .scTbl td{padding:6px 0!important;min-width:0;font-size:12.5px}
+ #rsheet .rsCard .scTbl td.scLbl{width:58px;padding-left:6px!important;font-size:9px;letter-spacing:.01em}
+ #rsheet .rsCard .scRh td.scTotH{font-size:11px;letter-spacing:0}
+ #rsheet .rsCard .scRh td.scGrand{width:34px}
+ #rsheet .rsCard .scRsg td:not(.scLbl){font-size:9.5px!important;letter-spacing:-.03em}
+ #rsheet .rsCard .scRt5 td:not(.scLbl){font-size:9px;white-space:normal;line-height:1.1}
+}
+/* upright: VTA and TOT share the narrow back nine, so their headers are a size smaller and never touch */
+@media (max-width:520px){#rsheet .scStack .scRh td.scTotH{font-size:11px!important;letter-spacing:0}#rsheet .scStack .scRh td.scGrand{width:33px}}
