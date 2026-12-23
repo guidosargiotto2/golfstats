@@ -17,7 +17,8 @@ check('expected score near the golfer\'s mean', F && Math.abs(F.expected - R.red
 check('a 10–90% band around it, 6 to 14 strokes wide', F.p10 < F.expected && F.p90 > F.expected && F.p90 - F.p10 >= 6 && F.p90 - F.p10 <= 14, [F.p10, F.expected, F.p90]);
 check('odds of breaking 90 between 20% and 80% for a bogey golfer', F.pBreak[90] > 0.2 && F.pBreak[90] < 0.8, F.pBreak);
 check('odds of breaking 100 near certain, of breaking 80 near zero', F.pBreak[100] > 0.95 && F.pBreak[80] < 0.05, F.pBreak);
-check('the floor is the worst of the 12 best rounds of the last 20', F.floor === R.map(r => r.hs.reduce((a, b) => a + b, 0)).sort((a, b) => a - b)[11], F.floor);
+check('the floor is the score beaten 8 times in 10: the 80th percentile of the played-out rounds, between the median and the top of the band', F.floor >= F.p50 && F.floor <= F.p90 && F.floor === F.q80, [F.p50, F.floor, F.p90]);
+check('not provisional at 20 rounds; provisional under 12', !F.prov && K.forecast(rounds(8, 5), PARS, 11).prov === true);
 check('built on 20 rounds, by par', F.n === 20 && F.byPar[3].n >= 60 && F.byPar[4].n >= 180 && F.byPar[5].n >= 60, [F.n, F.byPar]);
 check('the same seed gives the same answer', K.forecast(R, PARS, 11).expected === F.expected);
 
@@ -25,6 +26,13 @@ console.log('\nIt follows the golfer');
 const G = K.forecast(rounds(20, 5, -1), PARS, 11);
 check('a golfer a stroke a hole better expects about 18 less', Math.abs((F.expected - G.expected) - 18) < 3, [F.expected, G.expected]);
 check('a different course par shifts it', K.forecast(R, PARS.map(p => p === 5 ? 4 : p), 11).expected < F.expected - 2);
+
+console.log('\nGood days and bad days');
+/* the same holes, but shuffled so that whole rounds are good or bad: the per-hole mix is identical, the round totals swing far more */
+function daily(n, seed, swing) { const base = rounds(n, seed), r = rng(seed + 99); return base.map(k => { const d = Math.round(swing * (r() * 2 - 1)); return { date: k.date, hp: k.hp, hs: k.hs.map((s, i) => i < Math.abs(d) ? s + Math.sign(d) : s) }; }); }
+const Q = K.forecast(daily(20, 5, 0), PARS, 11), W = K.forecast(daily(20, 5, 10), PARS, 11);
+check('a golfer whose rounds swing from day to day gets a wider band', (W.p90 - W.p10) > (Q.p90 - Q.p10) + 1, [[Q.p10, Q.p90], [W.p10, W.p90], W.day]);
+check('the day effect is reported, in strokes, and is zero when the holes explain the swing', W.day > 1 && Q.day < 1.5, [Q.day, W.day]);
 
 console.log('\nToo little, or bad input');
 check('under 5 full rounds: no forecast, says how many are missing', K.forecast(rounds(3, 1), PARS, 11).need === 2);
@@ -37,6 +45,8 @@ console.log('\nThe words');
 const es = K.say(F, 'es'), en = K.say(F, 'en');
 check('says expected, band and odds of the next barrier, in Spanish', /esperado|esper/i.test(es) && new RegExp(String(F.p10)).test(es) && /90/.test(es), es);
 check('and in English', /expect/i.test(en) && /90/.test(en), en);
+check('the floor is worded as odds, never as a promise', /8 (in|de cada) 10/.test(en + es) && !/count on|contar/.test(en + es), [en, es]);
+check('a provisional forecast says so', /provisional|provisorio/i.test(K.say(K.forecast(rounds(8, 5), PARS, 11), 'en')));
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
