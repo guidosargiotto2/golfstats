@@ -150,16 +150,16 @@ module.exports = async (req, res) => {
 
     /* the Coach menu: every accepted student with what the list needs. Only the numbers of the last 40 rounds leave the database, never the shots, notes or lessons */
     if (action === 'coachHome') {
-      if (!isCoach && me !== L.ADMIN) return bad(403, 'not-a-coach');
       const KEYS = ['date', 'score', 'holesPlayed', 'stp', 'sgtot', 'ott', 'app', 'atg', 'putt', 'putts', 'mtot', 't5part', 'p3', 'dbl'];
       const st = await sql`select username, display, avatar, about from gs_profiles where professor = ${me} and prof_status = 'accepted' order by display`;
+      if (!st.length && !isCoach && me !== L.ADMIN) return bad(403, 'not-a-coach');   /* whoever accepted a student sees them, with or without the coach box ticked */
       const logged = await sql`select p.username, r.d from gs_profiles p cross join lateral (
-          select (select jsonb_object_agg(e.key, e.value) from jsonb_each(g.data) e where e.key = any(${KEYS})) as d from gs_rounds g
-          where g.username = p.username and g.deleted = false order by g.data->>'date' desc limit 40) r where p.professor = ${me} and p.prof_status = 'accepted'`;
+          select (select jsonb_object_agg(e.key, e.value) from jsonb_each(case when jsonb_typeof(g.data) = 'object' then g.data else '{}'::jsonb end) e where e.key = any(${KEYS})) as d from gs_rounds g
+          where g.username = p.username and g.deleted = false and g.data->>'date' > '' order by g.data->>'date' desc limit 40) r where p.professor = ${me} and p.prof_status = 'accepted'`;
       const old = await sql`select p.username, r.d from gs_profiles p join gs_history h on h.username = p.username cross join lateral (
-          select (select jsonb_object_agg(e.key, e.value) from jsonb_each(x) e where e.key = any(${KEYS})) as d from jsonb_array_elements(case when jsonb_typeof(h.rounds) = 'array' then h.rounds else '[]'::jsonb end) x
-          where jsonb_typeof(x) = 'object' order by x->>'date' desc limit 40) r where p.professor = ${me} and p.prof_status = 'accepted'`;
-      const tasks = await sql`select t.username, t.kind, t.target, t.log, t.status, t.created from gs_tasks t join gs_profiles p on p.username = t.username where p.professor = ${me} and p.prof_status = 'accepted' and t.status = 'open'`;
+          select (select jsonb_object_agg(e.key, e.value) from jsonb_each(case when jsonb_typeof(x) = 'object' then x else '{}'::jsonb end) e where e.key = any(${KEYS})) as d from jsonb_array_elements(case when jsonb_typeof(h.rounds) = 'array' then h.rounds else '[]'::jsonb end) x
+          where x->>'date' > '' order by x->>'date' desc limit 40) r where p.professor = ${me} and p.prof_status = 'accepted'`;
+      const tasks = await sql`select t.username, t.kind, t.target, t.log, t.status, t.created from gs_tasks t join gs_profiles p on p.username = t.username where p.professor = ${me} and p.prof_status = 'accepted' and t.coach = ${me} and t.status = 'open'`;
       const J = (x, d) => { if (typeof x !== 'string') return x || d; try { return JSON.parse(x) || d; } catch (e) { return d; } };
       return ok({ students: st.map(s => {
         const of = list => list.filter(r => r.username === s.username).map(r => J(r.d, null)).filter(r => r && r.date), mine = of(logged), have = new Set(mine.map(r => r.date + '|' + r.score)), ab = J(s.about, {});
@@ -212,6 +212,12 @@ module.exports = async (req, res) => {
       const s = JSON.stringify(a);
       if (s.length > 4000) return bad(413, 'too-big');
       await sql`update gs_profiles set about = ${s} where username = ${me}`;
+      return ok();
+    }
+    if (action === 'hiSet') {   // the current handicap index, for the coach's view of a handicap goal; touches nothing else in 'about'
+      const hi = typeof b.hi === 'number' && b.hi >= -15 && b.hi <= 54 ? Math.round(b.hi * 10) / 10 : null;
+      if (hi == null) return bad(400, 'bad-hi');
+      await sql`update gs_profiles set about = jsonb_set(case when jsonb_typeof(about) = 'object' then about else '{}'::jsonb end, '{hi}', to_jsonb(${hi}::numeric)) where username = ${me}`;
       return ok();
     }
     if (action === 'reviewList') {
