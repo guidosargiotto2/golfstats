@@ -115,7 +115,7 @@ window.__exCard=function(){try{var es=function(){return window.__LANG==='es';};i
 <meta name="apple-mobile-web-app-title" content="Golfimbul">
 <meta name="application-name" content="Golfimbul">
 <meta name="theme-color" content="#0f3a2c">
-<link rel="stylesheet" href="/app.css"><!-- the styles of the page live in app.css (served and cached as a file); this first block above holds only what the first paint needs -->
+<script src="/coach-core.js"></script><link rel="stylesheet" href="/app.css"><!-- the styles of the page live in app.css (served and cached as a file); this first block above holds only what the first paint needs -->
 
 
 
@@ -1529,7 +1529,7 @@ function toggleMR(){MRSHOW=!MRSHOW;try{localStorage.setItem('golf-mr-show',MRSHO
 buildPanels();
 applyMR();
 document.getElementById('kpiRange').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.r){kpiRange=b.dataset.r;document.querySelectorAll('#kpiRange button').forEach(x=>x.classList.toggle('on',x===b));try{drawAllXmr();}catch(_){}}});
-{const bs=document.getElementById('benchSel');if(bs)bs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.b)return;try{var bk='gs-bench2::'+(localStorage.getItem('app-user')||'');if(b.dataset.b==='auto')localStorage.removeItem(bk);else localStorage.setItem(bk,b.dataset.b);}catch(_){}ALL_CACHE_CLEAR();renderAll();});}
+{const bs=document.getElementById('benchSel');if(bs)bs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.b)return;if(window.VIEWAS){VIEWAS.bench=b.dataset.b==='auto'?'':b.dataset.b;ALL_CACHE_CLEAR();renderAll();return;}try{var bk='gs-bench2::'+(localStorage.getItem('app-user')||'');if(b.dataset.b==='auto')localStorage.removeItem(bk);else localStorage.setItem(bk,b.dataset.b);}catch(_){}ALL_CACHE_CLEAR();renderAll();});}
 function ALL_CACHE_CLEAR(){try{(window.ALLROUNDS?window.ALLROUNDS():[]).forEach(r=>{delete r._sgv;delete r._ss;});}catch(e){}}
 
 /* ---- Live refresh: pull Guido's STATS tab (published CSV) and rebuild in the browser ---- */
@@ -1794,7 +1794,7 @@ function xmrProg(){var k=document.getElementById('kpiRange');if(!k||!k.parentNod
                 :'<b>Your control charts are speaking.</b> '+need+' more round'+(need===1?'':'s')+' until the limits are firm (at '+B+').');
    h='<div class="xprog"><div class="xpDots">'+dots+'</div><div class="xpTxt"><span class="xpN">'+n+' / '+goal+'</span> '+t+'</div></div>';}
  if(host._h!==h){host._h=h;host.innerHTML=h;}}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.hpNext');if(!b)return;var nx=+b.getAttribute('data-next');if(isNaN(nx))return;try{PROF.goalHist=(PROF.goalHist||[]).concat([{hi:PROF.goalHI,reached:gsToday()}]);PROF.goalHI=nx;PROF.goalSet=gsToday();saveProf();renderKpis();}catch(_){}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.hpNext');if(!b)return;var nx=+b.getAttribute('data-next');if(isNaN(nx)||window.VIEWAS)return;try{PROF.goalHist=(PROF.goalHist||[]).concat([{hi:PROF.goalHI,reached:gsToday()}]);PROF.goalHI=nx;PROF.goalSet=gsToday();saveProf();renderKpis();}catch(_){}});
 function renderKpis(){try{xmrProg();}catch(e){}try{var hp=document.getElementById('hcpParts');if(hp)hp.innerHTML=hcpPartsHTML(R);}catch(e){}
  const el=document.getElementById('kpis'); if(!el)return;
  const rows=R;
@@ -1866,7 +1866,7 @@ function benchAutoKey(){var hi=null;try{var x=window.SGE&&window.SGE.hi();if(x!=
  if(hi==null){try{var pm=(typeof PROF!=='undefined'&&PROF)?PROF.hiManual:'';if(pm!==''&&pm!=null&&!isNaN(+pm))hi=+pm;}catch(e){}}
  if(hi==null){try{var ph=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(r){return r&&r.ph!=null&&!isNaN(+r.ph);}).slice(-1)[0];if(ph)hi=+ph.ph;}catch(e){}}
  if(hi==null){/* no index on file: the level the golfer actually scores at */try{var sc=(window.ALLROUNDS?window.ALLROUNDS():[]).filter(function(r){return r&&r.score!=null&&(r.holesPlayed||18)>=18;}).slice(-20).map(function(r){return +r.score;});if(sc.length>=1){var av=sc.reduce(function(a,b){return a+b;},0)/sc.length;return av<=73?'tour':av<=77.5?'scratch0':av<=82.5?'s80':av<=87.5?'s85':av<=92.5?'s90':av<=97.5?'s95':'s100';}}catch(e){}return 's90';}   /* nothing known yet: the typical amateur, never the PGA Tour */return hi<=-3?'tour':hi<=2.5?'scratch0':hi<=7.5?'s80':hi<=12.5?'s85':hi<=17.5?'s90':hi<=22.5?'s95':'s100';}
-function benchStored(){var b='';try{b=localStorage.getItem('gs-bench2::'+(localStorage.getItem('app-user')||''))||'';}catch(e){}return (b==='tour'||BENCH_H[b]!=null)?b:'';}   /* each account keeps its own benchmark on a shared browser; the old "my handicap" and "my goal" choices now follow the handicap */
+function benchStored(){if(window.VIEWAS)return VIEWAS.bench||'';var b='';try{b=localStorage.getItem('gs-bench2::'+(localStorage.getItem('app-user')||''))||'';}catch(e){}return (b==='tour'||BENCH_H[b]!=null)?b:'';}   /* each account keeps its own benchmark on a shared browser; the old "my handicap" and "my goal" choices now follow the handicap */
 function sgBase(){return benchStored()||benchAutoKey();}
 /* recommendations aim at the golfer's goal: with a goal handicap set, "what to work on" is measured against a golfer of that handicap; without one, against the chosen benchmark */
 function recBench(){try{var g=(typeof PROF!=='undefined'&&PROF)?PROF.goalHI:null;if(g!=null&&g!==''&&!isNaN(+g))return 'goal';}catch(e){}return sgBase();}
@@ -2229,7 +2229,7 @@ function renderAll(){
  R=FULL;try{renderDisp();}catch(e){}try{renderPar();}catch(e){} const N=R.length, idx=R.map((_,i)=>i+1);
  document.getElementById('customBadge').innerHTML=CUSTOM.length?`<span class="badge">${CUSTOM.length} ${LX('logged here','cargadas acá')}</span>`:'';
  {const rc=document.getElementById('kpiRange');if(rc)rc.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===kpiRange));{const ba=document.getElementById('benchAuto');if(ba){const cb=sgBase(),nm=cb==='tour'?LX('PGA Tour pro','Profesional del PGA Tour'):cb==='scratch0'?LX('Scratch','Scratch'):cb.slice(1),hiN=(function(){try{const x=window.SGE&&window.SGE.hi();return (x!=null&&x!==''&&!isNaN(+x))?+x:null;}catch(e){return null;}})();
-   ba.innerHTML='<b class="benchNow">'+nm+'</b> <span>'+(benchStored()?LX('your choice','tu elección'):(hiN!=null?LX('from your handicap ('+(hiN<0?'+'+(-hiN):hiN)+')','por tu hándicap ('+(hiN<0?'+'+(-hiN):hiN)+')'):LX('from your scores','por tus scores')))+'</span> · <a href="#" class="benchSet">'+LX('change in Settings','cambiar en Configuración')+'</a>';
+   ba.innerHTML='<b class="benchNow">'+nm+'</b> <span>'+(benchStored()?LX('your choice','tu elección'):(hiN!=null?LX('from your handicap ('+(hiN<0?'+'+(-hiN):hiN)+')','por tu hándicap ('+(hiN<0?'+'+(-hiN):hiN)+')'):LX('from your scores','por tus scores')))+'</span>'+(window.VIEWAS?'':' · <a href="#" class="benchSet">'+LX('change in Settings','cambiar en Configuración')+'</a>');
    const a=ba.querySelector('.benchSet');if(a)a.onclick=function(e){e.preventDefault();if(window.showView)window.showView('profile');setTimeout(function(){try{if(window.PFMODE)window.PFMODE('set');if(window.PGRP)window.PGRP.open('game');var s=document.getElementById('pf_bench');if(s){s.scrollIntoView({block:'center'});s.focus();}}catch(_){}},300);};}}}
  document.getElementById('foot').textContent='';
  if(N9){const ft9=document.getElementById('foot');if(ft9)ft9.textContent+=LX(' · '+N9+' nine-hole round'+(N9>1?'s':'')+' not included (see them in Rounds)',' · '+N9+' vuelta'+(N9>1?'s':'')+' de 9 hoyos no incluida'+(N9>1?'s':'')+' (están en Vueltas)');}
@@ -2652,7 +2652,7 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
    (r.hlx?'<div style="color:var(--clay);font-size:12px;grid-column:1/-1">'+T('Shot detail in the sheet is one stroke short of the recorded score.')+'</div>':'')+
    '</div>';}
  /* every round of the player, imported sheet history included, each with an id (used by the round review) */
- window.ALLROUNDS=function(){var user=localStorage.getItem('app-user')||'Guido',SV=function(r){return window.SGVIEW?window.SGVIEW(r,'scratch'):r;};
+ window.ALLROUNDS=function(){if(window.VIEWAS)return VIEWAS.all;var user=localStorage.getItem('app-user')||'Guido',SV=function(r){return window.SGVIEW?window.SGVIEW(r,'scratch'):r;};
    return (PLAYERS[user]||[]).map(function(r,i){var o=SV(r);return Object.assign({},o,{id:'imp'+i+'-'+(r.date||'')});})
      .concat((window.getLoggedRounds?window.getLoggedRounds():[]).map(function(r){return SV(r);})).filter(function(r){return r&&r.date;})
      .filter(function(r,i,arr){if(String(r.id).indexOf('imp')!==0)return true;return !arr.some(function(x){return String(x.id).indexOf('imp')!==0&&x.date===r.date&&x.score===r.score;});});};   /* a round both imported and logged counts once */
@@ -2721,6 +2721,31 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
  }};
 })();
 
+/* ===== A coach looking at a student's Statistics: the same screen on the student's rounds, view only.
+   While window.VIEWAS is set, the rounds, goal, handicap and settings the screen reads are the student's. They live in memory only.
+   Names and courses come from another account, and this screen writes them as page code: the characters that could make a tag are taken out first ===== */
+window.STUDENTSTATS=(function(){
+ var keep=null,clean=function(x){return JSON.parse(JSON.stringify(x==null?null:x),function(k,v){return typeof v==='string'?v.replace(/[<>"]/g,''):v;});};
+ function bar(){var b=document.getElementById('stuBar');if(!b){b=document.createElement('div');b.id='stuBar';var v=document.getElementById('view-stats');v.insertBefore(b,v.firstChild);}
+   var nv=document.getElementById('tabnav'),cs=nv&&getComputedStyle(nv);b.style.top=(cs&&cs.position==='sticky'?nv.offsetHeight+(parseFloat(cs.top)||0):0)+'px';   /* below the site's own header, never behind it */
+   b.innerHTML='<button type="button" id="stuBack"></button><p><b></b><span></span></p>';var nm=VIEWAS.name;
+   b.querySelector('button').textContent='← '+LX('Back to '+nm,'Volver a '+nm);b.querySelector('b').textContent=LX('Statistics of '+nm,'Estadísticas de '+nm);
+   b.querySelector('span').textContent=LX('View only. This is the page '+nm+' sees, so “you” means '+nm+'.','Solo lectura. Es la página que ve '+nm+': cuando dice “vos”, habla de '+nm+'.');
+   b.querySelector('button').onclick=function(){if(window.FRIENDS)window.FRIENDS.keep();if(window.showView)window.showView('coach');window.scrollTo(0,0);};}
+ function open(stu,tab){
+   if(window.VIEWAS)close();stu=clean(stu)||{};var P=stu.prefs||{},ab=stu.about||{},n=function(x){return x==null||x===''||isNaN(+x)?null:+x;},L=(stu.rounds||[]).filter(function(r){return r&&typeof r==='object'&&r.date;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+   L.forEach(function(r){if(r.holes&&!Array.isArray(r.holes))delete r.holes;});
+   keep={player:PLAYER,range:kpiRange,prof:window.PROF};var atg=n(P.atgYd);
+   window.VIEWAS={enter:1,name:String(stu.name||''),rounds:L,all:[],hi:n(P.hiMode==='auto'?ab.hi:P.hiManual)==null?n(ab.hi):n(P.hiMode==='auto'?ab.hi:P.hiManual),atg:atg>=10&&atg<=100?atg:50,bench:''};
+   window.PROF=Object.assign({},keep.prof,{hand:ab.hand,goalHI:n(P.goalHI),goalHist:null,goalSet:null,hiManual:VIEWAS.hi,atgYd:VIEWAS.atg,spcRules:null});   /* a copy: what the coach already answered (terms, tips) stays answered, what Statistics reads is the student's */
+   VIEWAS.all=L.map(function(r,i){return Object.assign({},window.SGVIEW(r,'scratch'),{id:r.id||'st'+i});});
+   PLAYER=VIEWAS.name+'\u200b';BASE=[];CUSTOM=L;kpiRange='all';   /* the invisible mark keeps a student who shares the coach's name apart from the coach */
+   document.body.classList.add('viewAs');bar();window.showView('stats');if(window.STATSNAV)window.STATSNAV.tab(tab||'home');window.scrollTo(0,0);}
+ function close(){if(!keep)return;var k=keep;keep=null;window.VIEWAS=null;window.PROF=k.prof;PLAYER=k.player;BASE=PLAYERS[PLAYER]||[];CUSTOM=load(ckey(),[]);kpiRange=k.range;document.body.classList.remove('viewAs');
+   var b=document.getElementById('stuBar');if(b)b.remove();try{window.STATSNAV.tab('home');}catch(e){}try{renderAll();}catch(e){}}
+ return {open:open,close:close};
+})();
+
 /* init — fully self-contained, native canvas charts (no external libraries) */
 renderTabs(); fillForm(); renderNav(); renderHole(); updateLive(); renderAll();
 /* resize: phones fire it on every scroll (the address bar), and a window drag fires dozens. Redraw once it settles, only when the
@@ -2735,7 +2760,7 @@ const PT=[[1,1],[2,1],[3,1.04],[4,1.13],[5,1.23],[6,1.34],[7,1.42],[8,1.5],[9,1.
 const LIECOL={tee:1,fw:2,rough:3,sand:4,rec:5};
 function flook(t,x,c){let i=0;while(i<t.length-1&&t[i+1][0]<=x)i++;const a=t[i],b=t[i+1];if(x<=a[0]||!b||a[c]==null||b[c]==null)return a[c];return a[c]+(b[c]-a[c])*(x-a[0])/(b[0]-a[0]);}   /* linear interpolation between table rows, not a step */
 function Estart(lie,dist){if(lie==='putt')return flook(PT,dist,1);const v=flook(LG,dist,LIECOL[lie]);if(v!=null)return v;const f=flook(LG,dist,2);return f!=null?f:flook(LG,dist,1);}   /* past a lie's table: fairway, then tee (never NaN) */
-function atgYd(){var v=(typeof PROF!=='undefined'&&PROF)?+PROF.atgYd:NaN;return (v>=10&&v<=100)?v:50;}   /* 'around the green' = within this many yards of the flag. 50 to the flag is about the PGA TOUR's 30 from the edge of the green */
+function atgYd(){if(window.VIEWAS)return VIEWAS.atg;var v=(typeof PROF!=='undefined'&&PROF)?+PROF.atgYd:NaN;return (v>=10&&v<=100)?v:50;}   /* 'around the green' = within this many yards of the flag. 50 to the flag is about the PGA TOUR's 30 from the edge of the green */
 function roleOf(shots,i,par){const s=shots[i];if(s.lie==='putt')return'putt';if(i===0&&s.lie==='tee'&&par!==3)return'ott';return s.dist<=atgYd()?'atg':'app';}
 function holeSG(h){const o={ott:0,app:0,atg:0,putt:0,tot:0,strokes:0};const s=h.shots;
  for(let i=0;i<s.length-(h.pu?1:0);i++){const En=(i+1<s.length)?Estart(s[i+1].lie,s[i+1].dist):0;
@@ -2884,7 +2909,7 @@ document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribut
  abSet(k,t.value);if(k==='sit'||k==='live'){var bx=document.getElementById('pf_about');if(bx){var w=document.createElement('div');w.innerHTML=aboutHTML();bx.replaceWith(w.firstChild);}}try{var lv=document.getElementById('pf_level');if(lv&&window.LOGLVL)lv.innerHTML=LOGLVL.html();}catch(_){}});
 document.addEventListener('input',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-ab');if(k==='why'||k==='self'||k==='selfTo')abSet(k,t.value);});
 /* the coach reads a handicap goal against the current index, so it is sent whenever it changes */
-function hiSync(){try{var u=localStorage.getItem('app-user')||'',tok=localStorage.getItem('gs-token'),hi=playerHI(),k=u+':'+hi;if(!tok||hi==null||!(PROF.about&&PROF.about.goal)||localStorage.getItem('gs-imp')||localStorage.getItem('gs-hisent')===k)return;
+function hiSync(){if(window.VIEWAS)return;try{var u=localStorage.getItem('app-user')||'',tok=localStorage.getItem('gs-token'),hi=playerHI(),k=u+':'+hi;if(!tok||hi==null||!(PROF.about&&PROF.about.goal)||localStorage.getItem('gs-imp')||localStorage.getItem('gs-hisent')===k)return;
  fetch('/api/social',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({action:'hiSet',hi:hi})}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok)localStorage.setItem('gs-hisent',k);}).catch(function(){});}catch(e){}}
 window.hiSync=hiSync;
 function abSet(k,v){PROF.about=PROF.about||{};PROF.about[k]=(k==='why'?String(v).trim():v);if(!PROF.about.at)PROF.about.at=gsToday();saveProf();
@@ -3542,7 +3567,7 @@ function mergeHist(rows){const seen=new Set(HIST.map(r=>r.date+'|'+r.diff));let 
 /* index history lives in the profile, so it follows the account to every device */
 function hihList(){if(!Array.isArray(PROF.hiHist)){PROF.hiHist=(HIHIST||[]).map(function(r){return {date:r.date,hi:+r.hi};});}return PROF.hiHist.filter(function(r){return r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&!isNaN(+r.hi);}).sort(function(a,b){return a.date<b.date?-1:1;});}
 function hihMerge(rows){var L=hihList(),by={};L.forEach(function(r){by[r.date]=r;});var n=0;(rows||[]).forEach(function(r){if(!r||isNaN(+r.hi))return;if(!by[r.date]||+by[r.date].hi!==+r.hi)n++;by[r.date]={date:r.date,hi:+r.hi};});PROF.hiHist=Object.keys(by).sort().map(function(k){return by[k];});saveProf();return n;}
-window.hiAt=function(date){try{var L=hihList(),h=null;for(var i=0;i<L.length;i++){if(L[i].date<=date)h=+L[i].hi;else break;}return h;}catch(e){return null;}};
+window.hiAt=function(date){if(window.VIEWAS)return null;try{var L=hihList(),h=null;for(var i=0;i<L.length;i++){if(L[i].date<=date)h=+L[i].hi;else break;}return h;}catch(e){return null;}};
 function hihSpark(){var L=hihList();if(L.length<2)return '';var W=560,H=70,v=L.map(function(r){return +r.hi;}),mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),rg=(mx-mn)||1,x=function(i){return 12+i*(W-24)/(L.length-1);},y=function(h){return 10+(h-mn)/rg*(H-26);};
  return '<svg viewBox="0 0 '+W+' '+H+'" class="hihSpark"><path d="'+v.map(function(h,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(h).toFixed(1);}).join(' ')+'" fill="none" stroke="#1f7a4d" stroke-width="2.2"/>'+v.map(function(h,i){return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(h).toFixed(1)+'" r="3" fill="#1f7a4d"><title>'+L[i].date+' · '+h+'</title></circle>';}).join('')+
   '<text x="12" y="'+(H-2)+'" font-size="10" fill="#5c6357">'+L[0].date.slice(0,7)+'</text><text x="'+(W-12)+'" y="'+(H-2)+'" text-anchor="end" font-size="10" fill="#5c6357">'+L[L.length-1].date.slice(0,7)+'</text></svg>';}
@@ -3569,9 +3594,9 @@ function computeHI(){const W=HIST.slice(-20).filter(r=>typeof r.diff==='number')
  if(n>=20){const last=W[n-1].date||'',from=last?new Date(new Date(last).getTime()-365*864e5).toISOString().slice(0,10):'';const lows=HIST.filter(r=>r.hiAt!=null&&(!from||(r.date||'')>=from)).map(r=>+r.hiAt);
    if(lows.length){const lo=Math.min(...lows);let inc=hi-lo;if(inc>3){inc=3+(inc-3)/2;}if(inc>5)inc=5;hi=Math.round((lo+inc)*10)/10;}}
  return Math.min(54,hi);}
-function effHI(){const auto=computeHI();if(PROF.hiMode==='manual')return PROF.hiManual!==''?+PROF.hiManual:auto;if(PROF.hiMode==='auto')return auto;return PROF.hiManual!==''?+PROF.hiManual:auto;}
+function effHI(){if(window.VIEWAS)return VIEWAS.hi;const auto=computeHI();if(PROF.hiMode==='manual')return PROF.hiManual!==''?+PROF.hiManual:auto;if(PROF.hiMode==='auto')return auto;return PROF.hiManual!==''?+PROF.hiManual:auto;}
 /* the player's index for recommendations: from logged rounds or typed in, else the latest index on their imported rounds; null when unknown */
-function playerHI(){var hi=null;try{hi=effHI();}catch(e){}
+function playerHI(){if(window.VIEWAS)return VIEWAS.hi;var hi=null;try{hi=effHI();}catch(e){}
  if(hi==null||hi===''||isNaN(+hi)){try{var u=(localStorage.getItem('app-user')||'').toLowerCase(),P=(typeof PLAYERS!=='undefined')?PLAYERS:{},k=Object.keys(P).filter(function(x){return x.toLowerCase()===u;})[0];
    if(k){var rs=P[k].filter(function(r){return r&&r.hi!=null&&!isNaN(+r.hi);});if(rs.length)hi=+rs[rs.length-1].hi;}}catch(e){}}
  return (hi==null||hi===''||isNaN(+hi))?null:+hi;}
@@ -6389,9 +6414,10 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
 /* tabs + login + collapse run in their own script so a logger error can never disable them */
 (function(){
  var views={log:'view-log',practice:'view-practice',learn:'view-learn',stats:'view-stats',ledger:'view-ledger',friends:'view-friends',coach:'view-coach',profile:'view-profile',ideas:'view-ideas',plans:'view-plans',bag:'view-bag',procs:'view-procs'};
- function show(v){if(v!=='log'&&window.LGR&&window.LGR.pause)window.LGR.pause();
+ function show(v){if(window.VIEWAS){if(v==='stats'&&VIEWAS.enter)VIEWAS.enter=0;else window.STUDENTSTATS.close();}   /* a student's Statistics ends the moment any other screen, or your own Statistics, opens */
+   if(v!=='log'&&window.LGR&&window.LGR.pause)window.LGR.pause();
    for(var k in views){document.getElementById(views[k]).style.display=(k===v)?'':'none';}
-   var bs=document.querySelectorAll('#tabnav button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].dataset.v===(v==='log'?'ledger':v));   /* logging lives under Rounds */
+   var bs=document.querySelectorAll('#tabnav button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].dataset.v===(v==='log'?'ledger':window.VIEWAS?'coach':v));   /* logging lives under Rounds */
    if(v==='log'&&window.LGR){window.LGR.card();
      /* a round in progress is listed in Rounds; opening the logger goes straight back into it, with no card asking first (Cancel round is inside the round) */
      setTimeout(function(){try{var br=document.getElementById('btnResume'),rc=document.getElementById('resumeCard');if(br&&rc&&rc.style.display!=='none'&&window.LGR.inProgress&&window.LGR.inProgress())br.click();}catch(e){}},0);}
@@ -6843,7 +6869,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
   {pre:go('practice'),sel:'#view-practice',en:{h:"Improve: what to practice next",p:"Your skills ranked by the strokes each one costs you: a few of them carry most of the loss. Below, drills chosen for <b>your</b> numbers and your level, with a goal for each."},es:{h:"Mejorar: qué practicar ahora",p:"Tus habilidades ordenadas por los golpes que te cuesta cada una: unas pocas concentran casi toda la pérdida. Abajo, ejercicios elegidos para <b>tus</b> números y tu nivel, con un objetivo para cada uno."}},
   {pre:go('ledger'),sel:'#view-ledger',en:{h:"Rounds: everything you have played",p:"Every round with its scorecard and its report. <b>+ Log a round</b> starts a new one; <b>Import rounds</b> brings your history, shot by shot if you have it, so you start with years of data. Share any round as an image or a link."},es:{h:"Vueltas: todo lo que jugaste",p:"Cada vuelta con su tarjeta y su informe. <b>+ Cargar vuelta</b> empieza una nueva; <b>Importar vueltas</b> trae tu historia, tiro por tiro si la tenés, para arrancar con años de datos. Compartí cualquier vuelta como imagen o link."}},
   {pre:function(){go('profile')();if(window.PGRP){try{window.PGRP.back();}catch(e){}window.PGRP.open('logging');}},sel:'#pf_level .lvGrid',en:{h:"You choose how much you log",p:"Four detail levels, from about <b>5 minutes</b> a round. Starter asks only lie and distance and already gives you strokes gained. Each level up adds a column and an answer. Change it any time."},es:{h:"Vos elegís cuánto cargás",p:"Cuatro niveles de detalle, desde unos <b>5 minutos</b> por vuelta. Inicial pide solo lie y distancia y ya te da strokes gained. Cada nivel suma una columna y una respuesta. Cambialo cuando quieras."}},
-  {pre:go('ledger'),sel:'#tabnav',en:{h:"The menu",p:"<b>Rounds</b>, <b>Statistics</b>, <b>Improve</b>, <b>Friends</b> (friends, your coach, your team), <b>Ideas</b> and <b>Learn</b>. Your <b>name</b> on the right opens your settings and your bag. The <b>plane</b> replays this tour."},es:{h:"El menú",p:"<b>Vueltas</b>, <b>Estadísticas</b>, <b>Mejorar</b>, <b>Amigos</b> (amigos, tu profesor, tu equipo), <b>Ideas</b> y <b>Aprender</b>. Tu <b>nombre</b> a la derecha abre tu configuración y tu bolsa. El <b>avión</b> repite este recorrido."}},
+  {pre:go('ledger'),sel:'#tabnav',en:{h:"The menu",p:"<b>Rounds</b>, <b>Statistics</b>, <b>Improve</b> and <b>Learn</b>. Your <b>name</b> on the right opens your Profile, with your settings, your bag and <b>Ideas</b>, and your <b>Friends</b>. The <b>plane</b> replays this tour."},es:{h:"El menú",p:"<b>Vueltas</b>, <b>Estadísticas</b>, <b>Mejorar</b> y <b>Aprender</b>. Tu <b>nombre</b> a la derecha abre tu Perfil, con tu configuración, tu bolsa e <b>Ideas</b>, y tus <b>Amigos</b>. El <b>avión</b> repite este recorrido."}},
   {pintro:true,center:true,pre:go('log'),en:{h:"Now you: log a hole",p:"Time to try it. You will log one hole in the real logging screen, in five steps: the four detail levels, then process compliance. Each step adds one thing."},es:{h:"Ahora vos: cargá un hoyo",p:"Hora de probarlo. Vas a cargar un hoyo en la pantalla real de carga, en cinco pasos: los cuatro niveles de detalle y después el cumplimiento del proceso. Cada paso suma una cosa."}},
   {practice:'ess',en:{h:"Starter: every shot",p:"Type each distance in the column it was played from. <span class='tk'>Enter</span> confirms the shot."},es:{h:"Inicial: cada tiro",p:"Escribí cada distancia en la columna desde donde se jugó. <span class='tk'>Enter</span> confirma el tiro."}},
   {practice:'ply',en:{h:"Essential: the club",p:"New: the <b>Club</b> column."},es:{h:"Esencial: el palo",p:"Nuevo: la columna <b>Palo</b>."}},
@@ -7097,8 +7123,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    if(o.ago==null)flag(1,T('no rounds yet','sin vueltas todavía'));else if(o.ago>=21)flag(1,T('no round in '+o.ago+' days','sin vueltas hace '+o.ago+' días'));
    /* the weakest part of the game: the reading of the coach report (each part as the handicap it plays like) */
    var R0=R.filter(function(r){return AREAS.every(function(a){return num(r[a[0]])!=null;});}).slice(-20);o.shot=R0.length;
-   if(R0.length>=8&&window.SGSHARE){var m={},tot=0;AREAS.forEach(function(a){m[a[0]]=R0.reduce(function(x,r){return x+r[a[0]];},0)/R0.length;tot+=m[a[0]];});var sh=window.SGSHARE((-tot)/1.06-5);
-     o.weak=AREAS.map(function(a){return {n:T(a[1][0],a[1][1]),h:(-m[a[0]]/sh[a[0]])/1.06-5};}).sort(function(x,y){return y.h-x.h;})[0];}
+   var PT=CC.parts(R);o.x=decision(s.rounds,s.tasks,s.tally);if(PT){var wp=o.x.d==='data'?PT.order[0]:o.x.focus;o.weak={n:pName(wp),h:PT.plays[wp]};}   /* the same part the week's decision names, never a second opinion */
    return o;}
  var hcpF=function(h){var x=Math.round(h*10)/10;return x<0?'+'+(-x).toFixed(1):x.toFixed(1);};
  function rosterCard(o){
@@ -7111,12 +7136,13 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
      cell('Goal',G?GN[G.g.metric]:T('Goal','Objetivo'),G?'<b>'+(G.now==null?gf(G.g.from):gf(G.now))+' → '+gf(G.g.to)+'</b><span class="coBar"><i style="width:'+Math.round(G.done*100)+'%"></i><s style="left:'+Math.round(G.time*100)+'%"></s></span><u class="st-'+G.st+'">'+GS[G.st]+'</u>':dim(T('not set','sin definir')))+
      cell('Chg',T('Real change','Cambio real'),o.ch.length?o.ch.slice(0,3).map(function(c){return '<u class="'+(c.good?'up':'dn')+'">'+(c.good?'▲':'▼')+' '+c.t+'</u>';}).join(''):dim(o.R.length<8?T('needs 8 rounds','necesita 8 vueltas'):T('stable','estable')))+
      cell('Hw',T('Homework, 7 days','Tarea, 7 días'),o.want?'<b>'+o.did+' / '+o.want+'</b><u>'+T('sessions','sesiones')+'</u>':o.open?'<b>'+o.open+'</b><u>'+T('open','abiertas')+'</u>':dim(T('none','ninguna')))+
-     cell('Wk',T('Work on','Trabajar en'),o.weak?'<b>'+o.weak.n+'</b><u>'+T('plays like a ','juega como ')+hcpF(o.weak.h)+'</u>':dim(T(o.shot+' of 8 rounds shot by shot',o.shot+' de 8 vueltas tiro a tiro')))+
+     (o.x.d==='hold'?cell('Wk',T('Settling','Asentándose'),'<b>'+pName(o.x.part)+'</b><u>'+T('round '+o.x.hold.played+' of '+o.x.hold.of,'vuelta '+o.x.hold.played+' de '+o.x.hold.of)+'</u>'):cell('Wk',T('Work on','Trabajar en'),o.weak?'<b>'+o.weak.n+'</b><u>'+T('plays like a ','juega como ')+hcpF(o.weak.h)+'</u>':dim(T(o.shot+' of 8 rounds shot by shot',o.shot+' de 8 vueltas tiro a tiro'))))+
      '<span class="coGo" aria-hidden="true">›</span>'+(o.why.length?'<span class="coWhy">'+o.why.map(function(w){return '<i>'+w+'</i>';}).join('')+'</span>':'')+'</button>';}
  function coachHTML(){
    var hd='<h2 class="coH">'+T('My students','Mis alumnos')+'</h2>';
+   if(CMP&&!STU&&ROSTER&&ROSTER.length)return cmpHTML();
    if(STU){var mine=(ME.students||[]).some(function(x){return x.username===STU.username&&x.prof_status==='accepted';})&&STU.username!==ME.username;
-     return '<div class="pgBackBar"><button type="button" class="pgBackB" id="coBack">← '+T('My students','Mis alumnos')+'</button></div><div class="frsec" id="frStu">'+studentHTML()+'</div>'+
+     return '<div class="pgBackBar"><button type="button" class="pgBackB" id="coBack">← '+(CMP?T('Compare students','Comparar alumnos'):T('My students','Mis alumnos'))+'</button></div><div class="frsec" id="frStu">'+studentHTML()+'</div>'+
        (mine?'<div class="coEnd"><button type="button" class="pf_btn frgrey" data-stno="'+esc(STU.username)+'" data-stnm="'+esc(STU.name)+'">'+T('Stop coaching ','Dejar de entrenar a ')+esc(STU.name)+'</button></div>':'');}
    if(!ME.coach&&!ME.admin&&!(ME.students||[]).length)return hd+'<p class="frsub">'+T('This menu is for coach accounts. Turn yours on in Settings → My coach.','Este menú es para cuentas de profesor. Activá la tuya en Configuración → Mi profesor.')+'</p>';
    var pend=(ME.students||[]).filter(function(s){return s.prof_status!=='accepted';}),h=hd;
@@ -7124,7 +7150,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    if(!ROSTER)h+='<p class="frsub">'+(ROSTERERR||T('Loading…','Cargando…'))+'</p>';
    else if(!ROSTER.length)h+='<div class="frsec"><h3>'+T('No students yet','Todavía no tenés alumnos')+'</h3><p class="frsub">'+T('A golfer links to you in Settings → My coach, with your username below. You accept, and they appear here.','Un golfista se vincula con vos en Configuración → Mi profesor, con tu usuario de acá abajo. Lo aceptás y aparece acá.')+'</p></div>';
    else{var L=ROSTER.map(rosterRow).sort(function(a,b){return b.pts-a.pts||(a.s.name<b.s.name?-1:1);}),at=L.filter(function(o){return o.pts>=2;}).length;
-     h+='<p class="coSum"><b>'+L.length+'</b> '+(L.length===1?T('student','alumno'):T('students','alumnos'))+' · '+(at?'<b class="dn">'+at+'</b> '+(at===1?T('needs attention','necesita atención'):T('need attention','necesitan atención')):T('nobody needs attention today','nadie necesita atención hoy'))+'</p><div class="coList">'+L.map(rosterCard).join('')+'</div>'+
+     h+=weekHTML()+'<div class="coTop"><h2>'+T('Everyone','Todos')+'</h2>'+(L.length>1?'<button type="button" class="cB" data-cmp="1">'+T('Compare students','Comparar alumnos')+'</button>':'')+'</div><p class="coSum"><b>'+L.length+'</b> '+(L.length===1?T('student','alumno'):T('students','alumnos'))+' · '+(at?'<b class="dn">'+at+'</b> '+(at===1?T('needs attention','necesita atención'):T('need attention','necesitan atención')):T('nobody needs attention today','nadie necesita atención hoy'))+'</p><div class="coList">'+L.map(rosterCard).join('')+'</div>'+
        '<p class="frsub coRule">'+T('Real change means eight rounds in a row on one side of the average. One unusual round is only noted; everything else is normal variation. On the goal, the bar is the progress and the mark is the time used.','Cambio real son ocho vueltas seguidas del mismo lado del promedio. Una sola vuelta rara solo se anota; todo lo demás es variación normal. En el objetivo, la barra es el avance y la marca es el tiempo usado.')+'</p>';}
    h+='<p class="frsub">'+T('Your username, for students to link to you: ','Tu usuario, para que tus alumnos se vinculen: ')+'<b>'+esc(ME.username)+'</b></p>';
    return h+allPlayersHTML();}
@@ -7215,23 +7241,97 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
         if(rounds&&GK[g.metric]){var since=rounds.filter(function(r){return r&&r.date>=(g.set||'')&&(r.holesPlayed||18)>=18;}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(-10),v=since.map(function(r){return r[GK[g.metric]];}).filter(function(x){return x!=null&&!isNaN(+x);});
           if(v.length){var now=v.reduce(function(a,b){return a+ +b;},0)/v.length,gap=+g.from-(+g.to),done=gap>0?Math.max(0,Math.min(1,(+g.from-now)/gap)):0;out+=' · '+T('now ','hoy ')+f1(now)+' ('+Math.round(done*100)+'%'+(v.length<5?T(', only ',', solo ')+v.length+T(' rounds: too early',' vueltas: muy pronto'):'')+')';}
           else out+=' · '+T('no rounds since it was set','sin vueltas desde que lo puso');}
-        var wk=(g.week||[]).map(function(k){return WK[k];}).filter(Boolean);out+='<br><b>'+T('Weekly routine:','Rutina semanal:')+'</b> '+(wk.length?wk.join(' · '):T('none chosen','no eligió ninguna'));
+        var wk=(g.week||[]).map(function(k){return WK[k];}).filter(Boolean);if(wk.length)out+='<br><b>'+T('Weekly routine:','Rutina semanal:')+'</b> '+wk.join(' · ');
         var ck=g.checks||{},mk=Object.keys(ck).sort().slice(-3);if(mk.length)out+=' <small>('+T('practice kept: ','práctica cumplida: ')+mk.map(function(m){return m.slice(5)+' '+({y:T('yes','sí'),p:T('partly','en parte'),n:'no'}[ck[m]]||'');}).join(', ')+')</small>';}
       else out+='<br><b>'+T('Goal:','Objetivo:')+'</b> '+T('not set yet','todavía no puso');
       return out;};
+ /* ===== the coach's reading: one decision per student (rules in coach-core.js), the week, the comparison and the student's page ===== */
+ var CC=window.COACHCORE,CMP=false,CMET='stp',AREAK={ott:'tee',app:'app',atg:'short',putt:'putt'},KEEPSTU=false;
+ var pName=function(k){var a=AREAS.filter(function(x){return x[0]===k;})[0];return a?T(a[1][0],a[1][1]):'';},lc=function(s){return s.charAt(0).toLowerCase()+s.slice(1);};
+ var areaOf=function(id){var d=window.DRILLS&&window.DRILLS.by[id];for(var k in AREAK)if(d&&d.a===AREAK[k])return k;return '';};
+ var bySig=function(a,low){return window.OPP.signal(a,low);};
+ function decision(rounds,tasks,tal){return CC.decide({rounds:rounds,tasks:(tasks||[]).filter(function(t){return !t.coach||t.coach===ME.username;}),tally:tal,signal:bySig,areaOf:areaOf});}
+ var DEC={step:['Step in','Intervenir'],hold:['Hold','Esperar'],reinforce:['Reinforce','Reforzar'],data:['Get data','Juntar datos']},decN=function(d){return T(DEC[d][0],DEC[d][1]);};
+ /* two students can share a name: then the username goes with it */
+ function stName(s){var twin=(ROSTER||[]).filter(function(x){return x.name===s.name;}).length>1;return esc(s.name)+(twin?' <small>@'+esc(s.username)+'</small>':'');}
+ function join(L){return L.length<2?L.join(''):L.slice(0,-1).join(', ')+T(' and ',' y ')+L[L.length-1];}
+ function whyLine(x){var p=pName(x.part);
+   if(x.d==='data')return T(x.have+' of 8 rounds logged shot by shot',x.have+' de 8 vueltas cargadas tiro a tiro');
+   if(x.d==='hold')return p+T(', round '+x.hold.played+' of '+x.hold.of+'. Wider scores are expected.',', vuelta '+x.hold.played+' de '+x.hold.of+'. Es normal que los scores varíen más.');
+   if(x.d==='reinforce')return p+T(', really better. Next: ',', mejoró de verdad. Sigue: ')+lc(pName(x.focus))+'.';
+   return x.why==='worse'?p+T(', a real step back',', un retroceso real'):p+T(', stable over '+x.n+' rounds',', estable en '+x.n+' vueltas');}
+ function weekHTML(){
+   var L=ROSTER.map(function(s){return {s:s,x:decision(s.rounds,s.tasks,s.tally)};}),SUB={step:T('Really worse, or stuck','Peor de verdad, o sin moverse'),hold:T('A change is still settling','Un cambio todavía se asienta'),reinforce:T('The change is real','El cambio es real'),data:T('Too few rounds to say','Pocas vueltas para decir')};
+   var h='<section class="wk"><p class="wkH">'+T('What to do this week','Qué hacer esta semana')+'</p><div class="wkL">'+['step','hold','reinforce','data'].map(function(d){var G=L.filter(function(o){return o.x.d===d;});
+     return '<div class="wkG'+(G.length?'':' none')+'" data-d="'+d+'"><h3>'+decN(d)+'</h3><small>'+SUB[d]+'</small>'+(G.length?G.map(function(o){return '<button type="button" data-stu="'+esc(o.s.username)+'"><b>'+stName(o.s)+'</b><span>'+whyLine(o.x)+'</span></button>';}).join(''):'<p>'+T('Nobody','Nadie')+'</p>')+'</div>';}).join('')+'</div>';
+   var TG=CC.together(L.map(function(o){return {u:o.s.username,d:o.x};}));
+   if(TG.length)h+='<div class="wkT"><h3>'+T('Teach them together','Enseñales juntos')+'</h3>'+TG.map(function(g){var K=CC.KINDS[g.kind],P=g.list.map(function(u){return ROSTER.filter(function(s){return s.username===u;})[0];}),f=window.DRILLS.fit(K,P[0].rounds);
+     return '<div class="wkP"><p><b>'+join(P.map(stName))+'</b> '+T('lose most on the same shot: ','pierden más en el mismo tiro: ')+lc(T(K.name[0],K.name[1]))+'.'+(f?'<span>'+T('Homework that fits: ','Tarea que encaja: ')+esc(f.title)+'</span>':'')+'</p>'+(f?'<button type="button" class="cB" data-both="'+esc(g.list.join(','))+'" data-kind="'+g.kind+'">'+(P.length===2?T('Give it to both','Dársela a los dos'):T('Give it to all '+P.length,'Dársela a los '+P.length))+'</button>':'')+'</div>';}).join('')+'</div>';
+   return h+'</section>';}
+ /* the same homework for one or several students. Each is saved on its own: whoever fails is named, the rest keep theirs */
+ function give(users,kind,btn){var K=CC.KINDS[kind],who=function(u){return (ROSTER||[]).filter(function(s){return s.username===u;})[0]||STU;},f=window.DRILLS.fit(K,who(users[0]).rounds);if(!f)return;if(btn)btn.disabled=true;
+   Promise.all(users.map(function(u){return api('taskSave',{user:u,kind:'practice',title:f.title,detail:f.detail,target:{perWeek:f.perWeek,drill:f.id,part:K.part,settle:CC.SETTLE}}).then(function(j){return j&&j.ok?null:u;},function(){return u;});})).then(function(bad){bad=bad.filter(Boolean);
+     MSG=bad.length?T('Could not give it to ','No se pudo dar a ')+join(bad.map(function(u){return who(u).name;}))+T('. Try again.','. Probá de nuevo.'):'';refreshStu();});}
+ /* after homework changes, the decision is read again */
+ function refreshStu(){var s=STU;return Promise.all([loadRoster(),s?api('taskList',{user:s.username}).catch(function(){return null;}):null]).then(function(a){if(s&&s===STU&&a[1]&&a[1].ok)STU.tasks=a[1].tasks;var cv=document.getElementById('coachBody');if(cv)cv._stu=null;var m=MSG;draw();MSG=m&&s===STU?'':MSG;});}
+
+ /* ---------- the range plot: every round, their normal range, their average and the last 10. Right is always better ---------- */
+ var f1=function(v,sg){if(v==null)return '';var x=Math.round(v*10)/10;return (sg&&x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1);};
+ function series(R,k){return R.filter(function(r){return num(r[k])!=null&&!(k==='mtot'&&r.t5part)&&!(k==='p3'&&r.t5part);}).map(function(r){return {d:r.date,v:num(r[k])};});}
+ function measure(R,k,low){var S=series(R,k),v=S.map(function(x){return x.v;}),g=CC.range(v),t=v.slice(-10);return {S:S,g:g,low:low,last:t.length?t.reduce(function(a,b){return a+b;},0)/t.length:null,ln:t.length,x:bySig(v,low)};}
+ function scaleOf(M,zero){var a=[];M.forEach(function(m){m.S.forEach(function(p){a.push(p.v);});if(m.g.lo!=null)a.push(m.g.lo,m.g.hi);});if(zero)a.push(0);if(!a.length)return null;var lo=Math.min.apply(null,a),hi=Math.max.apply(null,a),pad=(hi-lo||1)*.04;return {lo:lo-pad,hi:hi+pad};}
+ function plot(m,sc,zero,sg){if(!m.S.length||!sc)return '<span class="rgP none">'+T('No data','Sin datos')+'</span>';
+   var X=function(v){var p=(v-sc.lo)/(sc.hi-sc.lo)*100;return (m.low?100-p:p).toFixed(2);},g=m.g,a=g.lo==null?0:+X(m.low?g.hi:g.lo),b=g.lo==null?0:+X(m.low?g.lo:g.hi);
+   var lb=T('Average ','Promedio ')+f1(g.m,sg)+(g.lo==null?'':T(', normal range ',', rango normal ')+f1(g.lo,sg)+T(' to ',' a ')+f1(g.hi,sg))+T(', last ',', últimas ')+m.ln+': '+f1(m.last,sg);
+   return '<span class="rgP" role="img" aria-label="'+lb+'">'+(g.lo==null?'':'<i class="rgB" style="left:'+a+'%;width:'+(b-a).toFixed(2)+'%"></i>')+(zero?'<i class="rgZ" style="left:'+X(0)+'%"></i>':'')+m.S.map(function(p){return '<i class="rgD" style="left:'+X(p.v)+'%" data-t="'+esc(p.d)+': '+f1(p.v,sg)+'"></i>';}).join('')+'<i class="rgM" style="left:'+X(g.m)+'%"></i><i class="rgN" style="left:'+X(m.last)+'%"></i></span>';}
+ function changed(m){var k=m.x.k;return k==='need'?'<span class="chg">'+T('Needs 8 rounds','Necesita 8 vueltas')+'</span>':k==='run'?'<span class="chg '+(m.x.good?'up':'dn')+'">'+(m.x.good?'▲ '+T('Real improvement','Mejora real'):'▼ '+T('Real step back','Retroceso real'))+'</span>':'<span class="chg">'+T('Normal variation','Variación normal')+(k==='out'?'<small>'+T('unusual last round','última vuelta fuera de lo normal')+'</small>':'')+'</span>';}
+ var legend=function(z){return '<p class="rgL"><span><i class="rgN"></i>'+T('last 10','últimas 10')+'</span><span><i class="rgM"></i>'+T('average','promedio')+'</span><span><i class="rgB"></i>'+T('normal range','rango normal')+'</span><span><i class="rgD"></i>'+T('each round','cada vuelta')+'</span>'+(z?'<span><i class="rgZ"></i>PGA Tour</span>':'')+'<span>'+T('Right is better','A la derecha es mejor')+'</span></p>';};
+ /* hover or touch: the nearest round, with its date */
+ function tips(el){var tip=document.getElementById('rgTip');if(!tip){tip=document.createElement('div');tip.id='rgTip';tip.setAttribute('aria-hidden','true');document.body.appendChild(tip);}tip.style.opacity=0;
+   el.querySelectorAll('.rgP:not(.none)').forEach(function(p){p.onpointermove=function(e){var b=null,bd=1e9;p.querySelectorAll('.rgD').forEach(function(d){var r=d.getBoundingClientRect(),x=Math.abs(r.left+r.width/2-e.clientX);if(x<bd){bd=x;b=d;}});if(!b)return;var r=b.getBoundingClientRect();p.querySelectorAll('.on').forEach(function(d){d.classList.remove('on');});b.classList.add('on');tip.textContent=b.getAttribute('data-t');tip.style.opacity=1;tip.style.left=Math.max(70,Math.min(innerWidth-70,r.left+r.width/2))+'px';tip.style.top=(r.top-10)+'px';};
+     p.onpointerleave=function(){tip.style.opacity=0;p.querySelectorAll('.on').forEach(function(d){d.classList.remove('on');});};});}
+
+ /* ---------- every student in one chart ---------- */
+ var METS=[['stp',['Score to par','Score al par'],1,0],['sgtot',['Strokes gained','Strokes gained'],0,1],['ott',['Off the tee','Desde el tee'],0,1],['app',['Approach','Approach'],0,1],['atg',['Around the green','Alrededor del green'],0,1],['putt',['Putting','Putt'],0,1],['mtot',['Tiger 5','Tiger 5'],1,0],['p3',['Three-putts','Tres putts'],1,0]];
+ var R18=function(L){return (L||[]).filter(function(r){return r&&r.date&&(r.holesPlayed==null||r.holesPlayed>=18);}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;}).slice(-40);};
+ function cmpHTML(){var M=METS.filter(function(m){return m[0]===CMET;})[0],low=M[2],sg=low?M[0]==='stp':1,L=ROSTER.map(function(s){return {s:s,m:measure(R18(s.rounds),M[0],low)};}).sort(function(a,b){return a.m.last==null?1:b.m.last==null?-1:low?a.m.last-b.m.last:b.m.last-a.m.last;}),sc=scaleOf(L.map(function(o){return o.m;}),M[3]);
+   return '<div class="pgBackBar"><button type="button" class="pgBackB" id="cmpBack">← '+T('My students','Mis alumnos')+'</button></div><section class="cmp"><h2>'+T('Compare students','Comparar alumnos')+'</h2><div class="cmpM" role="group" aria-label="'+T('What to compare','Qué comparar')+'">'+METS.map(function(m){return '<button type="button" data-met="'+m[0]+'" class="'+(m[0]===CMET?'on':'')+'" aria-pressed="'+(m[0]===CMET)+'">'+T(m[1][0],m[1][1])+'</button>';}).join('')+'</div>'+
+     '<div class="rgH" aria-hidden="true"><span>'+T('Student','Alumno')+'</span><span>'+T('Last 10','Últimas 10')+'</span><span>'+T('All','Todas')+'</span><span>'+T('Every round','Cada vuelta')+'</span><span>'+T('What changed','Qué cambió')+'</span></div>'+
+     L.map(function(o){return '<button type="button" class="rgR cmpR" data-stu="'+esc(o.s.username)+'" data-v="'+(o.m.last==null?'':o.m.last)+'"><b class="rgK">'+stName(o.s)+'</b><span class="rgV"><small>'+T('Last 10','Últimas 10')+'</small>'+(f1(o.m.last,sg)||'<em>'+T('no data','sin datos')+'</em>')+'</span><span class="rgA"><small>'+T('All','Todas')+'</small>'+f1(o.m.g.m,sg)+'</span>'+plot(o.m,sc,M[3],sg)+changed(o.m)+'<span class="rgGo" aria-hidden="true">›</span></button>';}).join('')+legend(M[3])+'</section>';}
+
+ /* ---------- one student ---------- */
+ function callHTML(x){
+   var P=lc(pName(x.part||'')),NM=esc(STU.name),h='<section class="cCall '+x.d+'"><div class="cV"><span>'+T('Your call','Tu decisión')+'</span><h3>'+decN(x.d)+'</h3><p>',row=function(k,v){return '<dt>'+k+'</dt><dd>'+v+'</dd>';};
+   var part=pName(x.part||'');
+   if(x.d==='data')return h+T(x.have+' of 8 rounds logged shot by shot. Ask '+NM+' for '+x.need+' more before you change anything.',x.have+' de 8 vueltas cargadas tiro a tiro. Pedile a '+NM+' '+x.need+' más antes de cambiar algo.')+'</p></div></section>';
+   if(x.d==='hold')h+=T(part+' is settling: round '+x.hold.played+' of '+x.hold.of+' since “'+esc(x.hold.title)+'”. Wider scores are expected now. Wait before you change anything else.',part+' se está asentando: vuelta '+x.hold.played+' de '+x.hold.of+' desde “'+esc(x.hold.title)+'”. Ahora es normal que los scores varíen más. Esperá antes de cambiar otra cosa.');
+   else if(x.d==='reinforce')h+=T(part+' has been above their average for eight rounds in a row. The change is real. Protect it, and move on to '+lc(pName(x.focus))+'.',part+' lleva ocho vueltas seguidas arriba de su promedio. El cambio es real. Cuidalo, y pasá a '+lc(pName(x.focus))+'.');
+   else if(x.why==='worse')h+=T(part+' has been below their average for eight rounds in a row. That is a real step back, not a bad day.',part+' lleva ocho vueltas seguidas abajo de su promedio. Es un retroceso real, no un mal día.');
+   else h+=T(part+' has been stable for '+x.n+' rounds, and plays like a '+hcpF(x.plays)+' handicap. More of the same practice gives the same result: something has to change.',part+' está estable hace '+x.n+' vueltas, y juega como un hándicap '+hcpF(x.plays)+'. Más de la misma práctica da el mismo resultado: algo tiene que cambiar.');
+   h+='</p></div><dl>';var K=x.cost&&CC.KINDS[x.cost.kind],q=x.proc;
+   h+=row(T('What costs most','Qué cuesta más'),K?T(K.name[0],K.name[1])+'. '+T(x.cost.perRound.toFixed(1)+' shots a round, '+x.cost.loss.toFixed(1)+' strokes a round lost against golfers of their level.',x.cost.perRound.toFixed(1)+' tiros por vuelta, '+x.cost.loss.toFixed(1)+' golpes por vuelta perdidos contra golfistas de su nivel.'):T('No single kind of shot stands out.','Ningún tipo de tiro se destaca.'));
+   if(q)var pc=Math.round(q.followed*100);
+   h+=row(T('Swing or decision?','¿Swing o decisión?'),!q?T('Not known yet: it takes 10 shots with their process followed and 10 without.','Todavía no se sabe: hacen falta 10 tiros con su proceso cumplido y 10 sin cumplir.'):q.verdict==='decision'?T('Decision first. They follow their process on '+pc+'% of these shots; each one that skips it costs '+(q.y-q.n).toFixed(2)+' strokes more. A clue, not proof.','Primero la decisión. Cumple su proceso en el '+pc+'% de estos tiros; cada tiro sin proceso cuesta '+(q.y-q.n).toFixed(2)+' golpes más. Es una pista, no una prueba.'):T('Swing first. They follow their process on '+pc+'% of these shots, and skipping it costs nothing here. A clue, not proof.','Primero el swing. Cumple su proceso en el '+pc+'% de estos tiros, y saltearlo acá no cuesta nada. Es una pista, no una prueba.'));
+   if(x.d!=='hold'){var k0=K?x.cost.kind:Object.keys(CC.KINDS).filter(function(k){return CC.KINDS[k].part===x.focus;})[0],f=K?window.DRILLS.fit(K,STU.rounds):null;
+     if(f)h+=row(T('Homework that fits','Tarea que encaja'),esc(f.title)+' <button type="button" class="cGive" data-give="'+k0+'">'+T('Give it to ','Dársela a ')+NM+'</button>');
+     if(K)h+=row(T('Ask in the lesson','Preguntá en la clase'),'“'+T(K.ask[0],K.ask[1])+'”');}
+   return h+'</dl></section>';}
  function studentHTML(){
    if(!STU)return '';
-   var rounds=(STU.rounds||[]).slice().sort(function(a,b){return (a.date||'')<(b.date||'')?1:-1;});
-   var a10=agg(rounds,10),aAll=agg(rounds,9999);
-   var k=function(l,v){return '<div class="frk"><span>'+l+'</span><b>'+v+'</b></div>';};
-   var kp=function(a){return k(T('Rounds','Vueltas'),a.n)+k(T('To par','Al par'),sgn(a.stp,1))+k('SG',sgn(a.sg,1))+k(T('Off tee','Salida'),sgn(a.ott,1))+k('Approach',sgn(a.app,1))+k(T('Around grn','Juego corto'),sgn(a.atg,1))+k('Putt',sgn(a.putt,1))+k('Tiger 5',a.t5==null?'·':a.t5.toFixed(1));};
-   var AB=STU.about,LBL={lt1:T('<1 yr','<1 año'),'1-3':T('1–3 yrs','1–3 años'),'3-10':T('3–10 yrs','3–10 años'),'10+':T('10+ yrs','10+ años'),never:T('never','nunca'),year:T('few/yr','pocas/año'),month:T('monthly','mensual'),week:T('weekly','semanal'),week2:T('several/wk','varias/sem'),'0':'0','0-4':'≤4h','4-8':'4–8h','8-16':'8–16h','16+':'16h+','1-3h':'1–3h','3-6':'3–6h','6+':'6h+'},lb=function(v){return LBL[v]||esc(v)||'·';};
-       var abH=AB?('<div class="frnote" style="margin:6px 0 10px"><b>'+T('Why they play:','Por qué juega:')+'</b> “'+esc(AB.why||'')+'”<br><small>'+T('Playing ','Juega ')+lb(AB.years)+' · '+T('lessons ','clases ')+lb(AB.lessons)+' · '+T('range ','range ')+lb(AB.range)+' · '+T('golf ','golf ')+lb(AB.golfHrs)+'/'+T('wk','sem')+' · '+T('practice ','práctica ')+(AB.practiceHrs==='1-3'?'1–3h':lb(AB.practiceHrs))+'/'+T('wk','sem')+(AB.homeClub?' · '+T('club ','club ')+esc(AB.homeClub):'')+(AB.golfId?' · ID '+esc(AB.golfId):'')+(AB.hi!=null?' · HI '+(AB.hi<0?'+'+(-AB.hi):esc(AB.hi)):'')+(AB.drive?' · '+T('drive ','drive ')+esc(AB.drive)+'y':'')+(AB.nine?' · 9i '+esc(AB.nine)+'y':'')+((AB.otherCourses||[]).length?'<br>'+T('Also plays: ','También juega: ')+esc(AB.otherCourses.join(', ')):'')+'</small>'+((/^https:\/\//i.test(AB.swingBack||'')||/^https:\/\//i.test(AB.swingFront||''))?'<div class="swSt">'+T('Swing:','Swing:')+(/^https:\/\//i.test(AB.swingBack||'')?' <a href="'+esc(AB.swingBack)+'" target="_blank" rel="noopener noreferrer">'+T('down the line','desde atrás')+' ↗︎</a>':'')+(/^https:\/\//i.test(AB.swingFront||'')?' <a href="'+esc(AB.swingFront)+'" target="_blank" rel="noopener noreferrer">'+T('face on','de frente')+' ↗︎</a>':'')+'</div>':'')+goalLine(AB,rounds)+'</div>'):'';
-   var h='<h4>'+esc(STU.name)+'</h4>'+abH+'<p class="frsub">'+T('Last 10 rounds','Últimas 10 vueltas')+'</p><div class="frks">'+kp(a10)+'</div><p class="frsub">'+T('All rounds','Todas las vueltas')+'</p><div class="frks">'+kp(aAll)+'</div>'+((ME.admin&&window.FBRIEF)?window.FBRIEF(rounds):'')+'<div id="hwCoach"></div>';STU._all=rounds;
-   h+=rounds.slice(0,40).map(function(r,i){
+   var rounds=(STU.rounds||[]).filter(function(r){return r&&typeof r==='object';}).sort(function(a,b){return (a.date||'')<(b.date||'')?1:-1;}),R=R18(rounds),AB=STU.about||{};
+   STU._all=rounds;STU._rounds=rounds;
+   var x=decision(rounds,STU.tasks,CC.tally(CC.recent(rounds),(STU.prefs||{}).atgYd)),last=rounds.length&&rounds[0].date?daysAgo(rounds[0].date):null;
+   var facts=[AB.homeClub?esc(AB.homeClub):'',num(AB.hi)!=null?T('Handicap ','Hándicap ')+hcpF(num(AB.hi)):'',last==null?'':last<=0?T('Played today','Jugó hoy'):last===1?T('Played yesterday','Jugó ayer'):T('Played '+last+' days ago','Jugó hace '+last+' días'),rounds.length===1?T('1 round','1 vuelta'):T(rounds.length+' rounds',rounds.length+' vueltas')].filter(Boolean);
+   var h='<header class="cHd"><div><h2>'+esc(STU.name)+'</h2><p>'+facts.join('. ')+'.</p></div><div class="cHb">'+((ROSTER||[]).length>1?'<button type="button" class="cB" data-cmp="1">'+T('Compare','Comparar')+'</button>':'')+'<button type="button" class="cB" id="crOpenB">'+T('Coach report','Informe para el profesor')+'</button><button type="button" class="cB main" data-full="1">'+T('Full statistics','Estadísticas completas')+'</button></div></header>'+callHTML(x);
+   var M=AREAS.map(function(a){return {k:a[0],m:measure(R,a[0],0)};}),sc=scaleOf(M.map(function(o){return o.m;}),1),more=R.length===40&&rounds.length>40;
+   h+='<div class="cGrid"><section class="cParts"><h3>'+T('Where the strokes go','Dónde se van los golpes')+'</h3><p class="cSub">'+T('Strokes gained a round. Open a part for its charts, distances and misses.','Strokes gained por vuelta. Abrí una parte para ver sus gráficos, distancias y errores.')+'</p><div class="rgH" aria-hidden="true"><span></span><span>'+T('Last 10','Últimas 10')+'</span><span>'+(more?T('Last 40','Últimas 40'):T('All','Todas'))+'</span><span>'+T('Every round','Cada vuelta')+'</span><span>'+T('What changed','Qué cambió')+'</span></div>'+
+     M.map(function(o){return '<button type="button" class="rgR cPart" data-part="'+o.k+'"><b class="rgK">'+pName(o.k)+'</b><span class="rgV"><small>'+T('Last 10','Últimas 10')+'</small>'+f1(o.m.last,1)+'</span><span class="rgA"><small>'+(more?T('Last 40','Últimas 40'):T('All','Todas'))+'</small>'+f1(o.m.g.m,1)+'</span>'+plot(o.m,sc,1,1)+changed(o.m)+'<span class="rgGo" aria-hidden="true">›</span></button>';}).join('')+legend(1)+'</section>';
+   var why=String(AB.why||'').trim(),sw=[['swingBack',T('down the line','desde atrás')],['swingFront',T('face on','de frente')]].filter(function(s){return /^https:\/\//i.test(AB[s[0]]||'');});
+   h+='<aside class="cSide"><h3>'+T('Goal and reasons','Objetivo y motivos')+'</h3><p>'+goalLine(AB,rounds).replace(/^<br>/,'')+'</p>'+(why?'<p><b>'+T('Why they play:','Por qué juega:')+'</b> “'+esc(why)+'”</p>':'')+(sw.length?'<p><b>Swing:</b> '+sw.map(function(s){return '<a href="'+esc(AB[s[0]])+'" target="_blank" rel="noopener noreferrer">'+s[1]+' ↗︎</a>';}).join(' · ')+'</p>':'')+'</aside></div><div id="hwCoach"></div>';
+   h+='<section class="cRounds"><h3>'+T('Rounds','Vueltas')+'</h3>'+(rounds.length?'':'<p class="cSub">'+T('No rounds yet.','Todavía no hay vueltas.')+'</p>')+
+     rounds.slice(0,40).map(function(r,i){
      return '<div class="frround"><div class="frrow"><span class="frd">'+esc(r.date||'')+'</span><span class="frc">'+esc(r.course||'')+'</span><span class="frs">'+(r.score!=null?esc(r.score):'·')+(r.stp!=null?' <small>('+(r.stp>0?'+':'')+esc(r.stp)+')</small>':'')+'</span><span class="'+((r.sgtot!=null&&r.sgtot<0)?'sg-neg':'sg-pos')+'">SG '+sgn(num(r.sgtot),2)+'</span><span class="frt5">T5 '+(r.mtot!=null?esc(r.mtot):'·')+'</span>'+((r.holes||r.hl)?'<button class="frlink" data-card="'+i+'">'+T('Scorecard','Scorecard')+' ▾</button>':'')+'</div>'+
-       (r.lesson?'<div class="frnote"><b>'+T('Learned:','Aprendió:')+'</b> '+esc(r.lesson)+'</div>':'')+(r.notes?'<div class="frnote"><b>'+T('Notes:','Notas:')+'</b> '+esc(r.notes)+'</div>':'')+(r.whyMet&&window.whyLbl?'<div class="frnote"><b>'+T('Gave them what they play for:','Le dio lo que busca en el golf:')+'</b> '+window.whyLbl(r.whyMet)+'</div>':'')+'<div class="frcard" id="frcard_'+i+'" style="display:none"></div></div>';}).join('');
-   STU._rounds=rounds;
+       (r.lesson?'<div class="frnote"><b>'+T('Learned:','Aprendió:')+'</b> '+esc(r.lesson)+'</div>':'')+(r.notes?'<div class="frnote"><b>'+T('Notes:','Notas:')+'</b> '+esc(r.notes)+'</div>':'')+(r.whyMet&&window.whyLbl?'<div class="frnote"><b>'+T('Gave them what they play for:','Le dio lo que busca en el golf:')+'</b> '+window.whyLbl(r.whyMet)+'</div>':'')+'<div class="frcard" id="frcard_'+i+'" style="display:none"></div></div>';}).join('')+(rounds.length>40?'<p class="cSub">'+T('The last 40 of '+rounds.length+'. All of them are in Full statistics.','Las últimas 40 de '+rounds.length+'. Todas están en Estadísticas completas.')+'</p>':'')+'</section>'+((ME.admin&&window.FBRIEF)?window.FBRIEF(rounds):'');
    return h;
  }
  function dataHTML(){
@@ -7287,7 +7387,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    if(el){el.innerHTML=msg+compareHTML()+feedHTML()+findHTML();wire(el);}
    var cv=document.getElementById('coachBody');
    if(cv&&shown('view-coach')&&!(STU&&!MSG&&cv._stu===STU&&document.getElementById('frStu'))){cv._stu=STU;cv.innerHTML=msg+coachHTML();wire(cv);var cb=document.getElementById('coBack');if(cb)cb.onclick=function(){STU=null;draw();window.scrollTo(0,0);loadRoster().then(draw);};
-     var hc=document.getElementById('hwCoach');if(hc&&STU&&window.HW)window.HW.mountCoach(hc,STU.username,STU._all||[]);}
+     tips(cv);     var hc=document.getElementById('hwCoach');if(hc&&STU&&window.HW)window.HW.mountCoach(hc,STU.username,STU._all||[],refreshStu);}
    if(ac){ac.innerHTML=msg+planHTML()+profHTML()+privacyHTML()+aiHTML()+dataHTML()+(ME.admin?'<div class="pgHead pgAdmH">Admin</div>':'')+adminHTML();if(window.PGRP&&window.PGRP.fold)window.PGRP.fold(ac);wire(ac);wireData(ac);wireAI(ac);
      var pc=document.getElementById('plChooser');if(pc&&window.PLANS&&window.PLANS.chooser)window.PLANS.chooser(pc);}
  }
@@ -7334,7 +7434,14 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
    var cc=el.querySelector('#frCoach');if(cc)cc.onchange=function(){try{localStorage.setItem('gs-coach',cc.checked?'1':'');localStorage.setItem('gs-coachnav',(cc.checked||(ME&&(ME.admin||(ME.students||[]).length)))?'1':'');if(window.COACHNAV)window.COACHNAV();}catch(e){}act('setCoach',{on:cc.checked},cc.checked?T('Coach account on. Your students are in the Coach menu: share your username with them.','Cuenta de profesor activada. Tus alumnos están en el menú Profesor: pasales tu usuario.'):T('Coach account off.','Cuenta de profesor desactivada.'));};
    el.querySelectorAll('[data-stok]').forEach(function(b){b.onclick=function(){act('profRespond',{user:b.getAttribute('data-stok'),accept:true});};});
    el.querySelectorAll('[data-stno]').forEach(function(b){b.onclick=function(){var nm=b.getAttribute('data-stnm');if(nm&&!confirm(T('Stop coaching '+nm+'? You will no longer see their rounds. Only they can link to you again.','¿Dejar de entrenar a '+nm+'? No vas a ver más sus vueltas. Solo esa persona puede volver a vincularse.')))return;STU=null;act('profRespond',{user:b.getAttribute('data-stno'),accept:false});};});
-   el.querySelectorAll('[data-stu]').forEach(function(b){b.onclick=function(){b.disabled=true;var q=++STUQ;api('student',{user:b.getAttribute('data-stu')}).then(function(j){if(q!==STUQ||!shown('view-coach'))return;if(j&&j.ok){STU=j;MSG='';}else{MSG=T('Could not open that student.','No se pudo abrir ese alumno.');}draw();window.scrollTo(0,0);}).catch(function(){if(q!==STUQ)return;MSG=T('Offline — try again later.','Sin conexión — probá más tarde.');draw();});};});
+   el.querySelectorAll('[data-stu]').forEach(function(b){b.onclick=function(){b.disabled=true;var q=++STUQ;Promise.all([api('student',{user:b.getAttribute('data-stu')}),api('taskList',{user:b.getAttribute('data-stu')}).catch(function(){return null;})]).then(function(a){var j=a[0];if(j&&j.ok)j.tasks=(a[1]&&a[1].tasks)||[];if(q!==STUQ||!shown('view-coach'))return;if(j&&j.ok){STU=j;MSG='';}else{MSG=T('Could not open that student.','No se pudo abrir ese alumno.');}draw();window.scrollTo(0,0);}).catch(function(){if(q!==STUQ)return;MSG=T('Offline — try again later.','Sin conexión — probá más tarde.');draw();});};});
+   el.querySelectorAll('[data-cmp]').forEach(function(b){b.onclick=function(){CMP=true;STU=null;STUQ++;draw();window.scrollTo(0,0);};});
+   var cbk=el.querySelector('#cmpBack');if(cbk)cbk.onclick=function(){CMP=false;draw();window.scrollTo(0,0);};
+   el.querySelectorAll('[data-met]').forEach(function(b){b.onclick=function(){CMET=b.getAttribute('data-met');draw();var n=document.querySelector('[data-met="'+CMET+'"]');if(n)n.focus({preventScroll:true});};});
+   el.querySelectorAll('[data-both]').forEach(function(b){b.onclick=function(){give(b.getAttribute('data-both').split(','),b.getAttribute('data-kind'),b);};});
+   el.querySelectorAll('[data-give]').forEach(function(b){b.onclick=function(){give([STU.username],b.getAttribute('data-give'),b);};});
+   el.querySelectorAll('[data-part],[data-full]').forEach(function(b){b.onclick=function(){window.STUDENTSTATS.open(STU,AREAK[b.getAttribute('data-part')]||'home');};});
+   var crb=el.querySelector('#crOpenB');if(crb)crb.onclick=function(){if(window.OPP)window.OPP.coach(STU.name||STU.username,STU._all||[],STU.tasks||[]);};
    el.querySelectorAll('[data-card]').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-card'),box=document.getElementById('frcard_'+i);if(!box)return;
      if(box.style.display!=='none'){box.style.display='none';return;}
      try{var hl=holesToHl(STU._rounds[i]),ic=(hl&&window.LGR&&window.LGR.importCard)?window.LGR.importCard(hl):null;
@@ -7343,7 +7450,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
      box.style.display='';};});
    var iv=el.querySelector('#frInv');if(iv)iv.onchange=function(){act('setInvite',{code:(iv.value||'').trim()},T('Invite code saved.','Código guardado.'));};
  }
- window.FRIENDS={render:function(){load('');},coach:function(){STU=null;STUQ++;load('');}};
+ window.FRIENDS={render:function(){load('');},keep:function(){KEEPSTU=true;},coach:function(){if(KEEPSTU&&STU&&ME){KEEPSTU=false;draw();return;}KEEPSTU=false;STU=null;CMP=false;STUQ++;load('');}};
 
  /* ---------- Instagram story / reel: a 9:16 page drawn for the phone screen. It shows what only Golfimbul knows: this round against the golfer's own normal range,
     and where the strokes went. Everything important stays clear of Instagram's own buttons (top 230px, bottom 320px) ---------- */
@@ -7572,7 +7679,7 @@ render();renderSel();applyI18n();window.LGR={fromCard:lgFromCard,retee:lgRetee,s
  var rank=function(p){return ({free:0,lite:1,plus:2,pro:3})[p]||0;};
  function plan(){return localStorage.getItem('gs-token')?(localStorage.getItem('gs-plan')||''):'';}   /* '' = unknown → never lock */
  function esc0(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function locked(view){var p=plan();if(!p)return false;if(view==='friends'&&localStorage.getItem('gs-coach')==='1')return false;return (view==='stats'||view==='friends')&&rank(p)<1;}
+function locked(view){if(view==='stats'&&window.VIEWAS&&VIEWAS.enter)return false;   /* a coach sees a student's Statistics on any plan */var p=plan();if(!p)return false;if(view==='friends'&&localStorage.getItem('gs-coach')==='1')return false;return (view==='stats'||view==='friends')&&rank(p)<1;}
  var ball=function(sz){return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#b9a66a" stroke-width="1.3"/>'+
    [[8,8],[12,6.5],[16,8],[7,12],[12,11],[17,12],[8.5,16],[12,15.5],[15.5,16]].map(function(d){return '<circle cx="'+d[0]+'" cy="'+d[1]+'" r="1" fill="#66614f" opacity=".55"/>';}).join('')+'</svg>';};
  var LOCKMSG={stats:['Trends across rounds are part of Lite — your rounds are already saved','Las tendencias entre vueltas son parte de Lite — tus vueltas ya están guardadas'],friends:['Friends are part of Lite','Amigos es parte de Lite']};
@@ -8217,28 +8324,29 @@ const BAG={};
    slot.querySelectorAll('[data-hwdone]').forEach(function(b){b.onclick=function(){api('taskStatus',{id:b.getAttribute('data-hwdone'),status:'done'}).then(loadMine);};});}
  function loadMine(){if(!tok())return;api('taskList',{}).then(function(j){if(j&&j.ok){MINE=j.tasks||[];paintPlayer();}}).catch(function(){});}
  /* ---------- coach: inside the student panel (admin / professor) ---------- */
- function mountCoach(el,username,rounds){if(!el||!username)return;el.innerHTML='<p class="frsub">…</p>';
+ function mountCoach(el,username,rounds,changed){if(!el||!username)return;el.innerHTML='<p class="frsub">…</p>';
    api('taskList',{user:username}).then(function(j){var L=(j&&j.tasks)||[];
      var mOpts=Object.keys(M).map(function(k){return '<option value="'+k+'">'+mName(k)+'</option>';}).join('');
-     el.innerHTML='<button type="button" class="crOpenB" id="crOpenB">'+T('Coach report','Informe para el profesor')+'</button><div class="hwWrap"><div class="hwTitle">'+T('Homework & challenges','Tareas y desafíos')+' <small>'+L.filter(function(t){return t.status==='open';}).length+' '+T('open','abiertas')+'</small></div>'+
+     el.innerHTML='<div class="hwWrap"><div class="hwTitle">'+T('Homework & challenges','Tareas y desafíos')+' <small>'+L.filter(function(t){return t.status==='open';}).length+' '+T('open','abiertas')+'</small></div>'+
        L.map(function(t){return card(t,rounds,'coach');}).join('')+
-       '<details class="hwNew"'+(L.length?'':' open')+'><summary>+ '+T('Assign new','Asignar nueva')+'</summary>'+
+       '<details class="hwNew"><summary>+ '+T('Assign new','Asignar nueva')+'</summary>'+
        '<div class="hwForm"><div class="hwSeg"><label><input type="radio" name="hwk" value="practice" checked> '+T('Practice','Práctica')+'</label><label><input type="radio" name="hwk" value="challenge"> '+T('Challenge (checked from rounds)','Desafío (se mide con las vueltas)')+'</label></div>'+
        '<input id="hwT" maxlength="120" placeholder="'+T('Title — e.g. Putting ladder 3–6–9 ft','Título — ej. Escalera de putt 1–2–3 m')+'">'+
        '<textarea id="hwD" rows="3" maxlength="1000" placeholder="'+T('How to do it, what to focus on','Cómo hacerlo, en qué enfocarse')+'"></textarea>'+
        '<div class="hwP"><label>'+T('Sessions per week','Sesiones por semana')+' <input id="hwPW" type="number" min="0" max="14" value="3"></label><label>'+T('Due','Vence')+' <input id="hwDue" type="date"></label></div>'+
        '<div class="hwC" style="display:none"><label>'+T('Stat','Estadística')+' <select id="hwM">'+mOpts+'</select></label><label><select id="hwOp"><option value="le">≤</option><option value="ge">≥</option></select></label><label>'+T('Target','Objetivo')+' <input id="hwV" type="number" step="0.1" value="1"></label><label>'+T('over next','en las próximas')+' <input id="hwN" type="number" min="1" max="20" value="5"> '+T('rounds','vueltas')+'</label></div>'+
+       '<div class="hwS"><label>'+T('What it should change','Qué debería cambiar')+' <select id="hwPart"><option value="">'+T('Nothing to measure','Nada para medir')+'</option>'+[['ott',T('Off the tee','Desde el tee')],['app','Approach'],['atg',T('Around the green','Alrededor del green')],['putt',T('Putting','Putt')]].map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>';}).join('')+'</select></label><label>'+T('Rounds to settle','Vueltas para asentarse')+' <input id="hwSt" type="number" min="1" max="40" value="10"></label></div>'+
        '<button class="pf_btn" id="hwSave">'+T('Assign','Asignar')+'</button><span class="hwMsg"></span></div></details></div>';
      var form=el.querySelector('.hwForm');try{if(window.DRILLS)window.DRILLS.coachPicker(form,rounds);}catch(e){}
      el.querySelectorAll('input[name=hwk]').forEach(function(r){r.onchange=function(){var c=el.querySelector('input[name=hwk]:checked').value==='challenge';form.querySelector('.hwP').style.display=c?'none':'';form.querySelector('.hwC').style.display=c?'':'none';};});
-     var crb=el.querySelector('#crOpenB');if(crb)crb.onclick=function(){if(window.OPP)window.OPP.coach(username,rounds,L);};
       var ms=el.querySelector('#hwM');if(ms)ms.onchange=function(){el.querySelector('#hwOp').value=(M[ms.value]||[])[2]||'le';};
      el.querySelector('#hwSave').onclick=function(){var c=el.querySelector('input[name=hwk]:checked').value==='challenge',msg=el.querySelector('.hwMsg');
        var body={user:username,kind:c?'challenge':'practice',title:el.querySelector('#hwT').value,detail:el.querySelector('#hwD').value,due:el.querySelector('#hwDue').value,
          target:c?{metric:el.querySelector('#hwM').value,op:el.querySelector('#hwOp').value,value:el.querySelector('#hwV').value,rounds:el.querySelector('#hwN').value}:{perWeek:el.querySelector('#hwPW').value,drill:form.getAttribute('data-drill')||''}};
+       body.target.part=el.querySelector('#hwPart').value;body.target.settle=el.querySelector('#hwSt').value;
        if((body.title||'').trim().length<3){msg.textContent=T('Add a title.','Agregá un título.');return;}
-       api('taskSave',body).then(function(r){if(r&&r.ok)mountCoach(el,username,rounds);else msg.textContent=T('Could not save.','No se pudo guardar.');});};
-     el.querySelectorAll('[data-hwst]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-hwst').split(':');if(a[0]==='deleted'&&!confirm(T('Delete this homework?','¿Borrar esta tarea?')))return;api('taskStatus',{id:a[1],status:a[0]}).then(function(){mountCoach(el,username,rounds);});};});
+       api('taskSave',body).then(function(r){if(r&&r.ok){if(changed)changed();else mountCoach(el,username,rounds);}else msg.textContent=T('Could not save.','No se pudo guardar.');});};
+     el.querySelectorAll('[data-hwst]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-hwst').split(':');if(a[0]==='deleted'&&!confirm(T('Delete this homework?','¿Borrar esta tarea?')))return;api('taskStatus',{id:a[1],status:a[0]}).then(function(){if(changed)changed();else mountCoach(el,username,rounds);});};});
    }).catch(function(){el.innerHTML='';});}
  window.HW={loadMine:loadMine,mountCoach:mountCoach,evalChallenge:evalChallenge};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(loadMine,1200);});else setTimeout(loadMine,1200);
@@ -8945,7 +9053,7 @@ window.IMPMAP=(function(){
 /* ===== terms: every player accepts the current Terms and Privacy page once (and again when the version changes) ===== */
 (function(){
  var TERMS_V=2,ES=function(){return window.__LANG==='es';},T=function(a,b){return ES()?b:a;};
- function need(){if(localStorage.getItem('gs-imp')||localStorage.getItem('gs-example'))return false;   /* the founder helping in someone's account never accepts the terms for them */
+ function need(){if(window.VIEWAS)return false;if(localStorage.getItem('gs-imp')||localStorage.getItem('gs-example'))return false;   /* the founder helping in someone's account never accepts the terms for them */
    var P=window.PROF;return !!(localStorage.getItem('gs-token')&&localStorage.getItem('app-user')&&P&&(+P.termsV||0)<TERMS_V);}
  function show(){if(document.getElementById('termsGate')||!need())return;
    var L=document.getElementById('landing'),ov=document.getElementById('loginOverlay'),hid=function(e){return !e||getComputedStyle(e).display==='none';};if(!hid(L)||!hid(ov))return;
@@ -8955,7 +9063,7 @@ window.IMPMAP=(function(){
      '<li>'+T('<b>Your rounds are yours.</b> We never sell them, and you can download or delete everything whenever you want.','<b>Tus vueltas son tuyas.</b> Nunca las vendemos, y podés descargar o borrar todo cuando quieras.')+'</li>'+
      '<li>'+T('<b>Only you see your full rounds</b>, plus the people you choose: followers see a summary, your coach sees everything if you link them, and the founder to prepare your review.','<b>Solo vos ves tus vueltas completas</b>, más quienes elijas: tus seguidores ven un resumen, tu profesor ve todo si lo vinculás, y el fundador para preparar tu revisión.')+'</li>'+
      '<li>'+T('<b>The course database is not yours to copy.</b> It is licensed data: use it inside Golfimbul for your own golf, and do not extract, export or share it.','<b>La base de canchas no es para copiar.</b> Son datos con licencia: usalos dentro de Golfimbul para tu propio golf, y no los extraigas, exportes ni compartas.')+'</li></ul>'+
-     '<p class="tgAsk">'+T('One request, not a rule: when something is wrong or could be better, tell us in <b>Ideas</b>. Golfimbul is built with its golfers.','Un pedido, no una regla: cuando algo esté mal o pueda mejorar, contanos en <b>Ideas</b>. Golfimbul se construye con sus golfistas.')+'</p>'+
+     '<p class="tgAsk">'+T('One request, not a rule: when something is wrong or could be better, tell us in <b>Ideas</b>, in your Profile. Golfimbul is built with its golfers.','Un pedido, no una regla: cuando algo esté mal o pueda mejorar, contanos en <b>Ideas</b>, en tu Perfil. Golfimbul se construye con sus golfistas.')+'</p>'+
      '<label class="tgChk"><input type="checkbox" id="tgOk"> <span>'+T('I have read and accept the <a href="/terms" target="_blank" rel="noopener">Terms of use</a> and the <a href="/privacy" target="_blank" rel="noopener">Privacy page</a>.','Leí y acepto los <a href="/terms" target="_blank" rel="noopener">Términos de uso</a> y la <a href="/privacy" target="_blank" rel="noopener">página de Privacidad</a>.')+'</span></label>'+
      '<div class="tgBtns"><button type="button" class="pf_btn frgrey" id="tgOut">'+T('Log out','Cerrar sesión')+'</button><button type="button" class="pf_btn" id="tgGo" disabled>'+T('Accept and continue','Aceptar y seguir')+'</button></div></div>';
    document.body.appendChild(m);
@@ -10493,10 +10601,13 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
      '<label class="prPickS">'+T('Or pick from the library ('+D.length+')','O elegí de la biblioteca ('+D.length+')')+'<select><option value="">—</option>'+opt+'</select></label>';
    form.insertBefore(box,form.firstChild);
    var fill=function(id){var d=BY[id];if(!d)return;var t=form.querySelector('#hwT'),dd=form.querySelector('#hwD'),pw=form.querySelector('#hwPW'),pr=form.querySelector('input[name=hwk][value=practice]');if(pr&&!pr.checked){pr.checked=true;if(pr.onchange)pr.onchange();}
-     if(t)t.value=titleOf(d);if(dd)dd.value=howOf(d)+' '+T('Goal: ','Objetivo: ')+goalOf(d,S.lvl);if(pw)pw.value=d.pl==='course'?1:2;form.setAttribute('data-drill',id);box.querySelectorAll('[data-pick]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-pick')===id);});};
+     if(t)t.value=titleOf(d);if(dd)dd.value=howOf(d)+' '+T('Goal: ','Objetivo: ')+goalOf(d,S.lvl);if(pw)pw.value=d.pl==='course'?1:2;var pt=form.querySelector('#hwPart');if(pt)pt.value={tee:'ott',app:'app',short:'atg',putt:'putt'}[d.a]||'';form.setAttribute('data-drill',id);box.querySelectorAll('[data-pick]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-pick')===id);});};
    box.addEventListener('click',function(e){var b=e.target.closest('[data-pick]');if(b)fill(b.getAttribute('data-pick'));});
    box.querySelector('select').onchange=function(){if(this.value)fill(this.value);};}
- window.DRILLS={all:D,by:BY,situation:situation,suggest:suggest,coachPicker:coachPicker,count:D.length,purpose:purposeOf,kind:kindOf,reload:loadDrills};Object.defineProperty(window.DRILLS,'count',{get:function(){return D.length;}});
+ /* the drill for one kind of shot, at the student's level: used by the coach's page */
+ function fit(K,rounds){var S=situation(rounds),A={ott:'tee',app:'app',atg:'short',putt:'putt'}[K.part],pick=function(c){return drillsFor({k:c,pref:null},S.lvl,null,S).filter(function(d){return d.a===A||(K.cond===c&&d.a!=='mind'&&d.a!=='score');})[0];},d=pick(K.cond)||pick({ott:'t.gen',app:'a.gen',atg:'s.gen',putt:'p.gen'}[K.part]);
+   return d?{id:d.id,title:titleOf(d),detail:howOf(d)+' '+T('Goal: ','Objetivo: ')+goalOf(d,S.lvl),perWeek:d.pl==='course'?1:2}:null;}
+ window.DRILLS={fit:fit,all:D,by:BY,situation:situation,suggest:suggest,coachPicker:coachPicker,count:D.length,purpose:purposeOf,kind:kindOf,reload:loadDrills};Object.defineProperty(window.DRILLS,'count',{get:function(){return D.length;}});
  if(tok())loadDrills();
  window.PRACTICE={render:function(){render();load();}};
 })();
@@ -10665,9 +10776,9 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
  var user=function(){return localStorage.getItem('app-user')||'';};
  var ST={tab:'home',back:null};try{var s0=sessionStorage.getItem('gs-sttab');if(s0&&TABS.some(function(t){return t[0]===s0;}))ST.tab=s0;}catch(e){}
  /* snooze: "I am working on this" greys a flag for 30 days */
- var snz=function(){try{return JSON.parse(localStorage.getItem('gs-snooze::'+user()))||{};}catch(e){return {};}};
+ var snz=function(){if(window.VIEWAS)return {};try{return JSON.parse(localStorage.getItem('gs-snooze::'+user()))||{};}catch(e){return {};}};
  var snoozed=function(k){var u=snz()[k];return !!(u&&u>=gsToday());};
- var setSnz=function(k,on){var o=snz();if(on){var d=new Date();d.setDate(d.getDate()+30);o[k]=d.toISOString().slice(0,10);}else delete o[k];try{localStorage.setItem('gs-snooze::'+user(),JSON.stringify(o));}catch(e){}};
+ var setSnz=function(k,on){if(window.VIEWAS)return;var o=snz();if(on){var d=new Date();d.setDate(d.getDate()+30);o[k]=d.toISOString().slice(0,10);}else delete o[k];try{localStorage.setItem('gs-snooze::'+user(),JSON.stringify(o));}catch(e){}};
  var fmt=function(k,x){if(x==null||isNaN(x))return '·';var sg=/^SG: |^Score to par/.test(k),pc=/%/.test(k),lv=k==='Approach median leave (ft)',d=/^SG: /.test(k)?2:(k==='Tee shot distance'||lv?0:1),t=(+x).toFixed(d);if(d===1)t=t.replace(/\.0$/,'');return (sg&&x>0?'+':'')+t+(pc?'%':'')+(lv?' ft':'');};
  /* one metric through the pipeline: values in the chosen range, stages and limits from the control chart, then a flag only when something really happened */
  function evalM(k){var f=metrics[k];if(!f)return null;var v=[],d=[];(window.__RFULL||R||[]).forEach(function(r){var x;try{x=f(r);}catch(e){x=null;}if(x!=null&&!isNaN(x)){v.push(+x);d.push(r.date||'');}});
@@ -10736,7 +10847,7 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
      (bad.length&&!scope?'<div class="stWrong">'+bad.map(function(b){return '<div><s>'+E(b[1])+'</s> '+E(b[0])+' · '+T('this looks wrong: open the round and check it','esto parece un error: abrí la vuelta y revisala')+'</div>';}).join('')+'</div>':'')+'</div>';}
  /* stable is not the same as good enough: with no signal, say where the goal is still out of reach (the biggest gap, as Improve ranks it) */
  function goalGap(area){try{if(!window.OPP)return '';var g=(typeof PROF!=='undefined'&&PROF)?PROF.goalHI:null;if(g==null||g===''||isNaN(+g))return '';
-   var G={tee:'t',app:'a',short:'s',putt:'p'}[area],A=window.OPP.analyze((window.getLoggedRounds?window.getLoggedRounds():R)||[],'goal');
+   var G={tee:'t',app:'a',short:'s',putt:'p'}[area],A=window.OPP.analyze((window.VIEWAS?VIEWAS.rounds:window.getLoggedRounds?window.getLoggedRounds():R)||[],'goal');
    var top=A.rows.filter(function(o){return o.ok&&o.per<-0.05&&(!G||o.grp===G);}).sort(function(x,y){return x.per-y.per;})[0];if(!top)return '';
    var gs=(+g<0?'+'+(-g):String(+g)),go="try{if(window.showView)window.showView('practice');window.scrollTo(0,0);}catch(e){}";
    return '<p class="stAttP stGoal">'+T('Biggest gap'+(G?' here':'')+' to your goal (handicap '+gs+'): <b>'+top.lbl[0].toLowerCase()+'</b>, <b class="dn">'+top.per.toFixed(1)+'</b> a round.','Mayor brecha'+(G?' acá':'')+' con tu objetivo (hándicap '+gs+'): <b>'+top.lbl[1].toLowerCase()+'</b>, <b class="dn">'+top.per.toFixed(1)+'</b> por vuelta.')+
@@ -10746,7 +10857,7 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
  var legend=function(){return '<div class="stLeg"><span><i style="background:'+COL.b2+'"></i>'+T('changed for the worse','cambió para peor')+'</span><span><i style="background:'+COL.b1+'"></i>'+T('a round outside, bad side','una vuelta afuera, lado malo')+'</span><span><i style="background:'+COL.g1+'"></i>'+T('a round outside, good side','una vuelta afuera, lado bueno')+'</span><span><i style="background:'+COL.g2+'"></i>'+T('changed for the better','cambió para mejor')+'</span><span><i style="background:'+COL.z+'"></i>'+T('snoozed','en pausa')+'</span><span class="stLegN">'+T('No dot = inside your normal range. Flags come from your control charts.','Sin punto = dentro de tu rango normal. Las marcas salen de tus gráficos de control.')+'</span></div>';};
  var allKeys=function(){var a=[];for(var x in AREAS)a=a.concat(AREAS[x][1]);return a;};
  /* the board a busy person reads first: each part of the game, working or not. "Not working" is about the level (strokes a round against the goal, or the benchmark when no goal is set), not only about what moved */
- function boardCalc(){try{if(!window.OPP)return null;var rs=(window.getLoggedRounds?window.getLoggedRounds():R)||[];
+ function boardCalc(){try{if(!window.OPP)return null;var rs=(window.VIEWAS?VIEWAS.rounds:window.getLoggedRounds?window.getLoggedRounds():R)||[];
    var g=(typeof PROF!=='undefined'&&PROF)?PROF.goalHI:null,hasG=!(g==null||g===''||isNaN(+g)),bk=hasG?'goal':((typeof sgBase==='function')?sgBase():'tour');
    var A=window.OPP.analyze(rs,bk);if(!A||!A.rows||!A.rows.some(function(o){return o.ok;}))return null;
    var AR=[['t','tee',T('Off the tee','Desde el tee'),'SG: Off tee'],['a','app',T('Approach','Approach'),'SG: Approach'],['s','short',T('Short game','Juego corto'),'SG: Around green'],['p','putt',T('Putting','Putt'),'SG: Putting']];
@@ -10780,7 +10891,7 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
      return '<button type="button" class="ceoR '+r.st+'" data-tab="'+r.a[1]+'"><i></i><span class="ceoN">'+r.a[2]+'</span><span class="ceoS s-'+st[0]+'">'+st[1]+'</span><span class="ceoV"><b>'+f1(r.per)+'</b> '+T('a round','por vuelta')+'</span><span class="ceoD">'+(r.st!=='ok'&&r.sh?r.sh+'% '+T('of the gap','de la brecha'):'')+
        (r.st!=='ok'&&r.worst&&r.worst.per<-0.05?' · '+T('mostly ','sobre todo ')+E(r.worst.lbl[window.__LANG==='es'?1:0]).toLowerCase():'')+'</span><em>›</em></button>';}).join('');   /* the detail of each signal lives in the area's tab, one tap away */
    /* preparation: the raffle tickets brought to the last rounds (only once they are being marked) */
-   try{var TR=((window.getLoggedRounds?window.getLoggedRounds():[])||[]).filter(function(r){return r&&r.tix&&typeof r.tix==='object';}).slice(-20);if(TR.length){var tn=TR.reduce(function(a,r){return a+Object.keys(r.tix).filter(function(k){return r.tix[k];}).length;},0)/TR.length,td=(window.TIXLIST?window.TIXLIST().length:8);
+   try{var TR=((window.VIEWAS?VIEWAS.rounds:window.getLoggedRounds?window.getLoggedRounds():[])||[]).filter(function(r){return r&&r.tix&&typeof r.tix==='object';}).slice(-20);if(TR.length){var tn=TR.reduce(function(a,r){return a+Object.keys(r.tix).filter(function(k){return r.tix[k];}).length;},0)/TR.length,td=(window.TIXLIST?window.TIXLIST().length:8);
      h+='<div class="ceoR ceoPr ceoTx"><i style="background:#8a8f86"></i><span class="ceoN">'+T('Preparation','Preparación')+'</span><span class="ceoS s-ok"></span><span class="ceoV"><b>'+tn.toFixed(1)+'</b> '+T('of '+td+' inputs','de '+td+' insumos')+'</span><span class="ceoD">'+T('brought to a round, over '+TR.length+' rounds','por vuelta, en '+TR.length+' vueltas')+'</span><em></em></div>';}}catch(e){}
    var bad=wrong();
    h+='<p class="ceoF">'+T('Number: strokes a round against ','Número: golpes por vuelta contra ')+BC.ref+T(', last 20 rounds logged shot by shot. Label: what changed against your own normal range.',', últimas 20 vueltas cargadas tiro por tiro. Etiqueta: qué cambió contra tu propio rango normal.')+'</p>'+
@@ -11055,7 +11166,7 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
  host.addEventListener('click',function(e){var q=e.target.closest('[data-info]');if(q){e.stopPropagation();infoModal(q.getAttribute('data-info'));return;}
    var sg0=e.target.closest('[data-stgo]');if(sg0){if(sg0.getAttribute('data-stgo')==='log'){if(window.showView)window.showView('log');}else{if(window.showView)window.showView('profile');setTimeout(function(){try{if(window.PFMODE)window.PFMODE('set');if(window.PGRP)window.PGRP.open('logging');}catch(_){}},300);}return;}    var z=e.target.closest('[data-snz]');if(z){var k=z.getAttribute('data-snz');setSnz(k,!snoozed(k));paint();return;}
    var t=e.target.closest('[data-tab]');if(t){closeHere();ST.tab=t.getAttribute('data-tab');apply(ST.tab==='all'||ST.tab==='prog'||ST.tab==='proc');if(ST.tab!=='all')window.scrollTo(0,0);teeAuto();return;}
-   var ad=e.target.closest('[data-addstat]');if(ad){var ak=ad.getAttribute('data-addstat'),L=shown().slice(),ix=L.indexOf(ak);if(ix>=0)L.splice(ix,1);else L.push(ak);PROF.statsShow=L;try{saveProf();}catch(_){}apply(false);return;}
+   var ad=e.target.closest('[data-addstat]');if(ad){var ak=ad.getAttribute('data-addstat'),L=shown().slice(),ix=L.indexOf(ak);if(ix>=0)L.splice(ix,1);else L.push(ak);PROF.statsShow=L;try{if(!window.VIEWAS)saveProf();}catch(_){}apply(false);return;}
    var s=e.target.closest('[data-sec]');if(s){openHere(s.getAttribute('data-sec'));return;}
    var xc=e.target.closest('.xiCtl button[data-k]');if(xc){var cid=xc.parentNode.id.replace('ctrl_','');if(GROUPS[cid]){GROUPS[cid].cur=xc.getAttribute('data-k');try{drawXmr(cid);}catch(_){}}return;}
    var xx=e.target.closest('.xiX');if(xx){var pn=xx.closest('.stInl');document.querySelectorAll('.stTile.xiOn').forEach(function(t){t.classList.remove('xiOn');});if(pn)pn.remove();return;}

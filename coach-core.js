@@ -61,6 +61,8 @@
   }
 
   const usable = rounds => arr(rounds).filter(r => r && r.date && (r.holesPlayed == null || r.holesPlayed >= 18)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).slice(-40);
+  /* the last 20 full rounds that have shots: what the tally is made of, here and on the server */
+  const recent = rounds => arr(rounds).filter(r => r && r.date && (r.holesPlayed == null || r.holesPlayed >= 18) && holesOf(r).length).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 20);
   const priced = R => R.filter(r => PARTS.every(k => num(r[k]) != null));
   /* each part of the game as the handicap it plays like, over the last 20 rounds with shots */
   function parts(rounds) {
@@ -113,5 +115,5 @@
     const by = {}; arr(list).forEach(s => { if ((s.d.d === 'step' || s.d.d === 'reinforce') && s.d.cost) (by[s.d.cost.kind] = by[s.d.cost.kind] || []).push(s.u); });
     return Object.keys(by).filter(k => by[k].length > 1).map(kind => ({ kind, list: by[kind] })).sort((a, b) => b.list.length - a.list.length);
   }
-  return { PARTS, KINDS, SETTLE, expected, share, holesOf, tally, parts, costly, process, taskPart, holds, range, decide, together };
+  return { PARTS, KINDS, SETTLE, expected, share, holesOf, recent, tally, parts, costly, process, taskPart, holds, range, decide, together };
 });
