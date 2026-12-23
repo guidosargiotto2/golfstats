@@ -2130,3 +2130,7 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 .sixR .sixV{display:flex;align-items:baseline;gap:6px}.sixR .sixV b{font-family:var(--serif);font-size:26px;line-height:1.1;color:var(--ink)}.sixR .sixV i{font-style:normal;font-weight:700;color:#2f7a4a}
 .sixR .sixT{font:500 12px var(--cond);color:var(--ink-soft)}
 .sixR.no{border-left:3px solid var(--clay,#b3541e)}.sixR.no .sixV b{color:var(--clay,#b3541e)}.sixR.ok{border-left:3px solid #2f7a4a}
+
+/* Clubs: the window of shots per club */
+#stBody .clbWin{display:flex;align-items:center;gap:6px;margin:4px 0 8px;font:600 11px var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}#stBody .clbWin span{margin-right:4px}
+#stBody .clbWin button{font:500 12px var(--cond);letter-spacing:.02em;text-transform:none;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}#stBody .clbWin button.on{background:var(--pine);border-color:var(--pine);color:#fff}
