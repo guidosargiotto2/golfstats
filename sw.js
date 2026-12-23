@@ -3,7 +3,7 @@
    The cached copy is only used when the network fails or is too slow — on the course with no signal.
    Nothing under /api/ is ever cached: players' data never sits in this cache. */
 const CACHE = 'golfimbul-v2';
-const SHELL = ['/app', '/app.css', '/coach-core.js', '/sg-levels.js', '/caddie.js', '/forecast.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
+const SHELL = ['/app', '/app.css', '/coach-core.js', '/sg-levels.js', '/forecast.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
