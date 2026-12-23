@@ -2017,3 +2017,26 @@ body.lgPlaying .lgscope td.dispc.putt .pkC select,body.lgPlaying .lgscope td.dis
 .r8Btns button:hover{transform:translateY(-1px)}
 .r8Go{background:var(--fairway,#1f5a3a);color:#fff}.r8St{background:#e8efe9;color:var(--fairway,#1f5a3a)}.r8X{background:none;color:var(--ink-soft,#6b776f)}
 @keyframes r8In{from{opacity:0}}@keyframes r8Out{to{opacity:0}}@keyframes r8Up{from{opacity:0;transform:translateY(18px) scale(.97)}}
+/* ---- Coach menu: the students, one row each ---- */
+.tabnav .acctCoach{display:none!important}
+#view-coach .coH{margin:4px 0 2px;font-weight:600;font-size:26px}
+#view-coach .coSum{font:500 15px var(--cond);color:var(--ink-soft);margin:0 0 14px}.coSum b{color:var(--pine)}.coSum b.dn{color:var(--clay)}
+.coList{display:grid;gap:8px;margin-bottom:12px}
+.coRow{display:grid;grid-template-columns:minmax(170px,1.5fr) .7fr 1.25fr 1.15fr .85fr 1.15fr 14px;gap:6px 18px;align-items:start;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-family:var(--cond);color:var(--ink);cursor:pointer;transition:border-color .16s,box-shadow .16s,transform .16s}
+.coRow:hover{border-color:var(--fairway);box-shadow:0 10px 22px -16px rgba(15,58,44,.55);transform:translateY(-1px)}
+.coRow:focus-visible{outline:3px solid var(--sand-deep);outline-offset:2px}
+.coRow:disabled{opacity:.6;cursor:progress}
+.coRow.att{box-shadow:inset 0 3px 0 var(--clay)}
+.coC{display:flex;flex-direction:column;gap:2px;min-width:0}
+.coC>small{font-size:12px;color:var(--ink-soft)}
+.coC b{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--pine);line-height:1.25;font-variant-numeric:tabular-nums}
+.coC u{text-decoration:none;font-size:13px;color:var(--ink-soft)}.coC em{font-style:normal;font-size:13.5px;color:var(--ink-soft)}
+.coC u.up,.coC u.st-on,.coC u.st-done{color:var(--fairway);font-weight:700}.coC u.dn,.coC u.st-behind,.coC u.st-late{color:var(--clay);font-weight:700}.coC u i{font-style:normal;font-weight:500;color:var(--ink-soft)}
+.coWho{flex-direction:row;align-items:center;gap:11px}.coWho>span:last-child{min-width:0}.coWho b{display:block;font-size:18px;overflow-wrap:anywhere}.coWho b i{font:600 12px var(--cond);color:var(--ink-soft)}.coWho small{font-size:13px;color:var(--ink-soft)}
+.coBar{position:relative;display:block;height:6px;border-radius:3px;background:var(--line);margin:4px 0 3px;max-width:150px}.coBar i{display:block;height:100%;border-radius:3px;background:var(--fairway)}.coBar s{position:absolute;top:-3px;width:2px;height:12px;background:var(--pine)}
+.coGo{align-self:center;font:400 24px/1 var(--serif);color:var(--sand-deep)}
+.coWhy{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;border-top:1px solid var(--line-soft);padding-top:8px;margin-top:4px;font-size:13.5px}.coWhy i{font-style:normal;color:var(--ink)}
+.coRule{max-width:78ch}.coEnd{margin:0 0 20px}
+@media (max-width:900px){.coRow{grid-template-columns:1fr 1fr}.coWho{grid-column:1/-1}.coGo{display:none}}
+@media (max-width:760px){#view-coach .coH{display:none}.tabnav .acctCoach{display:block!important}.tabnav .acctCoach[style*="none"]{display:none!important}}
+@media (prefers-reduced-motion:reduce){.coRow{transition:none}.coRow:hover{transform:none}}
