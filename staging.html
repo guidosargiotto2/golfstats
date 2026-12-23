@@ -2299,7 +2299,7 @@ function drawCusum(sfx,key){
    const cv=document.getElementById('xmr_'+sfx),g=cvInit(cv);
    
    {const mr=document.getElementById('mr_'+sfx);if(mr)cvInit(mr);}
-   setTxt('expl_'+sfx,LX('<strong>Not enough rounds yet.</strong> A CUSUM baseline needs ~12+ rounds to set a reliable target; ','<strong>Todavía faltan vueltas.</strong> Una base CUSUM necesita ~12+ vueltas para fijar un objetivo confiable; ')+PLAYER+LX(' has only ',' tiene solo ')+N+LX('. Add more rounds and this chart will populate.','. Sumá más vueltas y este gráfico se va a completar.'));
+   setTxt('expl_'+sfx,LX('<strong>Not enough rounds yet.</strong> A CUSUM baseline needs 10 rounds to set a target; ','<strong>Todavía faltan vueltas.</strong> Una base CUSUM necesita 10 vueltas para fijar un objetivo; ')+PLAYER+LX(' has only ',' tiene solo ')+N+LX('. Add more rounds and this chart will populate.','. Sumá más vueltas y este gráfico se va a completar.'));
    setTxt('sig_'+sfx,''); setTxt('dnote_'+sfx,''); onbtns(); return;
  }
  // staged CUSUM: re-found the baseline (new target) after each confirmed upward signal
@@ -7559,8 +7559,8 @@ function locked(view){if(view==='stats'&&window.VIEWAS&&VIEWAS.enter)return fals
  var LOCKMSG={stats:['Trends across rounds are part of Lite — your rounds are already saved','Las tendencias entre vueltas son parte de Lite — tus vueltas ya están guardadas'],friends:['Friends are part of Lite','Amigos es parte de Lite']};
  function render(reason,target){
    if(reason&&LOCKMSG[reason]&&!target){var lb=document.getElementById('plansBody');if(!lb)return;
-     lb.innerHTML='<div class="plLock" style="font-size:16px;padding:22px"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg> '+T(LOCKMSG[reason][0],LOCKMSG[reason][1])+'<div style="margin-top:14px"><button class="pf_btn" id="plGoProf">'+T('Change my plan','Cambiar mi plan')+'</button></div></div>';
-     var gb=document.getElementById('plGoProf');if(gb)gb.onclick=function(){window.PLANS.open();};return;}
+     lb.innerHTML='<div class="plLock" style="font-size:16px;padding:22px"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg> '+T(LOCKMSG[reason][0],LOCKMSG[reason][1])+'<div style="margin-top:14px"><button class="pf_btn" id="plGoProf">'+T('Change my plan','Cambiar mi plan')+'</button>'+(reason==='stats'?' <button class="pf_btn frgrey" id="plGoImp">'+T('See my biggest leak in Improve','Ver mi mayor fuga en Mejorar')+'</button>':'')+'</div></div>';
+     var gb=document.getElementById('plGoProf');if(gb)gb.onclick=function(){window.PLANS.open();};var gi=document.getElementById('plGoImp');if(gi)gi.onclick=function(){if(window.showView)window.showView('practice');};return;}   /* Free still has its leak and drill in Improve */
    var el=target||document.getElementById('plansBody');if(!el)return;var cur=plan();
    var h='';
    var upf=localStorage.getItem('gs-upfrom'),upD=upf?new Date(upf):null,daysLeft=upD?Math.ceil((upD-Date.now())/864e5):null,trial=(localStorage.getItem('gs-trial')==='1'&&daysLeft!=null&&daysLeft>0),trn=+(localStorage.getItem('gs-trounds')||0);   /* Pro, free, until the 8th shot-by-shot round (30–60 days) */
@@ -8727,7 +8727,7 @@ window.IMPMAP=(function(){
  var P=function(){return window.PROF||{};},O=function(){var p=P();p.onb=p.onb||{};return p.onb;};
  var STEPS=[
   {k:'personal',t:['Name & hand','Nombre y mano'],ok:function(){return !!(P().name||'').trim()&&!!P().hand;}},
-  {k:'about',t:['About your game','Sobre tu juego'],ok:function(){var a=P().about||{};return String(a.why||'').trim().length>=15&&!!a.whyKind&&!!a.years&&!!a.lessons&&!!a.golfHrs&&!!a.recall&&(a.sit==='yes'||a.live==='yes')&&((a.want||[]).length>0||!!(a.wantText||'').trim())&&!!(a.goal&&a.goal.metric&&a.goal.to!==''&&a.goal.to!=null&&a.goal.by);}},
+  {k:'about',t:['About your game','Sobre tu juego'],ok:function(){var a=P().about||{};return !!String(a.why||'').trim()&&!!(a.goal&&a.goal.metric&&a.goal.to!==''&&a.goal.to!=null&&a.goal.by);}},   /* done with a why and a goal; the other answers help but never block (Lean review 2026-12-23) */
   {k:'course',t:['Home club & tees','Club y tees'],ok:function(){return !!(P().homeClub||'').trim()&&!!O().course;}},
   {k:'game',t:['Handicap & distances','Hándicap y distancias'],ok:function(){var hi=false;try{hi=window.playerHI&&window.playerHI()!=null;}catch(e){}return hi&&!!O().dist;}},
   {k:'bag',t:['My bag','Mi bolsa'],ok:function(){var p=P();try{if(window.gsBag&&window.gsBag())return true;}catch(e){}return !!(p.bagManual&&p.bagManual.length)||!!O().bag;}},
@@ -8753,7 +8753,7 @@ window.IMPMAP=(function(){
    bar.innerHTML='<div class="onbIn"><div class="onbHd"><b>'+(all?T('You are all set.','Ya está todo listo.'):T('Finish setting up Golfimbul','Terminá de configurar Golfimbul'))+'</b><span>'+(all?T('Every setting is done: predictions, scorecard and statistics now fit your game.','Todo configurado: predicciones, tarjeta y estadísticas ya se ajustan a tu juego.'):T('A few minutes now, and every prediction, scorecard and statistic fits your game.','Unos minutos ahora, y cada predicción, tarjeta y estadística se ajusta a tu juego.'))+'</span></div>'+
      '<div class="onbProg"><i style="width:'+Math.round(100*done/n)+'%"></i></div><span class="onbN">'+done+' / '+n+'</span>'+
      '<div class="onbSteps">'+STEPS.map(function(x){var ok=x.ok();return '<button type="button" class="onbS'+(ok?' ok':'')+'" data-onb="'+x.k+'"><em>'+(ok?'✓':'')+'</em>'+x.t[ES()?1:0]+'</button>';}).join('')+'</div>'+
-     (all&&window.TOUR&&window.TOUR.start?'<button type="button" class="onbTour">'+T('Take the 2-minute tour →','Hacé el recorrido de 2 minutos →')+'</button>':'')+(all?'<button type="button" class="onbX" title="'+T('Close','Cerrar')+'">×</button>':'')+'</div>';}   /* no closing it until every setting is done */
+     (all&&window.TOUR&&window.TOUR.start?'<button type="button" class="onbTour">'+T('Take the 2-minute tour →','Hacé el recorrido de 2 minutos →')+'</button>':'')+'<button type="button" class="onbX" title="'+T(all?'Close':'Hide for now',all?'Cerrar':'Ocultar por ahora')+'">×</button></div>';}   /* closable at any time; it is back next visit until every setting is done */
  /* opening a card in Profile counts as reviewing it (course, logging, app) */
  document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('pgrp')&&d.open&&d.dataset.k)mark(d.dataset.k);},true);
  document.addEventListener('change',function(e){var id=e.target&&e.target.id;if(id==='pf_drive'||id==='pf_nine')mark('dist');setTimeout(paint,60);});
