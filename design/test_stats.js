@@ -214,10 +214,10 @@ console.log('\nPutts entered with a length key');
   check('six numbers: without a goal the average decides', c.sixScore(93.4) === 93.4);
 }
 
-/* ---- hole header: the Saved chip is a button, never raw attribute text ---- */
+/* ---- hole header: no Saved chip (the round saves itself), and never raw attribute text ---- */
 {
-  const hb = SRC.slice(SRC.indexOf("document.getElementById('holebar').innerHTML="), SRC.indexOf("id=\"lgSaved\"") + 20);
-  check('the Saved chip opens its button before its id', /<button type="button"[^\n]*class="savedchip'[^\n]*id="lgSaved"/.test(hb) && !/\n'" id="lgSaved"/.test(SRC));
+  const hb = SRC.slice(SRC.indexOf("document.getElementById('holebar').innerHTML="), SRC.indexOf("document.getElementById('holebar').innerHTML=") + 3000);
+  check('the hole bar has no Saved chip and no stray attribute text', !/savedchip|lgSaved/.test(hb) && !/\n'" id="/.test(hb));
 }
 /* ---- miss distance: filled from the next shot at every logging level, Elite included ---- */
 {
