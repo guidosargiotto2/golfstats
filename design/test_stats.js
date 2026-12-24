@@ -196,5 +196,16 @@ console.log('\nPutts entered with a length key');
   check('the report says how many putts were entered by length key', /2 of 4 putts/.test(c.rsQuality(r)) && c.rsQuality({ holes: [{ par: 3, shots: [{ lie: 'tee', dist: 150 }, { lie: 'putt', dist: 8 }] }] }) === '', c.rsQuality(r));
 }
 
+/* ---- six numbers: the barrier follows the golfer, a plus golfer chases the Tour column, not 80 ---- */
+{
+  const c = vm.createContext({ window: { __LANG: 'en' }, T: (a) => a });
+  vm.runInContext(line(' var SIX=') + '\n' + line(' var sixBarrier=') + '\n' + line(' var sixThr=') + '\n' + SRC.slice(SRC.indexOf('\n var BSTAT='), SRC.indexOf('\n window.BSTAT=BSTAT;')) + '\nthis.sixBarrier=sixBarrier;this.sixThr=sixThr;', c);
+  check('six numbers: an 82 shooter chases 80, a 93 shooter 90', c.sixBarrier(82) === 80 && c.sixBarrier(93) === 90 && c.sixBarrier(104) === 100);
+  check('six numbers: a 75 shooter chases par, not 80', c.sixBarrier(75) === 'par');
+  check('six numbers: a golfer under par chases the Tour column', c.sixBarrier(69.3) === 'tour');
+  check('six numbers: the par threshold is the scratch column, the Tour threshold the Tour column', c.sixThr('Tee shot distance', 'par') === 285 && c.sixThr('Tee shot distance', 'tour') === 305 && c.sixThr('Greens / round', 'tour') === 11.6);
+  check('six numbers: break 90 stays midway between the 85 and 90 shooters', c.sixThr('Greens / round', 90) === (5.3 + 3.9) / 2);
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
