@@ -2172,3 +2172,5 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 .lgscope .prjMeter{display:flex;gap:4px;margin:4px 0 12px;max-width:360px}.lgscope .prjMeter i{flex:1;height:7px;border-radius:4px;background:#e9e2cd;transition:background .3s}.lgscope .prjMeter i.on{background:var(--pine)}
 .lgscope .prjBtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.lgscope .prjAlt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-family:var(--cond);font-size:13px;color:var(--ink-soft)}.lgscope .prjAlt .prjLink{padding:2px 0}
 .lgscope .prjLink{background:none;border:0;padding:4px 0;font-family:var(--cond);font-size:13.5px;color:var(--pine);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lgscope .prjLink:hover{color:var(--fairway)}
+
+.lgscope .scNoS,#rsheet .scNoS{color:var(--ink-soft)}.lgscope .scPu,#rsheet .scPu{font:700 8px var(--cond);color:#a3760f;vertical-align:super;margin-left:2px;letter-spacing:.04em}
