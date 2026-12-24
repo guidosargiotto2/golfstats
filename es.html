@@ -4185,7 +4185,8 @@ function renderHoleBar(hi){
         ?'<div class="holeadj sum"><button type="button" class="adjSum" data-adjopen="1"><i style="'+teeStyle(R.course,curTee)+'"></i>'+(teeKeys.length>1?(typeof teeEN==='function'?teeEN(R.course,curTee):curTee)+' · ':'')+'<i style="'+(pinBtn(R.course,pin,true).st||'background:#fff')+'"></i>'+t(pin==='F'?'Front':pin==='B'?'Back':'Mid')+(h.pinSide&&h.pinSide!=='C'?' '+(h.pinSide==='L'?(window.__LANG==='es'?'izq.':'left'):(window.__LANG==='es'?'der.':'right')):'')+' <em>✎</em></button></div>'
         :'<div class="holeadj">'+teeSel+pinSeg+'</div>'));
   var ao=document.querySelector('#holebar [data-adjopen]');if(ao)ao.onclick=function(){h._adjOpen=true;render();};
- document.querySelectorAll('[data-hatee][data-tk]').forEach(function(b){b.onclick=function(){h.teeOv=b.getAttribute('data-tk');recomputeHoleYd(hi);render();var pf=document.querySelector('[data-hpin="'+hi+':'+(R.holes[hi].pin||'M')+'"]');if(pf)pf.focus();};});   /* markers chosen → cursor on the flag as it stands (middle unless changed): Enter keeps it */
+ document.querySelectorAll('[data-hatee][data-tk]').forEach(function(b,bi,all){b.onclick=function(){h.teeOv=b.getAttribute('data-tk');h._mkOk=true;recomputeHoleYd(hi);render();var pf=document.querySelector('[data-hpin="'+hi+':'+(R.holes[hi].pin||'M')+'"]');if(pf)pf.focus();};
+   b.onkeydown=function(e){var K=e.key,j=K==='ArrowRight'||K==='ArrowDown'?bi+1:K==='ArrowLeft'||K==='ArrowUp'?bi-1:null;if(j==null)return;e.preventDefault();if(all[j])all[j].focus();};});   /* arrows walk the markers; Enter (a click) keeps the one under the cursor and moves to the flag */   /* markers chosen → cursor on the flag as it stands (middle unless changed): Enter keeps it */
  document.querySelectorAll('[data-hpin2]').forEach(function(b){b.onclick=function(){var a=b.dataset.hpin2.split(':');h.pin=a[1];h.pinSide=a[2];h.pinSet=true;recomputeHoleYd(hi);render();if(lgTouch()){lgStay();return;}var tc=document.querySelector('input[data-ydtee="'+hi+'"]');if(tc){tc.focus();if(tc.select)tc.select();}};   /* flag confirmed → cursor on the tee cell (not on a phone: that would open the number pad) */
    b.onkeydown=function(e){var K=e.key;if(K!=='ArrowRight'&&K!=='ArrowLeft'&&K!=='ArrowUp'&&K!=='ArrowDown'&&K!=='Tab')return;var a=b.dataset.hpin2.split(':'),D=['F','M','B'],S=['L','C','R'],d=D.indexOf(a[1]),sd=S.indexOf(a[2]);
      if(K==='Tab'){d=(d+(e.shiftKey?2:1))%3;}else if(K==='ArrowUp')d=Math.min(2,d+1);else if(K==='ArrowDown')d=Math.max(0,d-1);else if(K==='ArrowLeft')sd=Math.max(0,sd-1);else sd=Math.min(2,sd+1);
@@ -4466,6 +4467,8 @@ function totals(){
  var ti=document.getElementById('lgTitle');if(ti)ti.textContent=(R.courseName||R.course);
  var mt=document.getElementById('meta');if(mt){mt.style.display='';mt.textContent=teeEN(R.course,R.tee)+' · '+(R.date||'')+' · '+(editRoundId?t('Editing round'):t('Round in progress'));}
 }
+/* a putt over 100 ft is nearly always a chip typed in the wrong column, or yards: say so, keep the shot (a 133-footer does happen) */
+function puttLongWarn(lie,ft){if(lie!=='putt'||!(+ft>100))return;var es=window.__LANG==='es';lgToast(es?'<b>¿Un putt de '+ft+' pies?</b> Son '+Math.round(ft/3)+' yardas. Si fue un chip, va en Fairway o Rough; si fue un putt largo de verdad, dejalo.':'<b>A '+ft+' ft putt?</b> That is '+Math.round(ft/3)+' yards. If it was a chip, it goes under Fairway or Rough; if it really was that long a putt, leave it.');}
 /* focus the cell for the next shot to enter */
 var entryBusy=false,lgToastT=null,teeArmed=false,bkLast={el:null,t:0},lastCell=null;
 document.addEventListener('focusin',function(e){var t=e.target;if(t&&t.matches&&t.matches('#lgBody input.lc, #lgBody input.p'))lastCell=t;});
@@ -4484,7 +4487,10 @@ function lgTouch(){return !!(window.matchMedia&&matchMedia('(pointer:coarse)').m
 function lgStay(){try{var y=window.scrollY;var w=document.querySelector('#view-log .lgtablewrap'),row=document.querySelector('#lgBody tr.entry')||document.querySelector('#lgBody tr.shot:last-of-type');
   if(w&&row){var r=row.getBoundingClientRect(),wr=w.getBoundingClientRect();if(r.bottom>wr.bottom-4)w.scrollTop+=r.bottom-wr.bottom+10;}
   if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);}catch(e){}}
-function focusTee(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){lgStay();if(Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0);},0);return;}setTimeout(function(){try{var hh=R.holes[R.cur];if(hh&&hh.done){var fe0=lgFirstEmpty();if(fe0){fe0.focus();if(fe0.select)fe0.select();return;}var nb=document.getElementById('btnHoled');if(nb){nb.focus();return;}}var cs=hh?confShots(hh):[];if(hh&&!hh.done&&cs.length===1&&cs[0].lie==='tee'){var te=document.querySelector('input[data-ydtee="'+R.cur+'"]');if(te){te.focus();if(te.select)te.select();return;}}}catch(e){}focusEntry();},0);}
+function focusTee(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){lgStay();if(Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0);},0);return;}setTimeout(function(){try{var hh=R.holes[R.cur];if(hh&&hh.done){var fe0=lgFirstEmpty();if(fe0){fe0.focus();if(fe0.select)fe0.select();return;}var nb=document.getElementById('btnHoled');if(nb){nb.focus();return;}}var cs=hh?confShots(hh):[];if(hh&&!hh.done&&cs.length===1&&cs[0].lie==='tee'){
+   if(!PROF.assumeSetup&&!R._tour&&!hh.pinSet&&!teeArmed&&!hh._armed){var chip=!hh._mkOk&&document.querySelector('#holebar .teechip.on');if(chip&&document.querySelectorAll('#holebar .teechip').length>1){chip.focus();return;}   /* the logging order: markers, flag, distance */
+     var pf=document.querySelector('#holebar [data-hpin2].on')||document.querySelector('[data-hpin="'+R.cur+':'+(hh.pin||'M')+'"]');if(pf){pf.focus();return;}}
+   var te=document.querySelector('input[data-ydtee="'+R.cur+'"]');if(te){te.focus();if(te.select)te.select();return;}}}catch(e){}focusEntry();},0);}
 function focusEntry(){if(lgTouch()){var y0=window.scrollY;setTimeout(function(){lgStay();if(Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0);},0);return;}setTimeout(function(){try{var fb=document.getElementById('btnHoled');var hh=R.holes[R.cur];var cs=hh?confShots(hh):[],l=cs[cs.length-1];var holed=(PROF.predict&&l&&l.lie==='putt'&&l.dist<=4)||(hh&&hh._sank)||(hh&&+hh.card>0&&cs.reduce(function(n,x){return n+1+(x.pen||0);},0)>=+hh.card)||(PROF.predict&&l&&l.lie==='putt'&&(function(){try{return predictNext(R.cur).lie==='';}catch(e){return false;}})());
   if(fb&&holed&&!(hh&&hh._rePred)){   /* every shot of the hole is in: the cursor goes once to the first shot's club, so Tab or Enter walk the details shot by shot and end on Next hole */
     var xk=(R._editId||'live')+'|'+R.cur+'|'+cs.length;window.__xfSeen=window.__xfSeen||{};
@@ -4502,9 +4508,9 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
      var isEntry=el.closest('tr').classList.contains('entry');
      if(isEntry){
        /* first Enter after navigating = drop the cursor in to edit the yards; second Enter = confirm */
-       if(el.dataset.stage!=='editing'){el.dataset.stage='editing';var L=(el.value||'').length;try{el.setSelectionRange(L,L);}catch(_){}return;}
+       if(el.dataset.stage!=='editing'&&!(el.dataset.stage==='armed'&&el.classList.contains('on')&&(el.value||'').trim()!=='')){el.dataset.stage='editing';var L=(el.value||'').length;try{el.setSelectionRange(L,L);}catch(_){}return;}   /* an untouched predicted shot: one Enter accepts it */
        var h=+el.dataset.entry,v=(el.value||'').trim();
-       if(v!==''){var lie=el.dataset.lie,raw=Math.max(1,parseInt(v,10)||1),dist=(lie==='putt')?raw:U2Y(raw),ns={lie:lie,dist:dist,pen:0,conf:true};if(lie==='putt'&&el.dataset.bk)ns.bk=el.dataset.bk;delete el.dataset.bk;entryBusy=true;R.holes[h].shots.push(ns);render();focusEntry();setTimeout(function(){entryBusy=false;},0);return;}
+       if(v!==''){var lie=el.dataset.lie,raw=Math.max(1,parseInt(v,10)||1),dist=(lie==='putt')?raw:U2Y(raw),ns={lie:lie,dist:dist,pen:0,conf:true};if(lie==='putt'&&el.dataset.bk)ns.bk=el.dataset.bk;delete el.dataset.bk;entryBusy=true;R.holes[h].shots.push(ns);render();focusEntry();puttLongWarn(lie,raw);setTimeout(function(){entryBusy=false;},0);return;}
        var pr=predictNext(h);if(pr&&pr.lie!==''&&pr.dist!==''){entryBusy=true;R.holes[h].shots.push({lie:pr.lie,dist:pr.dist,pen:0,conf:true});render();focusEntry();setTimeout(function(){entryBusy=false;},0);}return;}
      /* Enter on the tee cell → commit the length, reveal the prediction, jump to it */
      if(el.dataset.ydtee!=null){var thi=+el.dataset.ydtee,hole=R.holes[thi];teeCommit(thi,el.value);teeArmed=true;hole._armed=true;save();render();focusEntry();return;}
@@ -4512,7 +4518,7 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
      try{var hE=R.holes[R.cur];if(hE&&hE._predOff&&el.dataset.s!=null&&+el.dataset.s===confShots(hE).length-1){hE._predOff=false;hE.done=false;hE._sank=false;hE._rePred=true;scMode=false;el.blur();render();focusEntry();return;}}catch(_){}   /* the prediction was removed: Enter on the last shot brings it back */
      el.blur();focusEntry();return;}
    if(e.key==='Escape'&&el.dataset.ydtee!=null){e.preventDefault();var eh=+el.dataset.ydtee;recomputeHoleYd(eh);save();render();var te2=document.querySelector('input[data-ydtee="'+eh+'"]');if(te2){te2.focus();if(te2.select)te2.select();}return;}   /* Esc on the tee cell: the hole's own length comes back */
-   if(e.key==='Escape'){e.preventDefault();el.blur();finishHole(false);return;}
+   if(e.key==='Escape'){e.preventDefault();entryBusy=true;try{finishHole(false);}finally{setTimeout(function(){entryBusy=false;},0);}return;}   /* Esc = holed from here. No blur first: the entry's change listener would log the typed shot and draw a new predicted row, which the finish then took as a shot too */
    if(e.key==='Delete'){var trr=el.closest('tr');
      if(trr.classList.contains('entry')){e.preventDefault();dropPred();return;}
      if(el.dataset.s!=null&&(el.dataset.stage!=='editing'||(el.value||'')==='')){var hh=+el.dataset.h,ss=+el.dataset.s;if(ss>0){e.preventDefault();delShot(hh,ss);return;}}}
@@ -4600,7 +4606,7 @@ function wire(){
  document.querySelectorAll('#lgBody button.readbtn').forEach(function(el){el.addEventListener('click',function(e){e.preventDefault();if(document.querySelector('.readPop[data-readpop="'+el.getAttribute('data-read')+'"]'))readGridClose();else readGridOpen(el);});});
  document.querySelectorAll('#lgBody [data-dispi]').forEach(function(b){b.onclick=function(e){e.preventDefault();e.stopPropagation();var es1=window.__LANG==='es';lgToast(es1?'<b>¿Por qué ya viene completo?</b> Sale de dónde quedó el tiro siguiente: un putt de 12 pies después de un chip corto quiere decir que quedó 4 yardas corto. Vale si apuntabas a la bandera. Si apuntaste a otro lado, tocá el número y escribí la distancia real a tu objetivo.':'<b>Why is it filled in?</b> It comes from where the next shot was: a 12 ft putt after a short chip means it finished 4 yd short. That holds when you aimed at the flag. If you aimed somewhere else, tap the number and type the real distance from your target.');};});
   document.querySelectorAll('#lgBody input.dispyd').forEach(function(el){el.addEventListener('change',function(){var a=el.getAttribute('data-dispyd').split(':'),sh=R.holes[+a[0]].shots[+a[1]];if(!sh)return;
-   delete sh.dispAuto;sh._ydMan=true;var v=parseFloat(el.value);if(isFinite(v)&&v>=0){sh.dispYd=U2Y(Math.min(150,Math.round(v)));}else{delete sh.dispYd;el.value='';}save();});
+   var v=parseFloat(el.value);if(isFinite(v)&&v>=0){delete sh.dispAuto;sh._ydMan=true;sh.dispYd=U2Y(Math.min(150,Math.round(v)));}else if(sh._ydMan||sh.dispYd!=null){delete sh.dispAuto;delete sh._ydMan;delete sh.dispYd;el.value='';}save();});   /* a number typed is the golfer's; an empty pass-through (Enter, Tab) changes nothing, and clearing a value hands the field back to the auto fill */
    });
  wireExtras();
  document.querySelectorAll('#lgBody button.linebtn').forEach(function(el){el.addEventListener('click',function(){var a=el.getAttribute('data-line').split(':'),sh=R.holes[+a[0]]&&R.holes[+a[0]].shots[+a[1]];if(!sh)return;
@@ -4646,7 +4652,7 @@ function wire(){
    el.addEventListener('input',function(){el.dataset.stage='editing';});
    el.addEventListener('change',function(){if(entryBusy)return;var trm=el.closest('tr');if(trm&&trm._moving)return;var h=+el.dataset.entry,lie=el.dataset.lie,v=el.value.trim();if(v==='')return;
      var raw=Math.max(1,parseInt(v,10)||1),dist=(lie==='putt')?raw:U2Y(raw);
-     R.holes[h].shots.push({lie:lie,dist:dist,pen:0,conf:true});render();focusEntry();});
+     R.holes[h].shots.push({lie:lie,dist:dist,pen:0,conf:true});render();focusEntry();puttLongWarn(lie,raw);});
  });
  document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){var a=b.dataset.del.split(':').map(Number);delShot(a[0],a[1]);};});
  document.querySelectorAll('[data-entryfin]').forEach(function(b){b.onclick=function(){dropPred();};});
@@ -8544,7 +8550,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-24 15:57:56';
+ window.__BUILD='2026-12-24 16:07:41';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
