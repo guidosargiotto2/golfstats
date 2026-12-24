@@ -84,6 +84,12 @@ async function init() {
       await s`with once as (insert into gs_settings (k, v) values ('coach_guido_v1', 'done') on conflict (k) do nothing returning k)
         update gs_profiles set coach = (coach or username = 'guido'), professor = 'guido', prof_status = 'accepted'
         where username in ('guido', 'manuel', 'nicolas', 'diego') and (professor is null or professor = 'guido') and exists (select 1 from once)`;
+      /* once only: Diego is a coach and Guido is his accepted student, so Diego sees Guido's rounds the way a coach does (asked 2026-12-24).
+         Guido keeps his own coach account and his students */
+      await s`with once as (insert into gs_settings (k, v) values ('coach_diego_v1', 'done') on conflict (k) do nothing returning k)
+        update gs_profiles set coach = (coach or username = 'diego'), professor = case when username = 'guido' then 'diego' else professor end,
+        prof_status = case when username = 'guido' then 'accepted' else prof_status end
+        where username in ('diego', 'guido') and exists (select 1 from once)`;
       try { if (sig) await s`insert into gs_settings (k, v) values ('schema_sig', ${sig}) on conflict (k) do update set v = excluded.v`; } catch (e) {}
     })().catch(e => { ready = null; throw e; });
   }
