@@ -214,5 +214,26 @@ console.log('\nPutts entered with a length key');
   check('six numbers: without a goal the average decides', c.sixScore(93.4) === 93.4);
 }
 
+/* ---- hole header: the Saved chip is a button, never raw attribute text ---- */
+{
+  const hb = SRC.slice(SRC.indexOf("document.getElementById('holebar').innerHTML="), SRC.indexOf("id=\"lgSaved\"") + 20);
+  check('the Saved chip opens its button before its id', /<button type="button"[^\n]*class="savedchip'[^\n]*id="lgSaved"/.test(hb) && !/\n'" id="lgSaved"/.test(SRC));
+}
+/* ---- miss distance: filled from the next shot at every logging level, Elite included ---- */
+{
+  const l = line(' if(pureLS&&s.dispYd==null&&!s._ydMan');
+  check('a pure short or long miss takes its distance from the next shot whatever the level', /if\(pureLS&&s\.dispYd==null&&!s\._ydMan\)s\.dispAuto=true;/.test(l) && !/dispExact/.test(l));
+}
+/* ---- prediction: a par-3 miss finishes near the green, never 100 yards away ---- */
+{
+  const c = vm.createContext({ window: { __LANG: 'en' }, localStorage: { getItem: () => null }, console });
+  vm.runInContext(fn('pmBand') + '\n' + fn('pmPick') + '\n' + fn('pmMed') + '\n' + fn('predictNext0') +
+    "\nvar R={course:'X',tee:'B',holes:[{par:3,yd:200,shots:[{lie:'tee',dist:200,conf:true}]}]},PROF={predict:true},PROFILE={},PR_HI=-1,PR_PRED=[];" +
+    "function pkey(){return 'k';}function confShots(h){return h.shots;}function pmHoleOver(){return null;}function gTee(){return null;}function gBest(){return null;}function U2Y(x){return x;}" +
+    "var band=pmBand('tee',200);function pmModel(){var t={};t['p3|'+band]={n:8,holed:0,green:1,leave:[30],miss:{fw:[100,110,95,120,100,90,105]}};return {tee:t,holeTee:{},next:{},drive:[],hole:{}};}" +
+    "this.pred=predictNext0(0);", c);
+  check('par 3: a far miss in the data is capped near the green', c.pred && c.pred.lie === 'fw' && +c.pred.dist <= 30 && +c.pred.dist >= 10, JSON.stringify(c.pred));
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

@@ -3019,7 +3019,7 @@ var LOGLVL={order:['ess','ply','plus','elite'],   /* Analyst was folded into Eli
     ply:{n:['Essential','Esencial'],d:['Adds your process, the club, tee miss side and putt speed.','Suma tu proceso, el palo, el lado del error de salida y la velocidad del putt.'],comp:true,clubs:true,disp:'tee',read:false,setup:true,putt:'speed'},
     plus:{n:['Player','Jugador'],d:['Adds where approaches, short shots and putts finish.','Suma dónde terminan los approaches, los tiros cortos y los putts.'],comp:true,clubs:true,disp:'app',read:false,setup:true,putt:'full'},
     ana:{n:['Analyst','Analista'],d:['Adds the read of each putt: slope and break.','Suma la lectura de cada putt: pendiente y caída.'],comp:true,clubs:true,disp:'all',read:true,setup:true,putt:'full'},
-    elite:{n:['Elite','Élite'],d:['Adds green reads and the miss distance, typed by you.','Suma la lectura del green y la distancia del error, escrita por vos.'],comp:true,clubs:true,disp:'all',read:true,setup:true,putt:'full',exact:true}},
+    elite:{n:['Elite','Élite'],d:['Adds green reads and the miss distance: filled from the next shot, corrected by you.','Suma la lectura del green y la distancia del error: sale del tiro siguiente, la corregís vos.'],comp:true,clubs:true,disp:'all',read:true,setup:true,putt:'full',exact:true}},
  /* handicap sets the level; a coach moves it up one, very little golf time moves it down one */
  /* willingness first: no logging after the round and none during it = no level (Golfimbul is not for them yet); can't recall or logs on the phone = Essentials, whatever the index */
  nofit:function(o){o=o||{};return o.sit==='no'&&o.live==='no';},
@@ -3640,6 +3640,7 @@ function predictNext0(hi){
      if(over!=null&&pick.lie==='putt'&&!(c3&&c3.n>=4)){
        if(over>=0.7){var mm=cg&&cg.n?pmPick({n:cg.n,holed:0,green:0,leave:[],miss:cg.miss}):null;pick=mm&&mm.lie!=='putt'?mm:{lie:'rough',dist:12};}
        else if(over>=0.35)pick={lie:'putt',dist:Math.max(pick.dist,35)};}
+     if(pick.lie!=='putt'&&+pick.dist>30)pick={lie:pick.lie,dist:Math.min(30,Math.max(10,Math.round(h.yd*0.1)))};   /* a par-3 miss finishes near the green: a far one in the data is a lay-up or a mistyped shot, never the usual */
      return P(pick.lie==='putt'?'putt':pick.lie,pick.dist);
    }
    /* par 4/5: your drive — on this hole if you have it, else your usual drive — and where it usually finishes */
@@ -4174,7 +4175,7 @@ function renderHoleBar(hi){
    
    (h.card?(function(){var lg=confShots(h).reduce(function(n,x){return n+1+(x.pen||0);},0),ok=(h.done||h._sank)&&lg===h.card;if(ok)return '';   /* the shots match the card: the hole score already says it */
      return '<span class="cardchip'+(ok?' ok':'')+'" title="'+(window.__LANG==='es'?'Score de tu tarjeta':'Score from your card')+'">'+(window.__LANG==='es'?'Tarjeta ':'Card ')+h.card+'</span>';})():'')+
-'" id="lgSaved" title="'+(window.__LANG==='es'?'Tu vuelta se guarda sola después de cada tiro':'Your round saves itself after every shot')+'">✓ '+(window.__LANG==='es'?'Guardada':'Saved')+'</button></div>'+
+   '<div class="hbR"><button type="button" style="margin-left:0" class="savedchip'+((Date.now()-(window.__lgSavedT||0))<1500?' flash':'')+'" id="lgSaved" title="'+(window.__LANG==='es'?'Tu vuelta se guarda sola después de cada tiro':'Your round saves itself after every shot')+'">✓ '+(window.__LANG==='es'?'Guardada':'Saved')+'</button></div>'+
    ((PROF.assumeSetup&&!R._tour)?'':
       /* on a phone, once the hole is under way the markers and the flag fold into one line: the table needs the room. A tap opens them again */
       ((window.matchMedia&&matchMedia('(pointer:coarse)').matches&&confShots(h).length>1&&!h._adjOpen&&!R._tour)
@@ -4283,7 +4284,7 @@ function dispSel(hi,si,s){var k=dispKind(hi,si,s);if(!k)return '';var es=window.
  if(k==='app'&&!s.disp&&!s._nearSet&&!PROF.dispExact&&nx0&&nx0.conf!==false&&nx0.lie==='putt'&&+nx0.dist>0&&+nx0.dist<=onTargetFt(s.lie,+s.dist)){s.disp='ok';s._nearSet=true;}   /* inside the benchmark's median leave from there: on target, and the golfer can still change it */
  if(k==='teefw'&&!s.disp&&!s._fwSet&&!PROF.dispExact){s.disp='ok';s._fwSet=true;}   /* in the fairway: on target unless the golfer says otherwise */
  if(s.lie==='rec'){pureLS=false;if(s.dispAuto){delete s.dispYd;delete s.dispAuto;}}   /* a recovery is played back into position, not at the flag: its miss distance is never taken from the next shot */
- if(pureLS&&s.dispYd==null&&!s._ydMan&&!PROF.dispExact)s.dispAuto=true;
+ if(pureLS&&s.dispYd==null&&!s._ydMan)s.dispAuto=true;   /* every level, Elite included: inside the flag's range the next shot's distance is the miss; the golfer corrects it when the target was not the flag */
  if(s.dispAuto){if(pureLS&&nx0&&nx0.conf!==false&&+nx0.dist>0){var y0=nx0.lie==='putt'?Math.max(1,Math.round(+nx0.dist/3)):Math.round(+nx0.dist);if(y0<=150||/^[SG]/.test(s.disp))s.dispYd=y0;else{delete s.dispYd;delete s.dispAuto;}}else{delete s.dispYd;delete s.dispAuto;}}
  else if(!pureLS&&window.ydGuess&&window.ydGuess(s,nx0)){delete s.dispYd;}
  var codes=(k==='tee'||k==='teefw')?['ok','L','R','S','G','SL','SR','GL','GR']:   /* a tee shot can also finish short or long of its target (a drivable par 4, a lay-up) */k==='putt'?(pmode()==='speed'?['S','G']:['L','R','S','G','SL','SR','GL','GR']):['ok','L','R','S','G','SL','SR','GL','GR'],cur=(s.disp&&codes.indexOf(s.disp)>=0)?s.disp:'';
@@ -6274,7 +6275,7 @@ function forecastHTML(cls){try{var F=forecastNow();if(!F)return '';var es=window
     (bars?'<div class="fcBars">'+bars+'</div>':'')+
     '<p>'+txt+' <small>'+T('From your last '+F.n+' full rounds, played out 2000 times on this course\'s pars'+(F.day>=1?', with your good and bad days (±'+F.day+')':'')+'.','De tus últimas '+F.n+' vueltas completas, jugadas 2000 veces sobre los pares de esta cancha'+(F.day>=1?', con tus días buenos y malos (±'+F.day+')':'')+'.')+'</small></p></div>';}catch(e){return '';}}
 window.forecastHTML=forecastHTML;
-window.LGR={round:function(){return R;},showCard:function(){scMode=true;render();},renderSel:function(){renderSel();},switchTee:function(t){switchTo(R.course,t);},fromCard:lgFromCard,retee:lgRetee,setPH:lgSetPH,review:function(id){var all=[];try{all=window.ALLROUNDS?window.ALLROUNDS():[];}catch(e){}if(!all.length)all=(window.getLoggedRounds?window.getLoggedRounds():[]);var r=all.filter(function(x){return typeof id==='string'?(x.id||'')===id:(x.date===id.date&&x.score===id.score&&x.course===id.course);})[0];if(r)showRoundReview(r,all);},demo:lgDemo,demoEnd:lgDemoEnd,demoOn:function(){return DEMO_ON;},card:function(){render();renderSel();},scoreCard:scoreCard,importCard:importCard,profile:renderProf,load:lgLoad,openCard:lgOpenCard,sheet:roundSheet,pause:lgPause,inProgress:function(){try{var d=JSON.parse(localStorage.getItem(RKEY)||'null');if(!d||d._tour||d.phase!=='play'||d._editId||!draftStarted(d))return null;if(d._owner&&d._owner!==(localStorage.getItem('app-user')||''))return null;var a=d.hStart||0,b=d.hEnd||18,H=(d.holes||[]).slice(a,b),done=H.filter(function(x){return x.done;}).length,st=0;H.forEach(function(x){(x.shots||[]).forEach(function(s){if(s.conf!==false)st+=1+(s.pen||0);});});return {course:d.courseName||d.course,date:d.date,done:done,of:H.length,strokes:st};}catch(e){return null;}},practice:lgPractice,practiceState:lgPracticeState,practiceClubs:lgPracticeClubs,practiceFill:lgPracticeFill,practiceOn:function(){return !!R._tour;},practiceEnd:lgPracticeEnd,tourCard:function(){try{if(!R._tour)return;for(var i=R.hStart;i<R.hEnd;i++){var h=R.holes[i],y=h.yd;
+window.LGR={round:function(){return R;},showCard:function(){scMode=true;render();},renderSel:function(){renderSel();},gotoHole:function(i){gotoHole(i);},switchTee:function(t){switchTo(R.course,t);},fromCard:lgFromCard,retee:lgRetee,setPH:lgSetPH,review:function(id){var all=[];try{all=window.ALLROUNDS?window.ALLROUNDS():[];}catch(e){}if(!all.length)all=(window.getLoggedRounds?window.getLoggedRounds():[]);var r=all.filter(function(x){return typeof id==='string'?(x.id||'')===id:(x.date===id.date&&x.score===id.score&&x.course===id.course);})[0];if(r)showRoundReview(r,all);},demo:lgDemo,demoEnd:lgDemoEnd,demoOn:function(){return DEMO_ON;},card:function(){render();renderSel();},scoreCard:scoreCard,importCard:importCard,profile:renderProf,load:lgLoad,openCard:lgOpenCard,sheet:roundSheet,pause:lgPause,inProgress:function(){try{var d=JSON.parse(localStorage.getItem(RKEY)||'null');if(!d||d._tour||d.phase!=='play'||d._editId||!draftStarted(d))return null;if(d._owner&&d._owner!==(localStorage.getItem('app-user')||''))return null;var a=d.hStart||0,b=d.hEnd||18,H=(d.holes||[]).slice(a,b),done=H.filter(function(x){return x.done;}).length,st=0;H.forEach(function(x){(x.shots||[]).forEach(function(s){if(s.conf!==false)st+=1+(s.pen||0);});});return {course:d.courseName||d.course,date:d.date,done:done,of:H.length,strokes:st};}catch(e){return null;}},practice:lgPractice,practiceState:lgPracticeState,practiceClubs:lgPracticeClubs,practiceFill:lgPracticeFill,practiceOn:function(){return !!R._tour;},practiceEnd:lgPracticeEnd,tourCard:function(){try{if(!R._tour)return;for(var i=R.hStart;i<R.hEnd;i++){var h=R.holes[i],y=h.yd;
    h.shots=h.par===3?[{lie:'tee',dist:y,pen:0,conf:true},{lie:'putt',dist:22,pen:0,conf:true},{lie:'putt',dist:2,pen:0,conf:true}]
     :h.par===5?[{lie:'tee',dist:y,pen:0,conf:true},{lie:'fw',dist:Math.max(150,y-280),pen:0,conf:true},{lie:(i%3?'fw':'rough'),dist:70,pen:0,conf:true},{lie:'putt',dist:14,pen:0,conf:true},{lie:'putt',dist:2,pen:0,conf:true}]
     :[{lie:'tee',dist:y,pen:0,conf:true},{lie:(i%2?'fw':'rough'),dist:Math.max(60,y-275),pen:0,conf:true},{lie:'putt',dist:(i%4===0?9:20),pen:0,conf:true}].concat(i%4===0?[]:[{lie:'putt',dist:2,pen:0,conf:true}]);
@@ -8511,7 +8512,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-24 00:55:25';
+ window.__BUILD='2026-12-24 15:00:36';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11841,6 +11842,11 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    var b=e.target.closest('button[data-bv]');if(!b)return;var t=top(b.getAttribute('data-bv'));if(t)t.click();});
  setInterval(function(){if(document.visibilityState==='visible')paint();},4000);document.addEventListener('visibilitychange',paint);
  nav.parentNode.appendChild(bar);
+ (function(){var vv=window.visualViewport;if(!vv)return;var short=false;
+   function fit(){var s=(window.innerHeight-vv.height)>120;if(s===short)return;short=s;bar.style.visibility=s?'hidden':'';
+     if(!s)requestAnimationFrame(function(){window.scrollBy(0,1);window.scrollBy(0,-1);});}   /* iOS: a fixed bar can stay where the keyboard left it until the page scrolls */
+   vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
+   document.addEventListener('focusout',function(){setTimeout(function(){fit();if(!short)window.scrollBy(0,0);},350);},true);})();
  var PT=document.createElement('div');PT.id='pgTitle';PT.setAttribute('role','heading');PT.setAttribute('aria-level','1');nav.insertAdjacentElement('afterend',PT);
  var TV=['practice','ledger','stats','procs','learn','ideas','coach'];
  function title(){var on=null;TV.forEach(function(v){var el=document.getElementById('view-'+v);if(el&&el.style.display!=='none'&&getComputedStyle(el).display!=='none')on=v;});
