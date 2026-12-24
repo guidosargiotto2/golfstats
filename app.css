@@ -360,8 +360,8 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 .lgscope .teechip.on{opacity:1;filter:none;transform:translateY(-1px);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--pine),0 3px 10px rgba(0,0,0,.18);}
 .lgscope .teechip:focus{outline:none;}
 .lgscope .teechip:not(.on):hover{transform:translateY(-1px);}
-.lgscope .holeadj .teechips{gap:6px;}
-.lgscope .holeadj .teechip{padding:5px 11px;font-size:12px;border-radius:8px;}
+.lgscope .holeadj .ha{display:inline-flex;align-items:center;gap:10px}.lgscope .holeadj .teechips{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:4px 6px;align-self:center}   /* the markers stack in columns of at most three, level with the pin grid's three rows; a fourth tee opens a second column */
+.lgscope .holeadj .teechip{padding:4px 11px;font-size:12px;border-radius:8px;text-align:center;line-height:1.3}
 .lgscope .holeadj .hpin,.lgscope .holeadj .hpin:first-child{padding:5px 11px;font-size:12px;border-radius:8px;}
 .lgscope .holeadj .haseg{gap:6px;}
 .lgscope tr.shot.entry input.lc.on{background:rgba(201,154,30,.12);border-color:rgba(201,154,30,.5);color:var(--amber);font-weight:700;}
@@ -441,7 +441,7 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 /* ===== hole bar ===== */
 .lgscope .holebar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:4px 0 6px;position:sticky;top:0;z-index:11;}
 .lgscope .holebar .hbL{display:flex;align-items:baseline;gap:10px;}
-.lgscope .holebar .hn{font-family:var(--serif);font-size:24px;font-weight:600;color:var(--pine);}
+.lgscope .holebar .hn{font-family:var(--serif);font-size:24px;font-weight:600;color:var(--pine);white-space:nowrap;}
 .lgscope .holebar .hofN{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:10px;color:var(--ink-soft);}
 .lgscope .parchip,.lgscope .sichip{font-family:var(--cond);font-weight:700;font-size:12px;letter-spacing:.04em;padding:4px 10px;border-radius:999px;}
 .lgscope .parchip{background:var(--pine);color:#fff;}
