@@ -452,7 +452,7 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 .lgscope .sgmini{font-family:var(--cond);font-size:11px;color:var(--ink-soft);opacity:.85;}
 .lgscope .toparbig{font-size:14px;font-weight:700;color:var(--pine);}
 .lgscope .holebar .hbR{font-family:var(--cond);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;}
-.lgscope .holeadj{flex-basis:100%;display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);}
+.lgscope .holeadj{flex-basis:100%;display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:6px;}   /* the marker and pin row: the gap separates it from the title, no rule needed inside the card */
 .lgscope .holeadj .ha{font-family:var(--cond);text-transform:uppercase;letter-spacing:.06em;font-size:10px;color:var(--ink-soft);font-weight:700;display:flex;align-items:center;gap:6px;}
 .lgscope .hatee{font-family:var(--sans);font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 7px;background:var(--cream);color:var(--pine);font-weight:600;}
 .lgscope .haseg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;}
@@ -1642,7 +1642,7 @@ html.rsOpen #playPanel,html.crOpen #playPanel{visibility:hidden!important}   /* 
  body.lgReady #view-log #holeView .holeacts .cancelbtn{display:none}   /* the bottom bar already has Cancel round */
  #view-log #holeView .holebar{grid-column:1;max-width:none}   /* in the table's column: hole nav, hole bar, table down the left, the actions beside them; a bar across both columns forced an empty block above it */
  #view-log #holeView .holenav,#view-log #holeView .warn,#view-log #holeView .lgtablewrap{grid-column:1}
- #view-log #holeView .holeacts{grid-column:2;grid-row:2 / span 3;position:sticky;top:12px;background:var(--paper,#fffdf7);border:1px solid var(--line);border-radius:14px;padding:16px;gap:12px;max-width:none}
+ #view-log #holeView .holeacts{grid-column:2;grid-row:2 / span 3;position:sticky;top:0;margin-top:4px;background:var(--paper,#fffdf7);border:1px solid var(--line);border-radius:14px;padding:16px;gap:12px;max-width:none}   /* same top edge and the same sticky offset as the hole bar beside it */
  #view-log #holeView .holeacts .actbtns{flex-direction:column;align-items:stretch}
  #view-log #holeView .holeacts .actbtns button{width:100%;margin-left:0!important}
  #view-log #holeView .holeacts .actbtns .finish{order:-1}
