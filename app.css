@@ -341,7 +341,7 @@ table.rt tbody tr:hover{background:var(--line-soft);}
 .lgscope .ledrow{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:var(--paper);cursor:pointer;transition:border-color .15s,box-shadow .15s;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;}
 .lgscope .ledrow:hover{border-color:var(--fairway);box-shadow:0 2px 10px rgba(0,0,0,.06);}
 .lgscope .ledL{display:flex;flex-direction:column;gap:2px;flex:1;min-width:150px;}
-@media(min-width:600px){.lgscope .ledL{flex-direction:row;align-items:baseline;gap:22px;flex:0 1 auto;min-width:0}.lgscope .ledL .leddate,.lgscope .ledL .ledIPb{flex:none;width:86px}.lgscope .ledL .ledcourse{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}}
+@media(min-width:600px){.lgscope .ledL{flex-direction:row;align-items:baseline;gap:22px;flex:0 1 auto;min-width:0}.lgscope .ledL .leddate{flex:none;width:86px}.lgscope .ledL .ledcourse{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}}
 @media(min-width:600px) and (max-width:900px){.lgscope .ledL{flex:1}}
 .lgscope .leddate{font-family:var(--cond);font-size:12px;color:var(--ink-soft);letter-spacing:.04em;}
 .lgscope .ledcourse{font-family:var(--serif);font-size:16px;color:var(--pine);font-weight:600;}
@@ -1011,7 +1011,7 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 }
 /* the strokes-gained tiles say again what the strips below already show with your limits: shown only when the strips cannot be drawn yet */
 #scorecardView:has(.rvS[aria-label="Strokes gained"]) .sgCatBlk{display:none}
-.ledrow.ledIP{border:1.5px solid #c9981f;background:#fffaf0}.ledIPb{display:inline-block;font:700 11px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:#a3760f;margin-right:10px}
+.ledrow.ledIP{border:1.5px solid #c9981f;background:#fffaf0}.ledIPb{display:inline-block;font:700 10.5px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:#a3760f;margin-left:8px;vertical-align:middle}.lgscope .ledrow.ledIP .ledsrc{color:#a3760f;font-weight:700}
 .lgscope .scLessonBox{margin:16px 0 10px;background:#0f3a2c;border-radius:16px;padding:16px 18px}.lgscope .scLessonBox label{display:block;font:600 21px var(--serif);color:#fff;margin:0}.lgscope .scLessonBox p{margin:3px 0 10px;font-size:13.5px;color:#cfd8cf}.lgscope .scLessonBox textarea{width:100%;box-sizing:border-box;border:2px solid #d8c48c;border-radius:12px;background:#fffdf7;padding:12px 14px;font:italic 18px/1.45 var(--serif);color:var(--ink);resize:vertical;min-height:84px}.lgscope .scLessonBox textarea.bad{border-color:#e07a5f;box-shadow:0 0 0 3px rgba(224,122,95,.35)}
 /* ===== the mini scorecard that replaces the hole dots ===== */
 .lgscope .mcWrap{flex:1;min-width:0;overflow-x:auto}
@@ -1640,7 +1640,7 @@ html.rsOpen #playPanel,html.crOpen #playPanel{visibility:hidden!important}   /* 
  #view-log #holeView{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);column-gap:22px;align-items:start;max-width:1760px;margin:0 auto}
  #view-log #holeView .lgtablewrap,#view-log #holeView .holenav{max-width:none}   /* the table takes all the width the screen gives it, at any zoom */
  body.lgReady #view-log #holeView .holeacts .cancelbtn{display:none}   /* the bottom bar already has Cancel round */
- #view-log #holeView .holebar{grid-column:1 / -1;max-width:none}
+ #view-log #holeView .holebar{grid-column:1;max-width:none}   /* in the table's column: hole nav, hole bar, table down the left, the actions beside them; a bar across both columns forced an empty block above it */
  #view-log #holeView .holenav,#view-log #holeView .warn,#view-log #holeView .lgtablewrap{grid-column:1}
  #view-log #holeView .holeacts{grid-column:2;grid-row:2 / span 3;position:sticky;top:12px;background:var(--paper,#fffdf7);border:1px solid var(--line);border-radius:14px;padding:16px;gap:12px;max-width:none}
  #view-log #holeView .holeacts .actbtns{flex-direction:column;align-items:stretch}
