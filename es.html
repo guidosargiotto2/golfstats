@@ -4340,7 +4340,9 @@ function lineBtn(hi,si,s){if(!s||s.lie!=='putt'||!(+s.dist>3))return '';var nxL=
  /* a suggestion, never a lock: holed = started on line, missed from 22 ft and over = off line; one tap sets the real answer */
  var sug=!nxL?'y':(+s.dist>=22?'n':''),v=s.line===true?'y':s.line===false?'n':'',ES=window.__LANG==='es',sh=v||sug;
  return '<button type="button" class="linebtn'+(sh?' '+sh:'')+(!v&&sug?' sug':'')+'" data-line="'+hi+':'+si+'" title="'+(!v&&sug?(ES?'Sugerido: tocá para confirmar o cambiar. ':'Suggested: tap to set or change. '):'')+(ES?'¿Salió por tu línea? Tocá: sí → no → sin respuesta. Si no salió por tu línea es el golpe o la puntería; si salió y se fue de costado, la lectura; si salió y quedó corto o largo, la velocidad.':'Did it start on your line? Tap: yes → no → blank. Off line = stroke or aim; on line but missed left or right = the read; on line but short or long = speed.')+'">'+(sh==='y'?'✓':sh==='n'?'✕':'·')+'</button>';}
-function compBtn(hi,si,s){if(!compAsk(s))return '';   /* compliance starts empty: only what the golfer marks counts, never an assumed yes */
+function compBtn(hi,si,s){if(!compAsk(s))return '';   /* compliance starts empty: only what the golfer marks counts, with one exception below */
+ /* a holed putt: the process was followed, that is what holing it means; set once, the golfer can still change it */
+ try{var hh=R.holes[hi],nxc=(hh.shots||[]).slice(si+1).filter(function(x){return x&&x.conf!==false;})[0];if(s.lie==='putt'&&hh.done&&!nxc&&s.comp!==true&&s.comp!==false&&!s._compSet){s.comp=true;s._compSet=true;}}catch(e){}
  var v=s.comp===true?'y':s.comp===false?'n':'',ES=window.__LANG==='es';
  return '<button type="button" class="compbtn'+(v?' '+v:'')+'" data-comp="'+hi+':'+si+'" title="'+(ES?'¿Cumpliste tu proceso en este tiro? Tocá: sí, no, vacío':'Did you follow your process on this shot? Tap: yes, no, empty')+'">'+(v==='y'?'✓':v==='n'?'✕':'·')+'</button>';}
 function compTot(h){var a=confShots(h).filter(function(s){return (s.comp===true||s.comp===false)&&compAsk(s);});if(!a.length)return '';return a.filter(function(s){return s.comp;}).length+'/'+a.length;}
@@ -8550,7 +8552,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-24 16:07:41';
+ window.__BUILD='2026-12-24 16:12:04';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
