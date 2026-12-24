@@ -3781,7 +3781,7 @@ function reviewParts(rec,all){
    ['fw',T('Fairways hit','Fairways'),0,0],['gir',T('Greens in regulation','Greens en regulación'),0,0]].concat(PROF.trackComp?[['compPct',T('Process compliance %','Cumplimiento del proceso %'),0,0]]:[]);   /* only when the golfer logs compliance */
  var med=function(a){var b=a.slice().sort(function(x,y){return x-y;}),n=b.length;return n?(n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2):null;};
  var f=function(v,d){if(v==null||isNaN(v))return '·';var r=d?(+v).toFixed(d):String(Math.round(v*10)/10);return r;};
- var sg=function(v,d,signed){var t=(signed&&v>0?'+':'')+f(v,d);return signed&&d===2?noZero(t):t;};
+ var sg=function(v,d,signed){return (signed&&v>0?'+':'')+f(v,d);};   /* the bands keep the leading zero: +0.30 reads at a glance, +.30 does not */
  var rows=[],better=[],worse=[],enough=prev.length>=8;
  /* against your par = score to par minus the playing handicap; older rounds that never stored it are worked out the same way */
  var phOf=function(x){if(x.ph!=null&&x.ph!==''&&!isNaN(+x.ph))return Math.round(+x.ph);   /* stored playing handicap, or worked out from the index of the time with the tee's rating and slope */
@@ -4440,7 +4440,7 @@ function renderHoleNav(hi){
    for(var i=sg[0];i<sg[1];i++){var h=R.holes[i],o=st(h),np=netParOf(i),cur=i===hi?' mcCur':'';if(np!==h.par)anyNet=true;
      var mg=(h.done&&typeof holeGaps==='function')?holeGaps(h):[];
      rH+='<th class="mcH'+cur+(mg.length?' scMiss':'')+'" data-goto="'+i+'"'+(mg.length?' title="'+(window.__LANG==='es'?'Falta: ':'Missing: ')+mg.join(', ')+'"':'')+'>'+(i+1)+(mg.length?'<i class="mcGap" aria-hidden="true"></i>':'')+'</th>';rP+='<td class="'+cur.trim()+'" data-goto="'+i+'">'+h.par+'</td>';
-     rS+='<td class="mcS'+cur+'" data-goto="'+i+'">'+sym(o.s!=null?o.s-h.par:0,o.s,o.k)+(o.card&&o.lg!==o.card?'<small class="mcLg'+(o.lg>o.card?' over':'')+'" title="'+(ES?'Tiros cargados / score de la tarjeta':'Shots logged / card score')+'">'+o.lg+'/'+o.card+'</small>':'')+'</td>';
+     rS+='<td class="mcS'+cur+'" data-goto="'+i+'"'+(o.k==='ip'?' title="'+(ES?'Hoyo sin cerrar: '+o.s+' tiros cargados. Tocá para terminarlo':'Hole not closed: '+o.s+' shots logged. Tap to finish it')+'"':'')+'>'+sym(o.s!=null?o.s-h.par:0,o.s,o.k)+(o.card&&o.lg!==o.card?'<small class="mcLg'+(o.lg>o.card?' over':'')+'" title="'+(ES?'Tiros cargados / score de la tarjeta':'Shots logged / card score')+'">'+o.lg+'/'+o.card+'</small>':'')+'</td>';
      var rv=runAt[i];rT+='<td class="mcT'+cur+'" data-goto="'+i+'">'+(rv==null?'':(rv>0?'+'+rv:rv===0?'E':rv))+'</td>';
      P+=h.par;NP+=np;if(o.k==='done'){S+=o.s;n++;}}
    var tp=n?S-0:null;rH+='<th class="mcTot" data-mcsc="1">'+sg[2]+'</th>';rP+='<td class="mcTot">'+P+'</td>';rS+='<td class="mcTot">'+(n?S:'')+'</td>';rT+='<td class="mcTot"></td>';G.p+=P;G.s+=S;G.np+=NP;G.n+=n;});
@@ -4475,6 +4475,8 @@ function totals(){
  var ti=document.getElementById('lgTitle');if(ti)ti.textContent=(R.courseName||R.course);
  var mt=document.getElementById('meta');if(mt){mt.style.display='';mt.textContent=teeEN(R.course,R.tee)+' · '+(R.date||'')+' · '+(editRoundId?t('Editing round'):t('Round in progress'));}
 }
+/* a putt of 2 ft or less is a tap-in: logging it closes the hole, no Finish hole needed (the hole can still be reopened with +) */
+function tapIn(sh){return !!(sh&&sh.lie==='putt'&&sh.conf!==false&&+sh.dist>0&&+sh.dist<=2);}
 /* a putt over 100 ft is nearly always a chip typed in the wrong column, or yards: say so, keep the shot (a 133-footer does happen) */
 function puttLongWarn(lie,ft){if(lie!=='putt'||!(+ft>100))return;var es=window.__LANG==='es';lgToast(es?'<b>¿Un putt de '+ft+' pies?</b> Son '+Math.round(ft/3)+' yardas. Si fue un chip, va en Fairway o Rough; si fue un putt largo de verdad, dejalo.':'<b>A '+ft+' ft putt?</b> That is '+Math.round(ft/3)+' yards. If it was a chip, it goes under Fairway or Rough; if it really was that long a putt, leave it.');}
 /* focus the cell for the next shot to enter */
@@ -4518,7 +4520,7 @@ function wireArrows(){document.querySelectorAll('#lgBody input.lc, #lgBody input
        /* first Enter after navigating = drop the cursor in to edit the yards; second Enter = confirm */
        if(el.dataset.stage!=='editing'&&!(el.dataset.stage==='armed'&&el.classList.contains('on')&&(el.value||'').trim()!=='')){el.dataset.stage='editing';var L=(el.value||'').length;try{el.setSelectionRange(L,L);}catch(_){}return;}   /* an untouched predicted shot: one Enter accepts it */
        var h=+el.dataset.entry,v=(el.value||'').trim();
-       if(v!==''){var lie=el.dataset.lie,raw=Math.max(1,parseInt(v,10)||1),dist=(lie==='putt')?raw:U2Y(raw),ns={lie:lie,dist:dist,pen:0,conf:true};if(lie==='putt'&&el.dataset.bk)ns.bk=el.dataset.bk;delete el.dataset.bk;entryBusy=true;R.holes[h].shots.push(ns);render();focusEntry();puttLongWarn(lie,raw);setTimeout(function(){entryBusy=false;},0);return;}
+       if(v!==''){var lie=el.dataset.lie,raw=Math.max(1,parseInt(v,10)||1),dist=(lie==='putt')?raw:U2Y(raw),ns={lie:lie,dist:dist,pen:0,conf:true};if(lie==='putt'&&el.dataset.bk)ns.bk=el.dataset.bk;delete el.dataset.bk;entryBusy=true;R.holes[h].shots.push(ns);if(tapIn(ns)){el.removeAttribute('data-typed');el.value='';finishHole(false);focusEntry();setTimeout(function(){entryBusy=false;},0);return;}render();focusEntry();puttLongWarn(lie,raw);setTimeout(function(){entryBusy=false;},0);return;}
        var pr=predictNext(h);if(pr&&pr.lie!==''&&pr.dist!==''){entryBusy=true;R.holes[h].shots.push({lie:pr.lie,dist:pr.dist,pen:0,conf:true});render();focusEntry();setTimeout(function(){entryBusy=false;},0);}return;}
      /* Enter on the tee cell → commit the length, reveal the prediction, jump to it */
      if(el.dataset.ydtee!=null){var thi=+el.dataset.ydtee,hole=R.holes[thi];teeCommit(thi,el.value);teeArmed=true;hole._armed=true;save();render();focusEntry();return;}
@@ -4660,7 +4662,7 @@ function wire(){
    el.addEventListener('input',function(){el.dataset.stage='editing';});
    el.addEventListener('change',function(){if(entryBusy)return;var trm=el.closest('tr');if(trm&&trm._moving)return;var h=+el.dataset.entry,lie=el.dataset.lie,v=el.value.trim();if(v==='')return;
      var raw=Math.max(1,parseInt(v,10)||1),dist=(lie==='putt')?raw:U2Y(raw);
-     R.holes[h].shots.push({lie:lie,dist:dist,pen:0,conf:true});render();focusEntry();puttLongWarn(lie,raw);});
+     var ns2={lie:lie,dist:dist,pen:0,conf:true};R.holes[h].shots.push(ns2);if(tapIn(ns2)){el.removeAttribute('data-typed');el.value='';finishHole(false);focusEntry();return;}render();focusEntry();puttLongWarn(lie,raw);});
  });
  document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){var a=b.dataset.del.split(':').map(Number);delShot(a[0],a[1]);};});
  document.querySelectorAll('[data-entryfin]').forEach(function(b){b.onclick=function(){dropPred();};});
@@ -8559,7 +8561,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-24 16:19:31';
+ window.__BUILD='2026-12-24 18:21:26';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
