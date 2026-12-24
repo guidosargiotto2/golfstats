@@ -1145,9 +1145,16 @@ svg.tgSvg{width:100%;height:auto;display:block;}
 .lgscope select.dispsel{width:50px;border:1px dashed var(--line);border-radius:7px;background:transparent;font-family:var(--cond);font-weight:700;font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 9px;-webkit-appearance:none;appearance:none;overflow:hidden;white-space:nowrap;text-overflow:clip;cursor:pointer;}
 .lgscope select.dispsel.ok{border:1.5px solid #2e7d4f;background:#e3f1e6;color:#1f7a4d;}
 .lgscope select.dispsel.miss{border:1.5px solid var(--pine);background:#fff;color:var(--pine);}
-.lgscope select.readsel{width:50px;margin-left:4px;border:1px dashed var(--line);border-radius:7px;background:transparent;font-family:var(--cond);font-weight:700;font-size:12.5px;color:var(--ink-soft);padding:5px 0 5px 9px;-webkit-appearance:none;appearance:none;overflow:hidden;white-space:nowrap;text-overflow:clip;cursor:pointer;}
-.lgscope select.readsel.set{border:1.5px solid var(--pine);background:#fff;color:var(--pine);}
-.lgscope select.readsel,.lgscope select.dispsel{text-align:center;text-align-last:center;-moz-text-align-last:center;padding-left:3px!important;padding-right:3px!important}.lgscope select.readsel option,.lgscope select.dispsel option{text-align:left}   /* values centered in their box, like Start */
+/* the putt's read: a glyph button in the cell, a 3x3 grid (the pin grid's family) to pick it */
+.lgscope .readbtn{width:40px;height:30px;margin-left:4px;border:1px dashed var(--line);border-radius:7px;background:transparent;color:var(--ink-soft);font:700 14px var(--cond);display:inline-grid;place-items:center;cursor:pointer;padding:0}
+.lgscope .readbtn.set{border:1.5px solid var(--pine);background:#fff;color:var(--pine)}.lgscope .readbtn.sug{border-style:dashed;opacity:.7}.lgscope .readbtn .rdG{display:block}
+.lgscope .readPop{position:absolute;z-index:40;top:calc(100% + 4px);left:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(15,58,44,.18);padding:8px;display:flex;flex-direction:column;gap:6px;animation:tgIn .15s ease}
+.lgscope .readPop.up{top:auto;bottom:calc(100% + 4px)}
+.lgscope .readGrid .pgRow{grid-template-columns:56px repeat(3,36px)}.lgscope .readGrid .pgC{width:36px;height:30px;opacity:.85;background:#fff;color:var(--ink)}
+.lgscope .readGrid .pgRow.U .pgC{background:rgba(47,111,156,.08)}.lgscope .readGrid .pgRow.D .pgC{background:rgba(181,84,42,.08)}
+.lgscope .readGrid .pgC:hover{opacity:1;transform:scale(1.06)}.lgscope .readGrid .pgC.on{opacity:1;box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--pine)}.lgscope .readGrid .pgC:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--amber)}
+.lgscope .readGrid .pgFt i{width:36px;font-size:8px;white-space:nowrap;overflow:visible}.lgscope .rgClear{align-self:flex-end;background:none;border:0;padding:2px 4px;font:700 11px var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer}.lgscope .rgClear:hover{color:var(--pine)}
+.lgscope select.dispsel{text-align:center;text-align-last:center;-moz-text-align-last:center;padding-left:3px!important;padding-right:3px!important}.lgscope select.dispsel option{text-align:left}   /* values centered in their box, like Start */
 .lgscope table.nocomp thead th:nth-child(13),.lgscope table.nocomp td.compc{display:none;}
 .lgscope button.dpSpzBar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 6px;background:#eee}.dpSpzBar i.s,.dpSpzLeg i.s{background:#d9a441}.dpSpzBar i.z,.dpSpzLeg i.z{background:#1f7a4d}.dpSpzBar i.l,.dpSpzLeg i.l{background:#c2502e}.dpSpzLeg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-soft)}.dpSpzLeg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .dpLine{background:#fff;border:1px solid var(--line);border-left:3px solid var(--fairway);border-radius:10px;padding:10px 14px;margin:10px 0}.dpLineH{font-size:15px}.dpLineH b{font-family:var(--serif);font-size:22px;color:var(--fairway)}.dpLineH span{color:var(--ink-soft);font-size:13px}
@@ -1845,7 +1852,7 @@ html.rsOpen #playPanel,html.crOpen #playPanel{visibility:hidden!important}   /* 
 .lvW .lvT{width:auto!important;min-width:0;table-layout:auto}.lvW .lvT th,.lvW .lvT td{padding-left:14px!important;padding-right:14px!important;white-space:nowrap}.lvW .lvT td:first-child,.lvW .lvT th:first-child{padding-left:8px!important;min-width:70px}
 .lgscope .pkC{display:inline-flex;flex-direction:column;align-items:stretch;gap:2px;vertical-align:top;margin:0 2px 2px 0}
 .lgscope .pkC>em{font:700 8.5px var(--cond);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);font-style:normal;text-align:center;line-height:1}
-.lgscope .pkC select,.lgscope .pkC .linebtn{margin:0!important;min-width:0!important;width:100%!important;padding:4px 2px!important;font-size:13px!important;height:30px;box-sizing:border-box;text-align:center;text-align-last:center;background-image:none!important}
+.lgscope .pkC select,.lgscope .pkC .linebtn,.lgscope .pkC .readbtn{margin:0!important;min-width:0!important;width:100%!important;padding:4px 2px!important;font-size:13px!important;height:30px;box-sizing:border-box;text-align:center;text-align-last:center;background-image:none!important}
 .lgscope td.dispc.putt{padding-left:4px!important;padding-right:4px!important}
 .lgscope .pkC .linebtn{font-size:14px;font-weight:800}
 .lgscope .pkC .linebtn.y{color:#1f7a4d}.lgscope .pkC .linebtn.n{color:#b5452f}
