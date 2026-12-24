@@ -235,5 +235,21 @@ console.log('\nPutts entered with a length key');
   check('par 3: a far miss in the data is capped near the green', c.pred && c.pred.lie === 'fw' && +c.pred.dist <= 30 && +c.pred.dist >= 10, JSON.stringify(c.pred));
 }
 
+/* ---- prediction sanity: a golfer's own data drives the prediction, but a next shot that makes no sense for their level is never shown ---- */
+{
+  const c = vm.createContext({ window: { __LANG: 'en' }, console });
+  vm.runInContext(fn('predSane') + '\nthis.predSane=predSane;', c);
+  const P = (lie, dist) => ({ lie, dist, pen: 0, conf: false }), prev = (lie, dist) => ({ lie, dist, pen: 0 });
+  check('single-figure golfer, 150 yd from the fairway: a 100-yd next shot is capped to a greenside miss', (() => { const o = c.predSane(P('fw', 100), prev('fw', 150), 4, 2); return o.lie === 'fw' && o.dist <= 23 && o.dist >= 8; })(), c.predSane(P('fw', 100), prev('fw', 150), 4, 2));
+  check('a 15 handicap from 150: the cap is looser (a quarter of the distance)', (() => { const o = c.predSane(P('rough', 60), prev('fw', 150), 4, 15); return o.dist === 38; })(), c.predSane(P('rough', 60), prev('fw', 150), 4, 15));
+  check('a 25 handicap from 150: 40% of the distance is still possible, 60 yd stays', c.predSane(P('rough', 60), prev('fw', 150), 4, 25).dist === 60);
+  check('a sensible prediction passes untouched', c.predSane(P('putt', 25), prev('fw', 150), 4, 12).dist === 25 && c.predSane(P('rough', 12), prev('fw', 150), 4, 12).dist === 12);
+  check('from beyond the golfer\'s reach the next shot is an advance: no cap (a 12 handicap from 240 yd leaves 60)', c.predSane(P('fw', 60), prev('fw', 240), 5, 12).dist === 60);
+  check('out of trouble: a punch back into play is never capped', c.predSane(P('fw', 120), prev('rec', 200), 4, 5).dist === 120);
+  check('after a drive on a par 4 or 5 nothing is capped', c.predSane(P('fw', 160), prev('tee', 400), 4, 5).dist === 160);
+  check('a putt predicted longer than 60 ft after an approach is cut to 60', c.predSane(P('putt', 90), prev('fw', 120), 4, 12).dist === 60);
+  check('no handicap known: read as 15', c.predSane(P('rough', 60), prev('fw', 150), 4, null).dist === 38);
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

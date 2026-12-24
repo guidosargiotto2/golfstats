@@ -3606,7 +3606,16 @@ function pmPick(c,tilt){if(!c||!c.n)return null;var pG=c.green/c.n,pH=c.holed/c.
 function pmHoleOver(hi){try{var M=pmModel(),h=M.hole[R.course+'#'+hi];return (h&&h.n>=5)?h.over/h.n:null;}catch(e){return null;}}
 function pmDrive(){try{var M=pmModel();return M.drive.length>=8?pmMed(M.drive):null;}catch(e){return null;}}
 /* the score on the card is a fact: the prediction never asks for more strokes than the card has, and spends the last one on holing out */
-function predictNext(hi){var pr=predictNext0(hi);try{var h=R.holes[hi],card=+h.card;if(!PROF.predict||!(card>0))return pr;var cs=confShots(h);if(!cs.length)return pr;
+/* sanity floor for a prediction: the golfer's own rounds drive it, but a next shot that makes no sense for their level is never shown. From inside their reach (an approach, a par-3 tee shot),
+   a miss finishes near the green: no more than a share of the distance that grows with the handicap (15% at 5 and under, 25% at 15, 40% at 25), never under 8 yd; a putt after an approach is
+   at most 60 ft. A drive, a punch out of trouble and a lay-up from beyond reach are left alone: there the shot really leaves a long one. */
+function predSane(pr,prev,par,hi){try{if(!pr||!prev||pr.lie===''||pr.lie==='tee')return pr;var D=+prev.dist||0,h=hi==null||isNaN(+hi)?15:Math.max(0,Math.min(36,+hi));
+ if(prev.lie==='rec'||prev.lie==='putt'||(prev.lie==='tee'&&par!==3))return pr;
+ var reach=Math.max(120,230-4*h);if(D>reach||D<=30)return pr;
+ if(pr.lie==='putt')return +pr.dist>60?Object.assign({},pr,{dist:60}):pr;
+ var frac=h<=5?0.15:h<=15?0.15+0.01*(h-5):Math.min(0.45,0.25+0.015*(h-15)),cap=Math.max(8,Math.round(D*frac));
+ return +pr.dist>cap?Object.assign({},pr,{dist:cap}):pr;}catch(e){return pr;}}
+function predictNext(hi){var pr=predictNext0(hi);try{var h0=R.holes[hi],cs0=confShots(h0);if(cs0.length)pr=predSane(pr,cs0[cs0.length-1],+h0.par||4,playerHI());}catch(e){}try{var h=R.holes[hi],card=+h.card;if(!PROF.predict||!(card>0))return pr;var cs=confShots(h);if(!cs.length)return pr;
    var k=cs.reduce(function(n,x){return n+1+(x.pen||0);},0),rem=card-k,END={lie:'',dist:'',pen:0,conf:false},prev=cs[cs.length-1];
    if(rem<=0)return END;   /* the card's strokes are all used: the hole is over */
    if(rem===1&&prev.lie!=='putt'){var gd=(prev.lie==='tee'||+prev.dist>60)?12:6;if(pr.lie==='putt'&&+pr.dist>0)gd=Math.min(gd,+pr.dist);return {lie:'putt',dist:gd,pen:0,conf:false};}   /* the card says the next stroke goes in: a holed putt is a short one, so the shot before it finished close (never a 34-footer) */   /* one stroke left: on the green, holed with the next one */
@@ -8517,7 +8526,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-24 15:22:45';
+ window.__BUILD='2026-12-24 15:25:48';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
