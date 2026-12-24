@@ -1,5 +1,5 @@
 /* Simulated golfers: what the app says about a golfer whose game did NOT change. Run:  node design/harness.js
-   Reads the shipped code (index.html, sg-levels.js, forecast.js) and plays stable golfers of 10, 15 and 25 handicap
+   Reads the shipped code (index.html, sg-levels.js, forecast.js, projects.js) and plays stable golfers of 10, 15 and 25 handicap
    through it many times. Reports the false-alarm rates the measurement standard (design/specs/measurement-standard.md)
    accepts, and fails when a rate leaves its band. Every number here is a rate over simulated rounds, not a fact about
    any real golfer. */
@@ -71,6 +71,19 @@ console.log('   next round inside the 10-90 band: ' + pct(inBand / nF) + '% (tar
 check('10-90 band covers 76-84% of next rounds', inBand / nF >= 0.76 && inBand / nF <= 0.84, pct(inBand / nF));
 check('"your floor" is beaten at least 75% of the time, as its words say', floorBeat / nFl >= 0.75, pct(floorBeat / nFl));
 out.push(['forecast band coverage', pct(inBand / nF) + '%'], ['floor beaten', pct(floorBeat / nFl) + '%']);
+
+/* 5. Improvement projects: a stable golfer (per-round strokes gained of one skill, N(m, 0.9)) runs 8-round projects; how often is "real change" or "worse" called on nothing? And a real 1-sigma gain? */
+console.log('\n5. Improvement projects: false verdicts on a stable golfer, and a real 1-sigma gain caught');
+const PJ = require('../projects.js');
+let fReal = 0, fWorse = 0, gotReal = 0;
+for (let r = 0; r < RUNS; r++) { const hist = []; for (let i = 0; i < 20; i++) hist.push(-1.4 + 0.9 * gauss()); const base = PJ.baseline(hist);
+  const same = [], better = []; for (let i = 0; i < PJ.N; i++) { same.push(-1.4 + 0.9 * gauss()); better.push(-1.4 + 0.9 + 0.9 * gauss()); }
+  const v0 = PJ.verdict(base, same).v, v1 = PJ.verdict(base, better).v; if (v0 === 'real') fReal++; if (v0 === 'worse') fWorse++; if (v1 === 'real') gotReal++; }
+console.log('   stable golfer: "real change" ' + pct(fReal / RUNS) + '%   "worse" ' + pct(fWorse / RUNS) + '%   |   a 1-sigma gain read as real: ' + pct(gotReal / RUNS) + '%');
+check('a stable golfer is told "real change" at most 10% of the time', fReal / RUNS <= 0.10, pct(fReal / RUNS));
+check('a stable golfer is told "worse" at most 10% of the time', fWorse / RUNS <= 0.10, pct(fWorse / RUNS));
+check('a 1-sigma gain over 8 rounds is read as real at least 70% of the time', gotReal / RUNS >= 0.70, pct(gotReal / RUNS));
+out.push(['project: false "real change", stable golfer', pct(fReal / RUNS) + '%'], ['project: false "worse", stable golfer', pct(fWorse / RUNS) + '%'], ['project: 1-sigma gain read as real', pct(gotReal / RUNS) + '%']);
 
 console.log('\nSummary'); out.forEach(r => console.log('   ' + r[0].padEnd(46) + r[1]));
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;

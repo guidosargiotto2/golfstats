@@ -1,6 +1,6 @@
 # Improvement projects (DMAIC inside the app) — design
 
-Status: design for approval. Not built. Decision 5 of the Lean Six Sigma review (2026-12-23).
+Status: approved by the founder 2026-12-24 ("do all") and built the same day: projects.js, design/test_projects.js, harness check 5, the Improve card, save and delete hooks. Decision 5 of the Lean Six Sigma review (2026-12-23).
 
 ## Intent
 Golfimbul already measures (strokes gained, control charts, six numbers) and already prescribes (biggest leak, drills). What it does not do is close the loop: pick one thing, work on it for a fixed number of rounds, and say at the end whether it changed. A golfer who does not close that loop practices what feels wrong, not what costs strokes, and never learns whether practice worked. The improvement project is that loop, run one at a time, with DMAIC underneath and golf on top. The golfer never sees the words DMAIC, Define, Measure, Analyze, Improve or Control.
