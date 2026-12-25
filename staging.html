@@ -2172,7 +2172,17 @@ function xmrLine(cvId,o){ // o:{v,cenA,upA,loA,cols,rad,pbc,pbw,lo,hi,cnt,breaks
   const xOf=i=> zb-za<=0? mL+pw/2 : mL+((i-za)/(zb-za))*pw;
   const yOf=val=> mT+(o.hi-val)/((o.hi-o.lo)||1)*ph;
   ctx.textAlign='right';ctx.textBaseline='middle';
-  niceTicks(o.lo,o.hi,4).forEach(t=>{const y=yOf(t);ctx.strokeStyle=F.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(mL,y);ctx.lineTo(W-mR,y);ctx.stroke();ctx.fillStyle=F.inkSoft;ctx.fillText(fmtN(t),mL-5,y);});
+  /* the y ticks carry the unit of the metric, so the axis reads on its own: 40%, 12 ft, 260 yd; strokes and counts stay bare */
+  const unit=o.unit!=null?o.unit:(/%/.test(o.key||'')?'%':/\(ft\)/.test(o.key||'')?' ft':(o.key==='Tee shot distance')?' yd':'');
+  niceTicks(o.lo,o.hi,4).forEach(t=>{const y=yOf(t);ctx.strokeStyle=F.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(mL,y);ctx.lineTo(W-mR,y);ctx.stroke();ctx.fillStyle=F.inkSoft;ctx.fillText(fmtN(t)+unit,mL-5,y);});
+  /* the x axis: the date of the first and last round shown, and the year where it changes in between; nothing more, so the points stay the picture */
+  try{const RRd=GROUPR[cvId.replace(/^(xmr|mr)_/,'')]||[];if(/^xmr_/.test(cvId)&&RRd.length===n&&n>1){const ia=Math.max(0,Math.round(za)),ib=Math.min(n-1,Math.round(zb)),es=(typeof LX==='function')&&LX('en','es')==='es';
+    const fmtD=(iso,full)=>{const d=new Date(String(iso).slice(0,10)+'T12:00:00');if(isNaN(d))return String(iso||'');return d.toLocaleDateString(es?'es-AR':'en-US',full?{day:'numeric',month:'short',year:'numeric'}:{month:'short',year:'numeric'});};
+    ctx.save();ctx.font="9px 'Optima','Segoe UI',Candara,sans-serif";ctx.fillStyle=F.inkSoft;ctx.textBaseline='top';const yx=H-mB+4,used=[];const put=(x,txt,al)=>{ctx.textAlign=al;ctx.fillText(txt,x,yx);const w=ctx.measureText(txt).width;used.push(al==='left'?[x,x+w]:al==='right'?[x-w,x]:[x-w/2,x+w/2]);};
+    put(xOf(ia),fmtD(RRd[ia].date,true),'left');if(ib>ia)put(xOf(ib),fmtD(RRd[ib].date,true),'right');
+    for(let i=ia+1;i<ib;i++){const y0=String(RRd[i-1].date||'').slice(0,4),y1=String(RRd[i].date||'').slice(0,4);if(!y1||y0===y1)continue;const x=xOf(i),w=ctx.measureText(y1).width;if(used.some(u=>x-w/2-8<u[1]&&x+w/2+8>u[0]))continue;
+      ctx.strokeStyle=F.line;ctx.beginPath();ctx.moveTo(x,H-mB);ctx.lineTo(x,H-mB+3);ctx.stroke();put(x,y1,'center');}
+    ctx.restore();ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textAlign='right';ctx.textBaseline='middle';}}catch(e){}
   (o.breaks||[]).forEach((bi,bidx)=>{ if(bi<=z0||bi>=n)return; const xb=(xOf(bi-1)+xOf(bi))/2; ctx.strokeStyle='rgba(92,99,87,0.55)';ctx.setLineDash([2,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xb,mT);ctx.lineTo(xb,H-mB);ctx.stroke();ctx.setLineDash([]);
     const rightEdge=xb>W-90, tx=rightEdge?xb-3:xb+3, al=rightEdge?'right':'left';
     ctx.fillStyle=F.inkSoft;ctx.textAlign=al;ctx.font="9px 'Optima',sans-serif";ctx.fillText(LX('new limits','nuevos límites'),tx,mT+8);
@@ -2193,6 +2203,9 @@ function xmrLine(cvId,o){ // o:{v,cenA,upA,loA,cols,rad,pbc,pbw,lo,hi,cnt,breaks
   if(o.cusum&&o.zones){ctx.save();ctx.textAlign='left';ctx.font="600 10px 'Optima',sans-serif";ctx.textBaseline='top';ctx.fillStyle='rgba(138,99,210,.9)';ctx.fillText('▲ '+o.zones[0],mL+4,mT+2);
     ctx.textBaseline='bottom';ctx.fillStyle='rgba(31,122,77,.95)';ctx.fillText('▼ '+o.zones[1],mL+4,H-mB-2);ctx.restore();ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}
   if(o.ref!=null){const yr=yOf(o.ref);ctx.strokeStyle='#b8862b';ctx.lineWidth=1.6;ctx.setLineDash([2,2]);ctx.beginPath();ctx.moveTo(mL,yr);ctx.lineTo(W-mR,yr);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#8a6410';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font="700 9px 'Optima',sans-serif";ctx.fillText(LX('Tour avg ','Prom. Tour ')+o.ref,mL+3,yr-2);ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}
+  if(o.goal&&o.goal.v!=null){const yg=yOf(o.goal.v);ctx.strokeStyle='#b8862b';ctx.lineWidth=1.6;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(mL,yg);ctx.lineTo(W-mR,yg);ctx.stroke();ctx.setLineDash([]);
+    ctx.save();ctx.fillStyle='#8a6410';ctx.font="700 9px 'Optima',sans-serif";ctx.textAlign='right';ctx.textBaseline=(yg<mT+14)?'top':'bottom';const tw=ctx.measureText(o.goal.lbl).width+8,xg=W-mR-2;
+    ctx.fillStyle='rgba(255,253,247,.85)';ctx.fillRect(xg-tw,(yg<mT+14)?yg+2:yg-13,tw,12);ctx.fillStyle='#8a6410';ctx.fillText(o.goal.lbl,xg-4,(yg<mT+14)?yg+3:yg-2);ctx.restore();ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}
   ctx.strokeStyle=F.blue;ctx.lineWidth=2;ctx.beginPath();o.v.forEach((val,i)=>{const x=xOf(i),y=yOf(val);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
   o.v.forEach((val,i)=>{const x=xOf(i),y=yOf(val);ctx.beginPath();ctx.arc(x,y,o.rad[i],0,7);ctx.fillStyle=o.cols[i];ctx.fill(); if(o.pbw[i]){ctx.lineWidth=o.pbw[i];ctx.strokeStyle=o.pbc[i];ctx.stroke();}});
   ctx.restore();
@@ -2253,6 +2266,10 @@ function drawXmr(sfx){
  const pad=(hi-lo)*0.05;lo-=pad;hi+=pad;if(cnt&&lo<0)lo=0;
  const ref=(typeof sgBase==='function'&&sgBase()!=='tour')?null:TOURAVG[key];   /* the tour line only when you measure against the tour */
  if(ref!=null){if(ref<lo)lo=ref-(hi-lo)*0.06;if(ref>hi)hi=ref+(hi-lo)*0.06;}
+ /* the goal on the chart, as on the tiles: the average of golfers at the goal level; the range stretches so the line is always in view */
+ let goal=null;try{const GM=window.GOALPLAN&&window.GOALPLAN.model&&window.GOALPLAN.model();if(GM&&GM.has&&GM.goal!=null){const gv=key==='Score to par'?GM.goalS:window.GOALPLAN.atLevel(window.BSTAT&&window.BSTAT[key],GM.goal);
+   if(gv!=null&&isFinite(gv)){const h=Math.round(GM.goal),u=/%/.test(key)?'%':/\(ft\)/.test(key)?' ft':'';goal={v:gv,lbl:LX('Goal','Objetivo')+' ('+(h<=0?'scratch':'hcp '+h)+') '+((key==='Score to par'&&Math.abs(gv)<0.05)?'E':fmtN(gv)+u)};
+     if(gv<lo)lo=gv-(hi-lo)*0.06;if(gv>hi)hi=gv+(hi-lo)*0.06;}}}catch(e){goal=null;}
  if(!isFinite(lo)||!isFinite(hi)||hi<=lo){lo=Math.min(...v)-1;hi=Math.max(...v)+1;}
  const SIG='#8a63d2', SIGB='#4a3aa7';
  const RST=new Set();(S.signals||[]).filter(x=>!x.note).forEach(x=>(x.pts||[]).forEach(p=>RST.add(p)));const NOTE=i=>S.sigSet.has(i)&&!RST.has(i);   /* a pattern to watch, not a reset */
@@ -2265,7 +2282,7 @@ function drawXmr(sfx){
  const confSig=(S.signals||[]).filter(s=>!s.pending);
  const brkArr=(S.breaks||[]).slice(1);
  const brkLabels=brkArr.map((_,bi)=>confSig[bi]?(SLBLc[confSig[bi].type]||confSig[bi].type):'');
- xmrLine('xmr_'+sfx,{v,cenA,upA,loA,cols,pbc,pbw,rad,lo,hi,cnt,breaks:brkArr,brkLabels,key,ref,prov:PROV});
+ xmrLine('xmr_'+sfx,{v,cenA,upA,loA,cols,pbc,pbw,rad,lo,hi,cnt,breaks:brkArr,brkLabels,key,ref,goal,prov:PROV});
  if(MRSHOW){
    const mrCen=S.mr.map((_,k)=>rnd(S.segOf(k+1).mrb,2)),mrUcl=S.mr.map((_,k)=>rnd(S.segOf(k+1).mrucl,2));
    const mrC=S.mr.map((x,k)=>x>S.segOf(k+1).mrucl?F.amber:F.blue),mrR=S.mr.map((x,k)=>x>S.segOf(k+1).mrucl?5.5:3);
@@ -8603,7 +8620,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-25 20:33:49';
+ window.__BUILD='2026-12-25 20:43:20';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
