@@ -3,11 +3,13 @@
 //   callback: GET /api/oauth?code=...&state=...      (the redirect URI registered with each provider)
 // Results come back to the app in the URL fragment (never sent to a server):
 //   #gsauth=<token>~<name>   signed in        #gslinked=<provider>   linked to the current account
-//   #gsautherr=<reason>      needinvite | taken | denied | failed | off
+//   #gsautherr=<reason>      taken | denied | failed | off   (&why=<short cause> on failed, so the founder can see what Google answered)
 const L = require('./_lib');
 
 const back = (res, req, frag) => { res.statusCode = 302; res.setHeader('Location', 'https://' + req.headers.host + '/#' + frag); res.end(); };
-const redirectUri = req => 'https://' + req.headers.host + '/api/oauth';
+/* the callback address registered with the providers: always the public site, so www., a preview host or a proxy never make Google answer redirect_uri_mismatch; a local test keeps its own host */
+const redirectUri = req => (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(String(req.headers.host || '')) ? 'https://' + req.headers.host : L.SITE) + '/api/oauth';
+const failed = (res, req, why) => back(res, req, 'gsautherr=failed&why=' + encodeURIComponent(String(why || '').slice(0, 60)));
 const claims = jwt => { try { return JSON.parse(Buffer.from(String(jwt).split('.')[1], 'base64url').toString()); } catch (e) { return {}; } };
 
 async function uniqueUsername(sql, email, name) {
@@ -41,21 +43,21 @@ module.exports = async (req, res) => {
       const prov = L.PROVIDERS[q.provider];
       if (!prov || !prov.id() || !prov.secret() || !L.hasDb()) return back(res, req, 'gsautherr=off');
       const st = { p: q.provider, m: q.mode === 'link' ? 'link' : 'login', inv: String(q.invite || '').slice(0, 40), n: L.crypto.randomBytes(8).toString('hex') };
-      if (st.m === 'link') { const u = L.verify(q.t); if (!u) return back(res, req, 'gsautherr=failed'); st.u = u; }
+      if (st.m === 'link') { const u = L.verify(q.t); if (!u) return failed(res, req, 'link-token'); st.u = u; }
       const url = prov.auth + '?' + new URLSearchParams({ client_id: prov.id(), redirect_uri: redirectUri(req), response_type: 'code', scope: prov.scope, state: L.signBlob(st, 10), prompt: 'select_account' }).toString();
       res.statusCode = 302; res.setHeader('Location', url); return res.end();
     }
     /* ---- 2. callback ---- */
     const st = L.verifyBlob(q.state);
-    if (!st) return back(res, req, 'gsautherr=failed');
+    if (!st) return failed(res, req, 'state');
     if (q.error) return back(res, req, 'gsautherr=denied');
     const prov = L.PROVIDERS[st.p];
     const tr = await fetch(prov.token, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ client_id: prov.id(), client_secret: prov.secret(), code: String(q.code), grant_type: 'authorization_code', redirect_uri: redirectUri(req) }).toString() });
     const tj = await tr.json();
-    if (!tr.ok || !tj.id_token) { console.error('oauth token', st.p, tj && tj.error); return back(res, req, 'gsautherr=failed'); }
+    if (!tr.ok || !tj.id_token) { console.error('oauth token', st.p, tj && tj.error, tj && tj.error_description); return failed(res, req, 'token:' + ((tj && tj.error) || tr.status)); }
     const c = claims(tj.id_token);   // received directly from the provider over TLS in exchange for our secret
-    if (!c.sub || (st.p === 'google' && c.aud !== prov.id()) || (st.p === 'microsoft' && c.aud !== prov.id())) return back(res, req, 'gsautherr=failed');
+    if (!c.sub || (st.p === 'google' && c.aud !== prov.id()) || (st.p === 'microsoft' && c.aud !== prov.id())) return failed(res, req, 'claims');
     const email = String(c.email || c.preferred_username || '').toLowerCase().slice(0, 120), sub = String(c.sub);
     await L.init();
     const sql = L.db();
@@ -80,5 +82,5 @@ module.exports = async (req, res) => {
     const pr = await sql`select display from gs_profiles where username = ${user}`;
     const name = pr.length ? pr[0].display : (L.LEGACY[user] || user);
     return back(res, req, 'gsauth=' + encodeURIComponent(L.sign(user)) + '~' + encodeURIComponent(name));
-  } catch (e) { console.error(e); return back(res, req, 'gsautherr=failed'); }
+  } catch (e) { console.error(e); return failed(res, req, 'server:' + String((e && e.code) || (e && e.message) || e).slice(0, 40)); }
 };

@@ -159,7 +159,8 @@ module.exports = async (req, res) => {
     const fk = ['u:' + user, 'i:' + ipOf(req)];
     if (!b.register) { const wait = await locked(sql, fk); if (wait) return res.status(429).json({ error: 'too-many', minutes: wait }); }
     const rows = await sql`select salt, hash, must_change, gone from gs_users where username = ${user}`;
-    let created = false, mustChange = false, display = L.FIRST[user] || null;
+    const firstN = await L.firstName(sql, user);   /* created for someone by name: in the code lists or by the founder from the app */
+    let created = false, mustChange = false, display = firstN || null;
 
     if (rows.length) {
       if (b.register) return res.status(409).json({ error: 'user-taken' });
@@ -167,7 +168,7 @@ module.exports = async (req, res) => {
       if (!L.safeEq(L.hashPass(pass, rows[0].salt), rows[0].hash)) { await failed(sql, fk); return res.status(401).json({ error: 'bad-login' }); }
       await sql`delete from gs_login_fails where k = ${fk[0]}`;
       mustChange = !!rows[0].must_change;
-    } else if (L.FIRST[user] && !b.register) {
+    } else if (firstN && !b.register) {
       // original player, first time on the synced site: old password (= username), then forced change
       if (pass.trim().toLowerCase() !== user) return res.status(401).json({ error: 'bad-login' });
       const salt = L.crypto.randomBytes(16).toString('hex');
@@ -177,7 +178,7 @@ module.exports = async (req, res) => {
       mustChange = !!again[0].must_change; created = true;
     } else {
       if (!b.register) { await failed(sql, fk); return res.status(401).json({ error: 'bad-login' }); }
-      if (L.FIRST[user]) return res.status(409).json({ error: 'user-taken' });
+      if (firstN) return res.status(409).json({ error: 'user-taken' });
       /* sign-up is open: no invite code. An email is asked for (one account per address), and new accounts are capped per connection and per day */
       const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return res.status(400).json({ error: 'bad-email' });
@@ -192,7 +193,8 @@ module.exports = async (req, res) => {
       if (display.length < 2 || display.length > 24 || /[<>&"']/.test(display)) return res.status(400).json({ error: 'bad-name' });
       const low = display.toLowerCase();
       const clash = await sql`select 1 as x from gs_profiles where lower(display) = ${low}`;
-      if (clash.length || Object.values(L.FIRST).some(n => n.toLowerCase() === low)) return res.status(409).json({ error: 'name-taken' });
+      const clashI = await sql`select 1 as x from gs_invites where lower(display) = ${low}`;
+      if (clash.length || clashI.length || Object.values(L.FIRST).some(n => n.toLowerCase() === low)) return res.status(409).json({ error: 'name-taken' });
       if (pass.length < 6) return res.status(400).json({ error: 'short-password' });
       const salt = L.crypto.randomBytes(16).toString('hex');
       await sql`insert into gs_users (username, salt, hash) values (${user}, ${salt}, ${L.hashPass(pass, salt)}) on conflict (username) do nothing`;

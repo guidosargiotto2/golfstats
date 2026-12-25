@@ -78,6 +78,7 @@ async function init() {
       await s`create table if not exists gs_history (username text primary key, rounds jsonb not null, src text, upd bigint not null default 0)`;
       await s`alter table gs_history add column if not exists extra jsonb`;   // a player's own bag and per-hole tendencies, kept with their history
       await s`create table if not exists gs_early (username text primary key, at bigint not null)`;   // the first golfers to log a shot-by-shot round: Pro free for six months from that day
+      await s`create table if not exists gs_invites (username text primary key, display text not null, created timestamptz default now(), by text)`;   /* accounts the founder creates by name from the app: first sign-in with the username as password, then a forced change */
       await s`create table if not exists gs_identities (provider text not null, sub text not null, username text not null, email text, created timestamptz default now(), primary key (provider, sub))`;
       /* once only (the marker row and the update are one statement): Guido coaches, and he, Manuel, Nicolas and Diego are his accepted students.
          Whoever already has another coach keeps them, and a student dropped later is not brought back */
@@ -152,6 +153,8 @@ async function effectivePlan(sql, user, plan) {
 }
 const rank = p => ({ free: 0, lite: 1, plus: 2, pro: 3 })[p] || 0;
 const validUser = u => /^[a-z0-9_.]{3,20}$/.test(u);
+/* the display name an account was created with, from the code lists or from gs_invites; null when the username was never created for anyone */
+const firstName = async (sql, user) => { if (FIRST[user]) return FIRST[user]; try { const r = await sql`select display from gs_invites where username = ${user}`; return r.length ? r[0].display : null; } catch (e) { return null; } };
 
 // Token = base64url("user.expiry.hmac"); the signing key is derived from the database URL, so no extra secret to configure.
 const secret = () => crypto.createHash('sha256').update('gs-auth|' + URL).digest();
@@ -230,4 +233,4 @@ async function coachDiscount(sql, user) {
 }
 /* cloud region of the database (from its host name, nothing secret), to see how far it sits from the functions */
 function dbRegion() { try { const m = String(URL).match(/@[^/]*?\.([a-z]{2}-[a-z]+-\d)\./); return m ? m[1] : ''; } catch (e) { return ''; } }
-module.exports = { dbRegion, SITE, COACH_OFF, coachDiscount, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, earlyInfo, EARLY_MAX, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
+module.exports = { firstName, dbRegion, SITE, COACH_OFF, coachDiscount, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, earlyInfo, EARLY_MAX, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };

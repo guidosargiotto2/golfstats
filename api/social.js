@@ -370,6 +370,25 @@ module.exports = async (req, res) => {
       if (action === 'accessMark') { const st = ['new', 'done', 'no'].includes(b.status) ? b.status : 'done'; await sql`update gs_access_requests set status = ${st} where id = ${String(b.id || '')}`; return ok(); }
       return ok({ requests: await sql`select id, name, email, note, lang, status, created from gs_access_requests order by (status = 'new') desc, created desc limit 200` });
     }
+    if (action === 'invite' || action === 'inviteDel') {   /* the founder creates an account by name: username + display name; the golfer signs in with the username as password and sets their own */
+      if (me !== L.ADMIN || L.isImp(req)) return bad(403, 'admin');
+      const u = String(b.user || '').trim().toLowerCase();
+      if (!L.validUser(u)) return bad(400, 'bad-username');
+      if (action === 'inviteDel') {   /* only while nobody has signed in with it */
+        const used = await sql`select 1 as x from gs_users where username = ${u}`;
+        if (used.length) return bad(409, 'signed-in');
+        await sql`delete from gs_invites where username = ${u}`;
+        return ok();
+      }
+      const display = String(b.name || '').trim().replace(/\s+/g, ' ');
+      if (display.length < 2 || display.length > 24 || /[<>&"']/.test(display)) return bad(400, 'bad-name');
+      if (L.FIRST[u] || (await sql`select 1 as x from gs_users where username = ${u}`).length || (await sql`select 1 as x from gs_invites where username = ${u}`).length) return bad(409, 'user-taken');
+      const low = display.toLowerCase();
+      const clash = await sql`select 1 as x from gs_profiles where lower(display) = ${low}`, clashI = await sql`select 1 as x from gs_invites where lower(display) = ${low}`;
+      if (clash.length || clashI.length || Object.values(L.FIRST).some(n => n.toLowerCase() === low)) return bad(409, 'name-taken');
+      await sql`insert into gs_invites (username, display, by) values (${u}, ${display}, ${me})`;
+      return ok({ username: u, name: display });
+    }
     if (action === 'members') {
       if (me !== L.ADMIN) return bad(403, 'admin');
       const rows = await sql`select p.username, p.display, p.plan, m.code, u.created from gs_profiles p left join gs_team_members m on m.username = p.username left join gs_users u on u.username = p.username order by p.display`;
@@ -387,9 +406,10 @@ module.exports = async (req, res) => {
         const have = new Set(out.map(x => x.username));
         const us = await sql`select username, created from gs_users`;
         const names = Object.assign({}, L.INVITED || {});
+        (await sql`select username, display from gs_invites`).forEach(i => { names[i.username] = i.display; });
         us.forEach(u => { if (!names[u.username]) names[u.username] = u.username; });
         const cr = {}; us.forEach(u => { cr[u.username] = u.created; });
-        Object.keys(names).forEach(u => { if (have.has(u)) return; out.push({ username: u, display: (L.INVITED || {})[u] || u, plan: L.planOf(u, null), team: null, status: 'invited', daysLeft: null, since: cr[u] || null, signedUp: !!cr[u] }); });
+        Object.keys(names).forEach(u => { if (have.has(u)) return; out.push({ username: u, display: names[u] || u, byApp: !(L.INVITED || {})[u] && names[u] !== u, plan: L.planOf(u, null), team: null, status: 'invited', daysLeft: null, since: cr[u] || null, signedUp: !!cr[u] }); });
         out.sort((x, y) => String(x.display).localeCompare(String(y.display)));
       }
       return ok({ members: out, teams });
@@ -556,7 +576,7 @@ module.exports = async (req, res) => {
       const target = String(b.user || '').trim().toLowerCase(), rounds = Array.isArray(b.rounds) ? b.rounds.slice(0, 400) : [];
       if (!L.validUser(target)) return bad(400, 'bad-user');
       const ex = await sql`select 1 as x from gs_users where username = ${target}`;
-      if (!ex.length && !L.FIRST[target]) return bad(404, 'no-such-user');
+      if (!ex.length && !(await L.firstName(sql, target))) return bad(404, 'no-such-user');
       const cur = await sql`select rounds from gs_history where username = ${target}`;
       const old = cur.length ? (typeof cur[0].rounds === 'string' ? JSON.parse(cur[0].rounds) : cur[0].rounds) : [];
       const key = r => (r.date || '') + '|' + (r.name || '') + '|' + (r.score || '');
