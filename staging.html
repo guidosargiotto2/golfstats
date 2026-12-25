@@ -8603,7 +8603,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-25 20:19:16';
+ window.__BUILD='2026-12-25 20:29:00';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12210,11 +12210,11 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    M.v=v;
    /* the strokes, by part of the game, against the goal level */
    M.parts=[];M.top=[];try{if(has&&window.OPP){var A=window.OPP.analyze(rounds(),'goal'),G={t:[T('Off the tee','Desde el tee'),0],a:['Approach',0],s:[T('Short game','Juego corto'),0],p:[T('Putting','Putt'),0]};
-     (A.rows||[]).forEach(function(r){if(r.ok&&G[r.grp])G[r.grp][1]+=r.per;});M.parts=Object.keys(G).map(function(k){return {n:G[k][0],v:G[k][1]};}).sort(function(a,b){return a.v-b.v;});
+     (A.rows||[]).forEach(function(r){if(r.ok&&G[r.grp])G[r.grp][1]+=r.per;});if((A.rows||[]).some(function(r){return r.ok;}))M.parts=Object.keys(G).map(function(k){return {n:G[k][0],v:G[k][1]};}).sort(function(a,b){return a.v-b.v;});
      M.top=(A.rows||[]).filter(function(r){return r.ok&&r.per<-0.05;}).sort(function(a,b){return a.per-b.per;}).slice(0,3);M.RN=A.RN;}}catch(e){}
    return M;}
  function fmtM(k,x,dec,pct){if(x==null||isNaN(x))return '·';var t=(+x).toFixed(dec);if(k==='Score to par'&&x>0)t='+'+t;return t+(pct?'%':'')+(k==='Approach median leave (ft)'?' ft':'');}
- function looks(M){if(!M.has)return '';var rows='';MET.forEach(function(m){var k=m[0],o=ev(k),now=o&&o.avg!=null?o.avg:null,tg=k==='Score to par'?M.goalS:atLevel(window.BSTAT&&window.BSTAT[k],M.goal);if(now==null||tg==null)return;
+ function looks(M){if(!M.has||M.nowS==null)return '';var rows='';   /* no current level (too few rounds): nothing to compare, so no table and no bars that would read as “already there” */MET.forEach(function(m){var k=m[0],o=ev(k),now=o&&o.avg!=null?o.avg:null,tg=k==='Score to par'?M.goalS:atLevel(window.BSTAT&&window.BSTAT[k],M.goal);if(now==null||tg==null)return;
      var low=lowB(k),gap=low?now-tg:tg-now,ok=gap<=0;rows+='<tr><td>'+E(T(MN[k][0],MN[k][1]))+'</td><td>'+fmtM(k,now,m[1],m[2])+'</td><td>'+fmtM(k,tg,m[1],m[2])+'</td><td class="'+(ok?'ok':'gap')+'">'+(ok?'✓ '+T('there','ahí'):(low?'−':'+')+Math.abs(gap).toFixed(m[1])+(m[2]?' pts':''))+'</td></tr>';
      /* the range comes along by itself: the same spread moved down by the strokes the goal needs is the least the goal asks; narrower is better. The golfer sets one number only */
      if(k==='Score to par'&&M.hiNow!=null&&M.need>0.05)rows+='<tr><td>'+T('Your worst normal round','Tu peor vuelta normal')+'</td><td>'+fs(M.hiNow)+'</td><td>'+fs(M.hiNow-M.need)+T(' or better',' o mejor')+'</td><td class="gap">−'+M.need.toFixed(1)+'</td></tr>';});
