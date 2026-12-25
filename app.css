@@ -2174,3 +2174,5 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 .lgscope .prjLink{background:none;border:0;padding:4px 0;font-family:var(--cond);font-size:13.5px;color:var(--pine);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lgscope .prjLink:hover{color:var(--fairway)}
 
 .lgscope .scNoS,#rsheet .scNoS{color:var(--ink-soft)}.lgscope .scPu,#rsheet .scPu{font:700 8px var(--cond);color:#a3760f;vertical-align:super;margin-left:2px;letter-spacing:.04em}
+/* the goal, read on each stat tile: a gold ring beside the benchmark dot */
+.stBm.gl{color:#8a7440}.stBm.gl::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:transparent;border:1.5px solid #b89a52;margin-right:5px;box-sizing:border-box}
