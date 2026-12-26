@@ -2117,18 +2117,6 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 @media (max-width:520px){#rsheet .scStack .scRh td.scTotH{font-size:11px!important;letter-spacing:0}#rsheet .scStack .scRh td.scGrand{width:33px}}
 
 
-/* the forecast for the next round: a card on Rounds, a block in the report */
-.fcCard{border:1px solid var(--line);border-left:4px solid var(--pine);border-radius:0 14px 14px 0;background:var(--paper,#fffdf7);padding:14px 18px;margin:0 0 14px}
-.rsFc{margin:18px 0 8px}
-.fcCard .fcK{display:block;font:700 11px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--pine);margin-bottom:8px}
-.fcCard .fcRow{display:flex;gap:26px;flex-wrap:wrap;margin:2px 0 10px}
-.fcCard .fcN{display:flex;flex-direction:column}.fcCard .fcN b{font-family:var(--serif);font-size:30px;line-height:1;color:var(--ink);font-weight:600}.fcCard .fcN small{font:500 11px var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
-.fcCard .fcBars{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;max-width:360px}
-.fcCard .fcB{position:relative;display:flex;justify-content:space-between;align-items:center;height:22px;padding:0 8px;font:500 12px var(--cond);color:var(--ink);overflow:hidden;border-radius:4px;background:var(--line-soft,#eee8d8)}
-.fcCard .fcB i{position:absolute;left:0;top:0;bottom:0;background:rgba(27,79,122,.22);transition:width .6s cubic-bezier(.2,.7,.2,1)}
-.fcCard .fcB b,.fcCard .fcB em{position:relative;font-style:normal}.fcCard .fcB em{font-weight:700}
-.fcCard p{margin:0;font-size:14px;line-height:1.5;color:var(--ink)}.fcCard p small{display:block;color:var(--ink-soft);font-size:12px;margin-top:4px}
-.fcNeed p{color:var(--ink-soft)}
 
 /* the six numbers on Overview */
 .sixBox{border:1px solid var(--line);border-top:4px solid var(--sand-deep,#b89a52);border-radius:0 0 16px 16px;background:var(--paper,#fffdf7);padding:14px 16px 10px;margin:0 0 18px}

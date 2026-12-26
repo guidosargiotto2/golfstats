@@ -1,11 +1,11 @@
 /* Simulated golfers: what the app says about a golfer whose game did NOT change. Run:  node design/harness.js
-   Reads the shipped code (index.html, sg-levels.js, forecast.js, projects.js) and plays stable golfers of 10, 15 and 25 handicap
+   Reads the shipped code (index.html, sg-levels.js, projects.js) and plays stable golfers of 10, 15 and 25 handicap
    through it many times. Reports the false-alarm rates the measurement standard (design/specs/measurement-standard.md)
    accepts, and fails when a rate leaves its band. Every number here is a rate over simulated rounds, not a fact about
    any real golfer. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const SGL = require('../sg-levels.js'), FC = require('../forecast.js');
+const SGL = require('../sg-levels.js');
 function fnAt(i) { let j = SRC.indexOf('{', i), d = 0; for (; j < SRC.length; j++) { const c = SRC[j];
   if (c === '/' && SRC[j + 1] === '*') { j = SRC.indexOf('*/', j) + 1; continue; } if (c === '/' && SRC[j + 1] === '/') { j = SRC.indexOf('\n', j); continue; }
   if (c === "'" || c === '"' || c === '`') { const q = c; j++; while (SRC[j] !== q) { if (SRC[j] === '\\') j++; j++; } continue; }
@@ -61,16 +61,6 @@ sgRows.forEach(r => console.log('   ' + r[0].padEnd(9) + r[1] + ' shots: allowan
 const worstGap = Math.max(...sgRows.map(r => Math.abs(r[2] - r[3])));
 check('per-shot allowances add up to the published gap within 1 stroke at every level', worstGap <= 1, sgRows);
 out.push(['allowance vs gap, worst level', worstGap + ' strokes']);
-
-/* 4. Forecast: a golfer with good and bad days (a day effect of 3 strokes on top of hole noise); does the 10-90 band hold 80%? Is the floor what its words say? */
-console.log('\n4. Forecast band coverage and the floor, golfer with a 3-stroke day effect');
-function golferRounds(n, hcp) { const out = []; for (let k = 0; k < n; k++) { const day = 3 * gauss(); const hs = PARS.map(p => { const u = rnd(), base = hcp / 18 + day / 18; const d = base + 1.1 * gauss(); return Math.max(1, p + Math.round(d)); }); out.push({ date: '2026-' + String(1 + k % 12).padStart(2, '0') + '-' + String(1 + Math.floor(k / 12) % 28).padStart(2, '0'), hp: PARS.slice(), hs }); } return out; }
-let inBand = 0, nF = 0, floorBeat = 0, nFl = 0;
-for (let r = 0; r < 150; r++) { const hist = golferRounds(20, 15), F = FC.forecast(hist, PARS, 3 + r); if (!F || F.need) continue; const next = golferRounds(10, 15); next.forEach(x => { const t = x.hs.reduce((a, b) => a + b, 0); nF++; if (t >= F.p10 && t <= F.p90) inBand++; nFl++; if (t <= F.floor) floorBeat++; }); }
-console.log('   next round inside the 10-90 band: ' + pct(inBand / nF) + '% (target 80 +- 4)   next round at or under "your floor": ' + pct(floorBeat / nFl) + '% (the words promise a score you can count on)');
-check('10-90 band covers 76-84% of next rounds', inBand / nF >= 0.76 && inBand / nF <= 0.84, pct(inBand / nF));
-check('"your floor" is beaten at least 75% of the time, as its words say', floorBeat / nFl >= 0.75, pct(floorBeat / nFl));
-out.push(['forecast band coverage', pct(inBand / nF) + '%'], ['floor beaten', pct(floorBeat / nFl) + '%']);
 
 /* 5. Improvement projects: a stable golfer (per-round strokes gained of one skill, N(m, 0.9)) runs 8-round projects; how often is "real change" or "worse" called on nothing? And a real 1-sigma gain? */
 console.log('\n5. Improvement projects: false verdicts on a stable golfer, and a real 1-sigma gain caught');

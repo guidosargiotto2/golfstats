@@ -12,7 +12,7 @@ def rep(s, a, b):
 
 
 out = rep(src, '<html lang="en">', '<html lang="es">')
-out = re.sub(r'<title>[^<]*</title>', '<title>Golfimbul: ¿mejoraste, o solo tuviste un buen día?</title>', out, count=1)
+out = re.sub(r'<title>[^<]*</title>', '<title>Golfimbul · Estadísticas de golf y strokes gained</title>', out, count=1)
 DESC = 'Cargá tu vuelta en 5 minutos. Strokes gained, Tiger 5 y gráficos de control te dicen si mejoraste o fue un buen día. Gratis hasta tu 8.ª vuelta.'
 out = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="' + DESC + '">', out, count=1)
 out = rep(out, '<link rel="canonical" href="https://golfimbul.com/">', '<link rel="canonical" href="https://golfimbul.com/es">')

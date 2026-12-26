@@ -84,7 +84,7 @@ window.__exCard=function(){try{var es=function(){return window.__LANG==='es';};i
  window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(/^(Load failed|Failed to fetch|NetworkError|The network connection was lost|The Internet connection appears to be offline)/i.test(String(r&&r.message||r)))return;send('Unhandled: '+(r&&r.message?r.message:String(r)),'',0,0,r&&r.stack);});
  window.__report=send;})();</script>
 <script>/* ?lang=es or ?lang=en in a shared link sets the language of the landing and sign-in screens */try{var _lm=location.search.match(/[?&]lang=(es|en)\b/);if(_lm){localStorage.setItem('gs-land-lang',_lm[1]);localStorage.setItem('gs-link-lang',_lm[1]);}var _ll=localStorage.getItem('gs-link-lang'),_u=localStorage.getItem('app-user');if(_ll&&_u){var _k=_u+'::scard-prof-v1',_P=JSON.parse(localStorage.getItem(_k)||'{}');if(_P.lang!==_ll){_P.lang=_ll;_P._upd=Date.now();localStorage.setItem(_k,JSON.stringify(_P));}localStorage.removeItem('gs-link-lang');}}catch(e){}</script>
-<title>Golfimbul: ¿mejoraste, o solo tuviste un buen día?</title>
+<title>Golfimbul · Estadísticas de golf y strokes gained</title>
 <link rel="canonical" href="https://golfimbul.com/es">
 <link rel="alternate" hreflang="en" href="https://golfimbul.com/"><link rel="alternate" hreflang="es" href="https://golfimbul.com/es"><link rel="alternate" hreflang="x-default" href="https://golfimbul.com/">
 <script>/* Golfimbul moved to golfimbul.com. Visitors who are not signed in go straight there; signed-in players finish syncing here and get a note to sign in on the new address (their browser keeps a separate sign-in per address). */
@@ -111,7 +111,7 @@ window.__exCard=function(){try{var es=function(){return window.__LANG==='es';};i
 <meta name="apple-mobile-web-app-title" content="Golfimbul">
 <meta name="application-name" content="Golfimbul">
 <meta name="theme-color" content="#0f3a2c">
-<script src="/coach-core.js"></script><script src="/sg-levels.js"></script><script src="/forecast.js"></script><script src="/projects.js"></script><link rel="stylesheet" href="/app.css"><!-- the styles of the page live in app.css (served and cached as a file); this first block above holds only what the first paint needs -->
+<script src="/coach-core.js"></script><script src="/sg-levels.js"></script><script src="/projects.js"></script><link rel="stylesheet" href="/app.css"><!-- the styles of the page live in app.css (served and cached as a file); this first block above holds only what the first paint needs -->
 
 
 
@@ -2539,8 +2539,7 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
    var ip=(window.LGR&&window.LGR.inProgress)?window.LGR.inProgress():null,ES=window.__LANG==='es';
    /* the round in progress is a row like the others (same cells, same widths), only coloured and labelled; a tap resumes it */
    var ipH=ip?'<div class="ledrow ledIP" data-ip="1" title="'+(ES?'Seguir cargando':'Keep logging')+'"><div class="ledL"><span class="leddate">'+esc(ip.date||'')+'</span><span class="ledcourse">'+esc(ip.course||'')+' <span class="ledIPb">● '+(ES?'En curso':'In progress')+'</span></span></div>'+ledStrip({holes:ip.holes||[]},'<span class="ledsc">'+ip.strokes+' <small>('+ip.done+'/'+ip.of+')</small></span>')+'<div class="ledR"><span class="ledsg"><em>SG </em>·</span><span class="ledsrc lg">'+(ES?'Seguir':'Resume')+' →</span></div></div>':'';
-    {var sl=document.getElementById('ledIPslot');if(!sl){sl=document.createElement('div');sl.id='ledIPslot';el.parentNode.insertBefore(sl,el);}else if(sl.parentNode!==el.parentNode)el.parentNode.insertBefore(sl,el);sl.innerHTML=ipH;
-     var fcs=document.getElementById('ledFc');if(!fcs){fcs=document.createElement('div');fcs.id='ledFc';sl.parentNode.insertBefore(fcs,sl);}fcs.innerHTML=window.forecastHTML?forecastHTML('ledFcCard'):'';}
+    {var sl=document.getElementById('ledIPslot');if(!sl){sl=document.createElement('div');sl.id='ledIPslot';el.parentNode.insertBefore(sl,el);}else if(sl.parentNode!==el.parentNode)el.parentNode.insertBefore(sl,el);sl.innerHTML=ipH;}
     {var sl=document.getElementById('ledIPslot');var ipr=sl.querySelector('[data-ip]');if(ipr)ipr.onclick=function(){if(window.showView)window.showView('log');setTimeout(function(){var br=document.getElementById('btnResume');if(br)br.click();},60);};}   /* the round in progress heads the list in every mode, even before the first saved round */
    if(gw)gw.style.display=(mode==='list'&&all.length)?'':'none';
    el.style.display=(mode==='list'&&all.length)?'none':'';
@@ -6000,7 +5999,7 @@ function roundSheet(r,opt){opt=opt||{};var es=window.__LANG==='es',T=function(a,
    return sh+lv;})()+   /* handicap by category stays in Statistics: one round has too few shots per category to rate it */   /* even from one round: the handicap each part of the game played at */
   rsBestWorst(r)+
   '<h3 class="rsH">'+T('What this round says','Qué dice esta vuelta')+'</h3>'+rsAnalysis(r,hl,ph)+
-  (opt.public?(r._hist?rsHistDraw(r._hist,true):'')+rsCTA(r):rsHist(r)+rsQuality(r)+(window.forecastHTML?forecastHTML('rsFc'):'')+(rsOff(r)||rsMore(r)))+
+  (opt.public?(r._hist?rsHistDraw(r._hist,true):'')+rsCTA(r):rsHist(r)+rsQuality(r)+(rsOff(r)||rsMore(r)))+
   ((!opt.public&&r.notes)?'<div class="rsNotes"><div><span>'+T('Notes','Notas')+'</span>'+rsE(r.notes)+'</div></div>':'')+
   '</div>';
  document.body.appendChild(el);el.__rsOpt=opt;document.documentElement.classList.add('rsOpen');
@@ -6347,21 +6346,7 @@ function demoCardHTML(){if(!demoAvailable())return '';var es=window.__LANG==='es
 /* shared with the other modules (setup wizard, Garmin import, course requests, profile cards) */
 setTimeout(prefPull,900);window.addEventListener('focus',function(){prefPull();});
 window.COURSES=COURSES;window.PROF=PROF;window.saveProf=saveProf;window.teeEN=teeEN;window.applyI18n=applyI18n;
-render();renderSel();applyI18n();/* the forecast for the next round (forecast.js): the golfer's own hole scores over the last 20 full rounds, played out on the home course */
-function forecastNow(ck){try{if(!window.FORECAST)return null;var d=loadDefault(),c=COURSES[ck||d.course];if(!c||!Array.isArray(c.par)||c.par.length!==18)return null;
-  var A=window.ALLROUNDS?window.ALLROUNDS():[],rows=A.map(function(r){var h=holeScoresOf(r);return {date:r.date,hp:h.P,hs:h.S};});
-  var seed=0;rows.forEach(function(r){seed=(seed*31+(r.hs||[]).reduce(function(a,b){return a+(+b||0);},0))>>>0;});
-  var F=FORECAST.forecast(rows,c.par,seed||7);if(F)F.courseName=c.name||ck||d.course;return F;}catch(e){return null;}}
-window.forecastNow=forecastNow;
-function forecastHTML(cls){try{var F=forecastNow();if(!F)return '';var es=window.__LANG==='es',T=function(a,b){return es?b:a;};
-  var txt=FORECAST.say(F,es?'es':'en');
-  if(F.need)return '<div class="'+cls+' fcCard fcNeed"><span class="fcK">'+T('Next round','Próxima vuelta')+'</span><p>'+txt+'</p></div>';
-  var bars=[80,90,100].filter(function(b){return F.pBreak[b]>0.005&&F.pBreak[b]<0.995;}).map(function(b){return '<span class="fcB"><i style="width:'+Math.round(100*F.pBreak[b])+'%"></i><b>'+T('break '+b,'bajar de '+b)+'</b><em>'+Math.round(100*F.pBreak[b])+'%</em></span>';}).join('');
-  return '<div class="'+cls+' fcCard"><span class="fcK">'+T('Next round at ','Próxima vuelta en ')+rsE(F.courseName)+'</span>'+
-    '<div class="fcRow"><span class="fcN"><b>'+Math.round(F.expected)+'</b><small>'+T('expected','esperado')+'</small></span><span class="fcN"><b>'+F.p10+'–'+F.p90+'</b><small>'+T('most likely','lo más probable')+'</small></span><span class="fcN"><b>'+F.floor+'</b><small>'+T('8 in 10 at most','8 de 10 como máximo')+'</small></span></div>'+
-    (bars?'<div class="fcBars">'+bars+'</div>':'')+
-    '<p>'+txt+' <small>'+T('From your last '+F.n+' full rounds, played out 2000 times on this course\'s pars'+(F.day>=1?', with your good and bad days (±'+F.day+')':'')+'.','De tus últimas '+F.n+' vueltas completas, jugadas 2000 veces sobre los pares de esta cancha'+(F.day>=1?', con tus días buenos y malos (±'+F.day+')':'')+'.')+'</small></p></div>';}catch(e){return '';}}
-window.forecastHTML=forecastHTML;
+render();renderSel();applyI18n();
 window.LGR={round:function(){return R;},showCard:function(){scMode=true;render();},renderSel:function(){renderSel();},gotoHole:function(i){gotoHole(i);},switchTee:function(t){switchTo(R.course,t);},fromCard:lgFromCard,retee:lgRetee,setPH:lgSetPH,review:function(id){var all=[];try{all=window.ALLROUNDS?window.ALLROUNDS():[];}catch(e){}if(!all.length)all=(window.getLoggedRounds?window.getLoggedRounds():[]);var r=all.filter(function(x){return typeof id==='string'?(x.id||'')===id:(x.date===id.date&&x.score===id.score&&x.course===id.course);})[0];if(r)showRoundReview(r,all);},demo:lgDemo,demoEnd:lgDemoEnd,demoOn:function(){return DEMO_ON;},card:function(){render();renderSel();},scoreCard:scoreCard,importCard:importCard,profile:renderProf,load:lgLoad,openCard:lgOpenCard,sheet:roundSheet,pause:lgPause,inProgress:function(){try{var d=JSON.parse(localStorage.getItem(RKEY)||'null');if(!d||d._tour||d.phase!=='play'||d._editId||!draftStarted(d))return null;if(d._owner&&d._owner!==(localStorage.getItem('app-user')||''))return null;var a=d.hStart||0,b=d.hEnd||18,H=(d.holes||[]).slice(a,b),done=H.filter(function(x){return x.done;}).length,st=0;H.forEach(function(x){(x.shots||[]).forEach(function(s){if(s.conf!==false)st+=1+(s.pen||0);});});return {course:d.courseName||d.course,date:d.date,done:done,of:H.length,strokes:st,holes:H};}catch(e){return null;}},practice:lgPractice,practiceState:lgPracticeState,practiceClubs:lgPracticeClubs,practiceFill:lgPracticeFill,practiceOn:function(){return !!R._tour;},practiceEnd:lgPracticeEnd,tourCard:function(){try{if(!R._tour)return;for(var i=R.hStart;i<R.hEnd;i++){var h=R.holes[i],y=h.yd;
    h.shots=h.par===3?[{lie:'tee',dist:y,pen:0,conf:true},{lie:'putt',dist:22,pen:0,conf:true},{lie:'putt',dist:2,pen:0,conf:true}]
     :h.par===5?[{lie:'tee',dist:y,pen:0,conf:true},{lie:'fw',dist:Math.max(150,y-280),pen:0,conf:true},{lie:(i%3?'fw':'rough'),dist:70,pen:0,conf:true},{lie:'putt',dist:14,pen:0,conf:true},{lie:'putt',dist:2,pen:0,conf:true}]
@@ -8624,7 +8609,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-25 21:34:55';
+ window.__BUILD='2026-12-25 21:39:41';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
