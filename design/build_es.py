@@ -12,14 +12,14 @@ def rep(s, a, b):
 
 
 out = rep(src, '<html lang="en">', '<html lang="es">')
-out = re.sub(r'<title>[^<]*</title>', '<title>Golfimbul: estadísticas de golf y strokes gained para mejorar de verdad</title>', out, count=1)
+out = re.sub(r'<title>[^<]*</title>', '<title>Golfimbul: ¿mejoraste, o solo tuviste un buen día?</title>', out, count=1)
 DESC = 'Cargá tu vuelta en 5 minutos. Strokes gained, Tiger 5 y gráficos de control te dicen si mejoraste o fue un buen día. Gratis hasta tu 8.ª vuelta.'
 out = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="' + DESC + '">', out, count=1)
 out = rep(out, '<link rel="canonical" href="https://golfimbul.com/">', '<link rel="canonical" href="https://golfimbul.com/es">')
 for k, v in [('og:title', 'Golfimbul: ¿mejoraste, o solo tuviste un buen día?'), ('og:description', DESC), ('og:url', 'https://golfimbul.com/es'),
              ('og:image:alt', '¿Mejoraste, o solo tuviste un buen día? Golfimbul te dice cuál.'), ('og:locale', 'es_AR'), ('og:locale:alternate', 'en_US')]:
     out = re.sub(r'<meta property="' + re.escape(k) + r'" content="[^"]*">', '<meta property="' + k + '" content="' + html.escape(v) + '">', out, count=1)
-for k, v in [('twitter:title', 'Golfimbul: estadísticas de golf y strokes gained para mejorar de verdad'), ('twitter:description', DESC)]:
+for k, v in [('twitter:title', 'Golfimbul: ¿mejoraste, o solo tuviste un buen día?'), ('twitter:description', DESC)]:
     out = re.sub(r'<meta name="' + re.escape(k) + r'" content="[^"]*">', '<meta name="' + k + '" content="' + html.escape(v) + '">', out, count=1)
 
 # the landing block: every data-l / data-lh element holds its Spanish text in the HTML (data-lh keeps simple markup such as <b>)
