@@ -1327,13 +1327,13 @@ body.lgPractising #view-log #holenav,body.lgPractising #view-log .holenav,body.l
 .thTipBox{position:fixed;z-index:9999;max-width:240px;padding:10px 12px;border-radius:10px;background:#fffdf7;color:#20261f;border:1px solid #d9d2bb;font:500 12.5px/1.45 'Trebuchet MS',sans-serif;box-shadow:0 8px 22px rgba(15,58,44,.18);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
 .thTipBox.on{opacity:1;transform:none}.thTipBox::after{content:'';position:absolute;left:var(--ax,50%);bottom:-7px;width:12px;height:12px;background:#fffdf7;border-right:1px solid #d9d2bb;border-bottom:1px solid #d9d2bb;transform:translateX(-50%) rotate(45deg)}
 .lgscope .pinGrid{display:inline-grid;gap:3px;vertical-align:middle;padding:5px 6px;border:1px solid var(--line);border-radius:12px;background:rgba(31,122,77,.06)}
-.lgscope .pinGrid .pgRow{display:grid;grid-template-columns:38px repeat(3,30px);gap:3px;align-items:center}
+.lgscope .pinGrid .pgRow{display:grid;grid-template-columns:38px repeat(3,30px);gap:3px;align-items:center}.lgscope .pinGrid.pgEs .pgRow{grid-template-columns:62px repeat(3,30px)}   /* Spanish labels (ADELANTE, BAJADA) need the wider column */
 .lgscope .pinGrid .pgRow em{font:700 9.5px/1 var(--cond);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);text-align:right;padding-right:3px}
 .lgscope .pinGrid .pgC{width:30px;height:22px;padding:0!important;border:1px solid rgba(0,0,0,.18)!important;border-radius:6px!important;font-size:12px!important;line-height:1;opacity:.38;display:grid;place-items:center;transition:opacity .12s,transform .12s,box-shadow .12s}
 .lgscope .pinGrid .pgC:hover{opacity:.75}
 .lgscope .pinGrid .pgC.on{opacity:1;transform:scale(1.08);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--pine)}
 .lgscope .pinGrid .pgFt i{font:700 9px/1 var(--cond);font-style:normal;color:var(--ink-soft);text-align:center;letter-spacing:.06em}
-body.lgPlaying #holeView .holeadj .pinGrid .pgRow{grid-template-columns:34px repeat(3,34px)}body.lgPlaying #holeView .holeadj .pinGrid .pgC{width:34px;height:26px}
+body.lgPlaying #holeView .holeadj .pinGrid .pgRow{grid-template-columns:34px repeat(3,34px)}body.lgPlaying #holeView .holeadj .pinGrid.pgEs .pgRow{grid-template-columns:62px repeat(3,34px)}body.lgPlaying #holeView .holeadj .pinGrid .pgC{width:34px;height:26px}
 .lgscope .linebtn.sug{opacity:.5;border-style:dashed!important}
 .lgscope th.ghFt{cursor:help;text-decoration:underline dotted rgba(255,255,255,.45);text-underline-offset:4px}
 #impBar.impSoon{background:#a8452c!important}#impBar .impExt{background:#fff!important;color:#8f3418!important}
