@@ -40,7 +40,10 @@
   function ready(P) { return !!(P && !P.closed && P.rounds.length >= N); }
   function close(P, today) { if (!P || P.closed) return P; var V = verdict(P.base, P.rounds.map(function (x) { return x.v; })); P.closed = { at: today, verdict: V.v, mean: V.mean, n: V.n }; return P; }
   /* words: the measurement standard's vocabulary; "worse" never blames */
-  function say(P, lang) { var es = lang === 'es', T = function (a, b) { return es ? b : a; }; if (!P) return '';
+  /* the same words to the coach, about the golfer: 'their' for 'your' */
+  var THEY = [[/\bYour\b/g, 'Their'], [/\byour\b/g, 'their'], [/\byou did\b/g, 'they did'], [/\bask yourself\b/g, 'ask them'], [/\bTus\b/g, 'Sus'], [/\btus\b/g, 'sus'], [/\btu\b/g, 'su'], [/\bhiciste\b/g, 'hizo'], [/\bpreguntate\b/g, 'preguntale'], [/\bMantené\b/g, 'Que mantenga'], [/\bsostené\b/g, 'que sostenga']];
+  function say(P, lang, who) { if (who === 'they') return THEY.reduce(function (t, r) { return t.replace(r[0], r[1]); }, say(P, lang));
+    var es = lang === 'es', T = function (a, b) { return es ? b : a; }; if (!P) return '';
     var name = P.leak.lbl ? (es ? P.leak.lbl[1] : P.leak.lbl[0]) : P.leak.k, f = function (x) { return (x < 0 ? '−' : '+') + Math.abs(x).toFixed(1); }, b = f(P.base.mean);
     if (P.kind === 'spread') return saySpread(P, es, T);
     if (P.closed) { var c = P.closed, m = c.mean == null ? '·' : f(c.mean);

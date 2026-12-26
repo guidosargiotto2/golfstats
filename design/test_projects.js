@@ -72,4 +72,6 @@ check('wider is said as wider, never blamed', /[Ww]ider/.test(P.say(Object.assig
 /* the bigger job: the average when its gap passes one sigma of the goal level; the swings when the width is 1.3 times the goal's */
 check('jobOf: both, spread, average, none', P.jobOf(3, 2.4, 1.4) === 'both' && P.jobOf(1, 2.4, 1.4) === 'spread' && P.jobOf(3, 2.4, 1.1) === 'average' && P.jobOf(1, 2.4, 1.1) === 'none');
 
+const sp2 = P.startSpread({ base: sb, ref: 'goal', drill: null, today: '2026-12-24', where: null });
+check('to the coach, the same words about the golfer', /Their rounds miss their average/.test(P.say(sp2, 'en', 'they')) && /Keep what they did/.test(P.say(closed, 'en', 'they')) && /Sus vueltas se desvían de su promedio/.test(P.say(sp2, 'es', 'they')) && !/\byour\b|\bYour\b/.test(P.say(closed, 'en', 'they')), [P.say(sp, 'en', 'they'), P.say(closed, 'en', 'they')]);
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

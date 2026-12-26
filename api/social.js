@@ -149,13 +149,13 @@ module.exports = async (req, res) => {
       const hist = read(hs.length ? hs[0].rounds : [], []), logged = rows.map(r => r.data).filter(x => x && typeof x === 'object'), have = new Set(logged.map(x => x.date + '|' + x.score));
       const pf = read(s[0].prefs, {}), prefs = {};
       for (const k of ['atgYd', 'goalHI', 'hiManual', 'hiMode']) if (pf[k] != null && pf[k] !== '') prefs[k] = pf[k];   /* the settings their Statistics read, and nothing else of their profile */
-      return ok({ username: target, name: s[0].display, about: s[0].about || null, prefs, rounds: logged.concat(hist.filter(x => x && x.date && !have.has(x.date + '|' + x.score))).sort(byDateDesc).slice(0, 400) });
+      return ok({ username: target, name: s[0].display, about: s[0].about || null, prefs, project: (pf.project && typeof pf.project === 'object') ? pf.project : null, rounds: logged.concat(hist.filter(x => x && x.date && !have.has(x.date + '|' + x.score))).sort(byDateDesc).slice(0, 400) });
     }
 
     /* the Coach menu: every accepted student with what the list needs. Only the numbers of the last 40 rounds leave the database, never the shots, notes or lessons */
     if (action === 'coachHome') {
       const KEYS = ['date', 'score', 'holesPlayed', 'stp', 'sgtot', 'ott', 'app', 'atg', 'putt', 'putts', 'mtot', 't5part', 'p3', 'dbl'];
-      const st = await sql`select username, display, avatar, about, prefs->>'atgYd' as atg from gs_profiles where professor = ${me} and prof_status = 'accepted' order by display`;
+      const st = await sql`select username, display, avatar, about, prefs->>'atgYd' as atg, prefs->'project' as project from gs_profiles where professor = ${me} and prof_status = 'accepted' order by display`;   /* the project: the golfer's own improvement project, for the coach to follow */
       if (!st.length && !isCoach && me !== L.ADMIN) return bad(403, 'not-a-coach');   /* whoever accepted a student sees them, with or without the coach box ticked */
       const logged = await sql`select p.username, r.d from gs_profiles p cross join lateral (
           select (select jsonb_object_agg(e.key, e.value) from jsonb_each(case when jsonb_typeof(g.data) = 'object' then g.data else '{}'::jsonb end) e where e.key = any(${KEYS})) as d from gs_rounds g
@@ -182,7 +182,7 @@ module.exports = async (req, res) => {
         const priced = sh.concat(oldShots.filter(r => r.username === s.username && !hs.has(r.date + '|' + r.score)).map(r => Object.assign({}, r, { hl: J(r.hl, null) }))).sort(byDateDesc).slice(0, 20);
         const rs = mine.concat(of(old).filter(r => !have.has(r.date + '|' + r.score))).sort(byDateDesc).slice(0, 40), ld = (lasts.find(r => r.username === s.username) || {}).d || '';
         return { username: s.username, name: s.display, avatar: s.avatar || '', last: [ld, (rs[0] || {}).date || ''].sort().pop() || null, about: { goal: ab.goal || null, hi: ab.hi == null ? null : ab.hi },
-          rounds: rs,
+          rounds: rs, project: J(s.project, null) || null,
           tally: COACH.tally(priced, Number(s.atg)), tasks: tasks.filter(t => t.username === s.username).map(t => ({ kind: t.kind, title: t.title, target: J(t.target, {}), log: J(t.log, []), status: t.status, created: t.created })) };
       }) });
     }
