@@ -8706,7 +8706,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-26 08:53:42';
+ window.__BUILD='2026-12-26 08:57:23';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -10952,13 +10952,16 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
    'Mistakes: double bogeys':[0.2,0.5,1.2,1.9,2.6,3.3,4.0],'Mistakes: bogey par-5':[0.3,0.5,0.9,1.2,1.5,1.8,2.1],'Mistakes: 3+ from 150':[0.5,0.9,1.6,2.2,2.8,3.4,4.0],   /* double bogeys, par-5 bogeys and 3+ from 150: Golfimbul estimates from Shot Scope scoring distributions by handicap */
    'Mistakes: total':[3.1,4.9,8.3,11.2,14.3,17.0,19.5],   /* the Tiger 5 at each level: the five rows above added up */
    'Short-game proximity (ft)':[8,11,14.5,17,19,21,23],   /* Shot Scope average leave inside 50 yd by handicap (scratch 11, 5: 14, 10: 15, 15: 18, 20: 20, 25: 22), read at each level's handicap; Tour from PGA Tour around-the-green proximity */
-   'Greenside inside 6 ft %':[53,42,34,30,27,25,23],'Greenside outside 15 ft %':[15,26,36,41,45,49,52],   /* shares derived from the proximity row above, no published row by handicap: approximate */'Birdies / round':[3.83,2.34,1.26,0.72,0.36,0.36,0.18],'Bogey avoidance %':[16,23,42,56,71,78,85]};
+   'Greenside inside 6 ft %':[53,42,34,30,27,25,23],'Greenside outside 15 ft %':[15,26,36,41,45,49,52],
+   'Process compliance %':[90,84,77,70,63,56,50],'Inputs brought':[7.5,7,6.5,6,5,4.5,4],   /* Golfimbul targets, not measured averages: a pro keeps the mental scorecard on about nine shots in ten (Rotella, Valiante); the levels step down from there to one shot in two */   /* shares derived from the proximity row above, no published row by handicap: approximate */'Birdies / round':[3.83,2.34,1.26,0.72,0.36,0.36,0.18],'Bogey avoidance %':[16,23,42,56,71,78,85]};
  window.BSTAT=BSTAT;
  /* where each benchmark row comes from. Three rows (penalties, missed short putts, blown easy saves) are rounded anchors with no published row by handicap: shown as approximate, never as a measured average */
  var BSRC_DEFAULT=[['Broadie (Every Shot Counts), PGA Tour averages and Shot Scope data by handicap.','Broadie (Every Shot Counts), promedios del PGA Tour y datos de Shot Scope por hándicap.']],
      BSRC_APPROX={'Make rate inside 10 ft %':1,'Penalties / round':1,'Missed putts inside 5 ft':1,'Mistakes: 3+ from 40':1,'Short-game proximity (ft)':1,'Greenside inside 6 ft %':1,'Greenside outside 15 ft %':1},
-     BSRC_APPROX_TXT=['Approximate: rounded anchors, no published row by handicap. A guide, not a measured average.','Aproximado: anclas redondeadas, sin una fila publicada por hándicap. Una guía, no un promedio medido.'];
- function bmSource(k){return BSRC_APPROX[k]?T(BSRC_APPROX_TXT[0],BSRC_APPROX_TXT[1]):T(BSRC_DEFAULT[0][0],BSRC_DEFAULT[0][1]);}
+     BSRC_APPROX_TXT=['Approximate: rounded anchors, no published row by handicap. A guide, not a measured average.','Aproximado: anclas redondeadas, sin una fila publicada por hándicap. Una guía, no un promedio medido.'],
+     BSRC_TARGET={'Process compliance %':1,'Inputs brought':1},
+     BSRC_TARGET_TXT=['Golfimbul target, not a measured average. A Tour pro keeps the mental scorecard on about nine shots in ten; each level steps down from there.','Objetivo de Golfimbul, no un promedio medido. Un profesional del Tour cumple la tarjeta mental en unos nueve tiros de cada diez; cada nivel baja un escalón desde ahí.'];
+ function bmSource(k){return BSRC_TARGET[k]?T(BSRC_TARGET_TXT[0],BSRC_TARGET_TXT[1]):BSRC_APPROX[k]?T(BSRC_APPROX_TXT[0],BSRC_APPROX_TXT[1]):T(BSRC_DEFAULT[0][0],BSRC_DEFAULT[0][1]);}
  function bmOf(k){try{var b=(typeof sgBase==='function')?sgBase():'tour',i=['tour','scratch0','s80','s85','s90','s95','s100'].indexOf(b),row=BSTAT[k],lblB=b==='tour'?T('PGA Tour pro','Profesional del PGA Tour'):b==='scratch0'?'Scratch':T(hcpOf(b)+' handicap','Hándicap '+hcpOf(b));if(/^SG: /.test(k))return {v:0,lbl:lblB};   /* strokes gained is measured against that level: the level itself sits at zero */
    if(i<0||!row||row[i]==null)return null;return {v:row[i],lbl:lblB};}catch(e){return null;}}
  /* the goal, read on each number: the level of golfers whose average score is the goal (one model per render, it is costly) */
