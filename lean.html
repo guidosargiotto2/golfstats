@@ -1311,7 +1311,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    d.querySelector('.pwGo').onclick=function(){var m=d.querySelector('.pwMsg'),a=d.querySelector('#pwN1').value,b=d.querySelector('#pwN2').value;
     if(a.length<6){m.textContent=T('At least 6 characters.','Al menos 6 caracteres.');return;}if(a!==b){m.textContent=T('They do not match.','No coinciden.');return;}m.textContent='…';
     post({action:'resetDo',token:tok,pass:a}).then(function(j){
-     if(j&&j.ok){post({user:j.username,pass:a}).then(function(k){if(k&&k.ok&&k.token){localStorage.setItem('app-user',k.name);localStorage.setItem('gs-token',k.token);localStorage.removeItem('gs-mustchange');location.replace('/');}
+     if(j&&j.ok){post({user:j.username,pass:a}).then(function(k){if(k&&k.ok&&k.token){localStorage.setItem('app-user',k.name);localStorage.setItem('gs-token',k.token);localStorage.removeItem('gs-imp');localStorage.removeItem('gs-admin-back');localStorage.removeItem('gs-mustchange');location.replace('/');}
        else{d.querySelector('.pwCard').innerHTML='<h3>'+T('Password changed.','Contraseña cambiada.')+'</h3><p>'+T('Sign in with your username <b>'+E(j.username)+'</b> and the new password.','Entrá con tu usuario <b>'+E(j.username)+'</b> y la contraseña nueva.')+'</p><div class="pwBtns"><button class="pwX">OK</button></div>';}});}
      else m.textContent=j&&j.error==='bad-reset'?T('This link is used or expired. Ask for a new one.','Este link ya se usó o venció. Pedí uno nuevo.'):j&&j.error==='same-as-username'?T('It cannot be your username.','No puede ser tu usuario.'):T('Could not save. Try again.','No se pudo guardar. Probá de nuevo.');}).catch(function(){m.textContent=T('Offline.','Sin conexión.');});};
   },700);});}

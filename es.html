@@ -6417,7 +6417,7 @@ window.LGR={round:function(){return R;},showCard:function(){scMode=true;render()
  var OAERR=null,OAP='',OAWHY='';   /* OAWHY: the short cause the server saw on a failed Google/Microsoft sign-in, shown so it can be reported */
  (function(){var h=location.hash||'';if(!/^#gs(auth|autherr|linked)=/.test(h))return;var q={};h.slice(1).split('&').forEach(function(kv){var i=kv.indexOf('=');q[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});
    try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
-   if(q.gsauth){var parts=q.gsauth.split('~');localStorage.setItem('gs-token',parts[0]);localStorage.setItem('app-user',parts[1]||'');localStorage.removeItem('gs-mustchange');localStorage.removeItem('gs-plan');}
+   if(q.gsauth){var parts=q.gsauth.split('~');localStorage.setItem('gs-token',parts[0]);localStorage.setItem('app-user',parts[1]||'');localStorage.removeItem('gs-mustchange');localStorage.removeItem('gs-plan');localStorage.removeItem('gs-imp');localStorage.removeItem('gs-admin-back');}
    if(q.gsautherr){OAERR=q.gsautherr;OAP=q.p||'';OAWHY=q.why||'';}
    if(q.gslinked){try{sessionStorage.setItem('gs-linked',q.gslinked);}catch(e){}}})();
  var ov=document.getElementById('loginOverlay'), user=localStorage.getItem('app-user');
@@ -6472,14 +6472,14 @@ window.LGR={round:function(){return R;},showCard:function(){scMode=true;render()
    fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
      .then(function(r){return r.json();})
      .then(function(j){
-       if(j&&j.ok&&j.token){localStorage.setItem('app-user',j.name);localStorage.setItem('gs-token',j.token);if(j.mustChange)localStorage.setItem('gs-mustchange','1');else localStorage.removeItem('gs-mustchange');location.reload();}
+       if(j&&j.ok&&j.token){localStorage.setItem('app-user',j.name);localStorage.setItem('gs-token',j.token);localStorage.removeItem('gs-imp');localStorage.removeItem('gs-admin-back');if(j.mustChange)localStorage.setItem('gs-mustchange','1');else localStorage.removeItem('gs-mustchange');location.reload();}
        else if(j&&EM[j.error]){err.textContent=EM[j.error][ES?1:0];}
        else if(reg){err.textContent=ES?'No se pudo crear la cuenta.':'Could not create the account.';}
        else legacy();})
      .catch(function(){if(reg)err.textContent=ES?'Sin conexión.':'Offline.';else legacy();});
  });
  var lo=document.getElementById('logoutBtn');
- if(lo)lo.addEventListener('click',function(){localStorage.removeItem('app-user');localStorage.removeItem('gs-token');localStorage.removeItem('gs-plan');localStorage.removeItem('gs-upfrom');localStorage.removeItem('gs-mustchange');localStorage.removeItem('gs-coach');localStorage.removeItem('gs-coachnav');location.reload();});
+ if(lo)lo.addEventListener('click',function(){localStorage.removeItem('app-user');localStorage.removeItem('gs-token');localStorage.removeItem('gs-imp');localStorage.removeItem('gs-admin-back');localStorage.removeItem('gs-plan');localStorage.removeItem('gs-upfrom');localStorage.removeItem('gs-mustchange');localStorage.removeItem('gs-coach');localStorage.removeItem('gs-coachnav');location.reload();});
 
  /* ---- cloud sync of logged rounds (only where /api exists and a database is connected) ---- */
  var busy=false,again=false,timer=null;
@@ -8616,7 +8616,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-25 20:43:20';
+ window.__BUILD='2026-12-25 21:03:16';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -9059,6 +9059,9 @@ window.IMPMAP=(function(){
 (function(){
  var raw=null;try{raw=JSON.parse(localStorage.getItem('gs-imp')||'null');}catch(e){}
  if(!raw)return;
+ /* the marker is only as good as the session: the token names its user (user|expiry|mac). A fresh sign-in, or a token that went away, leaves a marker for an account this browser is no longer in: drop it, say nothing */
+ var tokUser=function(){try{var t=String(localStorage.getItem('gs-token')||'').replace(/-/g,'+').replace(/_/g,'/');return atob(t).split('|')[0]||'';}catch(e){return '';}};
+ if(tokUser()!==String(raw.username||'')){try{localStorage.removeItem('gs-imp');localStorage.removeItem('gs-admin-back');}catch(e){}return;}
  var back=function(){var b=null;try{b=JSON.parse(localStorage.getItem('gs-admin-back')||'null');}catch(e){}
    try{localStorage.removeItem('gs-imp');localStorage.removeItem('gs-admin-back');localStorage.removeItem('gs-plan');localStorage.removeItem('gs-mustchange');
      if(b&&b.token){localStorage.setItem('gs-token',b.token);localStorage.setItem('app-user',b.user||'');if(b.plan)localStorage.setItem('gs-plan',b.plan);}else{localStorage.removeItem('gs-token');localStorage.removeItem('app-user');}}catch(e){}
@@ -9955,7 +9958,7 @@ try{if((localStorage.getItem('app-user')||'').toLowerCase()==='guido')localStora
    d.querySelector('.pwGo').onclick=function(){var m=d.querySelector('.pwMsg'),a=d.querySelector('#pwN1').value,b=d.querySelector('#pwN2').value;
     if(a.length<6){m.textContent=T('At least 6 characters.','Al menos 6 caracteres.');return;}if(a!==b){m.textContent=T('They do not match.','No coinciden.');return;}m.textContent='…';
     post({action:'resetDo',token:tok,pass:a}).then(function(j){
-     if(j&&j.ok){post({user:j.username,pass:a}).then(function(k){if(k&&k.ok&&k.token){localStorage.setItem('app-user',k.name);localStorage.setItem('gs-token',k.token);localStorage.removeItem('gs-mustchange');location.replace('/');}
+     if(j&&j.ok){post({user:j.username,pass:a}).then(function(k){if(k&&k.ok&&k.token){localStorage.setItem('app-user',k.name);localStorage.setItem('gs-token',k.token);localStorage.removeItem('gs-imp');localStorage.removeItem('gs-admin-back');localStorage.removeItem('gs-mustchange');location.replace('/');}
        else{d.querySelector('.pwCard').innerHTML='<h3>'+T('Password changed.','Contraseña cambiada.')+'</h3><p>'+T('Sign in with your username <b>'+E(j.username)+'</b> and the new password.','Entrá con tu usuario <b>'+E(j.username)+'</b> y la contraseña nueva.')+'</p><div class="pwBtns"><button class="pwX">OK</button></div>';}});}
      else m.textContent=j&&j.error==='bad-reset'?T('This link is used or expired. Ask for a new one.','Este link ya se usó o venció. Pedí uno nuevo.'):j&&j.error==='same-as-username'?T('It cannot be your username.','No puede ser tu usuario.'):T('Could not save. Try again.','No se pudo guardar. Probá de nuevo.');}).catch(function(){m.textContent=T('Offline.','Sin conexión.');});};
   },700);});}
