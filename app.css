@@ -2191,3 +2191,6 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 .tixImp td:nth-child(n+2),.tixImp th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}.tixImp b.up{color:#1f7a4d}.tixImp b.dn{color:#c2502e}.tixImp small{color:var(--ink-soft);white-space:nowrap}
 
 .tixSt .tixNote{margin:6px 0 10px;font-size:14px;line-height:1.5;color:var(--ink-soft)}
+
+/* control charts: the two gaps against the goal (average and spread) under the verdict */
+.xmrTgt{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(184,134,43,.45);font-size:14.5px;line-height:1.5}.xmrTgt .xmrTgtK{display:none}.xmrTgt b{color:#8a6410}

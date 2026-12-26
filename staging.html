@@ -1655,6 +1655,24 @@ const SGW={ott:1.85,app:1.45,atg:1.15,putt:0.45};          /* (kept for referenc
    putting about 15%. Between 6 and 20 the shares are interpolated. */
 function SGSHARE(H){var lo={ott:.29,app:.39,atg:.18,putt:.14},hi={ott:.24,app:.39,atg:.17,putt:.20},t=Math.max(0,Math.min(1,((+H||0)-6)/14)),o={};Object.keys(lo).forEach(function(k){o[k]=lo[k]+(hi[k]-lo[k])*t;});var s=o.ott+o.app+o.atg+o.putt;Object.keys(o).forEach(function(k){o[k]/=s;});return o;}
 window.SGSHARE=SGSHARE;
+/* the spread a golfer at a handicap level lives inside, as target limits (centre ± 3σ): the goal is a target for the average and for the width.
+   Score: σ of 18-hole scores by level, from Broadie (Every Shot Counts) and Shot Scope data by handicap (scratch ≈ 2.7, 10 ≈ 3.4, 20 ≈ 4.2).
+   Counts (Tiger 5 and its parts): Poisson, σ = √mean, floor at 0. Strokes gained: the total carries the score spread; each phase its share of the variance. Percentages: none yet */
+var LVLSIG=[[-5,2.3],[0,2.7],[5,3.0],[10,3.4],[15,3.8],[20,4.2],[30,5.0]];
+function sigAt(h){h=+h;if(isNaN(h))h=15;if(h<=LVLSIG[0][0])return LVLSIG[0][1];for(var i=1;i<LVLSIG.length;i++){if(h<=LVLSIG[i][0]){var a=LVLSIG[i-1],b=LVLSIG[i];return a[1]+(b[1]-a[1])*(h-a[0])/(b[0]-a[0]);}}return LVLSIG[LVLSIG.length-1][1];}
+function targetLimits(key,goalH,centre){if(centre==null||isNaN(+centre))return null;var s=null,c=+centre;
+ if(key==='Score to par')s=sigAt(goalH);
+ else if(/^Mistakes/.test(key))s=Math.sqrt(Math.max(c,0.25));
+ else if(/^SG: /.test(key)){var sc=sigAt(goalH),ph={'SG: Off tee':'ott','SG: Approach':'app','SG: Around green':'atg','SG: Putting':'putt'}[key];
+   if(key==='SG: Total')s=sc;else if(ph){var sh=SGSHARE(goalH);s=sc*Math.sqrt(sh[ph]||0.25);}else if(key==='SG: Tee-to-green'){var sh2=SGSHARE(goalH);s=sc*Math.sqrt(1-(sh2.putt||0.2));}}
+ if(s==null||!isFinite(s))return null;var lo=c-3*s,hi=c+3*s;if(/^Mistakes/.test(key)&&lo<0)lo=0;return {lo:lo,hi:hi,sig:s};}
+window.TARGETLIM=targetLimits;window.sigAt=sigAt;
+/* the value a golfer at the goal level posts on a number: the score goal itself, the level table for a stat, or for strokes gained the level gap against the chosen benchmark (sg-levels.js) */
+function goalCentre(key,goalH,goalS){try{if(goalH==null||isNaN(+goalH))return null;if(key==='Score to par')return goalS;
+ if(/^SG: /.test(key)){if(!(window.SGL&&window.SGL.gapAt))return null;var b=sgBase(),bh=b==='tour'?-5:+hcpOf(b),gb=window.SGL.gapAt(bh),gg=window.SGL.gapAt(+goalH),d={};['ott','app','atg','putt'].forEach(function(k){d[k]=gb[k]-gg[k];});
+   var ph={'SG: Off tee':'ott','SG: Approach':'app','SG: Around green':'atg','SG: Putting':'putt'}[key];if(ph)return d[ph];if(key==='SG: Total')return d.ott+d.app+d.atg+d.putt;if(key==='SG: Tee-to-green')return d.ott+d.app+d.atg;return null;}
+ var row=window.BSTAT&&window.BSTAT[key];if(!row||!(window.GOALPLAN&&window.GOALPLAN.atLevel))return null;var v=window.GOALPLAN.atLevel(row,+goalH);return (v==null||isNaN(v))?null:v;}catch(e){return null;}}
+window.goalCentre=goalCentre;
 function shotsOf(r){
  if(r.hl){const LM={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};return r.hl.map(a=>{const sh=[],re=/([tfrsxp])([\d.]+)(\**)/g;let m;while((m=re.exec(a[2])))sh.push({lie:LM[m[1]],dist:+m[2],pen:m[3].length});return {par:a[0],shots:sh};});}
  if(r.holes)return r.holes.filter(h=>h&&h.shots&&h.shots.length).map(h=>({par:h.par,shots:h.shots.map(x=>{var o={lie:x.lie,dist:+x.dist,pen:x.pen||0};if(x.bk)o.bk=x.bk;if(x.pred)o.pred=true;return o;})}));   /* the length-key bucket and the prediction mark travel with the shot */
@@ -2210,7 +2228,11 @@ function xmrLine(cvId,o){ // o:{v,cenA,upA,loA,cols,rad,pbc,pbw,lo,hi,cnt,breaks
   if(o.ref!=null){const yr=yOf(o.ref);ctx.strokeStyle='#b8862b';ctx.lineWidth=1.6;ctx.setLineDash([2,2]);ctx.beginPath();ctx.moveTo(mL,yr);ctx.lineTo(W-mR,yr);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#8a6410';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font="700 9px 'Optima',sans-serif";ctx.fillText(LX('Tour avg ','Prom. Tour ')+o.ref,mL+3,yr-2);ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}
   if(o.goal&&o.goal.v!=null){const yg=yOf(o.goal.v);ctx.strokeStyle='#b8862b';ctx.lineWidth=1.6;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(mL,yg);ctx.lineTo(W-mR,yg);ctx.stroke();ctx.setLineDash([]);
     ctx.save();ctx.fillStyle='#8a6410';ctx.font="700 9px 'Optima',sans-serif";ctx.textAlign='right';ctx.textBaseline=(yg<mT+14)?'top':'bottom';const tw=ctx.measureText(o.goal.lbl).width+8,xg=W-mR-2;
-    ctx.fillStyle='rgba(255,253,247,.85)';ctx.fillRect(xg-tw,(yg<mT+14)?yg+2:yg-13,tw,12);ctx.fillStyle='#8a6410';ctx.fillText(o.goal.lbl,xg-4,(yg<mT+14)?yg+3:yg-2);ctx.restore();ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}
+    ctx.fillStyle='rgba(255,253,247,.85)';ctx.fillRect(xg-tw,(yg<mT+14)?yg+2:yg-13,tw,12);ctx.fillStyle='#8a6410';ctx.fillText(o.goal.lbl,xg-4,(yg<mT+14)?yg+3:yg-2);ctx.restore();
+    /* the target limits: the width a golfer at the goal level lives inside, as two fine gold dotted lines; the goal is a target for the spread too */
+    if(o.goal.lo!=null&&o.goal.hi!=null){const y1=yOf(o.goal.hi),y2=yOf(o.goal.lo);ctx.save();ctx.fillStyle='rgba(184,134,43,.06)';ctx.fillRect(mL,Math.min(y1,y2),W-mL-mR,Math.abs(y2-y1));ctx.strokeStyle='#b8862b';ctx.lineWidth=1;ctx.setLineDash([1,3]);[y1,y2].forEach(yy=>{ctx.beginPath();ctx.moveTo(mL,yy);ctx.lineTo(W-mR,yy);ctx.stroke();});ctx.setLineDash([]);
+      ctx.fillStyle='#8a6410';ctx.font="700 8.5px 'Optima',sans-serif";ctx.textAlign='right';ctx.textBaseline='top';ctx.fillText(LX('Goal limits','Límites del objetivo'),W-mR-4,Math.min(y1,y2)+2);ctx.restore();}
+    ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}
   ctx.strokeStyle=F.blue;ctx.lineWidth=2;ctx.beginPath();o.v.forEach((val,i)=>{const x=xOf(i),y=yOf(val);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
   o.v.forEach((val,i)=>{const x=xOf(i),y=yOf(val);ctx.beginPath();ctx.arc(x,y,o.rad[i],0,7);ctx.fillStyle=o.cols[i];ctx.fill(); if(o.pbw[i]){ctx.lineWidth=o.pbw[i];ctx.strokeStyle=o.pbc[i];ctx.stroke();}});
   ctx.restore();
@@ -2272,9 +2294,10 @@ function drawXmr(sfx){
  const ref=(typeof sgBase==='function'&&sgBase()!=='tour')?null:TOURAVG[key];   /* the tour line only when you measure against the tour */
  if(ref!=null){if(ref<lo)lo=ref-(hi-lo)*0.06;if(ref>hi)hi=ref+(hi-lo)*0.06;}
  /* the goal on the chart, as on the tiles: the average of golfers at the goal level; the range stretches so the line is always in view */
- let goal=null;try{const GM=window.GOALPLAN&&window.GOALPLAN.model&&window.GOALPLAN.model();if(GM&&GM.has&&GM.goal!=null){const gv=key==='Score to par'?GM.goalS:window.GOALPLAN.atLevel(window.BSTAT&&window.BSTAT[key],GM.goal);
+ let goal=null;try{const GM=window.GOALPLAN&&window.GOALPLAN.model&&window.GOALPLAN.model();if(GM&&GM.has&&GM.goal!=null){const gv=goalCentre(key,GM.goal,GM.goalS);
    if(gv!=null&&isFinite(gv)){const h=Math.round(GM.goal),u=/%/.test(key)?'%':/\(ft\)/.test(key)?' ft':'';goal={v:gv,lbl:LX('Goal','Objetivo')+' ('+(h<=0?'scratch':'hcp '+h)+') '+((key==='Score to par'&&Math.abs(gv)<0.05)?'E':fmtN(gv)+u)};
-     if(gv<lo)lo=gv-(hi-lo)*0.06;if(gv>hi)hi=gv+(hi-lo)*0.06;}}}catch(e){goal=null;}
+     if(gv<lo)lo=gv-(hi-lo)*0.06;if(gv>hi)hi=gv+(hi-lo)*0.06;
+     const tl=targetLimits(key,GM.goal,gv);if(tl){goal.lo=tl.lo;goal.hi=tl.hi;goal.sig=tl.sig;goal.level=(h<=0?'scratch':'hcp '+h);if(tl.lo<lo)lo=tl.lo-(hi-lo)*0.04;if(tl.hi>hi)hi=tl.hi+(hi-lo)*0.04;}}}}catch(e){goal=null;}
  if(!isFinite(lo)||!isFinite(hi)||hi<=lo){lo=Math.min(...v)-1;hi=Math.max(...v)+1;}
  const SIG='#8a63d2', SIGB='#4a3aa7';
  const RST=new Set();(S.signals||[]).filter(x=>!x.note).forEach(x=>(x.pts||[]).forEach(p=>RST.add(p)));const NOTE=i=>S.sigSet.has(i)&&!RST.has(i);   /* a pattern to watch, not a reset */
@@ -2303,6 +2326,16 @@ function drawXmr(sfx){
    /* the three pattern rules that describe the data rather than a change in the game: shown, never used to reset the limits */
    sig.innerHTML+=brTxt;
    if(S.notes&&S.notes.length)sig.innerHTML+='<div class="xmrNotes">'+S.notes.map(function(n){return '<span>⚠︎ '+n+'</span>';}).join('')+'</div>';}}
+ /* against the goal, two gaps: where the average sits and how wide the game swings, each against a golfer at the goal level; then which job is bigger */
+ try{const ex2=document.getElementById('expl_'+sfx);if(ex2&&goal&&goal.lo!=null&&goal.sig>0&&!PROV){const lb=lowerBetter(key),lastG=S.segs[S.segs.length-1],gapC=lb?lastG.m-goal.v:goal.v-lastG.m,wNow=lastG.u-lastG.l,wT=goal.hi-goal.lo,ratio=wNow/(wT||1);
+   const signed=key==='Score to par'||/^SG: /.test(key),f=x=>(signed&&x>0?'+':'')+fmtN(rnd(x,1)),u=/%/.test(key)?'%':/\(ft\)/.test(key)?' ft':'',rg=(a,b)=>f(a)+u+' '+LX('to','a')+' '+f(b)+u,L=goal.level;
+   const cTxt=gapC>0.05?LX('your average is '+f(gapC)+' '+(key==='Score to par'||/^Mistakes/.test(key)?'over it':'short of it'),'tu promedio está '+f(gapC)+' '+(key==='Score to par'||/^Mistakes/.test(key)?'por encima':'por debajo')):LX('your average is already there','tu promedio ya está ahí');
+   const sTxt=ratio>1.15?LX('your spread is '+rnd(ratio,1)+'× the goal\'s','tu dispersión es '+rnd(ratio,1)+'× la del objetivo'):ratio<0.85?LX('your spread is already tighter than the goal\'s','tu dispersión ya es más ajustada que la del objetivo'):LX('your spread is about the goal\'s','tu dispersión es parecida a la del objetivo');
+   const cBig=gapC>goal.sig,sBig=ratio>=1.3,job=cBig&&sBig?LX('<b>Both jobs are on</b>, the average first: the leak below, then the swings.','<b>Los dos trabajos están abiertos</b>, primero el promedio: la fuga de abajo, después los vaivenes.')
+     :sBig?LX('<b>The bigger job is consistency</b>, not the average: the swings between rounds. That lives in the mistakes, the inputs and the process steps, not in a new swing.','<b>El trabajo más grande es la consistencia</b>, no el promedio: los vaivenes entre vueltas. Eso vive en los errores, los insumos y los pasos del proceso, no en un swing nuevo.')
+     :cBig?LX('<b>The bigger job is the average</b>: the leak named below. The spread is close to what the goal needs.','<b>El trabajo más grande es el promedio</b>: la fuga de abajo. La dispersión está cerca de lo que pide el objetivo.')
+     :LX('<b>Both are close</b>: keep the process and let the rounds pile up.','<b>Las dos están cerca</b>: sostené el proceso y dejá que las vueltas se acumulen.');
+   ex2.innerHTML+='<div class="xmrTgt"><span class="xmrTgtK">'+LX('Against the goal','Contra el objetivo')+'</span> '+LX('Against the goal, '+cTxt+'; '+sTxt+' ('+rg(lastG.l,lastG.u)+' now, '+rg(goal.lo,goal.hi)+' at '+L+').','Contra el objetivo, '+cTxt+'; '+sTxt+' ('+rg(lastG.l,lastG.u)+' hoy, '+rg(goal.lo,goal.hi)+' en '+L+').')+' '+job+'</div>';}}catch(e){}
  const lv=v.slice(last.start,last.end+1),sg1=(last.mrb/1.128)||1;
  const w1=lv.filter(x=>Math.abs(x-last.m)<=sg1).length/lv.length*100,w2=lv.filter(x=>Math.abs(x-last.m)<=2*sg1).length/lv.length*100;
  const near=Math.abs(w1-68)<10&&Math.abs(w2-95)<8;
@@ -8625,7 +8658,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-25 21:57:13';
+ window.__BUILD='2026-12-25 22:12:37';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -10817,7 +10850,9 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
  /* what golfers at your benchmark level average on each number: Broadie (Every Shot Counts), PGA Tour averages and Shot Scope data by handicap (scratch≈74, 5≈79, 10≈85, 15≈90, 20≈95, 25≈101). Levels: pro, scratch, 80, 85, 90, 95, 100 */
  var BSTAT={'Score to par':[-1,2,8,13,18,23,28],'Approach median leave (ft)':[23,null,42,49,56,64.5,73],'Driving accuracy %':[60,50,49,48,46.5,45,null],'Fairways / round':[8.4,7.0,6.9,6.7,6.5,6.3,null],'Greens / round':[11.6,8.9,7.0,5.3,3.9,2.8,1.9],'GIR %':[64,49,39,29,22,16,11],
    'Scrambling %':[59,54,46.5,39,35,31,null],'Putts per GIR':[1.76,1.85,1.93,2.01,2.10,2.16,null],'Putts / round':[28.9,29.9,30.3,31.2,32.1,33.4,34.3],'One-putt holes':[7.5,6.1,5.8,5.5,5.2,4.2,3.5],'Mistakes: 3-putts':[0.5,0.5,1.08,1.29,1.86,2.2,2.37],
-   'Tee shot distance':[305,285,261,259,236,225,204],'Penalties / round':[0.3,0.5,0.7,0.9,1.2,1.5,1.9],'Missed putts inside 5 ft':[0.4,0.6,0.8,1.0,1.2,1.4,1.6],'Mistakes: 3+ from 40':[1.6,2.5,3.5,4.6,5.5,6.3,7.0],   /* penalties, short misses and 3+ from 40 yd: Shot Scope anchors by handicap, rounded */'Birdies / round':[3.83,2.34,1.26,0.72,0.36,0.36,0.18],'Bogey avoidance %':[16,23,42,56,71,78,85]};
+   'Tee shot distance':[305,285,261,259,236,225,204],'Penalties / round':[0.3,0.5,0.7,0.9,1.2,1.5,1.9],'Missed putts inside 5 ft':[0.4,0.6,0.8,1.0,1.2,1.4,1.6],'Mistakes: 3+ from 40':[1.6,2.5,3.5,4.6,5.5,6.3,7.0],   /* penalties, short misses and 3+ from 40 yd: Shot Scope anchors by handicap, rounded */
+   'Mistakes: double bogeys':[0.2,0.5,1.2,1.9,2.6,3.3,4.0],'Mistakes: bogey par-5':[0.3,0.5,0.9,1.2,1.5,1.8,2.1],'Mistakes: 3+ from 150':[0.5,0.9,1.6,2.2,2.8,3.4,4.0],   /* double bogeys, par-5 bogeys and 3+ from 150: Golfimbul estimates from Shot Scope scoring distributions by handicap */
+   'Mistakes: total':[3.1,4.9,8.3,11.2,14.3,17.0,19.5],   /* the Tiger 5 at each level: the five rows above added up */'Birdies / round':[3.83,2.34,1.26,0.72,0.36,0.36,0.18],'Bogey avoidance %':[16,23,42,56,71,78,85]};
  window.BSTAT=BSTAT;
  /* where each benchmark row comes from. Three rows (penalties, missed short putts, blown easy saves) are rounded anchors with no published row by handicap: shown as approximate, never as a measured average */
  var BSRC_DEFAULT=[['Broadie (Every Shot Counts), PGA Tour averages and Shot Scope data by handicap.','Broadie (Every Shot Counts), promedios del PGA Tour y datos de Shot Scope por hándicap.']],
@@ -10827,7 +10862,7 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
  function bmOf(k){try{var b=(typeof sgBase==='function')?sgBase():'tour',i=['tour','scratch0','s80','s85','s90','s95','s100'].indexOf(b),row=BSTAT[k];if(i<0||!row||row[i]==null)return null;return {v:row[i],lbl:b==='tour'?T('PGA Tour pro','Profesional del PGA Tour'):b==='scratch0'?'Scratch':T(hcpOf(b)+' handicap','Hándicap '+hcpOf(b))};}catch(e){return null;}}
  /* the goal, read on each number: the level of golfers whose average score is the goal (one model per render, it is costly) */
  function goalAt(k){try{var GM=CACHE.__gm===undefined?(CACHE.__gm=(window.GOALPLAN&&window.GOALPLAN.model&&window.GOALPLAN.model())||null):CACHE.__gm;if(!GM||!GM.has||GM.goal==null)return null;
-   var v=k==='Score to par'?GM.goalS:window.GOALPLAN.atLevel(BSTAT[k],GM.goal);if(v==null||isNaN(v))return null;var h=Math.round(GM.goal);return {v:v,txt:(k==='Score to par'&&Math.abs(v)<0.05)?'E':null,lbl:T('Goal','Objetivo')+' ('+(h<=0?'scratch':'hcp '+h)+')'};}catch(e){return null;}}   /* an even-par goal reads E, as it was typed */
+   var v=goalCentre(k,GM.goal,GM.goalS);if(v==null||isNaN(v))return null;var h=Math.round(GM.goal);return {v:v,txt:(k==='Score to par'&&Math.abs(v)<0.05)?'E':null,lbl:T('Goal','Objetivo')+' ('+(h<=0?'scratch':'hcp '+h)+')'};}catch(e){return null;}}   /* an even-par goal reads E, as it was typed */
  function tile(o,big){if(!o)return '';var c=fcol(o),k=o.k;var bm=o.avg!=null?bmOf(k):null,bmC=bm?(((o.avg<bm.v)===lowerBetter(k))?'up':'dn'):'';var gl=goalAt(k),glC=(gl&&o.avg!=null)?(((o.avg<gl.v)===lowerBetter(k))?'up':'dn'):'';
    var lvR=null;try{var BC0=CACHE.__bc===undefined?(CACHE.__bc=boardCalc()||null):CACHE.__bc;if(BC0)lvR=BC0.rows.filter(function(r){return r.a[3]===k;})[0]||null;}catch(e){lvR=null;}
    var flOn=o.flag&&!snoozed(k),att=(flOn&&!o.flag.good)||(lvR&&lvR.st==='bad'),good=!att&&flOn&&o.flag.good;
@@ -12205,7 +12240,7 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
  function model(){var p=P();if(!p)return null;var g=p.goalHI,hasH=g!=null&&g!==''&&!isNaN(+g),gs=p.goalStp,conv=false,hi=null;try{hi=playerHI();}catch(e){}hi=(hi!=null&&hi!==''&&!isNaN(+hi))?+hi:null;
    if((gs==null||gs===''||isNaN(+gs))&&hasH){gs=atLevel(window.BSTAT&&window.BSTAT['Score to par'],+g);conv=gs!=null;}   /* an older goal was an index: read it as the average of golfers at that index, and say so */
    var has=gs!=null&&gs!==''&&!isNaN(+gs),o0=ev('Score to par'),nowS=(o0&&o0.avg!=null)?o0.avg:null;
-   var M={has:has,goalS:has?+gs:null,conv:conv,nowS:nowS,nN:o0?o0.n:0,hiNow:(o0&&o0.hi!=null)?o0.hi:null,goal:has?hiFor(+gs):null,hi:hi,date:p.goalDate||'',why:(p.goalWhy!=null?p.goalWhy:((p.about&&p.about.why)||'')),set:p.goalSet||''};
+   var M={has:has,goalS:has?+gs:null,conv:conv,nowS:nowS,nN:o0?o0.n:0,hiNow:(o0&&o0.hi!=null)?o0.hi:null,loNow:(o0&&o0.lo!=null)?o0.lo:null,goal:has?hiFor(+gs):null,hi:hi,date:p.goalDate||'',why:(p.goalWhy!=null?p.goalWhy:((p.about&&p.about.why)||'')),set:p.goalSet||''};
    M.need=(has&&nowS!=null)?Math.max(0,nowS-M.goalS):null;   /* strokes a round between today's level on the control chart and the goal: every round counts, none is dropped */
    var now=Date.now();M.months=M.date?(new Date(M.date+'T12:00:00').getTime()-now)/MS:null;
    var R=rounds().filter(function(r){return r&&r.date;}),cut=iso(new Date(now-864e5*90));M.rate=R.filter(function(r){return r.date>=cut;}).length/3;   /* rounds a month, from the last 90 days */
@@ -12238,11 +12273,12 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
  function looks(M){if(!M.has||M.nowS==null)return '';var rows='';   /* no current level (too few rounds): nothing to compare, so no table and no bars that would read as “already there” */MET.forEach(function(m){var k=m[0],o=ev(k),now=o&&o.avg!=null?o.avg:null,tg=k==='Score to par'?M.goalS:atLevel(window.BSTAT&&window.BSTAT[k],M.goal);if(now==null||tg==null)return;
      var low=lowB(k),gap=low?now-tg:tg-now,ok=gap<=0;rows+='<tr><td>'+E(T(MN[k][0],MN[k][1]))+'</td><td>'+fmtM(k,now,m[1],m[2])+'</td><td>'+fmtM(k,tg,m[1],m[2])+'</td><td class="'+(ok?'ok':'gap')+'">'+(ok?'✓ '+T('there','ahí'):(low?'−':'+')+Math.abs(gap).toFixed(m[1])+(m[2]?' pts':''))+'</td></tr>';
      /* the range comes along by itself: the same spread moved down by the strokes the goal needs is the least the goal asks; narrower is better. The golfer sets one number only */
-     if(k==='Score to par'&&M.hiNow!=null&&M.need>0.05)rows+='<tr><td>'+T('Your worst normal round','Tu peor vuelta normal')+'</td><td>'+fs(M.hiNow)+'</td><td>'+fs(M.hiNow-M.need)+T(' or better',' o mejor')+'</td><td class="gap">−'+M.need.toFixed(1)+'</td></tr>';});
+     if(k==='Score to par'&&M.hiNow!=null&&M.loNow!=null){var tl=window.TARGETLIM?window.TARGETLIM('Score to par',M.goal,M.goalS):null;if(tl){var wN=M.hiNow-M.loNow,wT=tl.hi-tl.lo,rt=wN/(wT||1);
+       rows+='<tr><td>'+T('Your normal range','Tu rango normal')+'</td><td>'+fs(M.loNow)+' '+T('to','a')+' '+fs(M.hiNow)+'</td><td>'+fs(tl.lo)+' '+T('to','a')+' '+fs(tl.hi)+'</td><td class="'+(rt<=1.15?'ok':'gap')+'">'+(rt<=1.15?'✓ '+T('as tight','igual de ajustado'):(Math.round(rt*10)/10)+'× '+T('as wide','más ancho'))+'</td></tr>';}}});
    var mx=Math.max.apply(null,M.parts.map(function(x){return Math.abs(Math.min(0,x.v));}).concat([0.3])),sgr='';
    M.parts.forEach(function(x){var ok=x.v>=-0.05;sgr+='<div class="gpPart"><b>'+E(x.n)+'</b><span class="gpBar">'+(ok?'':'<i style="width:'+Math.round(Math.abs(x.v)/mx*100)+'%"></i>')+'</span><em class="'+(ok?'ok':'gap')+'">'+(ok?'✓ '+T('there','ahí'):'−'+Math.abs(x.v).toFixed(1))+'</em></div>';});
    if(!rows&&!sgr)return '';
-   return '<h4>'+T('What averaging '+fs(M.goalS)+' looks like','Cómo se ve promediar '+fs(M.goalS))+'</h4><p class="gpSub">'+T('A score is the sum of these numbers. Reaching the goal means moving most of them, not one. “Now” is your current level on each control chart, every round counted; “At your goal” is the level of golfers who average that score. You set one number, the average. Golfimbul also tracks how wide your range is, because getting better means fewer bad days as well as a lower average: the worst normal round below is worked out for you.','Un score es la suma de estos números. Llegar al objetivo es mover la mayoría, no uno. “Hoy” es tu nivel actual en cada gráfico de control, contando todas las vueltas; “En tu objetivo” es el nivel de quienes promedian ese score. Vos definís un solo número, el promedio. Golfimbul también sigue qué tan ancho es tu rango, porque mejorar es tener menos días malos además de un promedio más bajo: la peor vuelta normal de abajo se calcula sola.')+'</p>'+
+   return '<h4>'+T('What averaging '+fs(M.goalS)+' looks like','Cómo se ve promediar '+fs(M.goalS))+'</h4><p class="gpSub">'+T('A score is the sum of these numbers. Reaching the goal means moving most of them, not one. “Now” is your current level on each control chart, every round counted; “At your goal” is the level of golfers who average that score. You set one number, the average. The goal is also a target for the width: getting better means fewer bad days as well as a lower average, so your normal range is compared with the range golfers at that level live inside.','Un score es la suma de estos números. Llegar al objetivo es mover la mayoría, no uno. “Hoy” es tu nivel actual en cada gráfico de control, contando todas las vueltas; “En tu objetivo” es el nivel de quienes promedian ese score. Vos definís un solo número, el promedio. El objetivo también es una meta de ancho: mejorar es tener menos días malos además de un promedio más bajo, así que tu rango normal se compara con el rango en el que viven los golfistas de ese nivel.')+'</p>'+
      (sgr?'<div class="gpParts"><div class="gpPartsH">'+T('Strokes a round to win back, against a golfer at your goal','Golpes por vuelta a recuperar, contra un golfista en tu objetivo')+'</div>'+sgr+'</div>':'')+
      (rows?'<div class="gpScroll"><table><thead><tr><th></th><th>'+T('Now','Hoy')+'</th><th>'+T('At your goal','En tu objetivo')+'</th><th>'+T('Gap','Brecha')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'');}
  function plan(M){if(!M.has||!M.date||!(M.months>0)||!(M.need>0.05)||M.nowS==null)return '';var top=M.top;if(!top.length)return '';
