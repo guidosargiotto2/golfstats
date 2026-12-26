@@ -1,6 +1,6 @@
 # Benchmark coverage: every metric against every level
 
-Source: the benchmark table inside the app (`BSTAT` in index.html), read on 2026-12-26.
+Source: the benchmark table inside the app (`BSTAT` in index.html), read on 2026-12-26, greenside rows added the same day.
 
 Legend: **value** = published or estimated row the cards use · **≈** = approximate, rounded anchor (flagged as such in the app) · **0** = strokes gained is measured against that level, so the level itself is 0 by definition · **—** = missing, no benchmark at that level.
 
@@ -38,9 +38,9 @@ Legend: **value** = published or estimated row the cards use · **≈** = approx
 |---|---|---|---|---|---|---|---|---|
 | Mistakes: 3+ from 40 | ≈ 1.6 | ≈ 2.5 | ≈ 3.5 | ≈ 4.6 | ≈ 5.5 | ≈ 6.3 | ≈ 7 | complete · approximate |
 | SG: Around green | 0 | 0 | 0 | 0 | 0 | 0 | 0 | by definition |
-| Short-game proximity (ft) | — | — | — | — | — | — | — | **no benchmark** |
-| Greenside inside 6 ft % | — | — | — | — | — | — | — | **no benchmark** |
-| Greenside outside 15 ft % | — | — | — | — | — | — | — | **no benchmark** |
+| Short-game proximity (ft) | ≈ 8 | ≈ 11 | ≈ 14.5 | ≈ 17 | ≈ 19 | ≈ 21 | ≈ 23 | complete · approximate |
+| Greenside inside 6 ft % | ≈ 53 | ≈ 42 | ≈ 34 | ≈ 30 | ≈ 27 | ≈ 25 | ≈ 23 | complete · approximate |
+| Greenside outside 15 ft % | ≈ 15 | ≈ 26 | ≈ 36 | ≈ 41 | ≈ 45 | ≈ 49 | ≈ 52 | complete · approximate |
 | Scrambling % | 59 | 54 | 46.5 | 39 | 35 | 31 | — | 1 level(s) missing |
 
 ## Putting
@@ -73,14 +73,11 @@ Legend: **value** = published or estimated row the cards use · **≈** = approx
 
 ## Summary
 
-- Metrics on cards: 27. With a full row at all 7 levels: 18. Partial rows: 4. No benchmark at all: 5.
-- Approximate rows (rounded anchors, no published row by handicap): Make rate inside 10 ft %, Missed putts inside 5 ft, Mistakes: 3+ from 40, Penalties / round.
+- Metrics on cards: 27. With a full row at all 7 levels: 21. Partial rows: 4. No benchmark at all: 2.
+- Approximate rows (rounded anchors, no published row by handicap): Greenside inside 6 ft %, Greenside outside 15 ft %, Make rate inside 10 ft %, Missed putts inside 5 ft, Mistakes: 3+ from 40, Penalties / round, Short-game proximity (ft).
 
 ### Missing entirely
 
-- **Short-game proximity (ft)**: No published proximity from inside 50 yd by handicap. Shot Scope publishes up-and-down rate and average leave by distance band; a row can be estimated from their 2023 to 2025 data.
-- **Greenside inside 6 ft %**: No published row. Can be derived from Shot Scope greenside proximity distributions (share of chips and pitches finishing inside 6 ft).
-- **Greenside outside 15 ft %**: Same source as above, share finishing outside 15 ft.
 - **Process compliance %**: Golfimbul metric, no external benchmark exists. Suggested internal target: 80% as the "process in control" line, with the player's own trailing median as the comparison.
 - **Inputs brought**: Golfimbul metric, no external benchmark. Suggested: compare to the player's own median, and to the club or coach group once there are enough rounds.
 
@@ -96,4 +93,5 @@ Legend: **value** = published or estimated row the cards use · **≈** = approx
 - Strokes gained, score to par, greens, putts: Broadie (Every Shot Counts) for the Tour, Shot Scope data by handicap for the amateur levels.
 - Penalties, missed putts inside 5 ft, blown easy saves, make rate inside 10 ft: rounded anchors from Shot Scope ranges. Shown as approximate on the card.
 - Double bogeys, par 5 bogeys, 3+ from 150: Golfimbul estimates from Shot Scope scoring distributions by handicap.
-- Mistakes: total is the five Tiger 5 rows added up.
+- Mistakes: total is the five Tiger 5 rows added up: 3-putts (Shot Scope, published), blown easy saves (Shot Scope anchor, approximate), double bogeys, par 5 bogeys and 3+ from 150 (Golfimbul estimates). So the total is partly estimated, not a published figure.
+- Short-game proximity: Shot Scope average leave inside 50 yd by handicap (scratch 11 ft, 5: 14, 10: 15, 15: 18, 20: 20, 25: 22), read at each level's handicap. Tour from the PGA Tour around-the-green proximity stat, widened to the 50 yd band. The two greenside shares are derived from that row with an exponential leave model (inside 6 ft = 1 - e^(-6/avg), outside 15 ft = e^(-15/avg)), checked against the one published Shot Scope chip distribution (5 handicap: 45% inside 5 ft, 15% outside 20 ft). Approximate until Shot Scope publishes the shares.
