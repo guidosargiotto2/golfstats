@@ -5713,7 +5713,7 @@ function statsExtra(tab){try{var R=window.ALLROUNDS?window.ALLROUNDS():[];
   if(tab==='home')return lvBlock(R,null,{part:'tiles'});   /* the opportunity is shown once, above, and in full on Improve */
   if(tab==='homeLite')return oppBlock(R,'pointer');
   if(tab==='app')return shortSideBlock(R)+lvBlock(R,null,{part:'app'});
-  if(tab==='short')return sandBlock(R)+lvBlock(R,null,{part:'short'});
+  if(tab==='short')return lvBlock(R,null,{part:'short'})+sandBlock(R);   /* sand shots are rare: the card closes the tab */
   if(tab==='putt')return puttTruths(R)+lvBlock(R,null,{part:'putt'});
   return '';}catch(e){return '';}}
 /* sand saves, taken apart with strokes gained: is it the bunker shot or the putt after it? */
@@ -8674,7 +8674,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-25 23:12:56';
+ window.__BUILD='2026-12-25 23:21:51';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
