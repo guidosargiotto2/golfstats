@@ -1312,6 +1312,7 @@ function panelHTML(sfx){return `
         <div class="chartbox" style="height:250px;flex:1;min-width:0;position:relative"><canvas id="xmr_${sfx}" role="img" aria-label="XmR individuals chart — click a point for round detail" style="cursor:pointer"></canvas></div>
         <div class="chartbox" style="height:250px;width:132px;flex:none"><canvas id="dist_${sfx}" role="img" aria-label="Distribution of values vs a normal curve"></canvas></div>
       </div>
+      <div class="xmrLeg" id="leg_${sfx}"></div>
       <div id="det_${sfx}" style="display:none;margin-top:8px;padding:12px 14px;background:var(--surface-2,#fbf9f2);border:1px solid var(--line);border-radius:10px;font-size:13.5px;line-height:1.55;color:var(--ink);position:relative"></div>
       <div style="font-size:11.5px;color:var(--ink-soft);font-family:var(--cond);letter-spacing:.03em;margin-top:4px">${LX(`tip · click any point to see that round's detail`,`tip · tocá cualquier punto para ver el detalle de esa vuelta`)} · <a href="#" onclick="window.CHARTHELP?CHARTHELP('${sfx}'):(window.TWOGOLF&&TWOGOLF.modal());return false" style="color:var(--fairway);font-weight:700">${LX('How to read this chart','Cómo leer este gráfico')}</a></div>
       <div id="dnote_${sfx}" style="font-size:12px;color:var(--ink-soft);font-family:var(--cond);letter-spacing:.03em;margin-top:6px;text-align:right"></div>
@@ -1669,6 +1670,9 @@ function goalCentre(key,goalH,goalS){try{if(goalH==null||isNaN(+goalH))return nu
    var ph={'SG: Off tee':'ott','SG: Approach':'app','SG: Around green':'atg','SG: Putting':'putt'}[key];if(ph)return d[ph];if(key==='SG: Total')return d.ott+d.app+d.atg+d.putt;if(key==='SG: Tee-to-green')return d.ott+d.app+d.atg;return null;}
  var row=window.BSTAT&&window.BSTAT[key];if(!row||!(window.GOALPLAN&&window.GOALPLAN.atLevel))return null;var v=window.GOALPLAN.atLevel(row,+goalH);return (v==null||isNaN(v))?null:v;}catch(e){return null;}}
 window.goalCentre=goalCentre;
+/* the goal level named the way the benchmarks are: a plus handicap (+3.3: averaging even par), scratch, or a handicap. An even-par average is not a scratch golfer, who averages about +2 */
+function goalLvl(h){h=Math.round(+h*10)/10;if(!isFinite(h))return '';if(h<=-0.05)return '+'+Math.abs(h).toFixed(1).replace(/\.0$/,'');if(h<0.05)return 'scratch';return 'hcp '+Math.round(h);}
+window.goalLvl=goalLvl;
 function shotsOf(r){
  if(r.hl){const LM={t:'tee',f:'fw',r:'rough',s:'sand',x:'rec',p:'putt'};return r.hl.map(a=>{const sh=[],re=/([tfrsxp])([\d.]+)(\**)/g;let m;while((m=re.exec(a[2])))sh.push({lie:LM[m[1]],dist:+m[2],pen:m[3].length});return {par:a[0],shots:sh};});}
  if(r.holes)return r.holes.filter(h=>h&&h.shots&&h.shots.length).map(h=>({par:h.par,shots:h.shots.map(x=>{var o={lie:x.lie,dist:+x.dist,pen:x.pen||0};if(x.bk)o.bk=x.bk;if(x.pred)o.pred=true;return o;})}));   /* the length-key bucket and the prediction mark travel with the shot */
@@ -2107,7 +2111,7 @@ function renderAll(){
  }
  const cats=[['ott','Off the tee'],['app','Approach'],['atg','Around green'],['putt','Putting']];
  /* the goal on the bars: strokes a golfer at the goal level gains on the chosen benchmark, by category (both from the level table, so the two gaps are comparable) */
- let gm=null,gLbl='';try{const gh=goalHcp();if(gh!=null&&window.SGL&&window.SGL.gapAt){const b=sgBase(),bh=b==='tour'?-5:+hcpOf(b),gb=window.SGL.gapAt(bh),gg=window.SGL.gapAt(gh);gm={};['ott','app','atg','putt'].forEach(k=>{gm[k]=rnd(gb[k]-gg[k],2);});const h=Math.round(gh);gLbl=LX('goal','objetivo')+' ('+(h<=0?'scratch':'hcp '+h)+')';}}catch(e){gm=null;}
+ let gm=null,gLbl='';try{const gh=goalHcp();if(gh!=null&&window.SGL&&window.SGL.gapAt){const b=sgBase(),bh=b==='tour'?-5:+hcpOf(b),gb=window.SGL.gapAt(bh),gg=window.SGL.gapAt(gh);gm={};['ott','app','atg','putt'].forEach(k=>{gm[k]=rnd(gb[k]-gg[k],2);});gLbl=LX('goal','objetivo')+' ('+goalLvl(gh)+')';}}catch(e){gm=null;}
  let sgArr=cats.map(c=>({label:c[1],v:rnd(mean(R.map(r=>r[c[0]])),2),goal:gm?gm[c[0]]:null}));
  sgArr.sort((a,b)=>a.v-b.v);
  sgArr.push({label:'Total',v:rnd(sgArr.reduce((s,a)=>s+a.v,0),2),goal:gm?rnd(sgArr.reduce((s,a)=>s+a.goal,0),2):null,total:true});
@@ -2221,14 +2225,10 @@ function xmrLine(cvId,o){ // o:{v,cenA,upA,loA,cols,rad,pbc,pbw,lo,hi,cnt,breaks
     lbl(o.cenA[n-1],F.inkSoft,true,true);   /* the centre at the left end, the limits at the right: away from the last point */if(!o.noLim){lbl(o.upA[n-1],o.cusum?'#8a63d2':F.clay,true);if(o.cusum||!o.cnt||o.loA.some(x=>x>0))lbl(o.loA[n-1],o.cusum?'#1f7a4d':F.clay,false);}ctx.restore();ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}}catch(e){}
   if(o.cusum&&o.zones){ctx.save();ctx.textAlign='left';ctx.font="600 10px 'Optima',sans-serif";ctx.textBaseline='top';ctx.fillStyle='rgba(138,99,210,.9)';ctx.fillText('▲ '+o.zones[0],mL+4,mT+2);
     ctx.textBaseline='bottom';ctx.fillStyle='rgba(31,122,77,.95)';ctx.fillText('▼ '+o.zones[1],mL+4,H-mB-2);ctx.restore();ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}
-  if(o.ref!=null){const yr=yOf(o.ref);ctx.strokeStyle='#b8862b';ctx.lineWidth=1.6;ctx.setLineDash([2,2]);ctx.beginPath();ctx.moveTo(mL,yr);ctx.lineTo(W-mR,yr);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#8a6410';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.font="700 9px 'Optima',sans-serif";ctx.fillText(LX('Tour avg ','Prom. Tour ')+o.ref,mL+3,yr-2);ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}
+  if(o.ref!=null){const yr=yOf(o.ref);ctx.strokeStyle='#b8862b';ctx.lineWidth=1.6;ctx.setLineDash([2,2]);ctx.beginPath();ctx.moveTo(mL,yr);ctx.lineTo(W-mR,yr);ctx.stroke();ctx.setLineDash([]);}
   if(o.goal&&o.goal.v!=null){const yg=yOf(o.goal.v);ctx.strokeStyle='#b8862b';ctx.lineWidth=1.6;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(mL,yg);ctx.lineTo(W-mR,yg);ctx.stroke();ctx.setLineDash([]);
-    ctx.save();ctx.fillStyle='#8a6410';ctx.font="700 9px 'Optima',sans-serif";ctx.textAlign='right';ctx.textBaseline=(yg<mT+14)?'top':'bottom';const tw=ctx.measureText(o.goal.lbl).width+8,xg=W-mR-2;
-    ctx.fillStyle='rgba(255,253,247,.85)';ctx.fillRect(xg-tw,(yg<mT+14)?yg+2:yg-13,tw,12);ctx.fillStyle='#8a6410';ctx.fillText(o.goal.lbl,xg-4,(yg<mT+14)?yg+3:yg-2);ctx.restore();
     /* the target limits: the width a golfer at the goal level lives inside, as two fine gold dotted lines; the goal is a target for the spread too */
-    if(o.goal.lo!=null&&o.goal.hi!=null){const y1=yOf(o.goal.hi),y2=yOf(o.goal.lo);ctx.save();ctx.fillStyle='rgba(184,134,43,.06)';ctx.fillRect(mL,Math.min(y1,y2),W-mL-mR,Math.abs(y2-y1));ctx.strokeStyle='#b8862b';ctx.lineWidth=1;ctx.setLineDash([1,3]);[y1,y2].forEach(yy=>{ctx.beginPath();ctx.moveTo(mL,yy);ctx.lineTo(W-mR,yy);ctx.stroke();});ctx.setLineDash([]);
-      ctx.fillStyle='#8a6410';ctx.font="700 8.5px 'Optima',sans-serif";ctx.textAlign='right';ctx.textBaseline='top';ctx.fillText(LX('Goal limits','Límites del objetivo'),W-mR-4,Math.min(y1,y2)+2);ctx.restore();}
-    ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";ctx.textBaseline='middle';}
+    if(o.goal.lo!=null&&o.goal.hi!=null){const y1=yOf(o.goal.hi),y2=yOf(o.goal.lo);ctx.save();ctx.fillStyle='rgba(184,134,43,.06)';ctx.fillRect(mL,Math.min(y1,y2),W-mL-mR,Math.abs(y2-y1));ctx.strokeStyle='#b8862b';ctx.lineWidth=1;ctx.setLineDash([1,3]);[y1,y2].forEach(yy=>{ctx.beginPath();ctx.moveTo(mL,yy);ctx.lineTo(W-mR,yy);ctx.stroke();});ctx.setLineDash([]);ctx.restore();}}
   ctx.strokeStyle=F.blue;ctx.lineWidth=2;ctx.beginPath();o.v.forEach((val,i)=>{const x=xOf(i),y=yOf(val);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
   o.v.forEach((val,i)=>{const x=xOf(i),y=yOf(val);ctx.beginPath();ctx.arc(x,y,o.rad[i],0,7);ctx.fillStyle=o.cols[i];ctx.fill(); if(o.pbw[i]){ctx.lineWidth=o.pbw[i];ctx.strokeStyle=o.pbc[i];ctx.stroke();}});
   ctx.restore();
@@ -2291,9 +2291,9 @@ function drawXmr(sfx){
  if(ref!=null){if(ref<lo)lo=ref-(hi-lo)*0.06;if(ref>hi)hi=ref+(hi-lo)*0.06;}
  /* the goal on the chart, as on the tiles: the average of golfers at the goal level; the range stretches so the line is always in view */
  let goal=null;try{const GM=window.GOALPLAN&&window.GOALPLAN.model&&window.GOALPLAN.model();if(GM&&GM.has&&GM.goal!=null){const gv=goalCentre(key,GM.goal,GM.goalS);
-   if(gv!=null&&isFinite(gv)){const h=Math.round(GM.goal),u=/%/.test(key)?'%':/\(ft\)/.test(key)?' ft':'';goal={v:gv,lbl:LX('Goal','Objetivo')+' ('+(h<=0?'scratch':'hcp '+h)+') '+((key==='Score to par'&&Math.abs(gv)<0.05)?'E':fmtN(gv)+u)};
+   if(gv!=null&&isFinite(gv)){const u=/%/.test(key)?'%':/\(ft\)/.test(key)?' ft':'';goal={v:gv,level:goalLvl(GM.goal),lbl:LX('Goal','Objetivo')+' ('+goalLvl(GM.goal)+') '+((key==='Score to par'&&Math.abs(gv)<0.05)?'E':fmtN(gv)+u)};
      if(gv<lo)lo=gv-(hi-lo)*0.06;if(gv>hi)hi=gv+(hi-lo)*0.06;
-     const tl=targetLimits(key,GM.goal,gv);if(tl){goal.lo=tl.lo;goal.hi=tl.hi;goal.sig=tl.sig;goal.level=(h<=0?'scratch':'hcp '+h);if(tl.lo<lo)lo=tl.lo-(hi-lo)*0.04;if(tl.hi>hi)hi=tl.hi+(hi-lo)*0.04;}}}}catch(e){goal=null;}
+     const tl=targetLimits(key,GM.goal,gv);if(tl){goal.lo=tl.lo;goal.hi=tl.hi;goal.sig=tl.sig;goal.level=goalLvl(GM.goal);if(tl.lo<lo)lo=tl.lo-(hi-lo)*0.04;if(tl.hi>hi)hi=tl.hi+(hi-lo)*0.04;}}}}catch(e){goal=null;}
  if(!isFinite(lo)||!isFinite(hi)||hi<=lo){lo=Math.min(...v)-1;hi=Math.max(...v)+1;}
  const SIG='#8a63d2', SIGB='#4a3aa7';
  const RST=new Set();(S.signals||[]).filter(x=>!x.note).forEach(x=>(x.pts||[]).forEach(p=>RST.add(p)));const NOTE=i=>S.sigSet.has(i)&&!RST.has(i);   /* a pattern to watch, not a reset */
@@ -2307,6 +2307,11 @@ function drawXmr(sfx){
  const brkArr=(S.breaks||[]).slice(1);
  const brkLabels=brkArr.map((_,bi)=>confSig[bi]?(SLBLc[confSig[bi].type]||confSig[bi].type):'');
  xmrLine('xmr_'+sfx,{v,cenA,upA,loA,cols,pbc,pbw,rad,lo,hi,cnt,breaks:brkArr,brkLabels,key,ref,goal,prov:PROV});
+ /* the legend: every reference line on the chart named here, so the canvas carries no text over the points */
+ try{const lg=document.getElementById('leg_'+sfx);if(lg){const u=/%/.test(key)?'%':/\(ft\)/.test(key)?' ft':'',sgn=key==='Score to par'||/^SG: /.test(key),fv=x=>(key==='Score to par'&&Math.abs(x)<0.05)?'E':(sgn&&x>0?'+':'')+fmtN(rnd(x,1))+u;
+   const it=[['avg',LX('your average','tu promedio')],['lim',LX('your limits','tus límites')]];if(ref!=null)it.push(['ref',LX('Tour average','Promedio Tour')+' '+fv(ref)]);
+   if(goal&&goal.v!=null){it.push(['goal',LX('Goal','Objetivo')+' ('+goal.level+') '+fv(goal.v)]);if(goal.lo!=null)it.push(['tgt',LX('Goal limits','Límites del objetivo')+' '+fv(goal.lo)+' '+LX('to','a')+' '+fv(goal.hi)]);}
+   lg.innerHTML=it.map(x=>'<span><i class="lg-'+x[0]+'"></i>'+x[1]+'</span>').join('');}}catch(e){}
  if(MRSHOW){
    const mrCen=S.mr.map((_,k)=>rnd(S.segOf(k+1).mrb,2)),mrUcl=S.mr.map((_,k)=>rnd(S.segOf(k+1).mrucl,2));
    const mrC=S.mr.map((x,k)=>x>S.segOf(k+1).mrucl?F.amber:F.blue),mrR=S.mr.map((x,k)=>x>S.segOf(k+1).mrucl?5.5:3);
@@ -8654,7 +8659,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-25 22:12:37';
+ window.__BUILD='2026-12-25 22:22:38';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -10858,7 +10863,7 @@ th.mcH.scMiss::after{display:none}th.mcH .mcGap{display:inline-block!important;w
  function bmOf(k){try{var b=(typeof sgBase==='function')?sgBase():'tour',i=['tour','scratch0','s80','s85','s90','s95','s100'].indexOf(b),row=BSTAT[k];if(i<0||!row||row[i]==null)return null;return {v:row[i],lbl:b==='tour'?T('PGA Tour pro','Profesional del PGA Tour'):b==='scratch0'?'Scratch':T(hcpOf(b)+' handicap','Hándicap '+hcpOf(b))};}catch(e){return null;}}
  /* the goal, read on each number: the level of golfers whose average score is the goal (one model per render, it is costly) */
  function goalAt(k){try{var GM=CACHE.__gm===undefined?(CACHE.__gm=(window.GOALPLAN&&window.GOALPLAN.model&&window.GOALPLAN.model())||null):CACHE.__gm;if(!GM||!GM.has||GM.goal==null)return null;
-   var v=goalCentre(k,GM.goal,GM.goalS);if(v==null||isNaN(v))return null;var h=Math.round(GM.goal);return {v:v,txt:(k==='Score to par'&&Math.abs(v)<0.05)?'E':null,lbl:T('Goal','Objetivo')+' ('+(h<=0?'scratch':'hcp '+h)+')'};}catch(e){return null;}}   /* an even-par goal reads E, as it was typed */
+   var v=goalCentre(k,GM.goal,GM.goalS);if(v==null||isNaN(v))return null;return {v:v,txt:(k==='Score to par'&&Math.abs(v)<0.05)?'E':null,lbl:T('Goal','Objetivo')+' ('+goalLvl(GM.goal)+')'};}catch(e){return null;}}   /* an even-par goal reads E, as it was typed */
  function tile(o,big){if(!o)return '';var c=fcol(o),k=o.k;var bm=o.avg!=null?bmOf(k):null,bmC=bm?(((o.avg<bm.v)===lowerBetter(k))?'up':'dn'):'';var gl=goalAt(k),glC=(gl&&o.avg!=null)?(((o.avg<gl.v)===lowerBetter(k))?'up':'dn'):'';
    var lvR=null;try{var BC0=CACHE.__bc===undefined?(CACHE.__bc=boardCalc()||null):CACHE.__bc;if(BC0)lvR=BC0.rows.filter(function(r){return r.a[3]===k;})[0]||null;}catch(e){lvR=null;}
    var flOn=o.flag&&!snoozed(k),att=(flOn&&!o.flag.good)||(lvR&&lvR.st==='bad'),good=!att&&flOn&&o.flag.good;
