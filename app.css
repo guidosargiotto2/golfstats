@@ -2147,7 +2147,7 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 .lgscope .prjCard.real{border-left-color:var(--fairway)}.lgscope .prjCard.worse{border-left-color:#b5542a}.lgscope .prjCard.none{border-left-color:var(--sand-deep)}
 .lgscope .prjK{font-family:var(--cond);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7d6324;font-weight:700;margin-bottom:6px}
 .lgscope .prjCard h3{margin:0 0 8px;font-size:22px;line-height:1.2;font-weight:700}.lgscope .prjCard h3 b{color:var(--fairway)}
-.lgscope .prjCard p{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--ink)}
+.lgscope .prjCard p{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--ink)}.lgscope .prjWhere{padding:8px 12px;border-left:3px solid #b8862b;background:rgba(184,134,43,.08);border-radius:0 8px 8px 0}
 .lgscope .prjMeter{display:flex;gap:4px;margin:4px 0 12px;max-width:360px}.lgscope .prjMeter i{flex:1;height:7px;border-radius:4px;background:#e9e2cd;transition:background .3s}.lgscope .prjMeter i.on{background:var(--pine)}
 .lgscope .prjBtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.lgscope .prjAlt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-family:var(--cond);font-size:13px;color:var(--ink-soft)}.lgscope .prjAlt .prjLink{padding:2px 0}
 .lgscope .prjLink{background:none;border:0;padding:4px 0;font-family:var(--cond);font-size:13.5px;color:var(--pine);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lgscope .prjLink:hover{color:var(--fairway)}

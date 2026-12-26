@@ -56,4 +56,20 @@ const w = P.close(P.start({ leak: pr, ref: 'goal', base: b, drill: 'd1', today: 
 check('just started: baseline and target, the next 8 rounds count', /Your next 8 full rounds count/.test(P.say(P.start({ leak: pr, ref: 'goal', base: b, drill: 'd1', today: '2026-12-24' }), 'en')));
 check('closed early with no rounds: no change yet', w.closed.verdict === 'none' && /no change yet/.test(P.say(w, 'en')));
 check('"worse" never blames: asks what was different', /Something was different/.test(P.say(Object.assign({}, closed, { closed: { verdict: 'worse', mean: -2.2, at: 'x' } }), 'en')));
+/* the swings project: the typical miss from your own average, read the same way. A round's value is minus its miss from the frozen centre, so "higher" means tighter */
+const stps = [4, 9, 2, 12, 6, 1, 8, 10, 3, 7];   // mean 6.2, misses 2.2 2.8 4.2 5.8 0.2 5.2 1.8 3.8 3.2 0.8 → typical 3.0
+const sb = P.spreadBaseline(stps, 1.8);
+check('spread baseline: the centre, the typical miss and the goal level\'s typical miss (0.8 sigma)', sb && sb.centre === 6.2 && sb.mean === -3 && sb.goalMiss === 1.44 && sb.n === 10, sb);
+check('spread baseline needs 8 rounds', P.spreadBaseline([1, 2, 3], 2) === null);
+check('a round\'s value is minus its miss from the centre', P.spreadValue(sb, 9.2) === -3 && P.spreadValue(sb, 6.2) === 0);
+const sp = P.startSpread({ base: sb, ref: 'goal', drill: 'd1', today: '2026-12-24', where: { k: 'Mistakes: 3-putts', lbl: ['three-putts', 'tres putts'] } });
+check('the swings project targets halfway from the typical miss to the goal level\'s', sp.kind === 'spread' && sp.target === 0.8 && sp.where.k === 'Mistakes: 3-putts', sp);
+check('just started, in golf words: typical miss, goal level, target', /miss your average by 3\.0 strokes.*golfer at your goal level.*1\.4.*[Tt]arget 2\.2/.test(P.say(sp, 'en')) && /3,0|3\.0/.test(P.say(sp, 'es')), P.say(sp, 'en'));
+for (let i = 0; i < 8; i++) P.addRound(sp, { id: 's' + i, date: '2027-01-0' + (i + 1), holesPlayed: 18, holes: [{}] }, -1.2);
+const spc = P.close(sp, '2027-01-09');
+check('tighter rounds close as real change, said as a tighter game', spc.closed.verdict === 'real' && /tighter/.test(P.say(spc, 'en')) && /3\.0 → 1\.2/.test(P.say(spc, 'en')), P.say(spc, 'en'));
+check('wider is said as wider, never blamed', /[Ww]ider/.test(P.say(Object.assign({}, spc, { closed: { verdict: 'worse', mean: -4.4, n: 8, at: 'x' } }), 'en')));
+/* the bigger job: the average when its gap passes one sigma of the goal level; the swings when the width is 1.3 times the goal's */
+check('jobOf: both, spread, average, none', P.jobOf(3, 2.4, 1.4) === 'both' && P.jobOf(1, 2.4, 1.4) === 'spread' && P.jobOf(3, 2.4, 1.1) === 'average' && P.jobOf(1, 2.4, 1.1) === 'none');
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
