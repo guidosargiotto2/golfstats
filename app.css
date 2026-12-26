@@ -2246,3 +2246,4 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 .dpTop{margin:4px 0 12px}.dpTop .clbSvg{width:100%;height:auto;display:block;margin:6px 0}.dpTop .clbA{font:600 10px var(--cond);fill:#6b6756}.dpTop .clbTopK{font:700 10.5px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:#66614f}
 #rsheet .rsFvd u{text-decoration:none}
 .heat.one td.band,.heat.one th.bandh{width:1%;white-space:nowrap}.heat td .hb{height:4px;bottom:3px}
+.xiXtra .dpBlock{margin-top:0}.xiXtra .dpBlock h3{font:700 15px var(--serif);color:var(--pine);margin:0 0 8px}
