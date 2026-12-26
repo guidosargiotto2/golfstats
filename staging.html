@@ -47,10 +47,6 @@ html.chFsOn,html.chFsOn body{overflow:hidden}
 #landing .hero .lEarly{background:transparent!important;box-shadow:none!important;border:1px solid rgba(15,58,44,.25);color:var(--pine)!important;padding:10px 14px 9px!important}#landing .hero .lEarly .lEarlyT>b,#landing .hero .lEarly .lEarlyT strong{color:var(--pine)!important;font-size:16px!important}#landing .hero .lEarly .lEarlyBar{background:rgba(15,58,44,.12)!important;height:4px!important}#landing .hero .lEarly #lEarlyB{background:var(--fairway)!important}
 #landing .tiers .tier.plus .tierGo,#landing .tiers .tier.pro .tierGo{color:#f6f2e7;border-color:rgba(246,242,231,.65)}
 #view-ledger .ledsrc.im{background:none!important;border:none!important;padding:0!important;box-shadow:none!important;font:400 10.5px var(--cond)!important;letter-spacing:.02em!important;text-transform:lowercase!important;color:#9a957f!important}
-#view-ledger .ledrow .ledMid{display:flex!important;flex:0 0 auto!important;padding:0 6px!important}
-#view-ledger .ledhead .ledMid{display:flex!important;flex:0 0 auto!important;padding:0 6px!important}
-@media(max-width:1319px){#view-ledger .ledrow .lsT5::before{content:"T5 ";font-weight:400;font-size:11px;color:var(--ink-soft);letter-spacing:.04em}}
-#view-ledger .ledrow,#view-ledger .ledhead{max-width:860px}
 .selTix{margin:14px 0 4px}.selTix.need .tixAsk{outline:2px solid #c9981f;outline-offset:4px;border-radius:12px}
 .pfTix{grid-column:1/-1}.pfTixP{margin:0 0 10px;font-size:13px;color:#4d4a3d}.pfTixR{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:4px 8px;margin-bottom:10px;align-items:center}.pfTixR input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:600 14px var(--cond);background:#fff}.pfTixR button{width:40px;height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#c2502e;cursor:pointer}.pfTixR small{grid-column:1/-1;font-size:12px;color:#66614f}
 .pfTixA{display:flex;gap:10px;flex-wrap:wrap}.pfTixA button{border:1px solid var(--pine);border-radius:9px;background:transparent;color:var(--pine);padding:9px 14px;font:700 12px var(--cond);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
@@ -1573,7 +1569,7 @@ function hcpPartsHTML(rows,one){var es=window.__LANG==='es',T=function(a,b){retu
  var fmt=function(h){var v=Math.round(h*10)/10;return v.toFixed(1);};   /* an index as the golfer reads it: -2.7, not +2.7 */
  var real=null;try{real=playerHI();}catch(e){}real=(real!=null&&real!==''&&!isNaN(+real))?+real:null;
  /* the scale fits the numbers: a little room either side, never a long empty stretch */
- var goal=(typeof PROF!=='undefined'&&PROF.goalHI!=null&&PROF.goalHI!==''&&!isNaN(+PROF.goalHI))?+PROF.goalHI:null;
+ var goal=goalHcp();   /* the goal as a handicap level: from the score goal when there is one, else the older index goal */
  var vals=K.map(function(k){return H[k];}).concat([Ht]).concat(real!=null?[real]:[]).concat(goal!=null?[goal]:[]),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
  var lo=Math.floor(mn-1),hi=Math.ceil(mx+1);if(hi-lo<6){var c=(hi+lo)/2;lo=Math.floor(c-3);hi=lo+6;}
  var X=function(h){return 100*(h-lo)/(hi-lo);},step=(hi-lo)>12?4:2,ticks=[];for(var t=Math.ceil(lo/step)*step;t<=hi;t+=step)ticks.push(t);
@@ -1695,10 +1691,14 @@ function benchAutoKey(){var hi=null;try{var x=window.SGE&&window.SGE.hi();if(x!=
 function benchStored(){if(window.VIEWAS)return VIEWAS.bench||'';var b='';try{b=localStorage.getItem('gs-bench2::'+(localStorage.getItem('app-user')||''))||'';}catch(e){}return (b==='tour'||BENCH_H[b]!=null)?b:'';}   /* each account keeps its own benchmark on a shared browser; the old "my handicap" and "my goal" choices now follow the handicap */
 function sgBase(){return benchStored()||benchAutoKey();}
 /* recommendations aim at the golfer's goal: with a goal handicap set, "what to work on" is measured against a golfer of that handicap; without one, against the chosen benchmark */
-function recBench(){try{var g=(typeof PROF!=='undefined'&&PROF)?PROF.goalHI:null;if(g!=null&&g!==''&&!isNaN(+g))return 'goal';}catch(e){}return sgBase();}
-function goalTxt(es){var g=+PROF.goalHI,t=g<0?'+'+Math.abs(g):String(g);return es?'tu objetivo (hándicap '+t+')':'your goal (handicap '+t+')';}
+/* the goal as a handicap level, one reading for every chart and recommendation: the level whose average score is the score goal, or the older index goal */
+function goalHcp(){try{var GM=window.GOALPLAN&&window.GOALPLAN.model&&window.GOALPLAN.model();if(GM&&GM.has&&GM.goal!=null&&isFinite(GM.goal))return Math.round(GM.goal*10)/10;}catch(e){}
+ try{var g=(typeof PROF!=='undefined'&&PROF)?PROF.goalHI:null;if(g!=null&&g!==''&&!isNaN(+g))return +g;}catch(e){}return null;}
+window.goalHcp=goalHcp;
+function recBench(){return goalHcp()!=null?'goal':sgBase();}
+function goalTxt(es){var g=goalHcp(),t=g<0?'+'+Math.abs(g):String(g);return es?'tu objetivo (hándicap '+t+')':'your goal (handicap '+t+')';}
 window.recBench=recBench;
-function benchH(r,b){if(BENCH_H[b]!=null)return BENCH_H[b];if(b==='goal')return +PROF.goalHI;return refHI(r);}
+function benchH(r,b){if(BENCH_H[b]!=null)return BENCH_H[b];if(b==='goal'){var g=goalHcp();return g!=null?g:+PROF.goalHI;}return refHI(r);}
 function benchName(b,es){return b==='tour'?(es?'un profesional del PGA Tour':'a PGA Tour pro'):b==='scratch0'?(es?'un scratch':'a scratch golfer'):BENCH_H[b]!=null?(es?'un hándicap '+hcpOf(b):'a '+hcpOf(b)+' handicap'):(es?'tu hándicap':'your handicap');}
 window.benchName=benchName;
 function refHI(r){if(r.hi!=null&&!isNaN(+r.hi))return +r.hi;try{if(r.date&&window.hiAt){const a=window.hiAt(r.date);if(a!=null)return a;}}catch(e){}   /* the index the golfer had that day */
@@ -2090,9 +2090,12 @@ function renderAll(){
    else document.getElementById('focusRec').innerHTML=LX(`<strong style="color:var(--pine)">Where to work:</strong> your biggest leak is <b>${leak.n}</b> (avg ${sgn(leak.v)} a round), and your most common mistake is <b>${mAvg.n}</b> (${rnd(mAvg.v,1)} per round). Keep leaning on your ${strength.n} — that's your strength.`,`<strong style="color:var(--pine)">Dónde trabajar:</strong> tu mayor pérdida es <b>${TRX(leak.n)}</b> (prom. ${sgn(leak.v)} por vuelta), y tu error más frecuente es <b>${TRX(mAvg.n)}</b> (${rnd(mAvg.v,1)} por vuelta). Seguí apoyándote en ${TRX(strength.n)} — es tu fortaleza.`);}
  }
  const cats=[['ott','Off the tee'],['app','Approach'],['atg','Around green'],['putt','Putting']];
- let sgArr=cats.map(c=>({label:c[1],v:rnd(mean(R.map(r=>r[c[0]])),2)}));
+ /* the goal on the bars: strokes a golfer at the goal level gains on the chosen benchmark, by category (both from the level table, so the two gaps are comparable) */
+ let gm=null,gLbl='';try{const GM=window.GOALPLAN&&window.GOALPLAN.model&&window.GOALPLAN.model();if(GM&&GM.has&&GM.goal!=null&&window.SGL&&window.SGL.gapAt){const b=sgBase(),bh=b==='tour'?-5:+hcpOf(b),gb=window.SGL.gapAt(bh),gg=window.SGL.gapAt(GM.goal);gm={};['ott','app','atg','putt'].forEach(k=>{gm[k]=rnd(gb[k]-gg[k],2);});const h=Math.round(GM.goal);gLbl=LX('goal','objetivo')+' ('+(h<=0?'scratch':'hcp '+h)+')';}}catch(e){gm=null;}
+ let sgArr=cats.map(c=>({label:c[1],v:rnd(mean(R.map(r=>r[c[0]])),2),goal:gm?gm[c[0]]:null}));
  sgArr.sort((a,b)=>a.v-b.v);
- sgArr.push({label:'Total',v:rnd(sgArr.reduce((s,a)=>s+a.v,0),2),total:true});
+ sgArr.push({label:'Total',v:rnd(sgArr.reduce((s,a)=>s+a.v,0),2),goal:gm?rnd(sgArr.reduce((s,a)=>s+a.goal,0),2):null,total:true});
+ if(gm)sgArr.goalLbl=gLbl;
  {const denom=sgArr.filter(a=>!a.total).reduce((s,a)=>s+Math.abs(a.v),0)||1; sgArr.forEach(a=>{if(!a.total)a.pct=Math.round(Math.abs(a.v)/denom*100);});}
  hBar('sgBar',sgArr);
  const mcats=[['p3','3-putts',F.blue],['db','Double bogeys',F.clay],['bp5','Bogey par-5',F.sand],['f150','Bogey with 9-iron or less',F.moss],['fx','Blown easy saves',F.pine]];
@@ -2387,6 +2390,7 @@ function hBar(cvId,arr){ // arr:[{label,v}] ascending
   const cv=document.getElementById(cvId); const g=cvInit(cv,()=>hBar(cvId,arr)); if(!g)return; const {ctx,W,H}=g;
   const mL=104,mR=48,mT=8,mB=24, pw=W-mL-mR, ph=H-mT-mB, n=arr.length;
   const worst=Math.min(0,...arr.map(a=>a.v)); let lo=worst-0.4, hi=Math.max(0.15,...arr.map(a=>a.v))+0.2;
+  const goals=arr.map(a=>a.goal).filter(v=>v!=null&&isFinite(v));if(goals.length){lo=Math.min(lo,Math.min(...goals)-0.3);hi=Math.max(hi,Math.max(...goals)+0.3);}
   const xOf=v=>mL+(v-lo)/((hi-lo)||1)*pw, x0=xOf(0), rowh=ph/n, bh=Math.min(22,rowh*0.58);
   const shade=v=>{if(v>=0)return F.fairway;const t=worst<0?v/worst:0;const c1=[224,138,102],c2=[146,50,24];const m=c1.map((a,i)=>Math.round(a+(c2[i]-a)*t));return `rgb(${m[0]},${m[1]},${m[2]})`;};
   ctx.textAlign='center';ctx.textBaseline='top';
@@ -2402,7 +2406,10 @@ function hBar(cvId,arr){ // arr:[{label,v}] ascending
     const fits=a.v<0?(x-8-tw>=mL+2):(x+8+tw<=W-2);
     if(fits){ctx.fillStyle=a.total?totCol:(a.v<0?'#8f3418':'#1c5e3b');ctx.textAlign=a.v<0?'right':'left';ctx.fillText(valTxt, a.v<0? x-8 : x+8, cy);}
     else{ctx.fillStyle='#fff';ctx.textAlign=a.v<0?'left':'right';ctx.fillText(valTxt, a.v<0? x+8 : x-8, cy);}
+    /* the goal: a gold tick through the row where a golfer at the goal level would sit */
+    if(a.goal!=null&&isFinite(a.goal)){const gx=xOf(a.goal);ctx.save();ctx.strokeStyle='#b8862b';ctx.lineWidth=2;ctx.setLineDash([3,2]);ctx.beginPath();ctx.moveTo(gx,cy-rowh/2+3);ctx.lineTo(gx,cy+rowh/2-3);ctx.stroke();ctx.restore();}
     ctx.font="11px 'Optima','Segoe UI',Candara,sans-serif";});
+  if(arr.goalLbl){ctx.save();ctx.font="700 9px 'Optima',sans-serif";ctx.fillStyle='#8a6410';ctx.textAlign='right';ctx.textBaseline='top';ctx.fillText('\u2506 '+arr.goalLbl,W-2,1);ctx.restore();}
 }
 function stackBar(cvId,mcats){const keep=R;if(R.some(r=>r.t5part)&&R.some(window.T5FULL))R=R.filter(window.T5FULL);try{stackBar0(cvId,mcats);}finally{R=keep;}}   /* once there are rounds with all five, the chart shows only those */
 function stackBar0(cvId,mcats){
@@ -2536,7 +2543,7 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
    var ip=(window.LGR&&window.LGR.inProgress)?window.LGR.inProgress():null,ES=window.__LANG==='es';
    /* the round in progress is a row like the others (same cells, same widths), only coloured and labelled; a tap resumes it */
    var ipH=ip?'<div class="ledrow ledIP" data-ip="1" title="'+(ES?'Seguir cargando':'Keep logging')+'"><div class="ledL"><span class="leddate">'+esc(ip.date||'')+'</span><span class="ledcourse">'+esc(ip.course||'')+' <span class="ledIPb">● '+(ES?'En curso':'In progress')+'</span></span></div>'+ledStrip({holes:ip.holes||[]},'<span class="ledsc">'+ip.strokes+' <small>('+ip.done+'/'+ip.of+')</small></span>')+'<div class="ledR"><span class="ledsg"><em>SG </em>·</span><span class="ledsrc lg">'+(ES?'Seguir':'Resume')+' →</span></div></div>':'';
-    {var sl=document.getElementById('ledIPslot');if(!sl){sl=document.createElement('div');sl.id='ledIPslot';el.parentNode.insertBefore(sl,el);}sl.innerHTML=ipH;
+    {var sl=document.getElementById('ledIPslot');if(!sl){sl=document.createElement('div');sl.id='ledIPslot';el.parentNode.insertBefore(sl,el);}else if(sl.parentNode!==el.parentNode)el.parentNode.insertBefore(sl,el);sl.innerHTML=ipH;
      var fcs=document.getElementById('ledFc');if(!fcs){fcs=document.createElement('div');fcs.id='ledFc';sl.parentNode.insertBefore(fcs,sl);}fcs.innerHTML=window.forecastHTML?forecastHTML('ledFcCard'):'';}
     {var sl=document.getElementById('ledIPslot');var ipr=sl.querySelector('[data-ip]');if(ipr)ipr.onclick=function(){if(window.showView)window.showView('log');setTimeout(function(){var br=document.getElementById('btnResume');if(br)br.click();},60);};}   /* the round in progress heads the list in every mode, even before the first saved round */
    if(gw)gw.style.display=(mode==='list'&&all.length)?'':'none';
@@ -2556,14 +2563,15 @@ window.saveLoggedRounds=function(a){try{save(uckey(),a||[]);if(PLAYER===(localSt
    var _es=window.__LANG==='es',_hn=function(a,b){var o='';for(var i=a;i<=b;i++)o+='<i>'+i+'</i>';return '<span class="lsH">'+o+'</span>';};
    el.innerHTML='<div class="ledcount">'+all.length+' '+T('rounds')+'</div>'+(all.length?'<div class="ledhead" aria-hidden="true"><div class="ledL"><span class="leddate">'+(_es?'Fecha':'Date')+'</span><span class="ledcourse">'+(_es?'Cancha':'Course')+'</span></div><div class="ledMid"><span class="ledsc">Score</span><span class="lsT5">Tiger 5</span></div><div class="ledR"><span class="ledsg">'+(_es?'Strokes gained':'Strokes gained')+'</span><span class="ledsrc"></span></div></div>':'')+all.map(function(o,i){var r=o.r,stp=(r.stp>=0?'+':'')+r.stp,sg=r.sgtot,card=(o.src==='logged'&&r.holes),icard=(!card&&r.hl);
      return '<div class="ledrow" data-li="'+i+'">'+
-       '<div class="ledL"><span class="leddate">'+r.date+'</span><span class="ledcourse">'+esc(r.course||'')+'</span></div>'+ledStrip(r,'<span class="ledsc">'+r.score+' <small>('+stp+')</small></span>')+
+       '<div class="ledL"><span class="leddate">'+r.date+'</span><span class="ledcourse">'+esc(r.course||'')+'</span></div>'+ledStrip(r,'<span class="ledsc">'+r.score+' <small class="'+(r.stp>0?'ov':r.stp<0?'un':'ev')+'">'+(r.stp===0?'E':stp)+'</small></span>')+
        '<div class="ledR">'+
        '<span class="ledsg '+((sg!=null&&sg<0)?'sg-neg':'sg-pos')+'"><em>SG </em>'+(sg!=null?fmt(sg):'·')+'</span>'+
-       '<span class="ledsrc '+(o.src==='logged'?'lg':'im')+'">'+(o.src==='logged'?'':T(o.src))+'</span>'+
+       '<span class="ledsrc '+(o.src==='logged'?'lg':'im')+'">'+(o.src==='logged'?T('shot by shot','tiro a tiro'):T('card','tarjeta'))+'</span>'+
        /* no separate Review: the scorecard already holds the round against your normal */
        '</div>'+
        '<div class="leddet" id="leddet_'+i+'" style="display:none"></div></div>';
    }).join('');
+   try{var slI=document.getElementById('ledIPslot');if(slI&&slI.innerHTML){var hd0=el.querySelector('.ledhead');el.insertBefore(slI,hd0?hd0.nextSibling:el.firstChild);}}catch(e){}   /* the round in progress: first row of the sheet */
    el.querySelectorAll('.ledrow:not([data-ip])').forEach(function(row){row.addEventListener('click',function(ev){
      var i=+row.getAttribute('data-li'),o=all[i],r=o.r;
      if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.ledrev')){if(window.LGR&&window.LGR.review)window.LGR.review(o.src==='logged'?r.id:{date:r.date,score:r.score,course:r.course});return;}
@@ -8620,7 +8628,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2026-12-25 21:03:16';
+ window.__BUILD='2026-12-25 21:18:23';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -12277,7 +12285,8 @@ section.ppHero .ppGo{display:inline-block;margin-top:8px;color:var(--fairway,#1f
    try{if(typeof saveProf==='function')saveProf();}catch(e){}}
  document.addEventListener('change',function(e){var k=e.target&&e.target.getAttribute&&e.target.getAttribute('data-gp');if(!k||!e.target.closest('#goalBox'))return;e.stopPropagation();save(k,e.target.value);draw();},true);
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#goalBox');if(!b)return;e.stopPropagation();var q=e.target.closest('[data-gpq]');if(q){var d=new Date();d.setMonth(d.getMonth()+(+q.getAttribute('data-gpq')));save('date',iso(d));draw();}},true);
- window.GOALPLAN={model:model,draw:draw,html:html,atLevel:atLevel,hiFor:hiFor};
+ var _gm=null,_gmAt=0;function modelMemo(){var now=Date.now();if(_gm&&now-_gmAt<800)return _gm;_gm=model();_gmAt=now;return _gm;}   /* the charts read the goal many times in one render: one model per 0.8 s is plenty, the panel itself always recomputes */
+ window.GOALPLAN={model:modelMemo,draw:draw,html:html,atLevel:atLevel,hiFor:hiFor};
  function mount(){var v=document.getElementById('view-practice');if(!v||document.getElementById('goalBox'))return;var hd=v.querySelector('.prWrap > .prHero');if(!hd)return;var b=document.createElement('section');b.id='goalBox';hd.insertAdjacentElement('afterend',b);draw();}
  var arm=function(){var v=document.getElementById('view-practice');if(!v){setTimeout(arm,800);return;}new MutationObserver(function(){mount();}).observe(v,{childList:true});mount();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);else arm();
