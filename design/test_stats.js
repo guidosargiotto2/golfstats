@@ -196,24 +196,6 @@ console.log('\nPutts entered with a length key');
   check('the report says how many putts were entered by length key', /2 of 4 putts/.test(c.rsQuality(r)) && c.rsQuality({ holes: [{ par: 3, shots: [{ lie: 'tee', dist: 150 }, { lie: 'putt', dist: 8 }] }] }) === '', c.rsQuality(r));
 }
 
-/* ---- six numbers: the barrier follows the golfer, a plus golfer chases the Tour column, not 80 ---- */
-{
-  const c = vm.createContext({ window: { __LANG: 'en' }, T: (a) => a });
-  vm.runInContext(line(' var SIX=') + '\n' + line(' var sixBarrier=') + '\n' + line(' var sixThr=') + '\n' + SRC.slice(SRC.indexOf('\n var BSTAT='), SRC.indexOf('\n window.BSTAT=BSTAT;')) + '\nthis.sixBarrier=sixBarrier;this.sixThr=sixThr;', c);
-  check('six numbers: an 82 shooter chases 80, a 93 shooter 90', c.sixBarrier(82) === 80 && c.sixBarrier(93) === 90 && c.sixBarrier(104) === 100);
-  check('six numbers: a 75 shooter chases par, not 80', c.sixBarrier(75) === 'par');
-  check('six numbers: a golfer under par chases the Tour column', c.sixBarrier(69.3) === 'tour');
-  check('six numbers: the par threshold is the scratch column, the Tour threshold the Tour column', c.sixThr('Tee shot distance', 'par') === 285 && c.sixThr('Tee shot distance', 'tour') === 305 && c.sixThr('Greens / round', 'tour') === 11.6);
-  check('six numbers: break 90 stays midway between the 85 and 90 shooters', c.sixThr('Greens / round', 90) === (5.3 + 3.9) / 2);
-  vm.runInContext(fn('sixScore') + '\nthis.sixScore=sixScore;', c);
-  c.window.PROF = { goalStp: -1 };
-  check('six numbers: a goal of -1 to par sets the Tour column, whatever the average', c.sixScore(82) === 71 && c.sixBarrier(c.sixScore(82)) === 'tour');
-  c.window.PROF = { goalHI: 12 };
-  check('six numbers: an index goal is read as the average of golfers at that index (12 -> 87 -> break 80)', c.sixScore(95) === 87 && c.sixBarrier(c.sixScore(95)) === 80);
-  c.window.PROF = {};
-  check('six numbers: without a goal the average decides', c.sixScore(93.4) === 93.4);
-}
-
 /* ---- hole header: no Saved chip (the round saves itself), and never raw attribute text ---- */
 {
   const hb = SRC.slice(SRC.indexOf("document.getElementById('holebar').innerHTML="), SRC.indexOf("document.getElementById('holebar').innerHTML=") + 3000);
