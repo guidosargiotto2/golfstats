@@ -2206,3 +2206,14 @@ body.viewAs #playertabs,body.viewAs #view-stats .benchSet,body.viewAs #view-stat
 #stBody .ptPair{display:grid;grid-template-columns:minmax(0,1.25fr) auto;gap:4px 36px;align-items:start}#stBody .ptPair .lvH{margin:6px 0 4px}#stBody .ptPair .lvW{margin:0}
 @media(max-width:820px){#stBody .ptPair{grid-template-columns:1fr}}
 .clbTK .clbDr u small{font:700 10.5px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:0 2px 0 6px}
+/* ===== learn: the priced green, and the swing on the Tiger 5 lesson ===== */
+.lnGreen{display:block;width:100%;max-width:620px;height:auto;margin:10px auto 4px}.lnGreen .lnGT{font:600 11.5px var(--cond);fill:var(--ink-soft);letter-spacing:.04em}.lnGreen .lnGV{font:700 15px var(--serif);fill:var(--pine)}
+.lnSwing{float:right;width:120px;margin:-6px 0 6px 14px}.lnSwing svg{width:100%;height:auto;display:block}
+.lnSwing .swArms{transform-box:view-box;transform-origin:118px 96px;animation:swArms 3.2s cubic-bezier(.4,0,.2,1) infinite}
+.lnSwing .swBody{transform-box:view-box;transform-origin:115px 182px;animation:swBody 3.2s cubic-bezier(.4,0,.2,1) infinite}
+.lnSwing .swBall{animation:swBall 3.2s ease-out infinite}
+@keyframes swArms{0%,12%{transform:rotate(0deg)}42%{transform:rotate(-150deg)}55%{transform:rotate(-150deg)}64%{transform:rotate(0deg)}82%,100%{transform:rotate(130deg)}}
+@keyframes swBody{0%,12%{transform:rotate(0deg)}42%,55%{transform:rotate(-8deg)}64%{transform:rotate(0deg)}82%,100%{transform:rotate(10deg)}}
+@keyframes swBall{0%,63%{transform:translate(0,0);opacity:1}80%{transform:translate(-70px,-90px);opacity:1}92%,100%{transform:translate(-120px,-140px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.lnSwing .swArms,.lnSwing .swBody,.lnSwing .swBall{animation:none}}
+@media(max-width:560px){.lnSwing{width:84px}}
