@@ -197,10 +197,12 @@ function verifyBlob(str) {
     return o.exp > Date.now() ? o : null;
   } catch (e) { return null; }
 }
+/* a value pasted into the host's settings can carry a stray space or newline: Google then answers invalid_client. Trimmed here */
+const env = k => { const v = process.env[k]; return v == null ? v : String(v).trim(); };
 const PROVIDERS = {
-  google: { id: () => process.env.GOOGLE_CLIENT_ID, secret: () => process.env.GOOGLE_CLIENT_SECRET,
+  google: { id: () => env('GOOGLE_CLIENT_ID'), secret: () => env('GOOGLE_CLIENT_SECRET'),
     auth: 'https://accounts.google.com/o/oauth2/v2/auth', token: 'https://oauth2.googleapis.com/token', scope: 'openid email profile' },
-  microsoft: { id: () => process.env.MS_CLIENT_ID || process.env.MICROSOFT_CLIENT_ID, secret: () => process.env.MS_CLIENT_SECRET || process.env.MICROSOFT_CLIENT_SECRET,
+  microsoft: { id: () => env('MS_CLIENT_ID') || env('MICROSOFT_CLIENT_ID'), secret: () => env('MS_CLIENT_SECRET') || env('MICROSOFT_CLIENT_SECRET'),
     auth: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize', token: 'https://login.microsoftonline.com/common/oauth2/v2.0/token', scope: 'openid email profile' }
 };
 const providersOn = () => Object.keys(PROVIDERS).filter(k => PROVIDERS[k].id() && PROVIDERS[k].secret());
