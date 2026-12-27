@@ -558,6 +558,12 @@ module.exports = async (req, res) => {
           const have = out.find(x => x.user === r.username); if (have) { have.lic = lic; continue; }
           out.push({ user: r.username, player: String(r.display || '').toUpperCase(), saved: false, n: 0, last: '', lastScores: [], course: '', tee: '', lic }); }
       } catch (e) {}
+      /* the home club from each profile: the import looks it up on Digigolf's club list and searches there */
+      try {
+        const HP = await sql`select username, about from gs_profiles where username = any(${out.map(x => x.user)}::text[])`;
+        for (const r of HP) { let ab = r.about; try { if (typeof ab === 'string') ab = JSON.parse(ab); } catch (e) { ab = null; }
+          const home = ab && String(ab.homeClub || '').trim().slice(0, 80); const p = out.find(x => x.user === r.username); if (p && home) p.home = home; }
+      } catch (e) {}
       return ok({ players: out.sort((p, q) => p.user < q.user ? -1 : 1) });
     }
     if (action === 'dgSearch' || action === 'dgCards' || action === 'dgSave') {
