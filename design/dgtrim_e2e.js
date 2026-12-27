@@ -1,0 +1,15 @@
+const F=require('./data');require('./lib').run(async h=>{const {T,J,q}=h,tk=await F.seed(h);
+const R=[{date:'2025-03-01',score:85,src:'digigolf',name:'a'},{date:'2025-11-30',score:82,src:'digigolf',name:'b'},{date:'2026-01-04',score:80,src:'digigolf',name:'c'},{date:'2025-06-06',score:90,src:'seed',name:'d'}];
+q(`insert into gs_history (username, rounds, src, upd) values ('manuel', '${JSON.stringify(R)}'::jsonb, 'digigolf', 1) on conflict (username) do update set rounds = excluded.rounds`);
+const no=await J('social',{action:'dgTrim',user:'manuel',from:'2026-01-01'},tk.diego);T('only the founder can trim an import',no._s===403,no);
+const bd=await J('social',{action:'dgTrim',user:'manuel',from:'nope'},tk.guido);T('the date must be a day',bd._s===400,bd);
+const r=await J('social',{action:'dgTrim',user:'manuel',from:'2026-01-01'},tk.guido);T('imported rounds before the day are removed, the rest kept',r.ok&&r.removed===2&&r.kept===2,r);
+const left=JSON.parse(q(`select rounds::text from gs_history where username='manuel'`).trim());
+T('what stays: the 2026 import and the round that was not imported',left.map(x=>x.name).sort().join()==='c,d',left);
+T('the founder\'s action is in the audit',/trim|removed 2/i.test(q(`select what from gs_audit where target='manuel' order by at desc limit 1`)));
+const pg=await h.open(tk.guido,'Guido',{width:1300,height:900});
+await pg.evaluate(()=>showView('profile'));await pg.waitForTimeout(1200);await pg.evaluate(()=>PFMODE('admin'));await pg.waitForTimeout(400);
+await pg.evaluate(()=>{const b=document.getElementById('dgTrimGo');let x=b&&b.closest('details');while(x){x.open=true;x=x.parentElement&&x.parentElement.closest('details');}});
+const ui=await pg.evaluate(()=>({u:!!document.getElementById('dgTrimUser'),d:!!document.getElementById('dgTrimFrom'),b:!!document.getElementById('dgTrimGo')}));
+T('the import panel has a keep-only-from control',ui.u&&ui.d&&ui.b,ui);
+T('no errors',!pg.errs.length,pg.errs);});

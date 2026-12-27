@@ -743,6 +743,17 @@ module.exports = async (req, res) => {
           if (b.apply) { await sql`update gs_history set rounds = ${JSON.stringify(keep)}::jsonb, upd = ${now} where username = ${h.username}`; await sql`insert into gs_audit (at, admin, target, what) values (${now}, ${me}, ${h.username}, ${'removed ' + (a.length - keep.length) + ' duplicate Digigolf cards'})`; } } }
       return ok({ applied: !!b.apply, found: out });
     }
+    if (action === 'dgTrim') {   // admin: an import that brought too much; keep only the imported rounds from a day on (rounds the golfer logged or that were seeded stay)
+      if (me !== L.ADMIN) return bad(403, 'admin');
+      const u = String(b.user || '').trim().toLowerCase(); if (!L.validUser(u)) return bad(400, 'bad-user');
+      const from = String(b.from || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return bad(400, 'bad-date');
+      const H = await sql`select rounds from gs_history where username = ${u}`; if (!H.length) return ok({ removed: 0, kept: 0 });
+      const a = typeof H[0].rounds === 'string' ? JSON.parse(H[0].rounds) : (H[0].rounds || []);
+      const keep = a.filter(x => !(x && x.src === 'digigolf' && String(x.date || '') < from)); const now = Date.now();
+      if (keep.length !== a.length) { await sql`update gs_history set rounds = ${JSON.stringify(keep)}::jsonb, upd = ${now} where username = ${u}`;
+        await sql`insert into gs_audit (at, admin, target, what) values (${now}, ${me}, ${u}, ${'trimmed the Digigolf import: removed ' + (a.length - keep.length) + ' rounds before ' + from})`; }
+      return ok({ removed: a.length - keep.length, kept: keep.length });
+    }
     if (action === 'dgTeamScan') {   // admin: Digigolf cards that are a pair's score (four-ball, scramble: the card shows handicap 0), not the golfer's own round
       if (me !== L.ADMIN) return bad(403, 'admin');
       const H = await sql`select username, rounds from gs_history`;
