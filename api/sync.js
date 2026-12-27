@@ -51,8 +51,12 @@ module.exports = async (req, res) => {
     });
     if (lost.length) await sql`update gs_rounds set deleted = true, data = '{}'::jsonb, upd = ${now} where username = ${user} and id = any(${Array.from(new Set(lost))})`;
     const rows = await sql`select id, data, deleted from gs_rounds where username = ${user}`;
+    /* a password reset from Members reaches a device that is already signed in at its next sync; the founder looking at the account is not asked */
+    let mustChange = false;
+    if (!L.isImp(req)) { try { const mc = await sql`select must_change from gs_users where username = ${user}`; mustChange = !!(mc.length && mc[0].must_change); } catch (e) {} }
     return res.status(200).json({
       ok: true,
+      mustChange,
       rounds: rows.filter(x => !x.deleted).map(x => x.data),
       deleted: rows.filter(x => x.deleted).map(x => x.id)
     });
