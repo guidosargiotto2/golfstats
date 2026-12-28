@@ -756,11 +756,11 @@ module.exports = async (req, res) => {
     }
     if (action === 'dbMigrate') {   // founder: one-time copy of every table from the old database (MIGRATE_SRC_URL) into this one, in batches
       if (me !== L.ADMIN) return bad(403, 'admin');
-      const dst = process.env.DATABASE_URL || '';
-      if (!dst) return bad(400, 'no-dst');   // the new database (DATABASE_URL) is not set, so there is nothing safe to copy into
-      const SRC = process.env.MIGRATE_SRC_URL || process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL || '';   // the old database: named explicitly, or the one an integration left behind
+      const dst = L.dbUrl() || '';   // the database the app now runs on (the new one)
+      if (!dst) return bad(400, 'no-dst');   // no database configured, so there is nothing safe to copy into
+      const SRC = process.env.MIGRATE_SRC_URL || process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL || process.env.DATABASE_URL || '';   // the old database: named explicitly, or the one an integration left behind
       if (!SRC) return bad(400, 'no-src');   // the old database address has not been found
-      if (SRC === dst) return bad(400, 'same-db');   // never copy a database onto itself
+      if (SRC === dst) return bad(400, 'same-db');   // never copy a database onto itself (set the new database first)
       const { Pool } = require('pg');
       const localSrc = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(SRC) || /\bsslmode=disable\b/.test(SRC);
       const src = new Pool({ connectionString: SRC, max: 2, connectionTimeoutMillis: 15000, ssl: localSrc ? false : { rejectUnauthorized: false } });

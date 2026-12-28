@@ -5,7 +5,7 @@ const { Pool } = require('pg');
 // Vercel/Neon may add a prefix to the variable names (e.g. STORAGE_DATABASE_URL), so look for any that fit.
 function findUrl() {
   const e = process.env;
-  const direct = e.DATABASE_URL || e.POSTGRES_URL || e.DATABASE_URL_UNPOOLED || e.POSTGRES_URL_NON_POOLING;
+  const direct = e.APP_DATABASE_URL || e.DATABASE_URL || e.POSTGRES_URL || e.DATABASE_URL_UNPOOLED || e.POSTGRES_URL_NON_POOLING;
   if (direct) return direct;
   const keys = Object.keys(e).filter(k => /(DATABASE_URL|POSTGRES_URL)$/.test(k) && /^postgres(ql)?:\/\//.test(e[k] || ''));
   keys.sort((a, b) => a.length - b.length);
@@ -30,6 +30,7 @@ const FOUNDER_RECOVERY = { hash: '1fa8929c607345c0cffc747ce1de471e199543faa60432
 
 let sql = null, ready = null, pool = null;
 function hasDb() { return !!URL; }
+function dbUrl() { return URL; }   /* the address the app actually uses, after findUrl's order of preference */
 /* any Postgres over the standard driver: works with Supabase's pooler and with a Neon connection string alike.
    One connection per serverless instance; SSL on everywhere but a local database. The sql() shape matches what the code uses: tagged template, .query, .transaction */
 function db() {
@@ -248,4 +249,4 @@ async function coachDiscount(sql, user) {
 }
 /* cloud region of the database (from its host name, nothing secret), to see how far it sits from the functions */
 function dbRegion() { try { const m = String(URL).match(/@[^/]*?\.([a-z]{2}-[a-z]+-\d)\./); return m ? m[1] : ''; } catch (e) { return ''; } }
-module.exports = { FOUNDER_RECOVERY, firstName, dbRegion, SITE, COACH_OFF, coachDiscount, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, earlyInfo, EARLY_MAX, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
+module.exports = { FOUNDER_RECOVERY, firstName, dbRegion, SITE, COACH_OFF, coachDiscount, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, earlyInfo, EARLY_MAX, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, dbUrl, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
