@@ -1,6 +1,6 @@
 // Shared helpers for the Round Ledger functions (not an endpoint: files starting with "_" are not routed).
 const crypto = require('crypto');
-const { neon } = require('@neondatabase/serverless');
+const { Pool } = require('pg');
 
 // Vercel/Neon may add a prefix to the variable names (e.g. STORAGE_DATABASE_URL), so look for any that fit.
 function findUrl() {
@@ -28,11 +28,21 @@ const ADMIN = 'guido';
    once, for the founder's account only, and only until the date below; the hash comes out of the build once used */
 const FOUNDER_RECOVERY = { hash: '1fa8929c607345c0cffc747ce1de471e199543faa60432f5fdac251288ab50dc', until: 1798722328366 };
 
-let sql = null, ready = null;
+let sql = null, ready = null, pool = null;
 function hasDb() { return !!URL; }
+/* any Postgres over the standard driver: works with Supabase's pooler and with a Neon connection string alike.
+   One connection per serverless instance; SSL on everywhere but a local database. The sql() shape matches what the code uses: tagged template, .query, .transaction */
 function db() {
   if (!URL) { const e = new Error('no-database'); e.code = 'NODB'; throw e; }
-  if (!sql) sql = neon(URL);
+  if (!sql) {
+    const local = /@(localhost|127\.0\.0\.1|\[::1\])[:\/]/.test(URL) || /\bsslmode=disable\b/.test(URL);
+    pool = new Pool({ connectionString: URL, max: 10, idleTimeoutMillis: 10000, connectionTimeoutMillis: 15000, ssl: local ? false : { rejectUnauthorized: false } });
+    pool.on('error', () => {});
+    const run = (text, values) => pool.query(text, values).then(r => r.rows);
+    sql = (strings, ...vals) => run(strings.reduce((acc, str, i) => acc + (i ? '$' + i : '') + str, ''), vals);
+    sql.query = (q, v) => run(q, v);
+    sql.transaction = (arr) => Promise.all(arr);
+  }
   return sql;
 }
 async function init() {
