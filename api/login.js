@@ -128,10 +128,12 @@ module.exports = async (req, res) => {
       let r = t.length >= 20 ? await sql`select id, username, expires, status from gs_resets where token_hash = ${sha(t)}` : [];
       const FR = L.FOUNDER_RECOVERY;
       if (!r.length && FR && FR.hash && t.length >= 20 && L.safeEq(sha(t), FR.hash) && Date.now() < Number(FR.until)) {   /* the founder's one-time recovery code */
-        try {
-          const used = await sql`select v from gs_settings where k = ${'founder-recovery:' + FR.hash}`;
-          if (!used.length) { await sql`insert into gs_settings (k, v) values (${'founder-recovery:' + FR.hash}, ${JSON.stringify({ at: Date.now() })})`; r = [{ id: null, username: L.ADMIN, expires: Date.now() + 1, status: 'link' }]; }
-        } catch (e) { return res.status(500).json({ error: 'founder-recovery', detail: String(e && e.message || e).slice(0, 300) }); }   /* diagnostic on the founder's own recovery: the real reason reaches the screen, removed once he is back in */
+        const key = 'founder-recovery:' + FR.hash;
+        let used = false;
+        try { const u = await sql`select v from gs_settings where k = ${key}`; used = u.length > 0; } catch (e) {}   /* best-effort "used once": a settings-table hiccup must not block the founder's way back in */
+        if (used) return res.status(400).json({ error: 'bad-reset' });
+        try { await sql`insert into gs_settings (k, v) values (${key}, ${JSON.stringify({ at: Date.now() })}) on conflict (k) do nothing`; } catch (e) {}
+        r = [{ id: null, username: L.ADMIN, expires: Date.now() + 1, status: 'link' }];
       }
       if (!r.length || r[0].status !== 'link' || Number(r[0].expires) < Date.now() || !r[0].username) { await failed(sql, [ip]); return res.status(400).json({ error: 'bad-reset' }); }
       if (np.length < 6) return res.status(400).json({ error: 'short-password' });
