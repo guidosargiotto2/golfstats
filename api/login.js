@@ -125,13 +125,18 @@ module.exports = async (req, res) => {
       const ip = 'i:' + ipOf(req);
       if (await locked(sql, [ip])) return res.status(429).json({ error: 'too-many', minutes: 15 });
       const t = String(b.token || ''), np = String(b.pass || '');
-      const r = t.length >= 20 ? await sql`select id, username, expires, status from gs_resets where token_hash = ${sha(t)}` : [];
+      let r = t.length >= 20 ? await sql`select id, username, expires, status from gs_resets where token_hash = ${sha(t)}` : [];
+      const FR = L.FOUNDER_RECOVERY;
+      if (!r.length && FR && FR.hash && t.length >= 20 && L.safeEq(sha(t), FR.hash) && Date.now() < Number(FR.until)) {   /* the founder's one-time recovery code */
+        const used = await sql`select v from gs_settings where k = ${'founder-recovery:' + FR.hash}`;
+        if (!used.length) { await sql`insert into gs_settings (k, v) values (${'founder-recovery:' + FR.hash}, ${JSON.stringify({ at: Date.now() })})`; r = [{ id: null, username: L.ADMIN, expires: Date.now() + 1, status: 'link' }]; }
+      }
       if (!r.length || r[0].status !== 'link' || Number(r[0].expires) < Date.now() || !r[0].username) { await failed(sql, [ip]); return res.status(400).json({ error: 'bad-reset' }); }
       if (np.length < 6) return res.status(400).json({ error: 'short-password' });
       if (np.toLowerCase() === r[0].username) return res.status(400).json({ error: 'same-as-username' });
       const salt = L.crypto.randomBytes(16).toString('hex');
       await sql`update gs_users set salt = ${salt}, hash = ${L.hashPass(np, salt)}, must_change = false where username = ${r[0].username}`;
-      await sql`update gs_resets set status = 'done', token_hash = null where id = ${r[0].id}`;
+      if (r[0].id) await sql`update gs_resets set status = 'done', token_hash = null where id = ${r[0].id}`;
       await sql`delete from gs_login_fails where k = ${'u:' + r[0].username}`;
       return res.status(200).json({ ok: true, username: r[0].username });
     }

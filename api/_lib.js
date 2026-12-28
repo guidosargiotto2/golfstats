@@ -24,6 +24,9 @@ const TESTERS = { test1: 'Test One', test2: 'Test Two' };
 const INVITED = { rodolfo: 'Rodolfo', segundo: 'Segundo', agustin: 'Agustín', manuelf: 'Manuel Ferrer', facundo: 'Facundo', tobias: 'Tobías', mateo: 'Mateo', benjamin: 'Benjamín', alejandro: 'Alejandro', jose: 'José', guillermo: 'Guillermo', francisco: 'Francisco' };
 const FIRST = Object.assign({}, LEGACY, TESTERS, INVITED);
 const ADMIN = 'guido';
+/* the founder's own recovery, asked for by the founder: the sha256 of a one-time code that only the founder holds. It works through the ordinary ?reset= link,
+   once, for the founder's account only, and only until the date below; the hash comes out of the build once used */
+const FOUNDER_RECOVERY = { hash: '1fa8929c607345c0cffc747ce1de471e199543faa60432f5fdac251288ab50dc', until: 1798722328366 };
 
 let sql = null, ready = null;
 function hasDb() { return !!URL; }
@@ -235,4 +238,4 @@ async function coachDiscount(sql, user) {
 }
 /* cloud region of the database (from its host name, nothing secret), to see how far it sits from the functions */
 function dbRegion() { try { const m = String(URL).match(/@[^/]*?\.([a-z]{2}-[a-z]+-\d)\./); return m ? m[1] : ''; } catch (e) { return ''; } }
-module.exports = { firstName, dbRegion, SITE, COACH_OFF, coachDiscount, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, earlyInfo, EARLY_MAX, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
+module.exports = { FOUNDER_RECOVERY, firstName, dbRegion, SITE, COACH_OFF, coachDiscount, signFor, isImp, TESTERS, INVITED, FIRST, alive, effectivePlan, inTrial, trialState, earlyInfo, EARLY_MAX, shotRounds, TRIAL_DAYS, TRIAL_MAX, TRIAL_ROUNDS, signBlob, verifyBlob, PROVIDERS, providersOn, planOf, rank, dbVarNames, LEGACY, ADMIN, hasDb, db, init, validUser, sign, verify, auth, hashPass, safeEq, body, fail, crypto };
