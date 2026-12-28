@@ -227,5 +227,5 @@ module.exports = async (req, res) => {
     }
     display = await profileName(sql, user, display);
     return res.status(200).json({ ok: true, name: display, username: user, token: L.sign(user), created, mustChange });
-  } catch (e) { return L.fail(res, e); }
+  } catch (e) { try { L.fail(res, e); } catch (_) {} if (!res.headersSent) return res.status(500).json({ error: 'server', detail: String(e && e.message || e).slice(0, 300) }); }   /* diagnostic: the real reason reaches the screen while the founder recovers access */
 };
