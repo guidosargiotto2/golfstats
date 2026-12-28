@@ -121,7 +121,10 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });   // the same answer whether the account exists or not
     }
     if (b.action === 'resetDo') {
+     try {
       await extra(sql);
+      /* older deployments made gs_resets with fewer columns; bring it up to date so the select below never throws */
+      try { await sql`alter table gs_resets add column if not exists status text not null default 'new'`; await sql`alter table gs_resets add column if not exists expires bigint`; await sql`alter table gs_resets add column if not exists token_hash text`; } catch (e) {}
       const ip = 'i:' + ipOf(req);
       if (await locked(sql, [ip])) return res.status(429).json({ error: 'too-many', minutes: 15 });
       const t = String(b.token || ''), np = String(b.pass || '');
@@ -145,6 +148,7 @@ module.exports = async (req, res) => {
         await sql`delete from gs_login_fails where k = ${'u:' + r[0].username}`;
       } catch (e) { if (!r[0].id) return res.status(500).json({ error: 'founder-recovery', detail: String(e && e.message || e).slice(0, 300) }); throw e; }
       return res.status(200).json({ ok: true, username: r[0].username });
+     } catch (e) { return res.status(500).json({ error: 'reset-failed', detail: String(e && e.message || e).slice(0, 300) }); }   /* diagnostic: the real reason reaches the screen while the founder recovers access */
     }
 
     /* ---- change password ---- */
