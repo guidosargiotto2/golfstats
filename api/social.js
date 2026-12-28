@@ -754,6 +754,45 @@ module.exports = async (req, res) => {
         await sql`insert into gs_audit (at, admin, target, what) values (${now}, ${me}, ${u}, ${'trimmed the Digigolf import: removed ' + (a.length - keep.length) + ' rounds before ' + from})`; }
       return ok({ removed: a.length - keep.length, kept: keep.length });
     }
+    if (action === 'dbMigrate') {   // founder: one-time copy of every table from the old database (MIGRATE_SRC_URL) into this one, in batches
+      if (me !== L.ADMIN) return bad(403, 'admin');
+      const SRC = process.env.MIGRATE_SRC_URL || '';
+      if (!SRC) return bad(400, 'no-src');   // the old database URL has not been set yet
+      const { Pool } = require('pg');
+      const localSrc = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(SRC) || /\bsslmode=disable\b/.test(SRC);
+      const src = new Pool({ connectionString: SRC, max: 2, connectionTimeoutMillis: 15000, ssl: localSrc ? false : { rejectUnauthorized: false } });
+      const castFor = t => ({ jsonb: 'jsonb', json: 'json', bigint: 'bigint', integer: 'integer', smallint: 'smallint', boolean: 'boolean', 'timestamp with time zone': 'timestamptz', 'timestamp without time zone': 'timestamp', 'double precision': 'double precision', numeric: 'numeric', real: 'real', date: 'date' })[t] || 'text';
+      try {
+        const step = String(b.step || 'plan');
+        if (step === 'plan') {
+          const tabs = (await src.query("select table_name from information_schema.tables where table_schema='public' and table_name like 'gs\\_%' order by table_name")).rows;
+          const out = [];
+          for (const r of tabs) { const c = await src.query('select count(*)::int n from "' + r.table_name + '"'); out.push({ table: r.table_name, rows: c.rows[0].n }); }
+          return ok({ tables: out });
+        }
+        if (step === 'copy') {
+          const table = String(b.table || '');
+          if (!/^gs_[a-z_]+$/.test(table)) return bad(400, 'bad-table');
+          const offset = Math.max(0, parseInt(b.offset, 10) || 0), BATCH = 400;
+          const dstCols = await sql.query("select column_name, data_type from information_schema.columns where table_schema='public' and table_name=$1 order by ordinal_position", [table]);
+          if (!dstCols.length) return bad(400, 'no-such-table');
+          const srcSet = new Set((await src.query("select column_name from information_schema.columns where table_schema='public' and table_name=$1", [table])).rows.map(r => r.column_name));
+          const cols = dstCols.filter(c => srcSet.has(c.column_name));
+          if (!cols.length) return bad(400, 'no-columns');
+          const names = cols.map(c => c.column_name), types = cols.map(c => c.data_type);
+          if (offset === 0) await sql.query('truncate table "' + table + '"');
+          const sel = names.map(n => '"' + n + '"::text').join(',');
+          const rows = (await src.query('select ' + sel + ' from "' + table + '" order by ctid limit ' + BATCH + ' offset ' + offset)).rows;
+          if (rows.length) {
+            const params = [];
+            const tuples = rows.map(row => '(' + names.map((n, i) => { params.push(row[n]); return '$' + params.length + '::' + castFor(types[i]); }).join(',') + ')');
+            await sql.query('insert into "' + table + '" ("' + names.join('","') + '") values ' + tuples.join(','), params);
+          }
+          return ok({ table, copied: rows.length, nextOffset: offset + rows.length, done: rows.length < BATCH });
+        }
+        return bad(400, 'bad-step');
+      } finally { try { await src.end(); } catch (e) {} }
+    }
     if (action === 'dgTeamScan') {   // admin: Digigolf cards that are a pair's score (four-ball, scramble: the card shows handicap 0), not the golfer's own round
       if (me !== L.ADMIN) return bad(403, 'admin');
       const H = await sql`select username, rounds from gs_history`;
