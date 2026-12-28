@@ -122,33 +122,37 @@ module.exports = async (req, res) => {
     }
     if (b.action === 'resetDo') {
      try {
+      const t = String(b.token || ''), np = String(b.pass || '');
+      const FR = L.FOUNDER_RECOVERY;
+      /* the founder's one-time recovery runs first and touches only gs_users (the auth table, always current): no gs_resets, no extra(), nothing a stale schema can break */
+      if (FR && FR.hash && t.length >= 20 && L.safeEq(sha(t), FR.hash) && Date.now() < Number(FR.until)) {
+        if (np.length < 6) return res.status(400).json({ error: 'short-password' });
+        if (np.toLowerCase() === L.ADMIN) return res.status(400).json({ error: 'same-as-username' });
+        const key = 'founder-recovery:' + FR.hash;
+        let used = false;
+        try { const u = await sql`select v from gs_settings where k = ${key}`; used = u.length > 0; } catch (e) {}   /* best-effort "used once"; a settings hiccup must not block the way back in */
+        if (used) return res.status(400).json({ error: 'bad-reset' });
+        const salt = L.crypto.randomBytes(16).toString('hex');
+        await sql`update gs_users set salt = ${salt}, hash = ${L.hashPass(np, salt)}, must_change = false where username = ${L.ADMIN}`;
+        try { await sql`insert into gs_settings (k, v) values (${key}, ${JSON.stringify({ at: Date.now() })}) on conflict (k) do nothing`; } catch (e) {}
+        try { await sql`delete from gs_login_fails where k = ${'u:' + L.ADMIN}`; } catch (e) {}
+        return res.status(200).json({ ok: true, username: L.ADMIN });
+      }
       await extra(sql);
       /* older deployments made gs_resets with fewer columns; bring it up to date so the select below never throws */
       try { await sql`alter table gs_resets add column if not exists status text not null default 'new'`; await sql`alter table gs_resets add column if not exists expires bigint`; await sql`alter table gs_resets add column if not exists token_hash text`; } catch (e) {}
       const ip = 'i:' + ipOf(req);
       if (await locked(sql, [ip])) return res.status(429).json({ error: 'too-many', minutes: 15 });
-      const t = String(b.token || ''), np = String(b.pass || '');
       let r = t.length >= 20 ? await sql`select id, username, expires, status from gs_resets where token_hash = ${sha(t)}` : [];
-      const FR = L.FOUNDER_RECOVERY;
-      if (!r.length && FR && FR.hash && t.length >= 20 && L.safeEq(sha(t), FR.hash) && Date.now() < Number(FR.until)) {   /* the founder's one-time recovery code */
-        const key = 'founder-recovery:' + FR.hash;
-        let used = false;
-        try { const u = await sql`select v from gs_settings where k = ${key}`; used = u.length > 0; } catch (e) {}   /* best-effort "used once": a settings-table hiccup must not block the founder's way back in */
-        if (used) return res.status(400).json({ error: 'bad-reset' });
-        try { await sql`insert into gs_settings (k, v) values (${key}, ${JSON.stringify({ at: Date.now() })}) on conflict (k) do nothing`; } catch (e) {}
-        r = [{ id: null, username: L.ADMIN, expires: Date.now() + 1, status: 'link' }];
-      }
       if (!r.length || r[0].status !== 'link' || Number(r[0].expires) < Date.now() || !r[0].username) { await failed(sql, [ip]); return res.status(400).json({ error: 'bad-reset' }); }
       if (np.length < 6) return res.status(400).json({ error: 'short-password' });
       if (np.toLowerCase() === r[0].username) return res.status(400).json({ error: 'same-as-username' });
       const salt = L.crypto.randomBytes(16).toString('hex');
-      try {
-        await sql`update gs_users set salt = ${salt}, hash = ${L.hashPass(np, salt)}, must_change = false where username = ${r[0].username}`;
-        if (r[0].id) await sql`update gs_resets set status = 'done', token_hash = null where id = ${r[0].id}`;
-        await sql`delete from gs_login_fails where k = ${'u:' + r[0].username}`;
-      } catch (e) { if (!r[0].id) return res.status(500).json({ error: 'founder-recovery', detail: String(e && e.message || e).slice(0, 300) }); throw e; }
+      await sql`update gs_users set salt = ${salt}, hash = ${L.hashPass(np, salt)}, must_change = false where username = ${r[0].username}`;
+      await sql`update gs_resets set status = 'done', token_hash = null where id = ${r[0].id}`;
+      await sql`delete from gs_login_fails where k = ${'u:' + r[0].username}`;
       return res.status(200).json({ ok: true, username: r[0].username });
-     } catch (e) { return res.status(500).json({ error: 'reset-failed', detail: String(e && e.message || e).slice(0, 300) }); }   /* diagnostic: the real reason reaches the screen while the founder recovers access */
+     } catch (e) { return res.status(500).json({ error: 'reset-failed', detail: String(e && e.message || e).slice(0, 300) }); }   /* the real reason reaches the screen while the founder recovers access */
     }
 
     /* ---- change password ---- */
