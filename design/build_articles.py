@@ -218,10 +218,6 @@ TOPICS = [
              '<b>The charts describe, they do not explain.</b> They say that something changed and when. Why is for you and your coach.']),
      ('h2', 'How it is checked'),
      ('p', 'Every release runs 31 automated checks: the limits against arithmetic done by hand, each change rule, the strokes-gained arithmetic, and the simulation above.'),
-     ('h2', 'Recent changes'),
-     ('ul', ['<b>December 19, 2026.</b> Faster loading. Automated checks on the statistics. A round that cannot be right now asks before it is saved.',
-             '<b>December 18, 2026.</b> Full-screen charts with zoom. Round report shows each hole in the logging table.',
-             '<b>December 17, 2026.</b> Guides on strokes gained, the Tiger 5 and control charts, in English and Spanish.']),
     ],
     'faq': [
      ('Do the charts assume my scores follow a bell curve?', 'No. The limits come from the differences between your consecutive rounds and work for lopsided data, but false signals are then more frequent on the bad side.'),
@@ -275,10 +271,6 @@ TOPICS = [
              '<b>Los gráficos describen, no explican.</b> Dicen que algo cambió y cuándo. El porqué es tuyo y de tu coach.']),
      ('h2', 'Cómo se controla'),
      ('p', 'Cada versión corre 31 controles automáticos: los límites contra cuentas hechas a mano, cada regla de cambio, la aritmética de strokes gained, y la simulación de arriba.'),
-     ('h2', 'Cambios recientes'),
-     ('ul', ['<b>19 de diciembre de 2026.</b> Carga más rápida. Controles automáticos de las estadísticas. Una vuelta que no puede estar bien ahora pregunta antes de guardarse.',
-             '<b>18 de diciembre de 2026.</b> Gráficos a pantalla completa con zoom. El informe de la vuelta muestra cada hoyo en la tabla de carga.',
-             '<b>17 de diciembre de 2026.</b> Guías sobre strokes gained, los Tiger 5 y los gráficos de control, en inglés y en español.']),
     ],
     'faq': [
      ('¿Los gráficos suponen que mis scores siguen una campana?', 'No. Los límites salen de las diferencias entre tus vueltas consecutivas y funcionan con datos asimétricos, pero entonces las señales falsas son más frecuentes del lado malo.'),
