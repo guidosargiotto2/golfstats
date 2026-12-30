@@ -286,7 +286,7 @@ TOPICS = [
     'title': 'Golfimbul compared with golf stats apps: what each kind does',
     'h1': 'Golfimbul compared with golf stats apps',
     'desc': 'Sensor systems, GPS apps, analytics tools and Golfimbul: what each one does, what it costs, and what Golfimbul does not do.',
-    'lead': 'Most golf stats products answer <b>where you lose strokes</b>. Golfimbul adds a second question: <b>did your game really change, or was it a good week?</b> Here is how the kinds of product differ, including what Golfimbul does not do.',
+    'lead': 'Most golf stats products answer <b>where you lose strokes</b>. Golfimbul adds a second question: <b>did your game really change, or was it a good week?</b>',
     'blocks': [
      ('h2', 'Four kinds of product'),
      ('table', [['Kind', 'How shots get in', 'Typical cost (US, December 2026)', 'What you get'],
@@ -322,7 +322,7 @@ TOPICS = [
     'title': 'Golfimbul frente a las apps de estadísticas de golf: qué hace cada tipo',
     'h1': 'Golfimbul frente a las apps de estadísticas de golf',
     'desc': 'Sistemas con sensores, apps con GPS, herramientas de análisis y Golfimbul: qué hace cada uno, cuánto cuesta, y qué no hace Golfimbul.',
-    'lead': 'Casi todos los productos de estadísticas de golf responden <b>dónde perdés golpes</b>. Golfimbul suma una segunda pregunta: <b>¿tu juego cambió de verdad, o fue una buena semana?</b> Así se diferencian los tipos de producto, incluido lo que Golfimbul no hace.',
+    'lead': 'Casi todos los productos de estadísticas de golf responden <b>dónde perdés golpes</b>. Golfimbul suma una segunda pregunta: <b>¿tu juego cambió de verdad, o fue una buena semana?</b>',
     'blocks': [
      ('h2', 'Cuatro tipos de producto'),
      ('table', [['Tipo', 'Cómo entran los tiros', 'Costo típico (EE. UU., diciembre de 2026)', 'Qué te da'],

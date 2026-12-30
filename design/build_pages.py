@@ -9,9 +9,9 @@ R = lambda p: io.open(os.path.join(root, p), encoding='utf-8').read()
 W = lambda p, s: io.open(os.path.join(root, p), 'w', encoding='utf-8').write(s)
 PAGES = {
  'help': ('ayuda', 'Ayuda de Golfimbul: cargar vueltas, gráficos de control, importar', 'Cómo cargar una vuelta en cinco minutos, leer los gráficos de control, importar desde Garmin y conectar con tu coach.'),
- 'privacy': ('privacidad', 'Política de privacidad — Golfimbul', 'Qué datos guarda Golfimbul, para qué los usa, y cómo descargarlos o borrarlos.'),
- 'terms': ('terminos', 'Términos y condiciones — Golfimbul', 'Las condiciones de uso de Golfimbul.'),
- 'refund': ('reembolsos', 'Política de reembolsos — Golfimbul', 'Cómo funcionan los reembolsos y las cancelaciones de las suscripciones de Golfimbul.'),
+ 'privacy': ('privacidad', 'Política de privacidad · Golfimbul', 'Qué datos guarda Golfimbul, para qué los usa, y cómo descargarlos o borrarlos.'),
+ 'terms': ('terminos', 'Términos y condiciones · Golfimbul', 'Las condiciones de uso de Golfimbul.'),
+ 'refund': ('reembolsos', 'Política de reembolsos · Golfimbul', 'Cómo funcionan los reembolsos y las cancelaciones de las suscripciones de Golfimbul.'),
  'about': ('sobre-nosotros', 'Sobre Golfimbul: tu golf manejado como un proceso', 'Quién hace Golfimbul y por qué: control de procesos aplicado al juego de un golfista amateur, para distinguir un cambio real de un buen día. Misión, visión y valores.'),
 }
 LINKS = [('/' + en, '/' + v[0]) for en, v in PAGES.items()] + [('/what-is-strokes-gained', '/que-es-strokes-gained'), ('/tiger-5-golf', '/tiger-5-en-golf'), ('/control-charts-golf', '/graficos-de-control-golf'),
