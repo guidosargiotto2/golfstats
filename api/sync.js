@@ -34,21 +34,13 @@ module.exports = async (req, res) => {
                  on conflict (username, id) do update set deleted = true, upd = ${now}`);
     }
     if (q.length) await sql.transaction(q);
-    /* repair: a round belongs to one account. Mine is dropped when it is stamped with someone else's name, or when the same round also sits in another account
-       that claims it — or, if neither or both claim it, in the account that was created first. (ids starting with x are date|score|course hashes and may repeat.) */
+    /* repair: one of my OWN rows stamped with someone else's name is dropped, because it is not mine; the row's username column is the only authority on ownership.
+       The former cross-account de-dup was removed on purpose: it decided deletions from a client-supplied owner string plus account age, so a crafted row carrying a
+       victim's round id (round ids were discoverable through the friends feed) would soft-delete the victim's real round on their next sync. A row keyed to another
+       account is never touched here now. */
     const lost = [];
     const own = await sql`select id, data->>'owner' as owner from gs_rounds where username = ${user} and not deleted`;
     own.forEach(x => { if (x.owner && !isMe(x.owner)) lost.push(x.id); });
-    const dup = await sql`select a.id, a.data->>'owner' as mo, b.username as other, b.data->>'owner' as oo, pb.display as od, ub.created as oc, ua.created as mc
-      from gs_rounds a join gs_rounds b on b.id = a.id and b.username <> a.username and not b.deleted
-      left join gs_profiles pb on pb.username = b.username left join gs_users ub on ub.username = b.username left join gs_users ua on ua.username = a.username
-      where a.username = ${user} and not a.deleted and a.id not like 'x%'`;
-    dup.forEach(d => {
-      const low = v => String(v || '').trim().toLowerCase();
-      const theirs = !!d.oo && (low(d.oo) === d.other || low(d.oo) === low(d.od)), mine = !!d.mo && isMe(d.mo);
-      const older = (d.oc ? new Date(d.oc).getTime() : 0) < (d.mc ? new Date(d.mc).getTime() : 0);
-      if ((theirs && !mine) || (theirs === mine && older)) lost.push(d.id);
-    });
     if (lost.length) await sql`update gs_rounds set deleted = true, data = '{}'::jsonb, upd = ${now} where username = ${user} and id = any(${Array.from(new Set(lost))})`;
     const rows = await sql`select id, data, deleted from gs_rounds where username = ${user}`;
     /* a password reset from Members reaches a device that is already signed in at its next sync; the founder looking at the account is not asked */
