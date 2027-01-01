@@ -4,7 +4,8 @@ const L = require('./_lib');
 const MP = require('./_mp');
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (process.env.CRON_SECRET && req.headers.authorization !== 'Bearer ' + process.env.CRON_SECRET && L.auth(req) !== L.ADMIN) return res.status(401).json({ error: 'auth' });
+  const secret = String(process.env.CRON_SECRET || ''), byCron = !!secret && L.safeEq(String(req.headers.authorization || ''), 'Bearer ' + secret);
+  if (!byCron && (L.auth(req) !== L.ADMIN || L.isImp(req))) return res.status(401).json({ error: 'auth' });   /* fail closed: with no CRON_SECRET set, only the founder can run it; constant-time compare */
   try {
     await L.init(); const sql = L.db(), now = Date.now(), out = { resumed: 0, failed: 0 };
     const due = await sql`select id from gs_subs where pause_until > 0 and pause_until <= ${now}`;
