@@ -8685,7 +8685,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2027-01-01 11:32:23';
+ window.__BUILD='2027-01-01 11:41:34';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
@@ -11444,16 +11444,16 @@ body.lgPadOn #holeView .holebar,body.lgPadOn #holeView .holenav,body.lgPadOn #ho
  var fire=function(el,type,key){if(key)el.dispatchEvent(new KeyboardEvent('keydown',{key:key,bubbles:true,cancelable:true}));else el.dispatchEvent(new Event(type,{bubbles:true}));};
  pad.addEventListener('pointerdown',function(e){e.preventDefault();});   /* keep the cell focused */
  pad.addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b||!cur||!document.body.contains(cur))return;var k=b.getAttribute('data-k'),el=cur;
-   if(/^\d$/.test(k)){var v=fresh?'':String(el.value||'');fresh=false;v=(v+k).replace(/^0+(\d)/,'$1');if(v.length>3)return;el.value=v;delete el.dataset.bk;fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
-   if(k==='del'){fresh=false;el.value=String(el.value||'').slice(0,-1);delete el.dataset.bk;fire(el,'input');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
+   if(/^\d$/.test(k)){var v=fresh?'':String(el.value||'');fresh=false;v=(v+k).replace(/^0+(\d)/,'$1');if(v.length>3)return;el.value=v;delete el.dataset.bk;fire(el,'input');if(el.classList.contains('dispyd'))fire(el,'change');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
+   if(k==='del'){fresh=false;el.value=String(el.value||'').slice(0,-1);delete el.dataset.bk;fire(el,'input');if(el.classList.contains('dispyd'))fire(el,'change');if(el.closest('tr.entry'))el.dataset.stage='editing';return;}
    if(/^set:/.test(k)){fresh=false;el.value=k.slice(4);el.dataset.bk={4:'s',12:'m',30:'l'}[k.slice(4)]||'';fire(el,'input');k='ok';}   /* a length key: a representative distance goes in, the bucket is kept on the shot (bk: s ≤5 ft, m 6–20, l 21+), and the shot is taken, as ✓ would */
    if(k==='tab'){fire(el,null,'Tab');setTimeout(function(){var a=document.activeElement;if(a&&a.matches&&a.matches(SEL)){cur=a;fresh=true;build(a);}},20);return;}
    if(k==='hole'){if(b.disabled)return;var bh=document.getElementById('btnHoled');wantUntil=0;hide();try{el.blur();}catch(_){}if(bh){bh.click();wantUntil=Date.now()+1800;}return;}
    if(k==='x'){wantUntil=0;fire(el,'change');el.blur();hide();return;}
    if(k==='ok'){if(el.closest('tr.entry')||el.dataset.ydtee!=null){var nsb=document.getElementById('btnNextShot');if(el.closest('tr.entry'))el.dataset.stage='editing';if(nsb)nsb.click();else fire(el,null,'Enter');}else{fire(el,'change');}   /* the same as the Next shot button: it also accepts the markers and flag as they stand */
      setTimeout(function(){var a=document.activeElement;if(a&&a.matches&&a.matches(SEL)&&a!==el){cur=a;fresh=true;build(a);}else if(!auto()){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(_){}hide();}},60);}});
- /* sideways: after Next shot the pad stays open on the predicted shot, ready to confirm or correct. The page does not move: the pad is Golfimbul's own, so no system keyboard opens */
- function auto(){try{if(!touch()||!matchMedia('(orientation:landscape)').matches||!document.body.classList.contains('lgPlaying'))return false;
+ /* after Next shot the pad stays open on the predicted shot, ready to confirm or correct, upright as well as sideways. An iPhone ignores a programmatic focus() once the tap that fired it has ended, so the pad re-opens the cell itself. The page does not move: the pad is Golfimbul's own, so no system keyboard opens */
+ function auto(){try{if(!touch()||!document.body.classList.contains('lgPlaying'))return false;
    var n=document.querySelector('#lgBody tr.entry input.lc.on');if(!n)return false;   /* only a predicted shot: with no prediction (a putt you usually hole) the pad stays shut. Falling back to the first cell put the cursor in Fairway, which then filled itself with an old distance */var y=window.scrollY;try{n.focus({preventScroll:true});}catch(e){try{n.focus();}catch(_){}}if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);
    if(cur!==n||!pad.classList.contains('on'))show(n);   /* an iPhone may refuse to move the cursor by itself: the pad opens on the cell anyway and types into it */
    return true;}catch(e){return false;}}
