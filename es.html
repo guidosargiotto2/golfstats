@@ -493,7 +493,7 @@ window.OBOARD=window.OBOARD||{};
  <div class="rv">
   <div class="kick" data-l="Process-Based Golf|Golf basado en procesos">Golf basado en procesos</div>
   <h1 data-lh="<em>Measure, Analyze and Improve Your Golf.</em>|<em>Medí, Analizá y Mejorá Tu Juego.</em>"><em>Medí, Analizá y Mejorá Tu Juego.</em></h1>
-  <p class="lead" data-l="Golfimbul brings process-based method to your game: your baseline, the bottlenecks holding you back, and where to focus your effort.|Golfimbul le aplica método basado en procesos a tu juego: tu línea base, los cuellos de botella que te frenan, y dónde enfocar tu esfuerzo.">Golfimbul le aplica método basado en procesos a tu juego: tu línea base, los cuellos de botella que te frenan, y dónde enfocar tu esfuerzo.</p>
+  <p class="lead" data-l="Golfimbul applies process-improvement methodologies to your game: your baseline, the bottlenecks holding you back, and where to focus your effort.|Golfimbul le aplica metodologías de mejora de procesos a tu juego: tu línea base, los cuellos de botella que te frenan, y dónde enfocar tu esfuerzo.">Golfimbul le aplica metodologías de mejora de procesos a tu juego: tu línea base, los cuellos de botella que te frenan, y dónde enfocar tu esfuerzo.</p>
   <div class="ctas"><button class="btn1" data-go="up" data-l="Start free|Empezá gratis">Empezá gratis</button><button class="btn2" data-go="in" data-l="I have an account|Ya tengo cuenta">Ya tengo cuenta</button></div>
   <div class="lEarly" id="lEarly" hidden><div class="lEarlyT"><b data-l="First 30 golfers: Pro free for a year.|Los primeros 30 golfistas: Pro gratis por un año.">Los primeros 30 golfistas: Pro gratis por un año.</b><span><strong id="lEarlyN">0</strong> <span data-l="of 30 spots taken. Log one round to claim yours.|de 30 lugares ocupados. Cargá una vuelta y quedate con el tuyo.">de 30 lugares ocupados. Cargá una vuelta y quedate con el tuyo.</span></span></div><i class="lEarlyBar"><b id="lEarlyB"></b></i></div>
  </div>
@@ -8681,7 +8681,7 @@ const BAG={};
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
  /* every published version carries a stamp. On a slow connection the saved copy opens first and can be an old one: the page checks the stamp
     and brings the new version in by itself, or offers it with one tap when the golfer is in the middle of something */
- window.__BUILD='2027-01-01 12:02:25';
+ window.__BUILD='2027-01-01 12:15:35';
  function swRefresh(){return new Promise(function(res){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return res();var ch=new MessageChannel(),t=setTimeout(res,9000);ch.port1.onmessage=function(){clearTimeout(t);res();};c.postMessage({t:'refresh'},[ch.port2]);}catch(e){res();}});}
  function verBusy(){try{var vl=document.getElementById('view-log'),a=document.activeElement;return !!((vl&&vl.style.display!=='none'&&vl.offsetParent!==null)||document.getElementById('rsheet')||document.getElementById('impx')||document.getElementById('coachRep')||document.getElementById('obWiz')||document.querySelector('.tourcard')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));}catch(e){return true;}}
  function verGo(v){try{var k='gs-upd-'+v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);}catch(e){}
